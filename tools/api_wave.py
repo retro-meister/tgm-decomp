@@ -230,6 +230,7 @@ def main():
     state = {"spent": spent, "reserved": 0.0, "stop": False}
 
     def work(f):
+        system[0]["text"] = (ROOT / "AGENTS.md").read_text()
         name, cap = f["name"], capf(f["size"])
         skipf = OUT / "skip.txt"
         if skipf.exists() and name in skipf.read_text().split():
