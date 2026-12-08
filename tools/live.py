@@ -111,14 +111,14 @@ HTML_PAGE = """<!doctype html>
 <title>tgmj-decomp — Live Progress</title>
 <style>
   :root {
-    --bg: #0e1116;
+    --bg: #0d1117;
     --panel: #161b22;
-    --border: #2a313c;
+    --border: #30363d;
     --text: #e6edf3;
     --muted: #8b949e;
-    --matched: #2ea043;
+    --matched: #3fb950;
     --matched-hi: #56d364;
-    --unmatched: #242b35;
+    --unmatched: #da3633;
     --accent: #58a6ff;
   }
   * { box-sizing: border-box; }
@@ -181,15 +181,17 @@ HTML_PAGE = """<!doctype html>
     padding: 4px 10px; font-size: 12px; cursor: pointer;
   }
   button:hover { border-color: var(--accent); }
-  #map-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0b0e13; }
-  svg#treemap { width: 100%; height: 100%; display: block; }
-  .cell { stroke: #0e1116; stroke-width: 0.7; transition: fill 0.25s ease; }
+  #map-wrap { position: relative; width: 100%; aspect-ratio: 1172 / 380; background: #0d1117; padding: 10px; }
+  svg#treemap { width: 100%; height: 100%; display: block; border: 1px solid var(--border); }
+  .cell { stroke: #0d1117; stroke-width: 0.6; transition: fill 0.25s ease; }
   .cell:hover { stroke: #ffffff; stroke-width: 1.5; }
   .cell.flash { animation: flash 1.4s ease-out; }
   @keyframes flash {
     0% { fill: #aaffb8; }
     100% { fill: var(--matched); }
   }
+  .legend { display: inline-flex; gap: 12px; align-items: center; font-size: 12px; color: var(--muted); }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
   #tip {
     position: fixed; pointer-events: none; z-index: 99;
     background: rgba(14, 17, 22, 0.96);
@@ -226,7 +228,13 @@ HTML_PAGE = """<!doctype html>
 <main>
   <section class="card">
     <div class="card-head">
-      <span>Function Treemap (sized by bytes, ordered by address)</span>
+      <div class="controls">
+        <span>Function Treemap (sized by bytes)</span>
+        <span class="legend">
+          <span><span class="swatch" style="background:#3fb950"></span>matched</span>
+          <span><span class="swatch" style="background:#da3633"></span>asm</span>
+        </span>
+      </div>
       <div class="controls">
         <button id="replay-btn">Replay timelapse</button>
         <select id="speed-sel" title="Replay speed">
@@ -236,7 +244,7 @@ HTML_PAGE = """<!doctype html>
         </select>
       </div>
     </div>
-    <div id="map-wrap"><svg id="treemap" viewBox="0 0 1200 675" preserveAspectRatio="none"></svg></div>
+    <div id="map-wrap"><svg id="treemap" viewBox="0 0 1172 380" preserveAspectRatio="none"></svg></div>
   </section>
 
   <aside class="card">
@@ -250,16 +258,17 @@ HTML_PAGE = """<!doctype html>
 <div id="tip"></div>
 
 <script>
-const W = 1200, H = 675;
+const W = 1172, H = 380;
 let state = null;
 let prevMatched = new Set();
 let replayTimer = null;
 
 function squarify(items, x, y, w, h) {
   const out = [];
-  const total = items.reduce((a, b) => a + b.size, 0);
-  if (!total || !items.length) return out;
-  const scaled = items.map(it => ({ ...it, area: (it.size / total) * w * h }));
+  const sorted = [...items].filter(it => it.size > 0).sort((a, b) => b.size - a.size);
+  const total = sorted.reduce((a, b) => a + b.size, 0);
+  if (!total || !sorted.length) return out;
+  const scaled = sorted.map(it => ({ ...it, area: (it.size / total) * w * h }));
 
   function worst(row, side) {
     if (!row.length || side <= 0) return Infinity;
@@ -323,7 +332,7 @@ function render(data, overrideMatched = null) {
     el.setAttribute("width", Math.max(0.5, r.w).toFixed(2));
     el.setAttribute("height", Math.max(0.5, r.h).toFixed(2));
     el.setAttribute("class", "cell" + (newlyMatched.has(r.address) ? " flash" : ""));
-    el.setAttribute("fill", isMatched ? "#2ea043" : "#242b35");
+    el.setAttribute("fill", isMatched ? "#3fb950" : "#da3633");
     el.dataset.name = r.name;
     el.dataset.addr = r.address;
     el.dataset.size = r.size;
