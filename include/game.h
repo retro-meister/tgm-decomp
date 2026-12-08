@@ -54,7 +54,8 @@ typedef struct {
     u16 unk_A8;
     u8 unk_AA;
     u8 unk_AB;
-    u8 pad_AC[0x10];
+    s32 unk_AC;
+    u8 pad_B0[0x0C];
     s16 field[22][12]; /* +0xBC: 10x20 playfield with 1-cell border */
     s16 unk_2CC[8][10];
     u8 pad_36C[0x14];
