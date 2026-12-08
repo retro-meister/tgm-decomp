@@ -102,18 +102,19 @@ def split_splat_yaml(yaml_path, rom_start, rom_end, unit_name):
     yaml_path.write_text("".join(out_lines), encoding="utf-8")
 
 
-def append_match_log(name, address, size, source_rel, tier, agent=None, note=None):
+def append_match_log(name, address, size, source_rel, tier, agent=None, note=None, event="match"):
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
     record = {
         "ts": ts,
-        "event": "match",
+        "event": event,
         "target": "MAIN.BIN",
         "name": name,
         "address": f"{address:#010x}",
         "size": size,
-        "source": source_rel,
         "tier": tier,
     }
+    if source_rel:
+        record["source"] = source_rel
     if agent:
         record["agent"] = agent
     if note:
@@ -124,10 +125,11 @@ def append_match_log(name, address, size, source_rel, tier, agent=None, note=Non
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Promote a matched C function, verify build, and log exact UTC timestamp.")
+    parser = argparse.ArgumentParser(description="Promote a matched C function (or mark confirmed hand-written asm) and log exact UTC timestamp.")
     parser.add_argument("func", help="Function name or hex VRAM (e.g. 0x80031068)")
     parser.add_argument("--name", help="New symbol name (and default src/<name>.c filename)")
-    parser.add_argument("--c", type=Path, required=True, help="Path to matched C file (copied to src/<unit>.c if outside src/)")
+    parser.add_argument("--c", type=Path, help="Path to matched C file (copied to src/<unit>.c if outside src/)")
+    parser.add_argument("--asm", action="store_true", help="Mark as confirmed hand-written assembly in config/match-log.jsonl")
     parser.add_argument("--agent", help="Optional agent/model tag recorded in config/match-log.jsonl")
     parser.add_argument("--note", help="Optional short note recorded in config/match-log.jsonl")
     parser.add_argument("--allow-volatile", action="store_true", help="Allow legitimate hardware/dev volatile usage")
@@ -135,6 +137,24 @@ def main():
     args = parser.parse_args()
 
     fn = find_function_meta(args.func)
+    if args.asm:
+        if fn["matched"]:
+            raise ValueError(f"{fn['name']} @ {fn['address']:#010x} is already matched in C")
+        record = append_match_log(
+            name=args.name or fn["name"],
+            address=fn["address"],
+            size=fn["size"],
+            source_rel=None,
+            tier=fn["tier"],
+            agent=args.agent,
+            note=args.note,
+            event="asm",
+        )
+        print(f"Marked hand-written asm {record['name']} @ {record['address']} ({fn['size']} B) [{record['ts']}]")
+        return
+
+    if not args.c:
+        raise ValueError("--c is required unless --asm is set")
     if fn["matched"]:
         raise ValueError(f"{fn['name']} @ {fn['address']:#010x} is already matched")
 

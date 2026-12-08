@@ -100,3 +100,8 @@
 {"ts":"2026-12-08T17:16:07.794Z","event":"match","target":"MAIN.BIN","name":"func_8001FAF0","address":"0x8001faf0","size":212,"source":"src/func_8001FAF0.c","tier":"medium","agent":"claude-opus-5-5"}
 {"ts":"2026-12-08T17:16:12.024Z","event":"match","target":"MAIN.BIN","name":"func_8001FBC4","address":"0x8001fbc4","size":212,"source":"src/func_8001FBC4.c","tier":"medium","agent":"claude-opus-5-5"}
 {"ts":"2026-12-08T17:16:16.402Z","event":"match","target":"MAIN.BIN","name":"func_8001FE24","address":"0x8001fe24","size":212,"source":"src/func_8001FE24.c","tier":"medium","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:19:13.039Z","event":"match","target":"MAIN.BIN","name":"func_80015FC0","address":"0x80015fc0","size":196,"tier":"medium","source":"src/func_80015FC0.c","agent":"gemini-4-neon"}
+{"ts":"2026-12-08T17:19:13.921Z","event":"asm","target":"MAIN.BIN","name":"func_800519E8","address":"0x800519e8","size":8,"tier":"trivial","note":"GetSp"}
+{"ts":"2026-12-08T17:19:14.826Z","event":"asm","target":"MAIN.BIN","name":"func_80051854","address":"0x80051854","size":24,"tier":"trivial","note":"coroutine yield (sets ra to .L800516BC)"}
+{"ts":"2026-12-08T17:19:15.611Z","event":"asm","target":"MAIN.BIN","name":"func_8005186C","address":"0x8005186c","size":36,"tier":"easy","note":"coroutine context switch (saves ra/sp)"}
+{"ts":"2026-12-08T17:19:16.448Z","event":"asm","target":"MAIN.BIN","name":"func_8005018C","address":"0x8005018c","size":56,"tier":"easy","note":"hand-written AddPrim (t0-t3)"}

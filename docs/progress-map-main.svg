@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="478" viewBox="0 0 1200 478" font-family="ui-monospace,Menlo,Consolas,monospace">
 <rect width="1200" height="478" fill="#0d1117"/>
 <text x="14" y="34" fill="#e6edf3" font-size="24" font-weight="700">Tetris: The Grand Master (MAIN.BIN)</text>
-<text x="14" y="62" fill="#3fb950" font-size="20" font-weight="700">2.89% matched</text>
-<text x="185" y="62" fill="#8b949e" font-size="14">8,064 / 279,464 bytes · 102 / 471 functions</text>
-<rect x="980" y="48" width="14" height="14" rx="2" fill="#3fb950"/>
-<text x="1000" y="60" fill="#e6edf3" font-size="13">matched</text>
+<text x="14" y="62" fill="#3fb950" font-size="20" font-weight="700">2.96% matched</text>
+<text x="185" y="62" fill="#8b949e" font-size="14">8,260 / 279,464 bytes · 103 / 471 functions</text>
+<rect x="870" y="48" width="14" height="14" rx="2" fill="#3fb950"/>
+<text x="890" y="60" fill="#e6edf3" font-size="13">matched</text>
+<rect x="975" y="48" width="14" height="14" rx="2" fill="#d29922"/>
+<text x="995" y="60" fill="#e6edf3" font-size="13">hand-asm</text>
 <rect x="1090" y="48" width="14" height="14" rx="2" fill="#da3633"/>
 <text x="1110" y="60" fill="#e6edf3" font-size="13">asm</text>
 <rect x="14" y="84" width="1172" height="380.00" fill="none" stroke="#30363d" stroke-width="1"/>
@@ -280,7 +282,7 @@
 <rect x="1026.60" y="281.29" width="19.20" height="17.60" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_8001FEF8  ·  212 bytes  ·  asm</title></rect>
 <rect x="1045.80" y="281.29" width="18.84" height="17.60" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_80054158  ·  208 bytes  ·  asm</title></rect>
 <rect x="1064.64" y="281.29" width="18.11" height="17.60" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_80031AD0  ·  200 bytes  ·  asm</title></rect>
-<rect x="1082.76" y="281.29" width="17.75" height="17.60" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_80015FC0  ·  196 bytes  ·  asm</title></rect>
+<rect x="1082.76" y="281.29" width="17.75" height="17.60" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80015FC0  ·  196 bytes  ·  matched</title></rect>
 <rect x="1100.51" y="281.29" width="17.39" height="17.60" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_8002A228  ·  192 bytes  ·  asm</title></rect>
 <rect x="1117.89" y="281.29" width="17.03" height="17.60" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8001A5A8  ·  188 bytes  ·  matched</title></rect>
 <rect x="1134.92" y="281.29" width="17.03" height="17.60" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_8002A580  ·  188 bytes  ·  asm</title></rect>
@@ -430,7 +432,7 @@
 <rect x="1127.34" y="454.57" width="9.47" height="9.43" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80040398  ·  56 bytes  ·  matched</title></rect>
 <rect x="1136.81" y="405.43" width="9.84" height="9.07" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_800435E0  ·  56 bytes  ·  matched</title></rect>
 <rect x="1146.65" y="405.43" width="9.84" height="9.07" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8004DBC4  ·  56 bytes  ·  matched</title></rect>
-<rect x="1156.49" y="405.43" width="9.84" height="9.07" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_8005018C  ·  56 bytes  ·  asm</title></rect>
+<rect x="1156.49" y="405.43" width="9.84" height="9.07" fill="#d29922" stroke="#0d1117" stroke-width="0.6"><title>func_8005018C  ·  56 bytes  ·  handwritten</title></rect>
 <rect x="1166.32" y="405.43" width="9.84" height="9.07" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80051E10  ·  56 bytes  ·  matched</title></rect>
 <rect x="1176.16" y="405.43" width="9.84" height="9.07" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_80051E48  ·  56 bytes  ·  asm</title></rect>
 <rect x="1136.81" y="414.50" width="9.99" height="8.29" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80045294  ·  52 bytes  ·  matched</title></rect>
@@ -458,7 +460,7 @@
 <rect x="1178.13" y="431.51" width="7.87" height="7.29" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_800491D0  ·  36 bytes  ·  matched</title></rect>
 <rect x="1153.63" y="438.79" width="6.83" height="8.40" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8004F864  ·  36 bytes  ·  matched</title></rect>
 <rect x="1153.63" y="447.20" width="6.83" height="8.40" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8004F888  ·  36 bytes  ·  matched</title></rect>
-<rect x="1153.63" y="455.60" width="6.83" height="8.40" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_8005186C  ·  36 bytes  ·  asm</title></rect>
+<rect x="1153.63" y="455.60" width="6.83" height="8.40" fill="#d29922" stroke="#0d1117" stroke-width="0.6"><title>func_8005186C  ·  36 bytes  ·  handwritten</title></rect>
 <rect x="1160.46" y="438.79" width="8.09" height="6.30" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80031AB0  ·  32 bytes  ·  matched</title></rect>
 <rect x="1160.46" y="445.10" width="8.09" height="6.30" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_800469F0  ·  32 bytes  ·  matched</title></rect>
 <rect x="1160.46" y="451.40" width="8.09" height="6.30" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8004F0B8  ·  32 bytes  ·  matched</title></rect>
@@ -468,7 +470,7 @@
 <rect x="1168.55" y="444.64" width="6.11" height="7.31" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_800311A8  ·  28 bytes  ·  matched</title></rect>
 <rect x="1174.66" y="444.64" width="6.11" height="7.31" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8003E0B4  ·  28 bytes  ·  matched</title></rect>
 <rect x="1180.77" y="444.64" width="5.23" height="7.31" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80049BD4  ·  24 bytes  ·  matched</title></rect>
-<rect x="1168.55" y="451.95" width="5.82" height="6.58" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_80051854  ·  24 bytes  ·  asm</title></rect>
+<rect x="1168.55" y="451.95" width="5.82" height="6.58" fill="#d29922" stroke="#0d1117" stroke-width="0.6"><title>func_80051854  ·  24 bytes  ·  handwritten</title></rect>
 <rect x="1168.55" y="458.52" width="5.82" height="5.48" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8003FD88  ·  20 bytes  ·  matched</title></rect>
 <rect x="1174.37" y="451.95" width="4.65" height="5.48" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80051AAC  ·  16 bytes  ·  matched</title></rect>
 <rect x="1179.02" y="451.95" width="3.49" height="5.48" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_800406D4  ·  12 bytes  ·  matched</title></rect>
@@ -478,5 +480,5 @@
 <rect x="1178.24" y="457.42" width="3.88" height="3.29" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8002F7D0  ·  8 bytes  ·  matched</title></rect>
 <rect x="1178.24" y="460.71" width="3.88" height="3.29" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_800396DC  ·  8 bytes  ·  matched</title></rect>
 <rect x="1182.12" y="457.42" width="3.88" height="3.29" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8003F8E8  ·  8 bytes  ·  matched</title></rect>
-<rect x="1182.12" y="460.71" width="3.88" height="3.29" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_800519E8  ·  8 bytes  ·  asm</title></rect>
+<rect x="1182.12" y="460.71" width="3.88" height="3.29" fill="#d29922" stroke="#0d1117" stroke-width="0.6"><title>func_800519E8  ·  8 bytes  ·  handwritten</title></rect>
 </svg>

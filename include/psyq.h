@@ -2,6 +2,7 @@
 #define PSYQ_H
 
 #include "common.h"
+#include "gtemac.h"
 
 /* Standard Sony PsyQ 4.2 GTE / GPU types */
 

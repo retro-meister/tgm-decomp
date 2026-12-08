@@ -111,6 +111,7 @@ class StateCache:
             return False
         log = load_match_log()
         log_by_addr = {e.get("address", "").lower(): e for e in log}
+        handwritten_addrs = {e.get("address", "").lower() for e in log if e.get("event") == "asm"}
         matched_funcs = sum(1 for fn in funcs if fn["matched"])
         matched_bytes = sum(fn["size"] for fn in funcs if fn["matched"])
         total_bytes = sum(fn["size"] for fn in funcs)
@@ -121,6 +122,7 @@ class StateCache:
                 "size": fn["size"],
                 "tier": fn["tier"],
                 "matched": fn["matched"],
+                "handwritten": (not fn["matched"]) and (f"{fn['address']:#010x}" in handwritten_addrs),
                 "ts": log_by_addr.get(f"{fn['address']:#010x}", {}).get("ts"),
             }
             for fn in funcs
@@ -323,6 +325,7 @@ HTML_PAGE = """<!doctype html>
         <span>Function Treemap (sized by bytes)</span>
         <span class="legend">
           <span><span class="swatch" style="background:#3fb950"></span>matched</span>
+          <span><span class="swatch" style="background:#d29922"></span>hand-asm</span>
           <span><span class="swatch" style="background:#da3633"></span>asm</span>
         </span>
       </div>
@@ -506,12 +509,14 @@ function render(data, overrideMatched = null) {
         newlyMatched.add(fn.address);
       }
     }
+    const isHandwritten = !isMatched && !overrideMatched && !!fn.handwritten;
     const el = cellMap.get(fn.address);
     if (!el) continue;
-    el.setAttribute("fill", isMatched ? "#3fb950" : "#da3633");
+    el.setAttribute("fill", isMatched ? "#3fb950" : (isHandwritten ? "#d29922" : "#da3633"));
     el.dataset.name = fn.name;
     el.dataset.tier = fn.tier;
     el.dataset.matched = isMatched ? "1" : "0";
+    el.dataset.handwritten = isHandwritten ? "1" : "0";
     el.dataset.ts = fn.ts || "";
     if (newlyMatched.has(fn.address) && el.animate) {
       el.animate(
@@ -544,8 +549,11 @@ function render(data, overrideMatched = null) {
     row.className = "feed-item";
     row.dataset.addr = item.address;
     const t = item.ts ? new Date(item.ts).toLocaleString() : "";
-    row.innerHTML = `<div class="feed-top"><span class="tag">${item.name}</span><span>${item.size} B</span></div>`
-      + `<div class="feed-meta"><span>${item.address} · ${item.tier || ""}</span><span>${t}</span></div>`;
+    const isAsm = item.event === "asm";
+    const nameCls = isAsm ? 'style="color:#d29922"' : 'class="tag"';
+    const badge = isAsm ? "hand-asm" : (item.tier || "");
+    row.innerHTML = `<div class="feed-top"><span ${nameCls}>${item.name}</span><span>${item.size} B</span></div>`
+      + `<div class="feed-meta"><span>${item.address} · ${badge}</span><span>${t}</span></div>`;
     return row;
   }));
 }
@@ -604,7 +612,9 @@ const tip = document.getElementById("tip");
 document.getElementById("treemap").addEventListener("mousemove", e => {
   const el = e.target;
   if (!el.classList || !el.classList.contains("cell")) { tip.style.display = "none"; return; }
-  const status = el.dataset.matched === "1" ? '<span class="tag">MATCHED</span>' : "unmatched";
+  const status = el.dataset.matched === "1"
+    ? '<span class="tag">MATCHED</span>'
+    : (el.dataset.handwritten === "1" ? '<span style="color:#d29922">HAND-WRITTEN ASM</span>' : "unmatched");
   const tsLine = el.dataset.ts ? `<br/><span class="sub">${new Date(el.dataset.ts).toLocaleString()}</span>` : "";
   tip.innerHTML = `<b>${el.dataset.name}</b> (${status})<br/>${el.dataset.addr} · ${el.dataset.size} B · ${el.dataset.tier}${tsLine}`;
   tip.style.left = Math.min(window.innerWidth - 240, e.clientX + 14) + "px";
@@ -622,7 +632,7 @@ document.getElementById("replay-btn").addEventListener("click", () => {
     render(state);
     return;
   }
-  const log = state.log || [];
+  const log = (state.log || []).filter(e => e.event !== "asm");
   if (!log.length) return;
   const shown = new Set();
   let idx = 0;

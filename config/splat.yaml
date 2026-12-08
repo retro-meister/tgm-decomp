@@ -39,6 +39,8 @@ segments:
       - [0x1478, c, func_80011478]
       - [0x14e0, c, func_800114E0]
       - [0x1550, asm, game_001550]
+      - [0x5fc0, c, func_80015FC0]
+      - [0x6084, asm, game_006084]
       - [0x8dd8, c, func_80018DD8]
       - [0x8e4c, c, func_80018E4C]
       - [0x8e98, asm, game_008e98]

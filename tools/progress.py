@@ -212,7 +212,7 @@ def render_progress_map(target, funcs):
     inner_w = width - 2 * pad_x
     header_h = 84
     bottom_pad = 14
-    colors = {"matched": "#3fb950", "asm": "#da3633"}
+    colors = {"matched": "#3fb950", "handwritten": "#d29922", "asm": "#da3633"}
 
     total_bytes = sum(f["size"] for f in funcs)
     matched_bytes = sum(f["size"] for f in funcs if f["status"] == "matched")
@@ -229,7 +229,7 @@ def render_progress_map(target, funcs):
         f'<text x="{pad_x}" y="62" fill="#3fb950" font-size="20" font-weight="700">{pct:.2f}% matched</text>',
         f'<text x="{stats_x}" y="62" fill="#8b949e" font-size="14">{matched_bytes:,} / {total_bytes:,} bytes · {matched_fns:,} / {len(funcs):,} functions</text>',
     ]
-    for lname, lcol, lx in (("matched", "#3fb950", 980), ("asm", "#da3633", 1090)):
+    for lname, lcol, lx in (("matched", "#3fb950", 870), ("hand-asm", "#d29922", 975), ("asm", "#da3633", 1090)):
         out.append(f'<rect x="{lx}" y="48" width="14" height="14" rx="2" fill="{lcol}"/>')
         out.append(f'<text x="{lx + 20}" y="60" fill="#e6edf3" font-size="13">{lname}</text>')
 
@@ -248,13 +248,36 @@ def render_progress_map(target, funcs):
     return path
 
 
+def load_handwritten_addrs():
+    log_path = ROOT / "config" / "match-log.jsonl"
+    addrs = set()
+    if not log_path.is_file():
+        return addrs
+    for line in log_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if ev.get("event") == "asm" and ev.get("address"):
+            addrs.add(int(ev["address"], 16))
+    return addrs
+
+
 def plot_progress_maps():
     inventory = build_inventory()
+    handwritten = load_handwritten_addrs()
     GRAPH_DIR.mkdir(exist_ok=True)
     written = []
     for name in MAP_NAMES:
         funcs = [
-            {"name": fn["name"], "size": fn["size"], "status": "matched" if fn["matched"] else "asm"}
+            {
+                "name": fn["name"],
+                "size": fn["size"],
+                "status": "matched" if fn["matched"] else ("handwritten" if fn["address"] in handwritten else "asm"),
+            }
             for fn in inventory[name]
         ]
         funcs.sort(key=lambda f: f["size"], reverse=True)
