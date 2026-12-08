@@ -367,7 +367,7 @@ HTML_PAGE = """<!doctype html>
       </div>
     </div>
     <div id="map-wrap"><svg id="treemap" viewBox="0 0 1172 380" preserveAspectRatio="none"></svg><div id="sel-box"></div></div>
-    <div id="sel-stats">Drag across the map to select functions and see stats for the selection.</div>
+    <div id="sel-stats">Drag across the map to select functions and see stats for the selection. Click anywhere to deselect.</div>
   </section>
 
   <aside class="card">
@@ -643,7 +643,7 @@ let dragState = null;
 let suppressClick = false;
 const selBox = document.getElementById("sel-box");
 const selStats = document.getElementById("sel-stats");
-const SEL_HINT = "Drag across the map to select functions and see stats for the selection.";
+const SEL_HINT = "Drag across the map to select functions and see stats for the selection. Click anywhere to deselect.";
 
 function updateSelStats() {
   const svg = document.getElementById("treemap");
@@ -671,8 +671,16 @@ function updateSelStats() {
   if (pN) html += ` &nbsp;|&nbsp; awaiting promote ${fmt(pN)} · ${fmt(pB)} B`;
   html += `<button id="sel-clear">Clear</button>`;
   selStats.innerHTML = html;
-  document.getElementById("sel-clear").addEventListener("click", () => { selected.clear(); updateSelStats(); });
 }
+selStats.addEventListener("click", e => {
+  if (e.target && e.target.id === "sel-clear") { selected.clear(); updateSelStats(); }
+});
+document.addEventListener("click", e => {
+  if (suppressClick || selected.size === 0) return;
+  if (e.target.closest && (e.target.closest("#sel-stats") || e.target.closest("#modal-bg"))) return;
+  selected.clear();
+  updateSelStats();
+});
 
 (function setupDragSelect() {
   const svg = document.getElementById("treemap");
@@ -719,6 +727,7 @@ function updateSelStats() {
 
 document.getElementById("treemap").addEventListener("click", e => {
   if (suppressClick) return;
+  if (selected.size > 0) return;
   const el = e.target;
   if (el.classList && el.classList.contains("cell")) openFunction(el.dataset.addr);
 });
