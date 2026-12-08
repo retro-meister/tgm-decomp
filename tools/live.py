@@ -9,13 +9,52 @@ import shutil
 import subprocess
 import threading
 import time
+from urllib.parse import parse_qs, urlparse
 
 from common import CONFIG, ROOT
 from inventory import build_inventory
-from split import splat_yaml_path, symbols_path
+from match import find_function_asm
+from split import splat_yaml_path, split_dir, symbols_path
 
 MATCH_LOG = CONFIG / "match-log.jsonl"
 TRYCLOUDFLARE_RE = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")
+
+
+def load_function_detail(addr_hex):
+    target_addr = int(addr_hex, 16)
+    folder = split_dir("MAIN.BIN")
+    lock_path = folder / ".split.lock"
+    if lock_path.is_file():
+        with lock_path.open("r", encoding="utf-8") as lock_fh:
+            fcntl.flock(lock_fh.fileno(), fcntl.LOCK_SH)
+            funcs = build_inventory(allow_split=False)["MAIN.BIN"]
+            name, addr, asm_text = find_function_asm(folder, addr_hex)
+    else:
+        funcs = build_inventory(allow_split=False)["MAIN.BIN"]
+        name, addr, asm_text = find_function_asm(folder, addr_hex)
+
+    meta = next((f for f in funcs if f["address"] == target_addr), None)
+    matched = bool(meta and meta["matched"])
+    source_rel = meta.get("source") if matched else None
+    c_code = None
+    if source_rel:
+        src_path = ROOT / source_rel
+        if src_path.is_file():
+            c_code = src_path.read_text(encoding="utf-8")
+
+    # Trim boilerplate header lines from extracted asm for clean display
+    asm_lines = asm_text.splitlines()
+    start_idx = next((i for i, ln in enumerate(asm_lines) if ln.startswith("glabel ")), 0)
+    clean_asm = "\n".join(asm_lines[start_idx:])
+    return {
+        "name": meta["name"] if meta else name,
+        "address": f"{addr:#010x}",
+        "size": meta["size"] if meta else 0,
+        "matched": matched,
+        "source": source_rel,
+        "asm": clean_asm,
+        "c": c_code,
+    }
 
 
 def load_match_log():
@@ -211,9 +250,50 @@ HTML_PAGE = """<!doctype html>
   .feed { max-height: 560px; overflow-y: auto; }
   .feed-item {
     padding: 8px 14px; border-bottom: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 2px;
+    display: flex; flex-direction: column; gap: 2px; cursor: pointer;
   }
+  .feed-item:hover { background: #1c222b; }
   .feed-item:last-child { border-bottom: none; }
+  .cell { cursor: pointer; }
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(5, 8, 13, 0.78);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: min(1280px, 96vw); max-height: 88vh;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 700; font-size: 14px; }
+  .modal-body {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--border);
+    overflow: hidden; flex: 1; min-height: 320px;
+  }
+  @media (max-width: 900px) { .modal-body { grid-template-columns: 1fr; } }
+  .pane {
+    background: #0d1117; display: flex; flex-direction: column;
+    min-height: 0; overflow: hidden;
+  }
+  .pane-head {
+    padding: 8px 12px; background: #161b22;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .pane pre {
+    margin: 0; padding: 12px; overflow: auto; flex: 1;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #e6edf3; white-space: pre;
+  }
+  .pane .empty { color: var(--muted); font-style: italic; }
   .feed-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
   .feed-meta { color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; }
   .tag { color: var(--matched-hi); }
@@ -266,6 +346,27 @@ HTML_PAGE = """<!doctype html>
   </aside>
 </main>
 <div id="tip"></div>
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <span class="modal-title" id="m-title"></span>
+        <span class="sub" id="m-meta" style="margin-left:10px"></span>
+      </div>
+      <button id="m-close">Close (Esc)</button>
+    </div>
+    <div class="modal-body">
+      <div class="pane">
+        <div class="pane-head">MIPS Assembly</div>
+        <pre id="m-asm"></pre>
+      </div>
+      <div class="pane">
+        <div class="pane-head" id="m-c-head">Matched C</div>
+        <pre id="m-c"></pre>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 const W = 1172, H = 380;
@@ -432,12 +533,60 @@ function render(data, overrideMatched = null) {
   feed.replaceChildren(...log.map(item => {
     const row = document.createElement("div");
     row.className = "feed-item";
+    row.dataset.addr = item.address;
     const t = item.ts ? new Date(item.ts).toLocaleString() : "";
     row.innerHTML = `<div class="feed-top"><span class="tag">${item.name}</span><span>${item.size} B</span></div>`
       + `<div class="feed-meta"><span>${item.address} · ${item.tier || ""}</span><span>${t}</span></div>`;
     return row;
   }));
 }
+
+const modalBg = document.getElementById("modal-bg");
+function closeModal() { modalBg.classList.remove("open"); }
+document.getElementById("m-close").addEventListener("click", closeModal);
+modalBg.addEventListener("click", e => { if (e.target === modalBg) closeModal(); });
+window.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+async function openFunction(addr) {
+  if (!addr) return;
+  document.getElementById("m-title").textContent = addr;
+  document.getElementById("m-meta").textContent = "Loading…";
+  document.getElementById("m-asm").textContent = "Loading…";
+  document.getElementById("m-c-head").textContent = "Matched C";
+  document.getElementById("m-c").textContent = "";
+  modalBg.classList.add("open");
+  try {
+    const res = await fetch(`/api/func?addr=${encodeURIComponent(addr)}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const info = await res.json();
+    document.getElementById("m-title").textContent = info.name;
+    document.getElementById("m-meta").innerHTML = `${info.address} · ${info.size} B · `
+      + (info.matched ? '<span class="tag">MATCHED</span>' : 'unmatched');
+    document.getElementById("m-asm").textContent = info.asm || "(assembly unavailable)";
+    const cHead = document.getElementById("m-c-head");
+    const cPre = document.getElementById("m-c");
+    if (info.matched && info.c) {
+      cHead.textContent = info.source || "Matched C";
+      cPre.classList.remove("empty");
+      cPre.textContent = info.c;
+    } else {
+      cHead.textContent = "Matched C";
+      cPre.classList.add("empty");
+      cPre.textContent = "Not matched yet.";
+    }
+  } catch (err) {
+    document.getElementById("m-asm").textContent = `Failed to load: ${err}`;
+  }
+}
+
+document.getElementById("treemap").addEventListener("click", e => {
+  const el = e.target;
+  if (el.classList && el.classList.contains("cell")) openFunction(el.dataset.addr);
+});
+document.getElementById("feed").addEventListener("click", e => {
+  const row = e.target.closest(".feed-item");
+  if (row && row.dataset.addr) openFunction(row.dataset.addr);
+});
 
 const tip = document.getElementById("tip");
 document.getElementById("treemap").addEventListener("mousemove", e => {
@@ -527,7 +676,8 @@ def make_handler(cache):
             return
 
         def do_GET(self):
-            path = self.path.split("?", 1)[0]
+            parsed = urlparse(self.path)
+            path = parsed.path
             if path in ("/", "/index.html"):
                 body = HTML_PAGE.encode("utf-8")
                 self.send_response(200)
@@ -543,6 +693,23 @@ def make_handler(cache):
                 self.send_header("Content-Length", str(len(payload)))
                 self.end_headers()
                 self.wfile.write(payload)
+            elif path == "/api/func":
+                qs = parse_qs(parsed.query)
+                addr_q = (qs.get("addr") or [""])[0].strip()
+                if not re.fullmatch(r"0x[0-9a-fA-F]{8}", addr_q):
+                    self.send_error(400)
+                    return
+                try:
+                    info = load_function_detail(addr_q)
+                    body = json.dumps(info).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                except ValueError:
+                    self.send_error(404)
             elif path == "/events":
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
