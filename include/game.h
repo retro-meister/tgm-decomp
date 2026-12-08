@@ -14,7 +14,9 @@ typedef struct {
     u8 unk_34;
     u8 pad_35[0x1F];
     u32 unk_54;
-    u8 pad_58[0x0A];
+    u32 unk_58;
+    u32 unk_5C;
+    u8 pad_60[0x02];
     u16 unk_62;
     u16 unk_64;
     u16 unk_66;
@@ -29,7 +31,8 @@ typedef struct {
     s16 unk_A2;
     u8 pad_A4[0x02];
     s16 unk_A6;
-    u8 pad_A8[0x14];
+    u16 unk_A8;
+    u8 pad_AA[0x12];
     s16 field[22][12]; /* +0xBC: 10x20 playfield with 1-cell border */
 } PlayerState;
 
@@ -55,13 +58,16 @@ typedef struct {
     u8 pad_0E[2];
     s32 unk_10;
     s32 unk_14;
+    s32 unk_18;
 } CoinState;
 
 typedef struct {
     s16 unk_00;
     s16 unk_02;
     s32 unk_04;
-    u8 pad_08[0x40];
+    u8 pad_08[0x04];
+    s32 unk_0C;
+    u8 pad_10[0x38];
     u16 state[8];
     u16 unk_58;
     u16 unk_5A;
@@ -79,6 +85,8 @@ extern MATRIX *D_801C11FC;
 extern MATRIX *D_801C1214;
 extern s16 D_8012B568[][3];
 extern s32 D_80072C78[];
+extern u16 D_801C2120[2];
+extern u16 D_801C2128[2];
 extern MATRIX *D_801C1218;
 extern MATRIX *D_80170298;
 extern MATRIX *D_801C1200;
