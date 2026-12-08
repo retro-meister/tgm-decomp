@@ -13,7 +13,6 @@ typedef struct {
 
 extern SceneState D_80172300;
 extern u8 D_80170370[];
-extern u8 D_801C006E;
 
 void func_800100C4(void);
 void func_8003A74C(void *arg0);
@@ -91,7 +90,7 @@ void func_8001AC1C(void) {
     D_80172300.unk_20 = 0;
     D_80172300.unk_0C = 0;
     D_80172300.unk_11 = 0xFF;
-    D_801C006E = 0;
+    D_801C0068.unk_06 = 0;
     D_801C005C |= 0x800;
     D_801C005C |= 0x20;
     D_801C005C &= ~0x4000;

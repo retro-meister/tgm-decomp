@@ -8,7 +8,6 @@ typedef struct {
 
 extern GameScene D_80172300;
 extern u8 D_80170370[];
-extern u8 D_801C006E;
 extern s32 D_801C0070;
 
 void func_800155B4(void);
@@ -53,7 +52,7 @@ void func_8001B1B4(void) {
         if (!(D_801C1208 & 0x600)) {
             D_80172300.unk_02++;
             func_80059000(0);
-            D_801C006E = 1;
+            D_801C0068.unk_06 = 1;
             func_8003EDF4(0);
         }
         break;
