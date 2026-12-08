@@ -1,0 +1,13 @@
+[
+  {
+    "timestamp": "2026-12-09T00:17:48+08:00",
+    "targets": {
+      "MAIN.BIN": {
+        "functions": 1,
+        "total_functions": 471,
+        "bytes": 44,
+        "total_bytes": 279464
+      }
+    }
+  }
+]

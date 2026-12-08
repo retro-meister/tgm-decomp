@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json",
+  "custom_make": "uv",
+  "custom_args": [
+    "run",
+    "ninja"
+  ],
+  "build_target": false,
+  "build_base": true,
+  "watch_patterns": [
+    "src/**/*.c",
+    "include/**/*.h",
+    "config/**/*"
+  ],
+  "units": [
+    {
+      "name": "MAIN.BIN/rng_step",
+      "target_path": "build/objdiff/MAIN.BIN/rng_step.target.o",
+      "base_path": "build/split/MAIN.BIN/objects/src/rng_step.c.o",
+      "metadata": {
+        "complete": true
+      }
+    }
+  ]
+}

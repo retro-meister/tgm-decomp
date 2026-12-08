@@ -1,0 +1,26 @@
+// CRT0 / Startup
+__main = 0x80010000; // type:func size:0x8
+_start = 0x80010008; // type:func size:0xac
+
+// Known Arika game functions
+rng_step = 0x8001a9b8; // type:func size:0x2c
+main = 0x8004bf90; // type:func
+
+// Known Arika data tables
+g_gravity_table = 0x80072c80;
+g_grade_score_table = 0x80073cdc;
+g_rom_file_table = 0x8007a6f8;
+
+// Known Sony PsyQ 4.2 SDK landmarks
+SpuSetKey = 0x8005446c; // type:func
+InitHeap = 0x80055c5c; // type:func
+strcmp = 0x8005600c; // type:func
+strcpy = 0x8005607c; // type:func
+strlen = 0x800560cc; // type:func
+sprintf = 0x80056b8c; // type:func
+SetSprt = 0x80058998; // type:func
+ClearImage = 0x8005921c; // type:func
+ClearImage2 = 0x800592ac; // type:func
+LoadImage = 0x80059344; // type:func
+StoreImage = 0x800593a4; // type:func
+MoveImage = 0x80059404; // type:func

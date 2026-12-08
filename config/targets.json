@@ -1,0 +1,14 @@
+{
+  "MAIN.BIN": {
+    "sha256": "ac9b0b9ee8e4efe5764016b1e02eba3269577646c83087a5725a18c603bb56f7",
+    "size": 885616,
+    "vram": "0x80010000",
+    "rom_member": "ate-05m.3h",
+    "rom_member_sha256": "3dc51d5589fde777d4263e10268df200fc5940295433de61ec417f962c11a154",
+    "rom_offset": "0x7888",
+    "rom_backup_offset": "0x100000",
+    "compiler": "2.7.2-psx",
+    "game_text_start": "0x800100c4",
+    "game_text_end": "0x8005446c"
+  }
+}

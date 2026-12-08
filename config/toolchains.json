@@ -1,0 +1,126 @@
+{
+  "old_gcc": {
+    "version": "0.17",
+    "base_url": "https://github.com/decompals/old-gcc/releases/download/0.17/",
+    "compilers": {
+      "2.7.2-psx": {
+        "darwin": [
+          "gcc-2.7.2-psx-macos.tar.gz",
+          "4280894661c9792bc19f5c970c283d35381937fb44e479a91d0c044c95fcd208"
+        ],
+        "linux-x86_64": [
+          "gcc-2.7.2-psx.tar.gz",
+          "500a459b3485e885a8d302cac23c2a4632f3900e03a09153f6190699fd723571"
+        ]
+      },
+      "2.8.1-psx": {
+        "darwin": [
+          "gcc-2.8.1-psx-macos.tar.gz",
+          "bab0c6ea1f394573d5aabbdd7b37e36aceeb83c522141d946a87a9f58c199ea0"
+        ],
+        "linux-x86_64": [
+          "gcc-2.8.1-psx.tar.gz",
+          "f6f6e883942d4d3289d048236c672e71ed410e546aaae8ff655952f1567e1be0"
+        ]
+      },
+      "2.7.2-cdk": {
+        "darwin": [
+          "gcc-2.7.2-cdk-macos.tar.gz",
+          "43fe3df44badd23d57075adc06ab177d980b1e29f0392a5426e89f652c832d1a"
+        ],
+        "linux-x86_64": [
+          "gcc-2.7.2-cdk.tar.gz",
+          "42bb0df96db11a9b5d2e23d78bdc962791f40046280d3d360da93fe5eef6f0bb"
+        ]
+      }
+    }
+  },
+  "maspsx": {
+    "commit": "2ef6e9cdd32a08d63955bd1982cb07d2c9e912fc",
+    "url": "https://github.com/mkst/maspsx/archive/2ef6e9cdd32a08d63955bd1982cb07d2c9e912fc.tar.gz",
+    "flags": [
+      "--aspsx-version=2.67",
+      "--expand-div",
+      "--force-stdin",
+      "--no-macro-inc"
+    ]
+  },
+  "compiler_flags": [
+    "-O2",
+    "-G0",
+    "-quiet",
+    "-mcpu=3000",
+    "-mgas",
+    "-msoft-float"
+  ],
+  "cpp_flags": [
+    "-undef",
+    "-D__GNUC__=2",
+    "-D__OPTIMIZE__",
+    "-Dmips",
+    "-D__mips__",
+    "-D__mips",
+    "-Dpsx",
+    "-D__psx__",
+    "-D__psx",
+    "-D_PSYQ",
+    "-DMIPSEL",
+    "-D_MIPSEL",
+    "-D__MIPSEL__",
+    "-Iinclude"
+  ],
+  "as_flags": [
+    "-EL",
+    "-march=r3000",
+    "-mtune=r3000",
+    "-mabi=32",
+    "-G0",
+    "-no-pad-sections"
+  ],
+  "binutils": {
+    "version": "v0.10",
+    "hosts": {
+      "darwin-arm64": [
+        "macos-arm64.tar.gz",
+        "948cc736e01b2c135168caabfb616f6ed8efe89f1dad1ed8ef1ca74acb1b742c"
+      ],
+      "linux-x86_64": [
+        "linux-x86-64.tar.gz",
+        "9fe31ea3ee1a37536f9f0e2e12c668e7c3cb99e59f5154bd2f1fc4762473094c"
+      ],
+      "win32-x86_64": [
+        "windows-x86-64.zip",
+        "2bb5904ee174e04f1600cc70ffdb3dc36b0efa4d1892ea446be588ba8dc6198c"
+      ]
+    }
+  },
+  "objdiff": {
+    "version": "3.8.2",
+    "hosts": {
+      "darwin-arm64": [
+        "macos-arm64",
+        "767c67e13b7b5e6ca545e7d2235e47c7bceac07d47a52776f74a52914cb4085a"
+      ],
+      "darwin-x86_64": [
+        "macos-x86_64",
+        "2cfe0f46fc84cef7d96813f100a0f01fbf99ac7e423b7fda1d314aada4d5ff72"
+      ],
+      "linux-aarch64": [
+        "linux-aarch64",
+        "087516e73e1b3223b39974f00bc2810fea5c3dc2c93a8e1f06442ec68acaacb4"
+      ],
+      "linux-x86_64": [
+        "linux-x86_64",
+        "e5445089a6f707e30cb5e02992451b604619cedfd2660ee2373a86bfefd9e718"
+      ],
+      "win32-arm64": [
+        "windows-arm64.exe",
+        "c4fed8851366859e69499bfd1fed7f026169602833d3032708329809f307f7d0"
+      ],
+      "win32-x86_64": [
+        "windows-x86_64.exe",
+        "36d229ac6ce74a26b47f42cf86ea8e808d8cd834a54aa62d7ed3f47b765d971b"
+      ]
+    }
+  }
+}

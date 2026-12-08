@@ -1,0 +1,46 @@
+name: MAIN.BIN
+sha1: 2dd168fc6336e2a840ba9cd4d8aba835e5f16ff0
+options:
+  basename: main
+  target_path: baserom/MAIN.BIN
+  base_path: ..
+  platform: psx
+  compiler: GCC
+  gp_value: 0x800e8368
+  asm_path: build/split/MAIN.BIN/asm
+  src_path: src
+  asset_path: build/split/MAIN.BIN/assets
+  build_path: build/split/MAIN.BIN/objects
+  ld_script_path: build/split/MAIN.BIN/main.ld
+  symbol_addrs_path: config/symbols.txt
+  undefined_funcs_auto_path: build/split/MAIN.BIN/undefined_funcs.txt
+  undefined_syms_auto_path: build/split/MAIN.BIN/undefined_syms.txt
+  cache_path: build/split/MAIN.BIN/.splat_cache
+  create_c_files: false
+  disassemble_all: true
+  make_full_disasm_for_code: true
+  subalign: 4
+  section_order: [".text", ".rodata", ".data", ".bss"]
+  auto_link_sections: [".rodata", ".data", ".bss"]
+  ld_bss_is_noload: true
+  use_legacy_include_asm: false
+  migrate_rodata_to_functions: false
+segments:
+  - name: main
+    type: code
+    start: 0x0
+    vram: 0x80010000
+    align: 4
+    bss_size: 0xdd938
+    subsegments:
+      - [0x0, asm, crt0]
+      - [0xc4, asm, game_0000c4]
+      - [0xa9b8, c, rng_step]
+      - [0xa9e4, asm, game_00a9e4]
+      - [0x4446c, asm, sdk]
+      - [0x5ddd4, rodata, rodata_game]
+      - [0x61060, rodata, rodata_sdk]
+      - [0x62c80, data, data_game]
+      - [0x6a820, bin, vab_soundbank]
+      - [0xd0e30, data, data_sdk]
+  - [0xd8370]
