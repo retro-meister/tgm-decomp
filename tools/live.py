@@ -229,6 +229,7 @@ HTML_PAGE = """<!doctype html>
     <div class="stat"><div class="val" id="s-pct">—</div><div class="lbl">Bytes Matched</div></div>
     <div class="stat"><div class="val" id="s-bytes">—</div><div class="lbl">Code Size</div></div>
     <div class="stat"><div class="val" id="s-funcs">—</div><div class="lbl">Functions</div></div>
+    <button id="sound-btn" title="Toggle match ping sound">Sound: On</button>
     <div class="pill"><span class="dot" id="live-dot"></span><span id="live-txt">Live</span></div>
   </div>
 </header>
@@ -271,6 +272,45 @@ const W = 1172, H = 380;
 let state = null;
 let prevMatched = new Set();
 let replayTimer = null;
+let soundOn = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function playMatchPing() {
+  if (!soundOn) return;
+  ensureAudio();
+  if (!audioCtx || audioCtx.state !== "running") return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(784, now);
+  osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.08);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.06, now + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.23);
+}
+
+window.addEventListener("pointerdown", ensureAudio, { once: true });
+document.getElementById("sound-btn").addEventListener("click", () => {
+  ensureAudio();
+  soundOn = !soundOn;
+  document.getElementById("sound-btn").textContent = soundOn ? "Sound: On" : "Sound: Off";
+  if (soundOn) playMatchPing();
+});
 
 function squarify(items, x, y, w, h) {
   const out = [];
@@ -353,6 +393,7 @@ function render(data, overrideMatched = null) {
   svg.replaceChildren(frag);
 
   if (!overrideMatched) {
+    if (newlyMatched.size > 0) playMatchPing();
     prevMatched = new Set(data.functions.filter(f => f.matched).map(f => f.address));
   }
 
