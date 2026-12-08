@@ -194,10 +194,10 @@ HTML_PAGE = """<!doctype html>
   svg#treemap { width: 100%; height: 100%; display: block; border: 1px solid var(--border); }
   .cell { stroke: #0d1117; stroke-width: 0.6; transition: fill 0.25s ease; }
   .cell:hover { stroke: #ffffff; stroke-width: 1.5; }
-  .cell.flash { animation: flash 1.4s ease-out; }
+  .cell.flash { animation: flash 1.2s ease-in-out 3; }
   @keyframes flash {
-    0% { fill: #aaffb8; }
-    100% { fill: var(--matched); }
+    0%, 100% { fill: var(--matched); stroke: #0d1117; stroke-width: 0.6; }
+    40% { fill: #d2ffdc; stroke: #ffffff; stroke-width: 1.8; }
   }
   .legend { display: inline-flex; gap: 12px; align-items: center; font-size: 12px; color: var(--muted); }
   .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
