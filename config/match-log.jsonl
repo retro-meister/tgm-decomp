@@ -232,3 +232,4 @@
 {"ts":"2026-12-08T17:59:22.608Z","event":"match","target":"MAIN.BIN","name":"func_8003F4F4","address":"0x8003f4f4","size":184,"tier":"medium","source":"src/func_8003F4F4.c","agent":"claude-opus-5-5","promoted_ts":"2026-12-08T18:11:58.966Z"}
 {"ts":"2026-12-08T18:12:00.291Z","event":"asm","target":"MAIN.BIN","name":"func_80051B5C","address":"0x80051b5c","size":164,"tier":"medium","note":"hand-written acos via binary search on rcos (0x14 frame, addi/sub/add/neg)"}
 {"ts":"2026-12-08T18:12:01.057Z","event":"asm","target":"MAIN.BIN","name":"func_80051578","address":"0x80051578","size":168,"tier":"medium","note":"hand-written memory pool init (no frame, t-regs only, reads table at func_80051A68)"}
+{"ts":"2026-12-08T17:59:41.030Z","event":"match","target":"MAIN.BIN","name":"func_8003CA6C","address":"0x8003ca6c","size":1668,"tier":"hard","source":"src/func_8003CA6C.c","agent":"claude-opus-5-5","promoted_ts":"2026-12-08T18:16:02.222Z"}
