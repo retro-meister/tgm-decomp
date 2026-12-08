@@ -3,6 +3,19 @@ __main = 0x80010000; // type:func size:0x8
 _start = 0x80010008; // type:func size:0xac
 
 // Known Arika game functions
+func_8004FD6C = 0x8004fd6c; // type:func size:0x88
+func_8003E028 = 0x8003e028; // type:func size:0x8c
+func_8003DCDC = 0x8003dcdc; // type:func size:0x8c
+func_8003D0F0 = 0x8003d0f0; // type:func size:0x8c
+func_8003C768 = 0x8003c768; // type:func size:0x8c
+func_8003C168 = 0x8003c168; // type:func size:0x8c
+func_80051D44 = 0x80051d44; // type:func size:0x88
+func_8004FEA0 = 0x8004fea0; // type:func size:0x84
+func_8004DAEC = 0x8004daec; // type:func size:0x84
+func_80041744 = 0x80041744; // type:func size:0x84
+func_80049E64 = 0x80049e64; // type:func size:0x80
+func_8003F474 = 0x8003f474; // type:func size:0x80
+func_800419F0 = 0x800419f0; // type:func size:0x78
 func_8001A4C0 = 0x8001a4c0; // type:func size:0xe8
 func_800313D8 = 0x800313d8; // type:func size:0xe4
 func_8002A460 = 0x8002a460; // type:func size:0xe4
@@ -191,3 +204,4 @@ ClearImage2 = 0x800592ac; // type:func
 LoadImage = 0x80059344; // type:func
 StoreImage = 0x800593a4; // type:func
 MoveImage = 0x80059404; // type:func
+D_80185BE0 = 0x80185BE0; // size:0x39BF8
