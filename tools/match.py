@@ -204,6 +204,7 @@ def main():
             if not stamp.exists():
                 ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
                 stamp.write_text(json.dumps({"ts": ts, "source": str(args.c)}) + "\n", encoding="utf-8")
+            (work / "matched.c").write_text(Path(args.c).read_text(encoding="utf-8"), encoding="utf-8")
             print(f"MATCH {name}: 100.0%")
             raise SystemExit(0)
         print(f"MISMATCH {name}: {pct:.2f}%")

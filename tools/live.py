@@ -41,6 +41,20 @@ def load_function_detail(addr_hex):
         src_path = ROOT / source_rel
         if src_path.is_file():
             c_code = src_path.read_text(encoding="utf-8")
+    if not matched:
+        work = ROOT / "build" / "match" / (meta["name"] if meta else name)
+        stamp = work / "matched.json"
+        if stamp.is_file():
+            snap = work / "matched.c"
+            if not snap.is_file():
+                try:
+                    snap = ROOT / json.loads(stamp.read_text(encoding="utf-8")).get("source", "")
+                except ValueError:
+                    snap = None
+            if snap and snap.is_file():
+                matched = True
+                source_rel = f"{snap.relative_to(ROOT)} (awaiting promote)"
+                c_code = snap.read_text(encoding="utf-8")
 
     # Trim boilerplate header lines from extracted asm for clean display
     asm_lines = asm_text.splitlines()
