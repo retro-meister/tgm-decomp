@@ -1,10 +1,10 @@
 # func_80011550
 
-Best: 99.03%
+Best: 99.17%
 
 # func_80011550 — player piece state machine (suggested name: player_update / PlayerStateMachine)
 
-Best: 99.03%
+Best: 99.17% (draft.c; shared include/game.h, no local header needed)
 (quoted include resolves to the draft dir first). Header diff vs include/game.h: see header.diff.
 
 ## Structure (switch on p->unk_25, jtbl_8006DE34, 118 entries; code order)
@@ -32,11 +32,19 @@ Best: 99.03%
 - unk_9C must stay s16 with `s32 saved = p->unk_9C` inside the `(p->unk_9C & 0xF0) == 0x40` test.
 - sound selection in 0x1E is calls-in-each-arm (cross-jumped), not a variable.
 
-## Remaining blockers at 99.03% (no goto)
-1. D_80200000 relocation: target uses a plain constant 0x80200000; drop splat's invented symbol (undefined_syms.txt).
-2. 0x14: unk_9A store scheduling; extra sra/move around `row = y >> 16` (target row=s1, steps=s2).
-3. 0x1E: `li s0,1` lands in the bnez delay slot in target (D_801C0068.unk_03 / unk_13 checks); sound-call args scheduled before unk_25/unk_28 stores.
-4. 0x32: target `sra`, ours `srl` (signedness of one shift operand).
-5. 0x73: target does not fold `p->unk_28 = 1; if (--p->unk_28 == 0)`; target re-materializes &D_801C1208 after the
-   func_8005881C call (ours keeps it in s1); poly store order u0..u3 last (reordering x/u/v statements: no effect).
-6. Register partition in 10 (speed/steps/-0x10000) and 0x1E (i=s2, j=s1, hit=s0, col=s3, row=s5).
+## Remaining blockers at 99.17% (no goto)
+1. 0x14: unk_9A store scheduling; extra sra/move around `row = y >> 16` (target row=s1, steps=s2).
+2. 0x1E: `li s0,1` lands in the bnez delay slot in target; register partition (i=s2, j=s1, hit=s0, col=s3, row=s5).
+3. 0x32: `lines &= ~(1 << i); lines >>= 1;` split helps (+0.01); target still `sra` vs our `srl` (u32 lines; s32 lines = 97.93).
+4. 0x73 timer: `p->unk_28 = 1` written in BOTH arms of the 0x100 test (+0.13, also fixes the D_801C1208 reload).
+   Target then cross-jumps the two stores into one at the join (li a0,1 in both arms, store at .L80015100).
+   Ours: sched1 hoists the arm-1 store above the `D_801C005C &= ~0x800` RMW (sched.c *_dependence: a struct store through
+   a varying pointer never conflicts with a non-struct fixed scalar), so the tails differ and jump2 can't cross-jump.
+   Declaring D_801C005C as an array (mem/s) fixes this site exactly (only v0/a0 reg diff) but breaks 0x74 (99.11 overall).
+   A variable (`k = 1` both arms, `p->unk_28 = k`) lets CSE forward the value and drop the lhu reload (worse); u8/s16 types worse.
+   Single store at the join folds in CSE (store 1; decrement is constant) and the block disappears in flow.
+5. Register partition in 10 (speed/steps/-0x10000); renames/decl order no effect.
+
+## Tools
+- GCC source of the exact compiler: decompals/old-gcc release 0.14 `b18.tar.gz` (cdk-gcc-b18) + patches in that repo.
+- `match.py --dump-rtl` per-pass dumps; pass order cse2 -> flow_analysis (no pass between).

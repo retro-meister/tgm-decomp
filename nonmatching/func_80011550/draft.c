@@ -833,7 +833,8 @@ void func_80011550(PlayerState *p) {
                     for (j = 1; j < 11; j++) {
                         p->field[21][j] = 0;
                     }
-                    lines = (lines & ~(1 << i)) >> 1;
+                    lines &= ~(1 << i);
+                    lines >>= 1;
                     p->unk_60++;
                 } else {
                     i++;
@@ -1050,8 +1051,10 @@ void func_80011550(PlayerState *p) {
         if (!(D_801C1208 & 3)) {
             if (!(D_801C1208 & 0x100)) {
                 D_801C005C &= ~0x800;
+                p->unk_28 = 1;
+            } else {
+                p->unk_28 = 1;
             }
-            p->unk_28 = 1;
             if (--p->unk_28 == 0) {
                 p->unk_28 = 0xF0;
                 i = p->unk_34;
