@@ -8,11 +8,6 @@ typedef struct {
 } SprDef;
 
 typedef struct {
-    SPRT small[64];
-    SPRT big[32];
-} TextPrims;
-
-typedef struct {
     SPRT a[10];
     SPRT b[10];
     SPRT c;
@@ -22,19 +17,13 @@ typedef struct {
     DR_TPAGE tpage2;
 } Panel;
 
-extern u16 D_8012B048;
-extern u16 D_8012B04A;
-extern u16 D_8012B050[2];
-extern u16 D_8012B054[2];
 extern Panel D_8012B058[2];
-extern TextPrims D_801C1220[2];
 extern SprDef D_80072244[10];
 extern char D_8006E4FC[];
 
 u16 func_80051DCC(s32 a);
 u16 func_80051E48(s32 a, s32 b);
 void func_80055EEC(void *p, s32 c, s32 n);
-void func_80058934(SPRT *p);
 void func_80058844(SPRT *p, s32 abe);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 void func_80028D50(s32 a);

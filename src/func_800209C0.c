@@ -1,7 +1,7 @@
 #include "game.h"
 
 void func_800209C0(s32 player, s32 id) {
-    switch (D_801C0068) {
+    switch (D_801C0068.region) {
     case 4:
         switch (D_801859F0 & 0x1F) {
         case 0:

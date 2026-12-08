@@ -1,13 +1,7 @@
 #include "game.h"
 
-typedef struct {
-    SPRT small[64];
-    SPRT big[32];
-} TextPrims;
-
 extern u16 D_8012B04A;
 extern u16 D_8012B054[2];
-extern TextPrims D_801C1220[2];
 extern s32 D_80072C84[];
 
 void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {

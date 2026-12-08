@@ -11,7 +11,6 @@ typedef struct {
 
 extern HudPrims D_80172394;
 
-void func_80058934(SPRT *p);
 u16 func_80051E10(s32 arg0);
 s32 func_80051DCC(s32 arg0);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);

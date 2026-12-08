@@ -5,7 +5,7 @@ void func_8001FEF8(void);
 void func_8001FFCC(void);
 
 void func_800200B4(void) {
-    switch (D_801C0068) {
+    switch (D_801C0068.region) {
     case 4:
         func_8001FE24();
         break;

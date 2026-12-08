@@ -6,11 +6,8 @@ typedef struct {
     u32 ot[0x41A];
 } DB;
 
-extern u8 D_8017688C;
-extern u32 D_801859A0;
 extern DB *D_80179768;
 
-void func_80041D6C(void);
 void func_800598C8(void *disp);
 void func_800596FC(void *draw);
 void func_8005968C(u32 *ot);

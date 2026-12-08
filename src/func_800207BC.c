@@ -1,6 +1,5 @@
 #include "game.h"
 
-s32 func_8006DCC8(void);
 void func_80020454(s32 arg0);
 void func_8002058C(s32 arg0);
 void func_800206A4(s32 arg0);
@@ -21,7 +20,7 @@ void func_800207BC(s32 arg0) {
             func_8003F028(0, 7, -1);
             if ((D_801859F0 & 0x1F) != 17) {
                 cs->unk_14++;
-                switch (D_801C0068) {
+                switch (D_801C0068.region) {
                 case 4:
                     func_8002058C(arg0);
                     break;

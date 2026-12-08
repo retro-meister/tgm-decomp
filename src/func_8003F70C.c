@@ -6,7 +6,6 @@ typedef struct {
 } RomReader;
 
 extern RomReader D_8013C768;
-extern s32 D_8013C770;
 
 s32 func_8003F70C(u16 *dst, s32 size) {
     s32 n;

@@ -20,10 +20,7 @@ typedef struct {
     u32 end;
 } Panel;
 
-void func_800588D0(POLY_FT4 *p);
-void func_800588BC(POLY_F4 *p);
 void func_80058844(void *p, s32 tge);
-u16 func_8005863C(s32 tp, s32 abr, s32 x, s32 y);
 
 void func_80017A24(Panel *panel) {
     s32 i;

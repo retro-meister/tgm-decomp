@@ -16,7 +16,6 @@ extern char D_8006E6D4[];
 extern char D_8006E6E0[];
 extern char D_8006E6EC[];
 
-void func_80059000(s32 arg0);
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 
 void func_8002B380(void) {

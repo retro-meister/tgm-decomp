@@ -1,7 +1,5 @@
 #include "game.h"
 
-extern u8 D_80073D38[10][19];
-
 s32 func_80055F1C(void);
 
 s32 func_8001A23C(PlayerState *p) {

@@ -4,7 +4,6 @@ void func_80011248(PlayerState *p);
 void func_800113D8(PlayerState *p);
 void func_80011478(PlayerState *p);
 void func_800114E0(PlayerState *p);
-void func_80011550(PlayerState *p);
 
 void func_800107CC(PlayerState *p) {
     switch (p->unk_24) {

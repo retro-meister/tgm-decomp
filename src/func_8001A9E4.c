@@ -5,7 +5,6 @@ extern void (*D_800721F8[])(void);
 
 void func_8001AAE8(void);
 void func_8004F724(s32 arg0);
-void func_80059000(s32 arg0);
 s32 func_80055F1C(void);
 void func_80051620(void);
 

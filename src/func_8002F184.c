@@ -1,6 +1,5 @@
 #include "game.h"
 
-void func_8005186C(void);
 void func_8002F218(void);
 void func_8002F408(void);
 

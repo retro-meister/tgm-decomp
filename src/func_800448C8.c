@@ -37,10 +37,7 @@ extern DR_TPAGE D_8013D8A8[2];
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E48(s32 x, s32 y);
 u16 func_80058678(s32 arg0, s32 arg1);
-u16 func_8005863C(s32 tp, s32 abr, s32 x, s32 y);
 void func_80058844(void *p, s32 tge);
-void func_800588E4(POLY_G4 *p);
-void func_80058934(SPRT *p);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_80046A10(void);
 

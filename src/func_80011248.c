@@ -14,8 +14,6 @@ typedef struct {
     s16 field[22][12];
 } Player;
 
-extern s32 D_80172328[6][2];
-
 void func_8001085C(Player *p);
 void func_80010DBC(Player *p);
 

@@ -2,8 +2,6 @@
 
 extern POLY_G4 D_8012B428[2][4];
 
-void func_800588E4(POLY_G4 *p);
-
 void func_8002A63C(void) {
     s16 i;
     s16 j;

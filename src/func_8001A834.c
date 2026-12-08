@@ -12,8 +12,6 @@ typedef struct {
     s32 unk_384;
 } Player;
 
-extern u8 D_80073D38[10][19];
-
 s32 func_80055F1C(void);
 
 void func_8001A834(Player *p) {

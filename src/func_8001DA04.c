@@ -1,7 +1,5 @@
 #include "game.h"
 
-void func_8005186C(void);
-
 void func_8001DA04(void) {
     RECT *rect;
     u32 c0;

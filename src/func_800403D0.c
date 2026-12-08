@@ -7,9 +7,7 @@ typedef struct {
 } SceneState;
 
 extern SceneState D_80172300;
-extern u8 D_8017230C;
 extern s32 D_800741F0;
-extern s32 D_800741F4;
 extern char *D_800741B8[];
 
 void func_80040BBC(void *addr);

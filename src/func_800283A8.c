@@ -1,11 +1,6 @@
 #include "game.h"
 
 typedef struct {
-    SPRT small[64];
-    SPRT big[32];
-} TextPrims;
-
-typedef struct {
     SPRT a[10];
     SPRT b[10];
     SPRT c;
@@ -16,10 +11,7 @@ typedef struct {
 } Panel;
 
 extern u8 *D_80179768;
-extern u16 D_8012B050[2];
-extern u16 D_8012B054[2];
 extern Panel D_8012B058[2];
-extern TextPrims D_801C1220[2];
 
 void func_8005018C(u8 *ot, void *prim);
 

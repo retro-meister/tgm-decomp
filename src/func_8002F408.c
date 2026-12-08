@@ -1,8 +1,6 @@
 #include "game.h"
 
 extern u8 *D_80179768;
-extern u8 D_8017230C;
-extern MATRIX *D_801C2150;
 extern u16 D_8017947C[];
 
 void func_80031010(MATRIX *m);
@@ -13,7 +11,6 @@ void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
 void func_80060C3C(MATRIX *m);
 void func_80060CCC(MATRIX *m);
 void func_80050BD0(s32 obj, void *ot, s32 idx);
-void func_8002F5A0(void);
 void func_8002F6B8(s32 obj, s32 idx, u16 *angles);
 
 void func_8002F408(void) {
