@@ -74,7 +74,7 @@ void func_80011550(PlayerState *p) {
     u16 move;
     s32 saved;
     s32 key;
-    u32 lines;
+    long lines;
     u8 cleared;
     s32 bonus;
     s32 col;
