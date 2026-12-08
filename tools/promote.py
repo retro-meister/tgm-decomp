@@ -14,6 +14,19 @@ from split import load_splat_config, splat_yaml_path, symbols_path
 
 MATCH_LOG = CONFIG / "match-log.jsonl"
 SUBSEG_LINE_RE = re.compile(r"^(\s*)-\s*\[\s*(0x[0-9a-fA-F]+|\d+)\s*,\s*(\w+)\s*,\s*([^\]]+?)\s*\]\s*$")
+ASM_HACK_RE = re.compile(r"\b(?:__asm__|__asm|asm)\b")
+PRAGMA_RE = re.compile(r"^\s*#\s*pragma\b", re.MULTILINE)
+VOLATILE_RE = re.compile(r"\bvolatile\b")
+
+
+def validate_c_source(src_path, allow_volatile=False, allow_pragma=False):
+    text = Path(src_path).read_text(encoding="utf-8")
+    if ASM_HACK_RE.search(text):
+        raise ValueError(f"Banned inline/register asm hack in {src_path}")
+    if not allow_pragma and PRAGMA_RE.search(text):
+        raise ValueError(f"Banned #pragma in {src_path} (pass --allow-pragma only if genuine dev pragma)")
+    if not allow_volatile and VOLATILE_RE.search(text):
+        raise ValueError(f"Unapproved volatile in {src_path} (pass --allow-volatile only if genuine MMIO/dev usage)")
 
 
 def find_function_meta(query):
@@ -117,6 +130,8 @@ def main():
     parser.add_argument("--c", type=Path, required=True, help="Path to matched C file (copied to src/<unit>.c if outside src/)")
     parser.add_argument("--agent", help="Optional agent/model tag recorded in config/match-log.jsonl")
     parser.add_argument("--note", help="Optional short note recorded in config/match-log.jsonl")
+    parser.add_argument("--allow-volatile", action="store_true", help="Allow legitimate hardware/dev volatile usage")
+    parser.add_argument("--allow-pragma", action="store_true", help="Allow legitimate dev #pragma usage")
     args = parser.parse_args()
 
     fn = find_function_meta(args.func)
@@ -127,6 +142,7 @@ def main():
     src_in = args.c.resolve()
     if not src_in.is_file():
         raise ValueError(f"C source file not found: {args.c}")
+    validate_c_source(src_in, allow_volatile=args.allow_volatile, allow_pragma=args.allow_pragma)
 
     dst_src = ROOT / "src" / f"{sym_name}.c"
     created_src = False

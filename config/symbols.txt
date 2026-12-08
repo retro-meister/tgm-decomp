@@ -7,7 +7,6 @@ func_8003FD88 = 0x8003fd88; // type:func size:0x14
 func_80051AAC = 0x80051aac; // type:func size:0x10
 func_8004EDBC = 0x8004edbc; // type:func size:0xc
 func_800406D4 = 0x800406d4; // type:func size:0xc
-func_800519E8 = 0x800519e8; // type:func size:0x8
 func_8003F8E8 = 0x8003f8e8; // type:func size:0x8
 func_8001A040 = 0x8001a040; // type:func size:0x4c
 func_8001FDEC = 0x8001fdec; // type:func size:0x38

@@ -66,8 +66,6 @@ segments:
       - [0x306e0, asm, game_0306e0]
       - [0x3edbc, c, func_8004EDBC]
       - [0x3edc8, asm, game_03edc8]
-      - [0x419e8, c, func_800519E8]
-      - [0x419f0, asm, game_0419f0]
       - [0x41aac, c, func_80051AAC]
       - [0x41abc, asm, game_041abc]
       - [0x4446c, asm, sdk]

@@ -2,7 +2,7 @@
 <rect width="1200" height="478" fill="#0d1117"/>
 <text x="14" y="34" fill="#e6edf3" font-size="24" font-weight="700">Tetris: The Grand Master (MAIN.BIN)</text>
 <text x="14" y="62" fill="#3fb950" font-size="20" font-weight="700">0.19% matched</text>
-<text x="185" y="62" fill="#8b949e" font-size="14">536 / 279,464 bytes · 18 / 471 functions</text>
+<text x="185" y="62" fill="#8b949e" font-size="14">528 / 279,464 bytes · 17 / 471 functions</text>
 <rect x="980" y="48" width="14" height="14" rx="2" fill="#3fb950"/>
 <text x="1000" y="60" fill="#e6edf3" font-size="13">matched</text>
 <rect x="1090" y="48" width="14" height="14" rx="2" fill="#da3633"/>
@@ -478,5 +478,5 @@
 <rect x="1178.24" y="457.42" width="3.88" height="3.29" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8002F7D0  ·  8 bytes  ·  matched</title></rect>
 <rect x="1178.24" y="460.71" width="3.88" height="3.29" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_800396DC  ·  8 bytes  ·  asm</title></rect>
 <rect x="1182.12" y="457.42" width="3.88" height="3.29" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8003F8E8  ·  8 bytes  ·  matched</title></rect>
-<rect x="1182.12" y="460.71" width="3.88" height="3.29" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_800519E8  ·  8 bytes  ·  matched</title></rect>
+<rect x="1182.12" y="460.71" width="3.88" height="3.29" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_800519E8  ·  8 bytes  ·  asm</title></rect>
 </svg>
