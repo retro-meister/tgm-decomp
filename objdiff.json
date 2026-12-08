@@ -2182,6 +2182,14 @@
       }
     },
     {
+      "name": "func_80043FA8",
+      "target_path": "build/objdiff/func_80043FA8.target.o",
+      "base_path": "build/split/objects/src/func_80043FA8.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_80044630",
       "target_path": "build/objdiff/func_80044630.target.o",
       "base_path": "build/split/objects/src/func_80044630.c.o",
