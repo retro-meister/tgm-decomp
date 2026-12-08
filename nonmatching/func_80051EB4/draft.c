@@ -17,7 +17,7 @@ u8 func_80051EB4(PlayerState *p) {
     s32 i;
     RankEntry *e;
     u8 *f;
-    u16 grade;
+    u32 grade;
 
     flags = 0;
     for (i = 0, grade = p->grade, f = D_8007A108, e = D_80170330; i < 3; f++, i++, e++) {

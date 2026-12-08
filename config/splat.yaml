@@ -221,7 +221,7 @@ segments:
       - [0x23da4, c, func_80033DA4]
       - [0x24508, asm, game_024508]
       - [0x2936c, c, func_8003936C]
-      - [0x29548, asm, game_029548]
+      - [0x29548, c, func_80039548]
       - [0x296dc, c, func_800396DC]
       - [0x296e4, c, func_800396E4]
       - [0x29728, c, func_80039728]

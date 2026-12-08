@@ -1,5 +1,9 @@
 # func_80051EB4
 
+Best: 98.25%
+
+# func_80051EB4
+
 Best: 91.4%
 
 # func_80051EB4 — best 91.40% (draft.c)
@@ -19,3 +23,5 @@ Tried / ruled out:
 - pointer form with `f++, i++, e++` increment order (needed for the 91.4% structure)
 - `i` as u32/u8/s16/u16 (worse), separate `i`/`j` per loop (same), grade local vs `p->grade` (same),
   `s32 flags` + `& 0xFF` (91.32), while / do-while forms (same), static inline helper per table (81.75%).
+
+- Permuter (user run, score 490 -> 100): local `grade` as u32 instead of u16 -> 98.25%. Remaining diff is the permuter score-100 residue.

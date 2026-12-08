@@ -18,7 +18,7 @@ void func_80039548(void) {
 
     if (*(u8 *)0x1FBFFFFE & 2) {
         for (i = 0; i < 2; i++) {
-            buf[i].name = ((RomName *)0x1FBFFFC0)[i];
+            (buf + i)->name = ((RomName *)0x1FBFFFC0)[i];
             buf[i].nul = 0;
             for (n = strlen(buf[i].name.s); n >= 0 && (u8)buf[i].name.s[n] <= ' '; n--) {
                 buf[i].name.s[n] = 0;
