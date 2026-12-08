@@ -8,7 +8,7 @@ import re
 import subprocess
 
 from common import BUILD, ROOT, TARGETS
-from split import load_splat_config, load_symbols, split, target_units
+from split import load_splat_config, load_symbols, split, split_dir, target_units
 
 INSN_RE = re.compile(r"/\*\s*[0-9A-Fa-f]+\s+([0-9A-Fa-f]{8})\s+([0-9A-Fa-f]{8})\s*\*/\s*(.+?)\s*$")
 SYM_RE = re.compile(r"\b(?:func|D|L|jtbl|str)_[0-9A-Fa-f]{8}\b")
@@ -152,10 +152,10 @@ def matched_entries(target_name):
     return entries
 
 
-def build_inventory():
+def build_inventory(allow_split=True):
     per_target = {}
     for name in TARGETS:
-        folder = split(name)
+        folder = split(name) if allow_split else split_dir(name)
         funcs = scan_game_asm(name, folder) + matched_entries(name)
         funcs.sort(key=lambda fn: fn["address"])
         per_target[name] = funcs

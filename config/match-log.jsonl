@@ -1,1 +1,7 @@
 {"ts":"2026-12-08T16:19:13.000Z","event":"match","target":"MAIN.BIN","name":"rng_step","address":"0x8001a9b8","size":44,"source":"src/rng_step.c","tier":"trivial"}
+{"ts":"2026-12-08T16:49:30.607Z","event":"match","target":"MAIN.BIN","name":"func_8002F174","address":"0x8002f174","size":8,"source":"src/func_8002F174.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:49:33.150Z","event":"match","target":"MAIN.BIN","name":"func_8002F17C","address":"0x8002f17c","size":8,"source":"src/func_8002F17C.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:49:35.617Z","event":"match","target":"MAIN.BIN","name":"func_8002F7D0","address":"0x8002f7d0","size":8,"source":"src/func_8002F7D0.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:49:38.083Z","event":"match","target":"MAIN.BIN","name":"func_800311A8","address":"0x800311a8","size":28,"source":"src/func_800311A8.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:49:40.470Z","event":"match","target":"MAIN.BIN","name":"func_80031A88","address":"0x80031a88","size":40,"source":"src/func_80031A88.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:49:42.925Z","event":"match","target":"MAIN.BIN","name":"func_80031068","address":"0x80031068","size":44,"source":"src/func_80031068.c","tier":"trivial","agent":"claude-opus-5-5"}

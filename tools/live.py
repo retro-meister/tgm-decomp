@@ -9,7 +9,7 @@ import subprocess
 import threading
 import time
 
-from common import CONFIG
+from common import CONFIG, ROOT
 from inventory import build_inventory
 from split import splat_yaml_path, symbols_path
 
@@ -34,7 +34,7 @@ def load_match_log():
 
 def watch_fingerprint():
     parts = []
-    for path in (splat_yaml_path("MAIN.BIN"), symbols_path("MAIN.BIN"), MATCH_LOG):
+    for path in (splat_yaml_path("MAIN.BIN"), symbols_path("MAIN.BIN"), MATCH_LOG, ROOT / "build" / "split" / "MAIN.BIN" / "split-state.json"):
         if path.is_file():
             st = path.stat()
             parts.append(f"{path.name}:{st.st_mtime_ns}:{st.st_size}")
@@ -54,7 +54,7 @@ class StateCache:
         with self._lock:
             if not force and fp == self._fp and self._payload is not None:
                 return False
-        funcs = build_inventory()["MAIN.BIN"]
+        funcs = build_inventory(allow_split=False)["MAIN.BIN"]
         log = load_match_log()
         log_by_addr = {e.get("address", "").lower(): e for e in log}
         matched_funcs = sum(1 for fn in funcs if fn["matched"])
@@ -408,10 +408,21 @@ document.getElementById("replay-btn").addEventListener("click", () => {
   }, stepMs);
 });
 
-async function fetchInitial() {
-  const res = await fetch("/api/state");
-  state = await res.json();
-  if (!replayTimer) render(state);
+let pollTimer = null;
+async function pollState() {
+  try {
+    const res = await fetch("/api/state", { cache: "no-store" });
+    if (!res.ok) return;
+    const next = await res.json();
+    const dot = document.getElementById("live-dot");
+    const txt = document.getElementById("live-txt");
+    dot.className = "dot";
+    txt.textContent = "Live";
+    if (!state || next.updated_at !== state.updated_at) {
+      state = next;
+      if (!replayTimer) render(state);
+    }
+  } catch (_) {}
 }
 
 function connectSSE() {
@@ -423,10 +434,14 @@ function connectSSE() {
     state = JSON.parse(ev.data);
     if (!replayTimer) render(state);
   };
-  es.onerror = () => { dot.className = "dot off"; txt.textContent = "Reconnecting…"; };
+  es.onerror = () => {
+    dot.className = "dot off";
+    txt.textContent = "Polling";
+  };
+  if (!pollTimer) pollTimer = setInterval(pollState, 3000);
 }
 
-fetchInitial().then(connectSSE);
+pollState().then(connectSSE);
 </script>
 </body>
 </html>
@@ -459,6 +474,7 @@ def make_handler(cache):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
                 self.send_header("Cache-Control", "no-cache")
+                self.send_header("X-Accel-Buffering", "no")
                 self.send_header("Connection", "keep-alive")
                 self.end_headers()
                 last_ver, payload = cache.get()

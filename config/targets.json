@@ -7,7 +7,7 @@
     "rom_member_sha256": "3dc51d5589fde777d4263e10268df200fc5940295433de61ec417f962c11a154",
     "rom_offset": "0x7888",
     "rom_backup_offset": "0x100000",
-    "compiler": "2.7.2-psx",
+    "compiler": "2.7.2-cdk",
     "game_text_start": "0x800100c4",
     "game_text_end": "0x8005446c"
   }

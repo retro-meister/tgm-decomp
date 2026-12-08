@@ -1,5 +1,6 @@
 import argparse
 import copy
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -150,28 +151,31 @@ def split(name="MAIN.BIN", force=False):
         (splat_versions() + "\n" + yaml_text + "\n" + sym_text + Path(__file__).read_text(encoding="utf-8")).encode("utf-8")
     ).hexdigest()
     folder = split_dir(name)
-    state = folder / "split-state.json"
-    if not force and state.is_file() and (folder / "main.ld").is_file() and (folder / "symbols.ld").is_file():
-        try:
-            if json.loads(state.read_text(encoding="utf-8")).get("fingerprint") == fp:
-                return folder
-        except (OSError, ValueError):
-            pass
-
     folder.mkdir(parents=True, exist_ok=True)
-    for stale in ("asm", "assets", "objects", ".splat_cache"):
-        p = folder / stale
-        if p.is_dir():
-            shutil.rmtree(p)
-        elif p.is_file():
-            p.unlink()
+    lock_path = folder / ".split.lock"
+    with lock_path.open("w", encoding="utf-8") as lock_fh:
+        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+        state = folder / "split-state.json"
+        if not force and state.is_file() and (folder / "main.ld").is_file() and (folder / "symbols.ld").is_file():
+            try:
+                if json.loads(state.read_text(encoding="utf-8")).get("fingerprint") == fp:
+                    return folder
+            except (OSError, ValueError):
+                pass
 
-    run(sys.executable, "-m", "splat", "split", splat_yaml_path(name).relative_to(ROOT), cwd=ROOT)
-    fix_non_mips1_words(folder)
-    fix_linker_script(folder)
-    write_symbols_ld(name, folder)
-    state.write_text(json.dumps({"fingerprint": fp}, indent=2) + "\n", encoding="utf-8")
-    return folder
+        for stale in ("asm", "assets", "objects", ".splat_cache"):
+            p = folder / stale
+            if p.is_dir():
+                shutil.rmtree(p)
+            elif p.is_file():
+                p.unlink()
+
+        run(sys.executable, "-m", "splat", "split", splat_yaml_path(name).relative_to(ROOT), cwd=ROOT)
+        fix_non_mips1_words(folder)
+        fix_linker_script(folder)
+        write_symbols_ld(name, folder)
+        state.write_text(json.dumps({"fingerprint": fp}, indent=2) + "\n", encoding="utf-8")
+        return folder
 
 
 def main():
