@@ -2046,6 +2046,14 @@
       }
     },
     {
+      "name": "func_800484E8",
+      "target_path": "build/objdiff/func_800484E8.target.o",
+      "base_path": "build/split/objects/src/func_800484E8.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_80048BA8",
       "target_path": "build/objdiff/func_80048BA8.target.o",
       "base_path": "build/split/objects/src/func_80048BA8.c.o",
@@ -2150,6 +2158,14 @@
       }
     },
     {
+      "name": "func_8004A710",
+      "target_path": "build/objdiff/func_8004A710.target.o",
+      "base_path": "build/split/objects/src/func_8004A710.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_8004AD28",
       "target_path": "build/objdiff/func_8004AD28.target.o",
       "base_path": "build/split/objects/src/func_8004AD28.c.o",
@@ -2161,6 +2177,22 @@
       "name": "func_8004AE68",
       "target_path": "build/objdiff/func_8004AE68.target.o",
       "base_path": "build/split/objects/src/func_8004AE68.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_8004AFC8",
+      "target_path": "build/objdiff/func_8004AFC8.target.o",
+      "base_path": "build/split/objects/src/func_8004AFC8.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_8004C370",
+      "target_path": "build/objdiff/func_8004C370.target.o",
+      "base_path": "build/split/objects/src/func_8004C370.c.o",
       "metadata": {
         "complete": true
       }
@@ -2609,6 +2641,22 @@
       "name": "func_80052BF8",
       "target_path": "build/objdiff/func_80052BF8.target.o",
       "base_path": "build/split/objects/src/func_80052BF8.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_80052D1C",
+      "target_path": "build/objdiff/func_80052D1C.target.o",
+      "base_path": "build/split/objects/src/func_80052D1C.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_80052F18",
+      "target_path": "build/objdiff/func_80052F18.target.o",
+      "base_path": "build/split/objects/src/func_80052F18.c.o",
       "metadata": {
         "complete": true
       }
