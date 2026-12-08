@@ -265,7 +265,7 @@ HTML_PAGE = """<!doctype html>
   .cell { stroke: #0d1117; stroke-width: 0.6; cursor: pointer; }
   .cell:hover { stroke: #ffffff; stroke-width: 1.5; }
   .cell.sel { stroke: #ffffff; stroke-width: 1.4; }
-  .cell.hl { stroke: #ffffff; stroke-width: 1.5; }
+  #hl-rect { fill: none; stroke: #ffffff; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
   #treemap.has-sel .cell:not(.sel) { opacity: 0.35; }
   #treemap { user-select: none; -webkit-user-select: none; touch-action: none; }
   #sel-box { position: absolute; display: none; border: 1px solid #58a6ff; background: rgba(88,166,255,0.15); pointer-events: none; z-index: 5; }
@@ -741,15 +741,16 @@ document.getElementById("feed").addEventListener("click", e => {
 
 function highlightCell(addr) {
   const map = document.getElementById("treemap");
-  map.querySelectorAll(".cell.hl").forEach(c => c.classList.remove("hl"));
-  let found = false;
-  if (addr) {
-    const want = addr.toLowerCase();
-    map.querySelectorAll(".cell").forEach(c => {
-      if ((c.dataset.addr || "").toLowerCase() === want) { c.classList.add("hl"); found = true; }
-    });
-  }
-  map.classList.toggle("has-hl", found);
+  const old = document.getElementById("hl-rect");
+  if (old) old.remove();
+  if (!addr) return;
+  const want = addr.toLowerCase();
+  const cell = [...map.querySelectorAll(".cell")].find(c => (c.dataset.addr || "").toLowerCase() === want);
+  if (!cell) return;
+  const box = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  box.id = "hl-rect";
+  for (const k of ["x", "y", "width", "height"]) box.setAttribute(k, cell.getAttribute(k));
+  map.appendChild(box);
 }
 document.getElementById("feed").addEventListener("mouseover", e => {
   const row = e.target.closest(".feed-item");
