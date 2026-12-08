@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -215,6 +216,9 @@ def main():
             dst_src.unlink()
         raise
 
+    stale = ROOT / "nonmatching" / sym_name
+    if stale.is_dir():
+        shutil.rmtree(stale)
     record = append_match_log(
         name=sym_name,
         address=fn["address"],
