@@ -160,7 +160,15 @@ class StateCache:
             "pending_functions": sum(1 for f in compact_funcs if f["pending"]),
             "pending_bytes": sum(f["size"] for f in compact_funcs if f["pending"]),
             "functions": compact_funcs,
-            "log": log,
+            "log": sorted(
+                log
+                + [
+                    {"ts": f["ts"], "event": "match", "name": f["name"], "address": f["address"], "size": f["size"], "tier": f["tier"]}
+                    for f in compact_funcs
+                    if f["matched"] and f["address"] not in log_by_addr and f["name"] in stamps
+                ],
+                key=lambda e: e.get("ts") or "",
+            ),
             "updated_at": time.time(),
         }
         encoded = json.dumps(state, separators=(",", ":")).encode("utf-8")
