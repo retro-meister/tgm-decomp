@@ -3,6 +3,8 @@ __main = 0x80010000; // type:func size:0x8
 _start = 0x80010008; // type:func size:0xac
 
 // Known Arika game functions
+func_8003B900 = 0x8003b900; // type:func size:0x868
+func_8002D9B8 = 0x8002d9b8; // type:func size:0x614
 func_800265F8 = 0x800265f8; // type:func size:0x1db0
 func_8004A390 = 0x8004a390; // type:func size:0x380
 func_8004A018 = 0x8004a018; // type:func size:0x378
@@ -379,7 +381,7 @@ func_8002F7D0 = 0x8002f7d0; // type:func size:0x8
 func_8002F17C = 0x8002f17c; // type:func size:0x8
 func_8002F174 = 0x8002f174; // type:func size:0x8
 rng_step = 0x8001a9b8; // type:func size:0x2c
-main = 0x8004bf90; // type:func
+main = 0x8004bf90; // type:func size:0x3e0
 
 // Known Arika data tables
 g_gravity_table = 0x80072c80;
