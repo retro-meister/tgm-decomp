@@ -261,6 +261,13 @@ HTML_PAGE = """<!doctype html>
   svg#treemap { width: 100%; height: 100%; display: block; border: 1px solid var(--border); }
   .cell { stroke: #0d1117; stroke-width: 0.6; cursor: pointer; }
   .cell:hover { stroke: #ffffff; stroke-width: 1.5; }
+  .cell.sel { stroke: #ffffff; stroke-width: 1.4; }
+  #treemap.has-sel .cell:not(.sel) { opacity: 0.35; }
+  #treemap { user-select: none; -webkit-user-select: none; touch-action: none; }
+  #sel-box { position: absolute; display: none; border: 1px solid #58a6ff; background: rgba(88,166,255,0.15); pointer-events: none; z-index: 5; }
+  #sel-stats { padding: 10px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); min-height: 40px; }
+  #sel-stats b { color: var(--text); }
+  #sel-stats button { margin-left: 10px; background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 12px; }
   .legend { display: inline-flex; gap: 12px; align-items: center; font-size: 12px; color: var(--muted); }
   .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
   #tip {
@@ -359,7 +366,8 @@ HTML_PAGE = """<!doctype html>
         </select>
       </div>
     </div>
-    <div id="map-wrap"><svg id="treemap" viewBox="0 0 1172 380" preserveAspectRatio="none"></svg></div>
+    <div id="map-wrap"><svg id="treemap" viewBox="0 0 1172 380" preserveAspectRatio="none"></svg><div id="sel-box"></div></div>
+    <div id="sel-stats">Drag across the map to select functions and see stats for the selection.</div>
   </section>
 
   <aside class="card">
@@ -557,6 +565,8 @@ function render(data, overrideMatched = null) {
     }
   }
 
+  try { if (selected.size > 0) updateSelStats(); } catch (err) {}
+
   if (!overrideMatched) {
     if (newlyMatched.size > 0) playMatchPing();
     prevMatched = new Set(data.functions.filter(f => f.matched || f.handwritten || f.pending).map(f => f.address));
@@ -628,7 +638,87 @@ async function openFunction(addr) {
   }
 }
 
+const selected = new Set();
+let dragState = null;
+let suppressClick = false;
+const selBox = document.getElementById("sel-box");
+const selStats = document.getElementById("sel-stats");
+const SEL_HINT = "Drag across the map to select functions and see stats for the selection.";
+
+function updateSelStats() {
+  const svg = document.getElementById("treemap");
+  svg.classList.toggle("has-sel", selected.size > 0);
+  for (const [addr, el] of cellMap) el.classList.toggle("sel", selected.has(addr));
+  if (selected.size === 0) { selStats.textContent = SEL_HINT; return; }
+  let n = 0, bytes = 0, mN = 0, mB = 0, hN = 0, hB = 0, pN = 0, pB = 0;
+  for (const addr of selected) {
+    const el = cellMap.get(addr);
+    if (!el) continue;
+    const size = Number(el.dataset.size) || 0;
+    n++; bytes += size;
+    if (el.dataset.matched === "1") { mN++; mB += size; }
+    else if (el.dataset.handwritten === "1") { hN++; hB += size; }
+    else if (el.dataset.pending === "1") { pN++; pB += size; }
+  }
+  const doneN = mN + hN, doneB = mB + hB;
+  const pct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "0%";
+  const fmt = x => x.toLocaleString();
+  let html = `Selection: <b>${fmt(n)}</b> functions · <b>${fmt(bytes)}</b> B`
+    + ` &nbsp;|&nbsp; matched <b>${fmt(doneN)}</b> / ${fmt(n)} functions (${pct(doneN, n)})`
+    + ` · <b>${fmt(doneB)}</b> / ${fmt(bytes)} B (${pct(doneB, bytes)})`
+    + ` &nbsp;|&nbsp; remaining <b>${fmt(n - doneN)}</b> functions · <b>${fmt(bytes - doneB)}</b> B`;
+  if (hN) html += ` &nbsp;|&nbsp; of matched, hand-asm ${fmt(hN)} · ${fmt(hB)} B`;
+  if (pN) html += ` &nbsp;|&nbsp; awaiting promote ${fmt(pN)} · ${fmt(pB)} B`;
+  html += `<button id="sel-clear">Clear</button>`;
+  selStats.innerHTML = html;
+  document.getElementById("sel-clear").addEventListener("click", () => { selected.clear(); updateSelStats(); });
+}
+
+(function setupDragSelect() {
+  const svg = document.getElementById("treemap");
+  const wrap = document.getElementById("map-wrap");
+  svg.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    dragState = { x0: e.clientX, y0: e.clientY, active: false, add: e.shiftKey };
+  });
+  window.addEventListener("pointermove", e => {
+    if (!dragState) return;
+    const dx = e.clientX - dragState.x0, dy = e.clientY - dragState.y0;
+    if (!dragState.active && Math.hypot(dx, dy) < 5) return;
+    dragState.active = true;
+    tip.style.display = "none";
+    const wr = wrap.getBoundingClientRect();
+    const x = Math.min(e.clientX, dragState.x0), y = Math.min(e.clientY, dragState.y0);
+    selBox.style.display = "block";
+    selBox.style.left = (x - wr.left) + "px";
+    selBox.style.top = (y - wr.top) + "px";
+    selBox.style.width = Math.abs(dx) + "px";
+    selBox.style.height = Math.abs(dy) + "px";
+  });
+  window.addEventListener("pointerup", e => {
+    if (!dragState) return;
+    const st = dragState;
+    dragState = null;
+    selBox.style.display = "none";
+    if (!st.active) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 0);
+    const l = Math.min(e.clientX, st.x0), r = Math.max(e.clientX, st.x0);
+    const t = Math.min(e.clientY, st.y0), b = Math.max(e.clientY, st.y0);
+    if (!st.add) selected.clear();
+    for (const [addr, el] of cellMap) {
+      const c = el.getBoundingClientRect();
+      if (c.right > l && c.left < r && c.bottom > t && c.top < b) selected.add(addr);
+    }
+    updateSelStats();
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && selected.size > 0 && !modalBg.classList.contains("open")) { selected.clear(); updateSelStats(); }
+  });
+})();
+
 document.getElementById("treemap").addEventListener("click", e => {
+  if (suppressClick) return;
   const el = e.target;
   if (el.classList && el.classList.contains("cell")) openFunction(el.dataset.addr);
 });
