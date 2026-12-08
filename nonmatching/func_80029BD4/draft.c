@@ -30,7 +30,10 @@ void func_80029BD4(u8 mode, s32 alt) {
     s32 i;
 
     if (mode == 0) {
-        alt = (D_801C1208 & 0x400) > 0;
+        alt = 0;
+    if (D_801C1208 & 0x400) {
+        alt = 1;
+    }
     }
     pos = &D_800724B0[mode][alt];
     for (i = 0; i < 2; i++) {
