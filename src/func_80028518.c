@@ -8,13 +8,15 @@ void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
     SPRT *p;
     s16 cx;
     s16 cy;
+    s32 left;
 
     cx = x;
     cy = y;
     p = &D_801C1220[D_80179770].small[D_8012B050[D_80179770]];
+    left = x;
     while (*str != 0) {
         if (*str == '\n') {
-            cx = x;
+            cx = left;
             cy += 9;
             str++;
         } else {
