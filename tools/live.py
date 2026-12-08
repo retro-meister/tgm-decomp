@@ -272,6 +272,8 @@ const W = 1172, H = 380;
 let state = null;
 let prevMatched = new Set();
 let replayTimer = null;
+let cellMap = new Map();
+let layoutCount = 0;
 let soundOn = true;
 let audioCtx = null;
 
@@ -359,38 +361,59 @@ function squarify(items, x, y, w, h) {
   return out;
 }
 
-function render(data, overrideMatched = null) {
+function buildCells(data) {
   const svg = document.getElementById("treemap");
   const rects = squarify(data.functions, 0, 0, W, H);
   const frag = document.createDocumentFragment();
-  const newlyMatched = new Set();
-
-  let mFuncs = 0, mBytes = 0;
+  cellMap.clear();
   for (const r of rects) {
-    const isMatched = overrideMatched ? overrideMatched.has(r.address) : r.matched;
-    if (isMatched) {
-      mFuncs++;
-      mBytes += r.size;
-      if (!overrideMatched && prevMatched.size > 0 && !prevMatched.has(r.address)) {
-        newlyMatched.add(r.address);
-      }
-    }
     const el = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     el.setAttribute("x", r.x.toFixed(2));
     el.setAttribute("y", r.y.toFixed(2));
     el.setAttribute("width", Math.max(0.5, r.w).toFixed(2));
     el.setAttribute("height", Math.max(0.5, r.h).toFixed(2));
-    el.setAttribute("class", "cell" + (newlyMatched.has(r.address) ? " flash" : ""));
-    el.setAttribute("fill", isMatched ? "#3fb950" : "#da3633");
+    el.setAttribute("class", "cell");
     el.dataset.name = r.name;
     el.dataset.addr = r.address;
     el.dataset.size = r.size;
     el.dataset.tier = r.tier;
-    el.dataset.matched = isMatched ? "1" : "0";
-    el.dataset.ts = r.ts || "";
+    cellMap.set(r.address, el);
     frag.appendChild(el);
   }
   svg.replaceChildren(frag);
+  layoutCount = data.functions.length;
+}
+
+function render(data, overrideMatched = null) {
+  if (cellMap.size === 0 || layoutCount !== data.functions.length) {
+    buildCells(data);
+  }
+  const newlyMatched = new Set();
+
+  let mFuncs = 0, mBytes = 0;
+  for (const fn of data.functions) {
+    const isMatched = overrideMatched ? overrideMatched.has(fn.address) : fn.matched;
+    if (isMatched) {
+      mFuncs++;
+      mBytes += fn.size;
+      if (!overrideMatched && prevMatched.size > 0 && !prevMatched.has(fn.address)) {
+        newlyMatched.add(fn.address);
+      }
+    }
+    const el = cellMap.get(fn.address);
+    if (!el) continue;
+    el.setAttribute("fill", isMatched ? "#3fb950" : "#da3633");
+    el.dataset.name = fn.name;
+    el.dataset.tier = fn.tier;
+    el.dataset.matched = isMatched ? "1" : "0";
+    el.dataset.ts = fn.ts || "";
+    if (newlyMatched.has(fn.address)) {
+      el.classList.remove("flash");
+      void el.getBoundingClientRect();
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 3700);
+    }
+  }
 
   if (!overrideMatched) {
     if (newlyMatched.size > 0) playMatchPing();
