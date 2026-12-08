@@ -15,7 +15,7 @@ void func_80044F94(void) {
     NvEntry *buf;
 
     buf = (NvEntry *)0x1F800000;
-    D_801C007A = 1;
+    D_801C0068.unk_12 = 1;
     for (retry = 0; retry < 10; retry++) {
         if (func_8006DAD0(buf, 0x78, 0x58) == 0x78) {
             break;
@@ -26,5 +26,5 @@ void func_80044F94(void) {
             D_80170330[i] = buf[i];
         }
     }
-    D_801C007A = 0;
+    D_801C0068.unk_12 = 0;
 }

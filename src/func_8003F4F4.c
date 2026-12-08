@@ -20,7 +20,7 @@ s32 func_8003F4F4(void *dst, char *name) {
     }
     ret = func_8003F7C8(dst);
     func_8003F8E8();
-    if (D_801C007A == 0) {
+    if (D_801C0068.unk_12 == 0) {
         ((void (*)(void *, char *))0x1FB80000)(dst, name);
     }
     return ret;

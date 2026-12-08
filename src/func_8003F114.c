@@ -12,7 +12,6 @@ void func_80065654(s16 ch, s16 vab, s16 prog, s16 tone, s16 note, s16 fine, s16 
 
 extern s16 D_8012B588;
 extern SfxEntry *D_8013C708[];
-extern u8 D_801C006B;
 extern s16 D_801C5C00[];
 
 void func_8003F114(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -21,7 +20,7 @@ void func_8003F114(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s16 vol;
 
     ch = arg2;
-    if (arg1 != 7 && D_801C006B != 0 && !((D_801859F0 >> 6) & 1)) {
+    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((D_801859F0 >> 6) & 1)) {
         return;
     }
     entry = &D_8013C708[arg0][arg1];

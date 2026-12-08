@@ -8,7 +8,7 @@ void func_800434BC(void) {
 
     i = 0;
     buf = (s32 *)0x1F800000;
-    D_801C007A = 1;
+    D_801C0068.unk_12 = 1;
     while (1) {
         func_8006DAD0(&buf[0], 8, 0x10);
         if (buf[0] == buf[1]) {
@@ -47,5 +47,5 @@ void func_800434BC(void) {
         }
     }
 
-    D_801C007A = 0;
+    D_801C0068.unk_12 = 0;
 }

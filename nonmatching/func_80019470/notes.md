@@ -18,3 +18,6 @@ Locks the active piece into `PlayerState.field` (uses the piece shape table `D_8
 **What the earlier fixes were:** the cell address had to be written as `p->field[y - i][x + j]` (the `y - i` giv), not a row pointer. `rot` has to be `(s16)p->unk_9E` held in an int.
 
 **Ideas not yet tried:** the 0x9C halfword may really be a bitfield, or a union of `u16` flags and an `s16` view. Also worth trying the permuter.
+
+## Retry (wave 14)
+unk_9C is now s16 in game.h; still 99.02%. `s16 type = p->unk_9C & 0xF` (the sibling fix) drops it to 77%. Retried with s16 unk_9C, all 99.02%: `& -0x800`, `& ~0x7FF`, `& 0xFFFFF800`, `& (s16)0xF800`, `(s32)`/`(s16)`/`(u16)` casts. `>> 11 << 11` gives 94.8% (sra/sll). The target's `lh` means the sign_extend survived combine, so the load is probably shared or seen through a different-type view. A permuter candidate.

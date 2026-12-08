@@ -8,7 +8,7 @@ s32 func_8006DA14(void *buf, s32 size, s32 addr);
 void func_8002EF7C(void) {
     u32 i;
 
-    D_801C007A = 1;
+    D_801C0068.unk_12 = 1;
     for (i = 0; i < 3; i++) {
         if (func_8006DA14(&D_801711D8, 4, 0x40) == 4) {
             break;

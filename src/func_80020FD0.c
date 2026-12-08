@@ -15,7 +15,6 @@ extern PlayerHud D_80172394[2];
 extern u8 *D_80179768;
 extern u16 D_80172248;
 extern u8 D_8017036C;
-extern u8 D_801C006B;
 extern char D_8006E4AC[];
 
 void func_80022E00(char *str, s32 y);
@@ -27,7 +26,7 @@ void func_80020FD0(s32 arg0) {
     s32 mask;
     PlayerHud *hud = D_80172394;
 
-    if (D_801C006B == 1) {
+    if (D_801C0068.unk_03 == 1) {
         if (!(D_801C1208 & 0x800)) {
             if (t < 0x60) {
                 (hud[arg0].s0 + D_80179770)->u0 = 0;

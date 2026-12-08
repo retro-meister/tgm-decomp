@@ -8,7 +8,6 @@ typedef struct {
 extern SceneScroll D_80172300;
 extern s16 D_80172320;
 extern s16 D_80172322;
-extern u8 D_801C006B;
 
 void func_80031010(s32 arg0);
 void func_80031210(s32 x, s32 y, s32 z);
@@ -22,7 +21,7 @@ void func_80015BCC(PlayerState *p) {
     SVECTOR *rot = SCRATCH_ROT;
 
     func_80031010(0);
-    if (D_801C006B != 0) {
+    if (D_801C0068.unk_03 != 0) {
         func_80031210(-0xAF, 0, 0);
     } else if (D_801C1208 & 0x8000) {
         if (p->flags & 0x10000000) {

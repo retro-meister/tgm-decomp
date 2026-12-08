@@ -21,3 +21,6 @@ Best plausible draft: `draft.c`. Frame size matches the target.
 ## Hacks
 - `draft_hack.c` (87.03%) reuses the loop counter `i` the old way. It now scores below the clean draft.
 - `draft_clean.c` is the original 78.77% starting point.
+
+## Retry (wave 14)
+The piece-type idea does not apply (this is the cube-explosion function, with no unk_9C). Re-checked: 95.49%. regtrace shows the same arg1/arg2 spill and t9 reload blocker. Not pursued further.

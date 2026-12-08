@@ -7,7 +7,7 @@ void func_800432BC(void) {
     u32 retry = 0;
     u32 *buf = (u32 *)0x1F800000;
 
-    D_801C007A = 1;
+    D_801C0068.unk_12 = 1;
     for (;;) {
         func_8006DAD0(buf, 8, 0x30);
         if (buf[0] == buf[1]) {
@@ -19,5 +19,5 @@ void func_800432BC(void) {
             break;
         }
     }
-    D_801C007A = 0;
+    D_801C0068.unk_12 = 0;
 }

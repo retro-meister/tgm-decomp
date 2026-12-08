@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern u8 D_801C006A;
 
 void func_80020CD8(void);
 void func_800207BC(s32 arg0);
@@ -14,7 +13,7 @@ void func_800200B4(s32 arg0);
 void func_8001E8DC(void) {
     func_8006DCC8();
     func_80020CD8();
-    if (D_801C006A == 1) {
+    if (D_801C0068.unk_02 == 1) {
         return;
     }
     switch ((D_801859F0 >> 8) & 3) {

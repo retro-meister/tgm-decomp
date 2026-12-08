@@ -8,7 +8,7 @@ void func_80045088(void) {
     u32 i;
     s32 size;
 
-    D_801C007A = 1;
+    D_801C0068.unk_12 = 1;
     size = 0x3C;
     for (i = 0; i < 3; i++) {
         if (func_8006DA14(D_80170330, size, 0x58) == size) {
@@ -20,5 +20,5 @@ void func_80045088(void) {
             break;
         }
     }
-    D_801C007A = 0;
+    D_801C0068.unk_12 = 0;
 }

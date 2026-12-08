@@ -186,6 +186,9 @@ typedef struct {
     u8 unk_06;
     u8 pad_07[0x07];
     u8 unk_0E[2];
+    u8 pad_10[0x02];
+    u8 unk_12;
+    u8 unk_13;
 } SysConfig;
 
 /* Confirmed globals */
@@ -241,7 +244,6 @@ extern u32 D_801859A0;
 extern s32 D_8013C770;
 extern u16 D_80179474;
 extern s32 D_80179770;
-extern u8 D_801C007A;
 extern void func_8006029C(MATRIX *a, MATRIX *b);
 
 /* Game functions */
