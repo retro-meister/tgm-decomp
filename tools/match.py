@@ -50,6 +50,30 @@ def find_function_asm(folder, query):
     raise ValueError(f"Function not found in split asm: {query}")
 
 
+def localize_jump_tables(folder, asm_text):
+    """Make a jump-table function self-contained: local case labels plus its tables in .rodata.
+
+    The split asm references global `jlabel` case labels and `jtbl_*` symbols that live in the rodata blob,
+    while compiled C uses local labels and a `.rodata`-relative table. Rewriting the target the same way
+    lets objdiff compare them exactly.
+    """
+    tables = sorted(set(re.findall(r"\bjtbl_[0-9A-Fa-f]{8}\b", asm_text)))
+    if not tables:
+        return asm_text
+    rodata = "".join(p.read_text(encoding="utf-8") for p in sorted((folder / "asm" / "data").glob("*.rodata.s")))
+    out = re.sub(r"^(\s*)jlabel (\S+)\s*$", r"\1\2:", asm_text, flags=re.M)
+    out = re.sub(r"^\s*endlabel \.L\S+\s*$\n?", "", out, flags=re.M)
+    chunks = []
+    for tb in tables:
+        m = re.search(rf"^dlabel {tb}$(.*?)^enddlabel {tb}$", rodata, re.M | re.S)
+        if not m:
+            return asm_text
+        local = f".L{tb}"
+        out = re.sub(rf"\b{tb}\b", local, out)
+        chunks.append(f"{local}:\n{m.group(1).strip(chr(10))}\n")
+    return out + "\n.section .rodata\n.align 2\n" + "".join(chunks)
+
+
 def build_m2c_context(work_dir, local, header="include/game.h"):
     """Preprocess project headers into a clean context file for m2c."""
     ctx_path = work_dir / "ctx.c"
@@ -137,7 +161,7 @@ def main():
 
     target_s = work / f"{name}.target.s"
     target_o = work / f"{name}.target.o"
-    target_s.write_text(asm_text, encoding="utf-8")
+    target_s.write_text(asm_text if args.m2c and not args.c else localize_jump_tables(folder, asm_text), encoding="utf-8")
 
     as_bin = local["binutils"]["as"]
     subprocess.run(

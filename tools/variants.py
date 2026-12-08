@@ -32,7 +32,7 @@ import subprocess
 
 from common import BUILD, ROOT, TOOLCHAINS, objdiff_path, require_local
 from compile import compile_c
-from match import find_function_asm
+from match import find_function_asm, localize_jump_tables
 from split import split
 
 
@@ -94,7 +94,7 @@ def main():
     vdir = work / "variants"
     vdir.mkdir(parents=True, exist_ok=True)
     target_s, target_o = work / f"{name}.target.s", work / f"{name}.target.o"
-    target_s.write_text(asm_text, encoding="utf-8")
+    target_s.write_text(localize_jump_tables(folder, asm_text), encoding="utf-8")
     subprocess.run([local["binutils"]["as"], *TOOLCHAINS["as_flags"], "-I", "include", "-o", str(target_o), str(target_s)], cwd=ROOT, check=True)
 
     jobs = [("base", base)]

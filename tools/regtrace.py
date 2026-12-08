@@ -19,7 +19,7 @@ import sys
 
 from common import BUILD, ROOT, TOOLCHAINS, compiler_dir, objdiff_path, require_local, target_compiler
 from compile import compile_c
-from match import find_function_asm
+from match import find_function_asm, localize_jump_tables
 from split import split
 
 REG_NAMES = (
@@ -200,7 +200,7 @@ def main():
     work = BUILD / "match" / name
     work.mkdir(parents=True, exist_ok=True)
     target_s, target_o, base_o = work / f"{name}.target.s", work / f"{name}.target.o", work / f"{name}.base.o"
-    target_s.write_text(asm_text, encoding="utf-8")
+    target_s.write_text(localize_jump_tables(folder, asm_text), encoding="utf-8")
     subprocess.run([local["binutils"]["as"], *TOOLCHAINS["as_flags"], "-I", "include", "-o", str(target_o), str(target_s)], cwd=ROOT, check=True)
     rtl_base = work / "rtl"
     compile_c(args.c, base_o, dump_rtl=rtl_base)
