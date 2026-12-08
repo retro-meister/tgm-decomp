@@ -358,7 +358,12 @@ def plot_history(history):
         start_day = min(all_dates).replace(hour=0, minute=0, second=0, microsecond=0)
         end_date = max(all_dates)
         if (end_date - min(all_dates)).total_seconds() <= 36 * 3600:
-            axis.set_xlim(left=min(all_dates))
+            ordered = sorted(set(all_dates))
+            span = ordered[-1] - ordered[0]
+            left = ordered[0]
+            if len(ordered) > 2 and (ordered[1] - ordered[0]) > span * 0.08:
+                left = ordered[1] - span * 0.02
+            axis.set_xlim(left=left)
             locator = mdates.AutoDateLocator(minticks=4, maxticks=10)
             axis.xaxis.set_major_locator(locator)
             axis.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
