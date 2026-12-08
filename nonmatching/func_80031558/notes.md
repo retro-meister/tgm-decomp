@@ -1,5 +1,9 @@
 # func_80031558
 
+Best: 98.64%
+
+# func_80031558
+
 Best: 98.3%
 
 # func_80031558 (0x80031558)
@@ -11,3 +15,5 @@ Best: 98.3%
   - Reordering `p` vs `i` in `mat_zero` (`s32 i = 8; s32 *p = ...` matches `0x1f8`–`0x250` 100%, `p` before `i` drops to 96.98%).
   - `for (i = 8; i != 0; i--)`, `for (i = 0; i < 8; i++)` with `u32 i`, `while (i--)`.
   - Different store orders for `m->m[0][0]`, `m->m[2][2]`, `m->m[1][1]` and `s32 one = 0x1000`.
+
+- Permuter (user run, 260 -> 60): load 0x1000 into a register once (reusing loop counter i) for the second diagonal init -> 98.64%. Reusing i is a placeholder; a dedicated local may be more natural.
