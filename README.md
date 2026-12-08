@@ -28,9 +28,23 @@ uv run tools/configure.py
 # Inspect unmatched function inventory and list next easiest candidates
 uv run tools/inventory.py --next 20
 
-# Extract a function, draft C with m2c, or diff a C draft with objdiff-cli
+# Extract a function, draft C with m2c (using include/game.h context), or diff with objdiff-cli
 uv run tools/match.py 0x80031068 --m2c
 uv run tools/match.py 0x80031068 --c src/func_80031068.c
+
+# Cross-reference callers/callees/symbols or dump data from MAIN.BIN
+uv run tools/xref.py func rng_step
+uv run tools/xref.py sym g_gravity_table
+uv run tools/xref.py dump 0x80072c80 --fmt u16 -n 32
+
+# Run decomp-permuter
+uv run tools/permute.py 0x80031068 --c build/match/func_80031068/draft.c --stop-on-zero
+
+# Promote a matched C function (updates splat.yaml, symbols.txt, verifies SHA-256 + objdiff, logs UTC timestamp)
+uv run tools/promote.py 0x80031068 --name my_func --c build/match/func_80031068/draft.c
+
+# Serve live progress treemap (add --tunnel to share via Cloudflare Tunnel)
+uv run tools/live.py --tunnel
 
 # Record progress snapshot and refresh README SVGs
 uv run tools/progress.py --record --plot

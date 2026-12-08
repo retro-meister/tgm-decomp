@@ -15,6 +15,7 @@ def compile_c(
     depfile=None,
     extra_maspsx=(),
     extra_cpp=(),
+    dump_rtl=None,
 ):
     local = require_local()
     version = compiler or target_compiler("MAIN.BIN", local)
@@ -36,6 +37,10 @@ def compile_c(
     cpp_cmd.append(str(source_path))
 
     cc1_flags = list(opt_flags) if opt_flags is not None else list(TOOLCHAINS["compiler_flags"])
+    if dump_rtl:
+        rtl_base = Path(dump_rtl)
+        rtl_base.parent.mkdir(parents=True, exist_ok=True)
+        cc1_flags.extend(["-da", "-dumpbase", str(rtl_base)])
     cc1_cmd = [str(cc1_bin), *cc1_flags]
 
     maspsx_flags = list(TOOLCHAINS["maspsx"]["flags"])
@@ -93,6 +98,7 @@ def main():
     parser.add_argument("--depfile", type=Path)
     parser.add_argument("--compiler", help="Override compiler version")
     parser.add_argument("--aspsx-version", help="Override maspsx --aspsx-version")
+    parser.add_argument("--dump-rtl", type=Path, help="Dump GCC 2.7.2 RTL passes with this path prefix")
     args = parser.parse_args()
     compile_c(
         args.source,
@@ -100,6 +106,7 @@ def main():
         compiler=args.compiler,
         aspsx_version=args.aspsx_version,
         depfile=args.depfile,
+        dump_rtl=args.dump_rtl,
     )
 
 

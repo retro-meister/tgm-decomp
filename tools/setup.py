@@ -22,6 +22,7 @@ from common import (
     host_machine,
     maspsx_script,
     objdiff_path,
+    permuter_script,
     resolve_tool,
     run,
     verify,
@@ -147,6 +148,34 @@ def install_maspsx():
     return script
 
 
+def install_permuter():
+    cfg = TOOLCHAINS["decomp_permuter"]
+    script = permuter_script()
+    if script.is_file():
+        return script
+    print(f"Downloading decomp-permuter ({cfg['commit'][:10]})...")
+    data = download(cfg["url"], cfg.get("sha256"))
+    dest = script.parent
+    dest.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tf:
+        for m in tf.getmembers():
+            parts = Path(m.name).parts
+            if len(parts) < 2:
+                continue
+            rel = Path(*parts[1:])
+            out = dest / rel
+            if m.isdir():
+                out.mkdir(parents=True, exist_ok=True)
+            elif m.isfile():
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(tf.extractfile(m).read())
+                if m.mode & 0o111 or out.name == "permuter.py":
+                    out.chmod(0o755)
+    if not script.is_file():
+        raise ValueError("permuter.py missing after extraction")
+    return script
+
+
 def check_binutils(paths):
     with TemporaryDirectory() as directory:
         work = Path(directory)
@@ -234,6 +263,7 @@ def main():
     extract_rom(args.rom)
     binutils = install_binutils(args.binutils_prefix)
     maspsx = install_maspsx()
+    permuter = install_permuter()
     objdiff = install_objdiff()
 
     versions = (
@@ -248,6 +278,7 @@ def main():
         "rom": str(args.rom.resolve()),
         "binutils": binutils,
         "maspsx": str(maspsx),
+        "permuter": str(permuter),
         "objdiff": objdiff,
     }
     if args.compiler:

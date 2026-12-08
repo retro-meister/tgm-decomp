@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-from common import BUILD, ROOT, TOOLCHAINS, objdiff_path, require_local
+from common import BUILD, ROOT, TOOLCHAINS, compiler_dir, objdiff_path, require_local, target_compiler
 from compile import compile_c
 from split import split
 
@@ -47,12 +47,32 @@ def find_function_asm(folder, query):
     raise ValueError(f"Function not found in split asm: {query}")
 
 
+def build_m2c_context(work_dir, local, header="include/game.h"):
+    """Preprocess project headers into a clean context file for m2c."""
+    ctx_path = work_dir / "ctx.c"
+    version = target_compiler("MAIN.BIN", local)
+    cpp_bin = compiler_dir(version) / "cpp"
+    header_path = ROOT / header
+    if not header_path.is_file():
+        return None
+    res = subprocess.run(
+        [str(cpp_bin), "-P", *TOOLCHAINS["cpp_flags"], str(header_path)],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+    )
+    ctx_path.write_bytes(res.stdout)
+    return ctx_path
+
+
 def main():
     parser = argparse.ArgumentParser(description="Extract a function, draft with m2c, or diff a C file with objdiff-cli.")
     parser.add_argument("func", help="Function symbol name (e.g. func_80031068) or hex VRAM (e.g. 0x80031068)")
     parser.add_argument("--c", type=Path, help="C file to compile and diff against the target function")
     parser.add_argument("--m2c", action="store_true", help="Run m2c to print a starter C draft")
+    parser.add_argument("--context", help="Header to preprocess as m2c context (default: include/game.h; 'none' to disable)", default="include/game.h")
     parser.add_argument("--compiler", help="Override old-gcc version")
+    parser.add_argument("--dump-rtl", action="store_true", help="Dump GCC 2.7.2 RTL passes into build/match/<func>/rtl.*")
     args = parser.parse_args()
 
     local = require_local()
@@ -73,19 +93,21 @@ def main():
     )
 
     if args.m2c:
-        res = subprocess.run(
-            [sys.executable, "-m", "m2c.main", "--target", "mipsel-gcc-c", str(target_s)],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-        )
+        m2c_cmd = [sys.executable, "-m", "m2c.main", "--target", "mipsel-gcc-c"]
+        if args.context and args.context.lower() != "none":
+            ctx = build_m2c_context(work, local, args.context)
+            if ctx is not None:
+                m2c_cmd.extend(["--context", str(ctx)])
+        m2c_cmd.append(str(target_s))
+        res = subprocess.run(m2c_cmd, cwd=ROOT, capture_output=True, text=True)
         print(res.stdout)
         if res.stderr:
             sys.stderr.write(res.stderr)
 
     if args.c:
         base_o = work / f"{name}.base.o"
-        compile_c(args.c, base_o, compiler=args.compiler)
+        rtl_base = (work / "rtl") if args.dump_rtl else None
+        compile_c(args.c, base_o, compiler=args.compiler, dump_rtl=rtl_base)
         od = objdiff_path()
         res = subprocess.run(
             [str(od), "diff", "-1", str(target_o), "-2", str(base_o), "-s", name],

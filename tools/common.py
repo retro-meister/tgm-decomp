@@ -82,6 +82,11 @@ def maspsx_script():
     return TOOLS / "maspsx" / commit / "maspsx.py"
 
 
+def permuter_script():
+    commit = TOOLCHAINS["decomp_permuter"]["commit"]
+    return TOOLS / "decomp-permuter" / commit / "permuter.py"
+
+
 def objdiff_path():
     version = TOOLCHAINS["objdiff"]["version"]
     host = host_key()

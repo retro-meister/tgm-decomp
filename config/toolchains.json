@@ -45,6 +45,10 @@
       "--no-macro-inc"
     ]
   },
+  "decomp_permuter": {
+    "commit": "860b6d95b5350c2677c89b0c195c7bf3bb6bad0b",
+    "url": "https://github.com/simonlindholm/decomp-permuter/archive/860b6d95b5350c2677c89b0c195c7bf3bb6bad0b.tar.gz"
+  },
   "compiler_flags": [
     "-O2",
     "-G0",

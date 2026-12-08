@@ -8,6 +8,7 @@ dependencies = [
     "matplotlib",
     "ninja",
     "pyyaml",
+    "toml>=0.10.2",
 ]
 
 [tool.uv]
