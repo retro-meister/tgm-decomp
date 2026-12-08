@@ -214,7 +214,7 @@ extern s16 D_80073CC4[10];
 extern s32 D_800747F8;
 extern u8 D_800747FC[4];
 extern u8 D_80074800[4];
-extern u16 D_801C1204;
+extern s16 D_801C1204;
 extern s32 D_801C1208;
 extern u32 D_801C005C;
 extern SysConfig D_801C0068;
