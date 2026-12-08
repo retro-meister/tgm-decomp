@@ -74,7 +74,7 @@ def load_match_log():
 
 def watch_fingerprint():
     parts = []
-    for path in (splat_yaml_path("MAIN.BIN"), symbols_path("MAIN.BIN"), MATCH_LOG, ROOT / "build" / "split" / "split-state.json"):
+    for path in (MATCH_LOG, ROOT / "build" / "split" / "split-state.json"):
         if path.is_file():
             st = path.stat()
             parts.append(f"{path.name}:{st.st_mtime_ns}:{st.st_size}")
@@ -98,9 +98,15 @@ class StateCache:
         if lock_path.is_file():
             with lock_path.open("r", encoding="utf-8") as lock_fh:
                 fcntl.flock(lock_fh.fileno(), fcntl.LOCK_SH)
-                funcs = build_inventory(allow_split=False)["MAIN.BIN"]
+                raw_funcs = build_inventory(allow_split=False)["MAIN.BIN"]
         else:
-            funcs = build_inventory(allow_split=False)["MAIN.BIN"]
+            raw_funcs = build_inventory(allow_split=False)["MAIN.BIN"]
+        by_addr = {}
+        for fn in raw_funcs:
+            prev = by_addr.get(fn["address"])
+            if prev is None or (fn["matched"] and not prev["matched"]):
+                by_addr[fn["address"]] = fn
+        funcs = sorted(by_addr.values(), key=lambda f: f["address"])
         if len(funcs) < 400:
             return False
         log = load_match_log()
@@ -379,13 +385,14 @@ function ensureAudio() {
     if (Ctx) audioCtx = new Ctx();
   }
   if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
+    return audioCtx.resume().catch(() => {});
   }
+  return Promise.resolve();
 }
 
-function playMatchPing() {
+async function playMatchPing() {
   if (!soundOn) return;
-  ensureAudio();
+  await ensureAudio();
   if (!audioCtx || audioCtx.state !== "running") return;
   const now = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
@@ -402,7 +409,9 @@ function playMatchPing() {
   osc.stop(now + 0.23);
 }
 
-window.addEventListener("pointerdown", ensureAudio, { once: true });
+for (const ev of ["pointerdown", "click", "keydown"]) {
+  window.addEventListener(ev, () => { ensureAudio(); }, { passive: true });
+}
 document.getElementById("sound-btn").addEventListener("click", () => {
   ensureAudio();
   soundOn = !soundOn;
@@ -469,6 +478,7 @@ function buildCells(data) {
     el.setAttribute("width", Math.max(0.5, r.w).toFixed(2));
     el.setAttribute("height", Math.max(0.5, r.h).toFixed(2));
     el.setAttribute("class", "cell");
+    el.setAttribute("fill", "#da3633");
     el.dataset.name = r.name;
     el.dataset.addr = r.address;
     el.dataset.size = r.size;
