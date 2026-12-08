@@ -1,0 +1,41 @@
+--- a/sched.c
++++ b/sched.c
+@@ -2472,6 +2472,21 @@
+   return INSN_LUID (tmp) - INSN_LUID (tmp2);
+ }
+ 
++static int
++trace_class (tmp)
++     rtx tmp;
++{
++  rtx link;
++  if (! last_scheduled_insn)
++    return 0;
++  link = find_insn_list (tmp, LOG_LINKS (last_scheduled_insn));
++  if (link == 0 || insn_cost (tmp, link, last_scheduled_insn) == 1)
++    return 3;
++  else if (REG_NOTE_KIND (link) == 0)
++    return 1;
++  return 2;
++}
++
+ /* Resort the array A in which only element at index N may be out of order.  */
+ 
+ __inline static void
+@@ -3829,6 +3844,16 @@
+ 	 is not modified for any other reason in this loop.  */
+ 
+       SCHED_SORT (ready, new_ready, n_ready);
++      if (file)
++	{
++	  fprintf (file, "\n;; TRACE sorted at T-%d after %d:", clock,
++		   last_scheduled_insn ? INSN_UID (last_scheduled_insn) : 0);
++	  for (i = 0; i < new_ready; i++)
++	    fprintf (file, " [%d prio=%x class=%d luid=%d]",
++		     INSN_UID (ready[i]), INSN_PRIORITY (ready[i]),
++		     trace_class (ready[i]), INSN_LUID (ready[i]));
++	  fprintf (file, "\n");
++	}
+       if (MAX_BLOCKAGE > 1)
+ 	{
+ 	  new_ready = schedule_select (ready, new_ready, clock, file);
