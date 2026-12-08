@@ -56,3 +56,7 @@ Best: 99.68% (draft.c; shared include/game.h, no local header needed)
 - Loop-level rename pass (renamer.py ... loop): 99.66 -> 99.67 (0x32 empty-row scan uses j).
 - `long lines;` (permuter): fixes 0x32 sra. Note `s32 lines` (int) gives 98.60 but `long` gives 99.68: GCC 2.7 treats int/long differently in folding.
 - Permuter junk hit `p->unk_34++; p->unk_34--;` between the D_801C005C RMW and `p->unk_28 = 1` in 0x73 confirms the cross-jump theory: any memory op there blocks the sched1 hoist.
+
+## Scheduler trace findings (tools/cc1trace)
+- 0x1E call setup: stores and arg loads all priority 1; schedule_select picks stores first (potential hazard), so args land before the stores. Target needs sh 0x28 not ready when args are placed.
+- 0x73 timer: arm-1 RMW store has priority 2 (lw latency) vs timer store 1, so sched1 hoists the timer store and jump2 (after sched2) cannot cross-jump. `D_801C005C` as struct member fixes 0x73 exactly but breaks 0x74 (p->flags load must pass the D_801C005C store there, which needs scalar no-alias). Contradiction unresolved; the original must differ in 0x73 arm 1 somehow.
