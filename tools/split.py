@@ -73,7 +73,7 @@ def symbols_path(name="MAIN.BIN"):
 
 
 def split_dir(name="MAIN.BIN"):
-    return ROOT / "build" / "split" / name
+    return ROOT / "build" / "split"
 
 
 def load_splat_config(name="MAIN.BIN"):

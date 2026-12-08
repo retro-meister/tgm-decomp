@@ -35,7 +35,7 @@ def load_match_log():
 
 def watch_fingerprint():
     parts = []
-    for path in (splat_yaml_path("MAIN.BIN"), symbols_path("MAIN.BIN"), MATCH_LOG, ROOT / "build" / "split" / "MAIN.BIN" / "split-state.json"):
+    for path in (splat_yaml_path("MAIN.BIN"), symbols_path("MAIN.BIN"), MATCH_LOG, ROOT / "build" / "split" / "split-state.json"):
         if path.is_file():
             st = path.stat()
             parts.append(f"{path.name}:{st.st_mtime_ns}:{st.st_size}")
@@ -55,7 +55,7 @@ class StateCache:
         with self._lock:
             if not force and fp == self._fp and self._payload is not None:
                 return False
-        lock_path = ROOT / "build" / "split" / "MAIN.BIN" / ".split.lock"
+        lock_path = ROOT / "build" / "split" / ".split.lock"
         if lock_path.is_file():
             with lock_path.open("r", encoding="utf-8") as lock_fh:
                 fcntl.flock(lock_fh.fileno(), fcntl.LOCK_SH)

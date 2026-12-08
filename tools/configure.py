@@ -43,7 +43,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
     ld_objs = extract_ld_objects(ld_path)
     units = target_units(target)
     unit_by_ld_obj = {
-        f"build/split/{target}/objects/{u['source']}.o": u
+        f"build/split/objects/{u['source']}.o": u
         for u in units
     }
 
@@ -58,7 +58,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         f"as_flags = {as_flags}",
         "",
         "rule as",
-        "  command = $as $as_flags -I include -I build/split/MAIN.BIN/asm -o $out $in",
+        "  command = $as $as_flags -I include -I build/split/asm -o $out $in",
         "  description = AS $in",
         "",
         "rule bin2o",
@@ -101,7 +101,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
             # Build matching target .o from Splat's full retail disassembly for objdiff
             target_asm = folder / "asm" / f"{unit['stub']}.s"
             if target_asm.is_file():
-                target_obj = f"build/objdiff/{target}/{unit['name']}.target.o"
+                target_obj = f"build/objdiff/{unit['name']}.target.o"
                 lines.append(f"build {ninja_escape(target_obj)}: as {ninja_escape(target_asm.relative_to(ROOT))}")
                 objdiff_targets.append(target_obj)
                 objdiff_units.append({
@@ -111,12 +111,11 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
                     "metadata": {"complete": True},
                 })
         elif obj_rel.endswith(".s.o"):
-            # Map build/split/MAIN.BIN/objects/build/split/MAIN.BIN/... -> build/split/MAIN.BIN/...
-            prefix = f"build/split/{target}/objects/"
+            prefix = "build/split/objects/"
             src_rel = obj_rel[len(prefix) : -2] if obj_rel.startswith(prefix) else obj_rel[:-2]
             lines.append(f"build {ninja_escape(obj_rel)}: as {ninja_escape(src_rel)}")
         elif obj_rel.endswith(".bin.o"):
-            prefix = f"build/split/{target}/objects/"
+            prefix = "build/split/objects/"
             src_rel = obj_rel[len(prefix) : -2] if obj_rel.startswith(prefix) else obj_rel[:-2]
             lines.append(f"build {ninja_escape(obj_rel)}: bin2o {ninja_escape(src_rel)}")
         else:

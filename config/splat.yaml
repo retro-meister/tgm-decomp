@@ -7,15 +7,15 @@ options:
   platform: psx
   compiler: GCC
   gp_value: 0x800e8368
-  asm_path: build/split/MAIN.BIN/asm
+  asm_path: build/split/asm
   src_path: src
-  asset_path: build/split/MAIN.BIN/assets
-  build_path: build/split/MAIN.BIN/objects
-  ld_script_path: build/split/MAIN.BIN/main.ld
+  asset_path: build/split/assets
+  build_path: build/split/objects
+  ld_script_path: build/split/main.ld
   symbol_addrs_path: config/symbols.txt
-  undefined_funcs_auto_path: build/split/MAIN.BIN/undefined_funcs.txt
-  undefined_syms_auto_path: build/split/MAIN.BIN/undefined_syms.txt
-  cache_path: build/split/MAIN.BIN/.splat_cache
+  undefined_funcs_auto_path: build/split/undefined_funcs.txt
+  undefined_syms_auto_path: build/split/undefined_syms.txt
+  cache_path: build/split/.splat_cache
   create_c_files: false
   disassemble_all: true
   make_full_disasm_for_code: true
