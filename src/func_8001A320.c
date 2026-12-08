@@ -1,11 +1,6 @@
-#include "common.h"
+#include "game.h"
 
-typedef struct {
-    u8 pad_00[0x30];
-    u32 flags;
-} Obj;
-
-void func_8001A320(Obj *obj) {
+void func_8001A320(PlayerState *obj) {
     u32 flags = obj->flags;
 
     flags &= ~0x00800000;

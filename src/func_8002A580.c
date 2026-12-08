@@ -7,25 +7,13 @@ typedef struct {
     u8 pad_6[0x36];
 } Unk800722A0;
 
-typedef struct {
-    u8 active;
-    u8 unk_1;
-    u8 type;
-    u8 unk_3;
-    u8 pad_4[4];
-    u16 unk_8;
-    u16 unk_A;
-    u8 pad_C[0xAC];
-    PlayerState *owner;
-} Obj;
-
 extern Unk800722A0 D_800722A0[];
 extern Unk800722A0 D_80072390[];
-Obj *func_8004FDF4(void);
+Object *func_8004FDF4(void);
 
 void func_8002A580(PlayerState *p) {
     Unk800722A0 *e;
-    Obj *o;
+    Object *o;
 
     if (!(D_801C1208 & 0x100)) {
         e = &D_800722A0[p->unk_34];
@@ -36,9 +24,9 @@ void func_8002A580(PlayerState *p) {
     if (o != NULL) {
         o->active = 1;
         o->type = 10;
-        o->unk_3 = p->grade;
-        o->unk_8 = e->unk_2;
-        o->unk_A = e->unk_4;
+        o->arg = p->grade;
+        o->unk_08 = e->unk_2;
+        o->unk_0A = e->unk_4;
         o->owner = p;
     }
 }

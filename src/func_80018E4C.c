@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad_00[0x9A];
-    u16 unk9A;
-} Obj;
+#include "game.h"
 
 typedef struct {
     s16 x;
@@ -13,12 +8,12 @@ typedef struct {
 } Vec;
 
 void func_80060C3C(void);
-void func_80060CCC(Obj *obj);
+void func_80060CCC(PlayerState *obj);
 
-void func_80018E4C(Obj *obj, Vec *v) {
+void func_80018E4C(PlayerState *obj, Vec *v) {
     v->x = -28;
     v->y = 336;
-    v->z = obj->unk9A;
+    v->z = obj->unk_9A;
     v->pad = 0;
     func_80060C3C();
     func_80060CCC(obj);

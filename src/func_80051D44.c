@@ -1,12 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    s16 px;
-    s16 py;
-    s16 cx;
-    s16 cy;
-} TimPos;
-
 extern char *D_8007A0E4[3];
 extern TimPos D_8007A0F0[3];
 

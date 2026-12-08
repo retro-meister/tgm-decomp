@@ -1,27 +1,14 @@
 #include "game.h"
 
-typedef struct {
-    u8 active;
-    u8 unk_01;
-    u8 type;
-    u8 arg;
-    u8 pad_04[0xA6];
-    s16 unk_AA;
-    u8 pad_AC[2];
-    s16 unk_AE;
-    u8 pad_B0[8];
-    PlayerState *player;
-} Obj;
-
 void func_80048ECC(u8 arg0);
-Obj *func_8004FDF4(void);
+Object *func_8004FDF4(void);
 
 void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines) {
     s32 i;
     s32 j;
     s32 y;
     s32 x;
-    Obj *o;
+    Object *o;
 
     for (i = 1; i < 21; i++) {
         for (j = 1; j < 11; j++) {
@@ -46,7 +33,7 @@ void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines) {
         o->arg = p->unk_98;
         o->unk_AA = col;
         o->unk_AE = row;
-        o->player = p;
+        o->owner = p;
     }
     p->unk_36 = col;
     p->unk_37 = row;

@@ -1,26 +1,13 @@
 #include "game.h"
 
-typedef struct {
-    u8 active;
-    u8 unk_01;
-    u8 type;
-    u8 arg;
-    u8 pad_04[0x0A];
-    s16 unk_0E;
-    u8 pad_10[0x9A];
-    s16 unk_AA;
-    u8 pad_AC[2];
-    s16 unk_AE;
-} Obj;
-
 extern s32 D_801C1208;
 
 s32 func_8001A4C0(PlayerState *p);
-Obj *func_8004FDF4(void);
+Object *func_8004FDF4(void);
 
 void func_8001A5A8(PlayerState *p) {
     s32 n = func_8001A4C0(p);
-    Obj *o;
+    Object *o;
 
     if (n >= 5) {
         o = func_8004FDF4();

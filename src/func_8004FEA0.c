@@ -1,12 +1,5 @@
 #include "game.h"
 
-typedef struct Object {
-    u8 active;
-    u8 unk_01;
-    u8 type;
-    u8 pad_03[0x8C9];
-} Object;
-
 extern Object D_80185BE0[0x6A];
 extern void (*D_80074A98[])(Object *obj);
 

@@ -87,12 +87,62 @@ typedef struct {
     u16 unk_5A;
 } Process;
 
-typedef struct {
-    u8 pad_00[4];
+/* Pooled game object (D_80185BE0, 0x6A entries); fields past the header are per-type work data. */
+typedef struct Object {
+    u8 active;
+    u8 unk_01;
+    u8 type;
+    u8 arg;
     u8 state;
-} Task;
+    u8 pad_05[0x03];
+    u16 unk_08;
+    u16 unk_0A;
+    u8 pad_0C[0x02];
+    s16 unk_0E;
+    u8 pad_10[0x9A];
+    s16 unk_AA;
+    u8 pad_AC[0x02];
+    s16 unk_AE;
+    u8 pad_B0[0x08];
+    PlayerState *owner;
+    u8 pad_BC[0x810];
+} Object;
+
+typedef Object Task;
+
+/* Cooperative thread record; three live at a fixed address. */
+typedef struct {
+    u16 flags;
+    s16 timer;
+    s32 id;
+    u32 stack;
+    u8 pad_0C[0x04];
+    s32 stack_size;
+    u8 pad_14[0x6C];
+} Thread;
+
+#define THREADS ((Thread *)0x801F2000)
+
+typedef struct {
+    s16 px;
+    s16 py;
+    s16 cx;
+    s16 cy;
+} TimPos;
+
+typedef struct {
+    SPRT sprt[2];
+    DR_TPAGE tpage[2];
+} SprtPair;
+
+typedef struct {
+    s16 unk_00;
+    s16 sp;
+    MATRIX stack[1];
+} MatrixStack;
 
 /* Confirmed globals */
+extern MatrixStack *D_80185848;
 extern PlayerState D_80176938[2];
 extern CoinState D_80172378;
 extern Process *D_801711D4;

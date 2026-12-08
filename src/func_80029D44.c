@@ -1,12 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    s16 px;
-    s16 py;
-    s16 cx;
-    s16 cy;
-} TimPos;
-
 s32 func_8005BCBC(u32 *addr);
 TIM_IMAGE *func_8005BCCC(TIM_IMAGE *img);
 s32 func_80059098(s32 mode);
