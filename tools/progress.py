@@ -286,6 +286,28 @@ def plot_progress_maps():
     return written
 
 
+def log_points(target, totals):
+    """One point per logged match, using the per-function match time from config/match-log.jsonl."""
+    log_path = ROOT / "config/match-log.jsonl"
+    if not log_path.is_file():
+        return []
+    events = []
+    for line in log_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        e = json.loads(line)
+        if e.get("target", target) == target and e.get("ts"):
+            events.append(e)
+    events.sort(key=lambda e: e["ts"])
+    points, funcs, size = [], 0, 0
+    for e in events:
+        funcs += 1
+        size += int(e.get("size", 0))
+        stamp = datetime.fromisoformat(e["ts"].replace("Z", "+00:00")).astimezone().isoformat()
+        points.append({"timestamp": stamp, "targets": {target: {**totals, "functions": funcs, "bytes": size}}})
+    return points
+
+
 def plot_history(history):
     import matplotlib
     matplotlib.use("Agg")
@@ -303,6 +325,7 @@ def plot_history(history):
         points = [s for s in history if target in s["targets"]]
         if not points:
             continue
+        points = log_points(target, points[-1]["targets"][target]) or points
         dates = [parse_timestamp(s) for s in points]
         all_dates.extend(dates)
         last = points[-1]["targets"][target]
@@ -334,7 +357,13 @@ def plot_history(history):
     else:
         start_day = min(all_dates).replace(hour=0, minute=0, second=0, microsecond=0)
         end_date = max(all_dates)
-        if (end_date - start_day).days <= 14:
+        if (end_date - min(all_dates)).total_seconds() <= 36 * 3600:
+            axis.set_xlim(left=min(all_dates))
+            locator = mdates.AutoDateLocator(minticks=4, maxticks=10)
+            axis.xaxis.set_major_locator(locator)
+            axis.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+            axis.set_xlabel(f"Local time, {min(all_dates).day} {min(all_dates).strftime('%b %Y')}")
+        elif (end_date - start_day).days <= 14:
             axis.set_xlim(left=start_day)
             axis.xaxis.set_major_locator(mdates.DayLocator())
             axis.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{mdates.num2date(x).day} {mdates.num2date(x).strftime('%b')}"))
