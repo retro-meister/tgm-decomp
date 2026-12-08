@@ -1,0 +1,201 @@
+#include "game.h"
+#include "gtemac.h"
+
+#define setRGB0(p, _r0, _g0, _b0) \
+    (p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0
+
+typedef struct {
+    POLY_F4 f4[2][2];
+    s16 lines;
+    s16 pad_62;
+    s16 hit;
+} Work8004387C;
+
+typedef struct {
+    u8 active;
+    u8 type;
+    s16 timer[3];
+    u8 step;
+    u8 pad_09[3];
+    Work8004387C w;
+    u8 pad_74[0x398];
+    PlayerState *player;
+} Task8004387C;
+
+extern u8 *D_80179768;
+
+void func_80019FD0(PlayerState *p);
+s32 func_80049E64(Task8004387C *task);
+s32 func_80049F24(PlayerState *p);
+s32 func_80049FD8(PlayerState *p);
+void func_8004EDBC(Task8004387C *task);
+void func_800589C0(POLY_F4 *p);
+void func_80060C3C(PlayerState *p);
+void func_80060CCC(PlayerState *p);
+
+void func_8004387C(Task8004387C *task) {
+    PlayerState *p = task->player;
+    PlayerState *other = p->other;
+    Work8004387C *w = &task->w;
+    s32 i;
+    s32 j;
+    s32 z0;
+    s32 z1;
+    POLY_F4 *pa;
+    POLY_F4 *pb;
+
+    if (func_80049E64(task) != 0) {
+        return;
+    }
+
+    switch (task->step) {
+    case 0:
+        w->hit = 0;
+        task->step++;
+        break;
+    case 1:
+        func_80019FD0(p);
+        if (!(p->flags & 0x20) && p->unk_AB == 0) {
+            if (func_80049FD8(other)) {
+                w->hit = 1;
+            }
+            if (func_80049F24(other)) {
+                p->flags |= 0x2000000;
+            } else {
+                p->unk_AB = 5;
+                p->flags |= 0x2000;
+                if (w->hit != 0) {
+                    task->step++;
+                } else {
+                    p->flags |= 8;
+                    task->step += 2;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (p->unk_25 == 100) {
+            p->flags |= 8;
+            task->step++;
+        }
+        break;
+    case 3:
+        p->flags &= ~0x2000000;
+        w->lines = 0;
+        for (i = 1; i < 21; i++) {
+            for (j = 1; j < 11; j++) {
+                if (p->field[i][j] & 0xF) {
+                    w->lines = i;
+                }
+            }
+        }
+        w->lines -= w->lines / 2;
+        for (j = 1; j < 11; j++) {
+            p->field[21][j] = 0;
+        }
+        if (w->lines <= 0) {
+            task->step = 7;
+            break;
+        }
+        for (i = 0; i < 4; i++) {
+            func_800589C0(&w->f4[0][i]);
+            if (i & 1) {
+                setRGB0(&w->f4[0][i], 250, 250, 250);
+            } else {
+                setRGB0(&w->f4[0][i], 0, 0, 250);
+            }
+        }
+        p->flags |= 8;
+        task->timer[0] = 60;
+        task->timer[1] = 1;
+        task->step++;
+        break;
+    case 4:
+        if (task->timer[0] < -19) {
+            task->timer[0] = 0;
+            task->step++;
+            break;
+        }
+        func_80060C3C(p);
+        func_80060CCC(p);
+        D_80185BC8->vz = 5;
+        D_80185BC8->vy = 14;
+        D_80185BC8->vx = -70;
+        j = D_80179770;
+        gte_ldv0(D_80185BC8);
+        gte_rtps();
+        pa = &w->f4[0][j];
+        gte_stsxy(&pa->x0);
+        pb = &w->f4[1][j];
+        gte_stsxy(&pb->x2);
+        gte_stszotz(&z0);
+        D_80185BC8->vx = 70;
+        gte_ldv0(D_80185BC8);
+        gte_rtps();
+        gte_stsxy(&pa->x1);
+        D_80185BC8->vy += w->lines * 14;
+        gte_ldv0(D_80185BC8);
+        gte_rtps();
+        gte_stsxy(&pa->x2);
+        gte_stsxy(&pb->x0);
+        gte_stszotz(&z1);
+        D_80185BC8->vx = -70;
+        gte_ldv0(D_80185BC8);
+        gte_rtps();
+        gte_stsxy(&pb->x1);
+        z1 = (z1 + z0) / 2;
+        func_80058768(D_80179768 + 0x70 + z1 / 4 * 4, pa);
+        func_80058768(D_80179768 + 0x70 + z1 / 4 * 4, pb);
+        if (task->timer[0] < 40 && (task->timer[0] & 1)) {
+            if (task->timer[1] == 1) {
+                func_8003F028(0, 16, -1);
+            }
+            z0 = task->timer[1];
+            for (j = 1; j <= w->lines; j++) {
+                if (z0 > 0 && z0 < 11 && (p->field[j][z0] & 0xF)) {
+                    p->field[j][z0] = (p->field[j][z0] & ~0xF0) | 0x10;
+                }
+                if (z0 - 3 > 0 && z0 - 3 < 11 && (p->field[j][z0 - 3] & 0xF)) {
+                    p->field[j][z0 - 3] = 0;
+                }
+                if (j & 1) {
+                    z0--;
+                }
+            }
+            task->timer[1]++;
+        }
+        task->timer[0]--;
+        break;
+    case 5:
+        for (i = w->lines; i != 0; i--) {
+            for (j = 1; j < 11; j++) {
+                p->field[i][j] = 0;
+            }
+        }
+        func_8003F028(0, 3, -1);
+        for (i = 1; i < 21 - w->lines; i++) {
+            for (j = 1; j < 11; j++) {
+                p->field[i][j] = p->field[i + w->lines][j];
+            }
+        }
+        for (i = 21 - w->lines; i < 21; i++) {
+            for (j = 1; j < 11; j++) {
+                p->field[i][j] = 0;
+            }
+        }
+        task->timer[0] = 50;
+        task->step++;
+        break;
+    case 6:
+        if (--task->timer[0] == 0) {
+            task->step++;
+        }
+        break;
+    case 7:
+        p->flags &= ~8;
+        w->hit = 0;
+        p->unk_AB = 0;
+        func_8004EDBC(task);
+        break;
+    }
+}
