@@ -41,6 +41,7 @@ void func_8003AC14(Task *task) {
     u8 r;
     u8 g;
     u8 b;
+    s32 black;
 
     task->unk_08 = 2;
     task->state++;
@@ -59,11 +60,12 @@ void func_8003AC14(Task *task) {
     r = D_80074164[task->arg - 1][0];
     g = D_80074164[task->arg - 1][1];
     b = D_80074164[task->arg - 1][2];
+    black = 0;
     for (i = 0; i < 32; i++) {
         for (j = 0; j < 2; j++) {
             func_80058894(&work->poly[i][j]);
             func_8005881C(&work->poly[i][j], 1);
-            setRGB0(&work->poly[i][j], 0, 0, 0);
+            setRGB0(&work->poly[i][j], black, 0, 0);
             setRGB1(&work->poly[i][j], r, g, b);
             setRGB2(&work->poly[i][j], r, g, b);
         }

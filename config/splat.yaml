@@ -241,7 +241,7 @@ segments:
       - [0x2a8b0, c, func_8003A8B0]
       - [0x2ab60, c, func_8003AB60]
       - [0x2ab88, c, func_8003AB88]
-      - [0x2ac14, asm, game_02ac14]
+      - [0x2ac14, c, func_8003AC14]
       - [0x2ae0c, c, func_8003AE0C]
       - [0x2b078, c, func_8003B078]
       - [0x2b104, c, func_8003B104]
