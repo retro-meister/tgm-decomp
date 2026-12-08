@@ -83,7 +83,6 @@ void func_80011550(PlayerState *p) {
     s32 hit;
     Object *obj;
     Channel *ch;
-    POLY_FT4 *poly;
     u8 rank;
 
     if (p->unk_62 >= 100 && !(p->flags & 0x40000000)) {
@@ -1074,26 +1073,11 @@ void func_80011550(PlayerState *p) {
                 } else {
                     j = 0x72;
                 }
-                poly = &D_8012AF70[i][0];
-                poly->y0 = 0x72;
-                poly->u0 = 0x70;
-                poly->y1 = 0x72;
-                poly->y2 = 0x7E;
-                poly->y3 = 0x7E;
-                poly->x1 = j + 0x5D;
-                poly->x3 = j + 0x5D;
-                poly->v0 = 0x6E;
-                poly->v1 = 0x6E;
-                poly->v2 = 0x7A;
-                poly->v3 = 0x7A;
-                poly->x0 = j;
-                poly->x2 = j;
-                poly->u1 = 0xCD;
-                poly->u2 = 0x70;
-                poly->u3 = 0xCD;
-                setRGB0(poly, 0x80, 0x80, 0x80);
-                poly->tpage = func_80051DCC(0);
-                poly->clut = 0x43E;
+                setXY4(&D_8012AF70[i][0], j, 0x72, j + 0x5D, 0x72, j, 0x7E, j + 0x5D, 0x7E);
+                setUV4(&D_8012AF70[i][0], 0x70, 0x6E, 0xCD, 0x6E, 0x70, 0x7A, 0xCD, 0x7A);
+                setRGB0(&D_8012AF70[i][0], 0x80, 0x80, 0x80);
+                D_8012AF70[i][0].tpage = func_80051DCC(0);
+                D_8012AF70[i][0].clut = 0x43E;
                 D_8012AF70[i][1] = D_8012AF70[i][0];
                 p->flags |= 0x80000;
                 func_8001A5A8(p);
