@@ -843,12 +843,12 @@ void func_80011550(PlayerState *p) {
             p->unk_4C = 0;
         }
         for (i = 1; i < 21; i++) {
-            for (n = 1; n < 11; n++) {
-                if (p->field[i][n] & 0xF) {
+            for (j = 1; j < 11; j++) {
+                if (p->field[i][j] & 0xF) {
                     break;
                 }
             }
-            if (n < 11) {
+            if (j < 11) {
                 break;
             }
         }
