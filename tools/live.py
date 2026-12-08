@@ -541,8 +541,9 @@ function render(data, overrideMatched = null) {
 
   let mFuncs = 0, mBytes = 0;
   for (const fn of data.functions) {
-    const isMatched = overrideMatched ? overrideMatched.has(fn.address) : fn.matched;
-    const isHandwritten = !isMatched && !overrideMatched && !!fn.handwritten;
+    const shownNow = overrideMatched ? overrideMatched.has(fn.address) : true;
+    const isHandwritten = shownNow && !fn.matched && !!fn.handwritten;
+    const isMatched = shownNow && !isHandwritten && (overrideMatched ? true : fn.matched);
     const isPending = !isMatched && !isHandwritten && !overrideMatched && !!fn.pending;
     if (isMatched || isHandwritten) {
       mFuncs++;
@@ -791,7 +792,7 @@ document.getElementById("replay-btn").addEventListener("click", () => {
     render(state);
     return;
   }
-  const log = (state.log || []).filter(e => e.event !== "asm");
+  const log = (state.log || []).filter(e => e.address);
   if (!log.length) return;
   const shown = new Set();
   let idx = 0;
