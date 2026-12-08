@@ -265,6 +265,8 @@ HTML_PAGE = """<!doctype html>
   .cell { stroke: #0d1117; stroke-width: 0.6; cursor: pointer; }
   .cell:hover { stroke: #ffffff; stroke-width: 1.5; }
   .cell.sel { stroke: #ffffff; stroke-width: 1.4; }
+  .cell.hl { stroke: #ffffff; stroke-width: 3; filter: drop-shadow(0 0 4px #ffffff); }
+  #treemap.has-hl .cell:not(.hl) { opacity: 0.45; }
   #treemap.has-sel .cell:not(.sel) { opacity: 0.35; }
   #treemap { user-select: none; -webkit-user-select: none; touch-action: none; }
   #sel-box { position: absolute; display: none; border: 1px solid #58a6ff; background: rgba(88,166,255,0.15); pointer-events: none; z-index: 5; }
@@ -737,6 +739,24 @@ document.getElementById("feed").addEventListener("click", e => {
   const row = e.target.closest(".feed-item");
   if (row && row.dataset.addr) openFunction(row.dataset.addr);
 });
+
+function highlightCell(addr) {
+  const map = document.getElementById("treemap");
+  map.querySelectorAll(".cell.hl").forEach(c => c.classList.remove("hl"));
+  let found = false;
+  if (addr) {
+    const want = addr.toLowerCase();
+    map.querySelectorAll(".cell").forEach(c => {
+      if ((c.dataset.addr || "").toLowerCase() === want) { c.classList.add("hl"); found = true; }
+    });
+  }
+  map.classList.toggle("has-hl", found);
+}
+document.getElementById("feed").addEventListener("mouseover", e => {
+  const row = e.target.closest(".feed-item");
+  highlightCell(row ? row.dataset.addr : null);
+});
+document.getElementById("feed").addEventListener("mouseleave", () => highlightCell(null));
 
 const tip = document.getElementById("tip");
 document.getElementById("treemap").addEventListener("mousemove", e => {
