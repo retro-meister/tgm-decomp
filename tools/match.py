@@ -1,6 +1,8 @@
 """Single-function matching workflow helper: extract asm, draft with m2c, compile & diff with objdiff-cli."""
 
 import argparse
+import difflib
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -110,10 +112,38 @@ def main():
         compile_c(args.c, base_o, compiler=args.compiler, dump_rtl=rtl_base)
         od = objdiff_path()
         res = subprocess.run(
-            [str(od), "diff", "-1", str(target_o), "-2", str(base_o), "-s", name],
+            [str(od), "diff", "-1", str(target_o), "-2", str(base_o), "-o", "-", name],
             cwd=ROOT,
+            capture_output=True,
+            text=True,
         )
-        raise SystemExit(res.returncode)
+        if res.returncode != 0:
+            sys.stderr.write(res.stderr)
+            raise SystemExit(res.returncode)
+        diff_data = json.loads(res.stdout)
+        left_sym = next((s for s in diff_data.get("left", {}).get("symbols", []) if s.get("name") == name), None)
+        pct = left_sym.get("match_percent", 0.0) if left_sym else 0.0
+        if pct == 100.0:
+            print(f"MATCH {name}: 100.0%")
+            raise SystemExit(0)
+        print(f"MISMATCH {name}: {pct:.2f}%")
+        objdump_bin = local["binutils"].get("objdump")
+        if objdump_bin:
+            t_asm = subprocess.run(
+                [objdump_bin, "-dr", "--no-show-raw-insn", str(target_o)],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.splitlines()
+            b_asm = subprocess.run(
+                [objdump_bin, "-dr", "--no-show-raw-insn", str(base_o)],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.splitlines()
+            for line in difflib.unified_diff(t_asm, b_asm, fromfile="target", tofile="base", lineterm=""):
+                print(line)
+        raise SystemExit(1)
     elif not args.m2c:
         print(f"Extracted {name} @ {addr:#010x} -> {target_s.relative_to(ROOT)}")
         print(asm_text)
