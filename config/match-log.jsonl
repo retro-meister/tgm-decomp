@@ -403,3 +403,4 @@
 {"ts":"2026-12-08T23:43:57.773Z","event":"match","target":"MAIN.BIN","name":"func_8004B43C","address":"0x8004b43c","size":1344,"tier":"hard","source":"src/func_8004B43C.c","agent":"claude-opus-5-5-api","promoted_ts":"2026-12-08T23:45:11.834Z"}
 {"ts":"2026-12-08T23:44:00.542Z","event":"match","target":"MAIN.BIN","name":"func_80049680","address":"0x80049680","size":1364,"tier":"hard","source":"src/func_80049680.c","agent":"claude-opus-5-5-api","promoted_ts":"2026-12-08T23:45:22.509Z"}
 {"ts":"2026-12-08T23:44:13.619Z","event":"match","target":"MAIN.BIN","name":"func_80040788","address":"0x80040788","size":1076,"tier":"hard","source":"src/func_80040788.c","agent":"claude-opus-5-5-api","promoted_ts":"2026-12-08T23:45:32.593Z"}
+{"ts":"2026-12-08T23:45:42.518Z","event":"match","target":"MAIN.BIN","name":"func_800471BC","address":"0x800471bc","size":1508,"tier":"hard","source":"src/func_800471BC.c","agent":"claude-opus-5-5-api","promoted_ts":"2026-12-08T23:46:08.480Z"}
