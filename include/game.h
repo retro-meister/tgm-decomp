@@ -16,7 +16,9 @@ typedef struct {
     u16 unk_62;
     u8 pad_64[0x02];
     u16 unk_66;
-    u8 pad_68[0x32];
+    u8 pad_68[0x12];
+    s16 unk_7A;
+    u8 pad_7C[0x1E];
     u16 unk_9A;
     u16 unk_9C;
     u16 unk_9E;

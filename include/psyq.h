@@ -130,6 +130,14 @@ typedef struct {
     u32 code[1];
 } DR_TPAGE;
 
+typedef struct {
+    u32 mode;
+    RECT *crect;
+    u32 *caddr;
+    RECT *prect;
+    u32 *paddr;
+} TIM_IMAGE;
+
 /* Known PsyQ 4.2 SDK prototypes */
 void SpuSetKey(s32 on_off, u32 voice_bit);
 void InitHeap(u32 *head, u32 size);

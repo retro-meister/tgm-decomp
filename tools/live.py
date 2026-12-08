@@ -231,13 +231,8 @@ HTML_PAGE = """<!doctype html>
   button:hover { border-color: var(--accent); }
   #map-wrap { position: relative; width: 100%; aspect-ratio: 1172 / 380; background: #0d1117; padding: 10px; }
   svg#treemap { width: 100%; height: 100%; display: block; border: 1px solid var(--border); }
-  .cell { stroke: #0d1117; stroke-width: 0.6; transition: fill 0.25s ease; }
+  .cell { stroke: #0d1117; stroke-width: 0.6; cursor: pointer; }
   .cell:hover { stroke: #ffffff; stroke-width: 1.5; }
-  .cell.flash { animation: flash 1.2s ease-in-out 3; }
-  @keyframes flash {
-    0%, 100% { fill: var(--matched); stroke: #0d1117; stroke-width: 0.6; }
-    40% { fill: #d2ffdc; stroke: #ffffff; stroke-width: 1.8; }
-  }
   .legend { display: inline-flex; gap: 12px; align-items: center; font-size: 12px; color: var(--muted); }
   .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
   #tip {
@@ -508,11 +503,15 @@ function render(data, overrideMatched = null) {
     el.dataset.tier = fn.tier;
     el.dataset.matched = isMatched ? "1" : "0";
     el.dataset.ts = fn.ts || "";
-    if (newlyMatched.has(fn.address)) {
-      el.classList.remove("flash");
-      void el.getBoundingClientRect();
-      el.classList.add("flash");
-      setTimeout(() => el.classList.remove("flash"), 3700);
+    if (newlyMatched.has(fn.address) && el.animate) {
+      el.animate(
+        [
+          { fill: "#3fb950", stroke: "#0d1117", strokeWidth: "0.6" },
+          { fill: "#d8ffe0", stroke: "#ffffff", strokeWidth: "1.8", offset: 0.4 },
+          { fill: "#3fb950", stroke: "#0d1117", strokeWidth: "0.6" },
+        ],
+        { duration: 1200, iterations: 3, easing: "ease-in-out" }
+      );
     }
   }
 
