@@ -105,7 +105,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
                 lines.append(f"build {ninja_escape(target_obj)}: as {ninja_escape(target_asm.relative_to(ROOT))}")
                 objdiff_targets.append(target_obj)
                 objdiff_units.append({
-                    "name": unit["name"],
+                    "name": f"{target}/{unit['name']}",
                     "target_path": target_obj,
                     "base_path": obj_rel,
                     "metadata": {"complete": True},

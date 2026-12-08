@@ -205,9 +205,9 @@ def main():
                 check=True,
             )
             data = json.loads(rep.stdout)
-            unit = next((u for u in data["units"] if u["name"] == sym_name), None)
+            unit = next((u for u in data["units"] if u["name"] == f"MAIN.BIN/{sym_name}"), None)
             if not unit or unit["measures"].get("fuzzy_match_percent") != 100.0:
-                raise ValueError(f"objdiff did not report 100.0% match for {sym_name}")
+                raise ValueError(f"objdiff did not report 100.0% match for MAIN.BIN/{sym_name}")
     except Exception:
         yaml_p.write_text(orig_yaml, encoding="utf-8")
         sym_p.write_text(orig_sym, encoding="utf-8")
