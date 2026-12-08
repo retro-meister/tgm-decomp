@@ -78,7 +78,23 @@ def watch_fingerprint():
         if path.is_file():
             st = path.stat()
             parts.append(f"{path.name}:{st.st_mtime_ns}:{st.st_size}")
+    for name, st in sorted(load_stamps(raw=True).items()):
+        parts.append(f"{name}:{st}")
     return "|".join(parts)
+
+
+def load_stamps(raw=False):
+    """First-100% stamps written by tools/match.py: {func_name: ts} (or mtime when raw)."""
+    out = {}
+    for path in (ROOT / "build" / "match").glob("*/matched.json"):
+        try:
+            if raw:
+                out[path.parent.name] = path.stat().st_mtime_ns
+            else:
+                out[path.parent.name] = json.loads(path.read_text(encoding="utf-8")).get("ts")
+        except (OSError, ValueError):
+            pass
+    return out
 
 
 class StateCache:
@@ -115,6 +131,7 @@ class StateCache:
         matched_funcs = sum(1 for fn in funcs if fn["matched"] or f"{fn['address']:#010x}" in handwritten_addrs)
         matched_bytes = sum(fn["size"] for fn in funcs if fn["matched"] or f"{fn['address']:#010x}" in handwritten_addrs)
         total_bytes = sum(fn["size"] for fn in funcs)
+        stamps = load_stamps()
         compact_funcs = [
             {
                 "name": fn["name"],
@@ -123,7 +140,8 @@ class StateCache:
                 "tier": fn["tier"],
                 "matched": fn["matched"],
                 "handwritten": (not fn["matched"]) and (f"{fn['address']:#010x}" in handwritten_addrs),
-                "ts": log_by_addr.get(f"{fn['address']:#010x}", {}).get("ts"),
+                "pending": (not fn["matched"]) and (f"{fn['address']:#010x}" not in handwritten_addrs) and fn["name"] in stamps,
+                "ts": log_by_addr.get(f"{fn['address']:#010x}", {}).get("ts") or stamps.get(fn["name"]),
             }
             for fn in funcs
         ]
@@ -136,6 +154,8 @@ class StateCache:
             "total_bytes": total_bytes,
             "percent_bytes": round(100.0 * matched_bytes / total_bytes, 3) if total_bytes else 0.0,
             "percent_functions": round(100.0 * matched_funcs / len(funcs), 3) if funcs else 0.0,
+            "pending_functions": sum(1 for f in compact_funcs if f["pending"]),
+            "pending_bytes": sum(f["size"] for f in compact_funcs if f["pending"]),
             "functions": compact_funcs,
             "log": log,
             "updated_at": time.time(),
@@ -325,6 +345,7 @@ HTML_PAGE = """<!doctype html>
         <span>Function Treemap (sized by bytes)</span>
         <span class="legend">
           <span><span class="swatch" style="background:#3fb950"></span>matched</span>
+          <span><span class="swatch" style="background:#58a6ff"></span>matched, awaiting promote<span id="pendingCount"></span></span>
           <span><span class="swatch" style="background:#d29922"></span>hand-asm</span>
           <span><span class="swatch" style="background:#da3633"></span>asm</span>
         </span>
@@ -503,24 +524,28 @@ function render(data, overrideMatched = null) {
   for (const fn of data.functions) {
     const isMatched = overrideMatched ? overrideMatched.has(fn.address) : fn.matched;
     const isHandwritten = !isMatched && !overrideMatched && !!fn.handwritten;
+    const isPending = !isMatched && !isHandwritten && !overrideMatched && !!fn.pending;
     if (isMatched || isHandwritten) {
       mFuncs++;
       mBytes += fn.size;
+    }
+    if (isMatched || isHandwritten || isPending) {
       if (!overrideMatched && prevMatched.size > 0 && !prevMatched.has(fn.address)) {
         newlyMatched.add(fn.address);
       }
     }
     const el = cellMap.get(fn.address);
     if (!el) continue;
-    el.setAttribute("fill", isMatched ? "#3fb950" : (isHandwritten ? "#d29922" : "#da3633"));
+    el.setAttribute("fill", isMatched ? "#3fb950" : (isHandwritten ? "#d29922" : (isPending ? "#58a6ff" : "#da3633")));
+    el.dataset.pending = isPending ? "1" : "0";
     el.dataset.name = fn.name;
     el.dataset.tier = fn.tier;
     el.dataset.matched = isMatched ? "1" : "0";
     el.dataset.handwritten = isHandwritten ? "1" : "0";
     el.dataset.ts = fn.ts || "";
     if (newlyMatched.has(fn.address) && el.animate) {
-      const baseCol = isHandwritten ? "#d29922" : "#3fb950";
-      const hiCol = isHandwritten ? "#ffe5a3" : "#d8ffe0";
+      const baseCol = isHandwritten ? "#d29922" : (isPending ? "#58a6ff" : "#3fb950");
+      const hiCol = isHandwritten ? "#ffe5a3" : (isPending ? "#dbeaff" : "#d8ffe0");
       el.animate(
         [
           { fill: baseCol, stroke: "#0d1117", strokeWidth: "0.6" },
@@ -534,7 +559,9 @@ function render(data, overrideMatched = null) {
 
   if (!overrideMatched) {
     if (newlyMatched.size > 0) playMatchPing();
-    prevMatched = new Set(data.functions.filter(f => f.matched || f.handwritten).map(f => f.address));
+    prevMatched = new Set(data.functions.filter(f => f.matched || f.handwritten || f.pending).map(f => f.address));
+    const pc = document.getElementById("pendingCount");
+    if (pc) pc.textContent = data.pending_functions ? ` (${data.pending_functions} · ${data.pending_bytes.toLocaleString()} B)` : "";
   }
 
   const pct = data.total_bytes ? (100 * mBytes / data.total_bytes) : 0;
@@ -616,7 +643,8 @@ document.getElementById("treemap").addEventListener("mousemove", e => {
   if (!el.classList || !el.classList.contains("cell")) { tip.style.display = "none"; return; }
   const status = el.dataset.matched === "1"
     ? '<span class="tag">MATCHED</span>'
-    : (el.dataset.handwritten === "1" ? '<span style="color:#d29922">HAND-WRITTEN ASM</span>' : "unmatched");
+    : (el.dataset.handwritten === "1" ? '<span style="color:#d29922">HAND-WRITTEN ASM</span>'
+      : (el.dataset.pending === "1" ? '<span style="color:#58a6ff">MATCHED · awaiting promote</span>' : "unmatched"));
   const tsLine = el.dataset.ts ? `<br/><span class="sub">${new Date(el.dataset.ts).toLocaleString()}</span>` : "";
   tip.innerHTML = `<b>${el.dataset.name}</b> (${status})<br/>${el.dataset.addr} · ${el.dataset.size} B · ${el.dataset.tier}${tsLine}`;
   tip.style.left = Math.min(window.innerWidth - 240, e.clientX + 14) + "px";
