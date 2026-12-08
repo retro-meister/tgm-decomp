@@ -1718,6 +1718,14 @@
       }
     },
     {
+      "name": "func_8003F8F0",
+      "target_path": "build/objdiff/func_8003F8F0.target.o",
+      "base_path": "build/split/objects/src/func_8003F8F0.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_8003FB3C",
       "target_path": "build/objdiff/func_8003FB3C.target.o",
       "base_path": "build/split/objects/src/func_8003FB3C.c.o",
@@ -2102,6 +2110,14 @@
       }
     },
     {
+      "name": "func_8004626C",
+      "target_path": "build/objdiff/func_8004626C.target.o",
+      "base_path": "build/split/objects/src/func_8004626C.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_80046524",
       "target_path": "build/objdiff/func_80046524.target.o",
       "base_path": "build/split/objects/src/func_80046524.c.o",
@@ -2318,6 +2334,14 @@
       }
     },
     {
+      "name": "func_8004B188",
+      "target_path": "build/objdiff/func_8004B188.target.o",
+      "base_path": "build/split/objects/src/func_8004B188.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_8004C370",
       "target_path": "build/objdiff/func_8004C370.target.o",
       "base_path": "build/split/objects/src/func_8004C370.c.o",
@@ -2350,6 +2374,14 @@
       }
     },
     {
+      "name": "func_8004D878",
+      "target_path": "build/objdiff/func_8004D878.target.o",
+      "base_path": "build/split/objects/src/func_8004D878.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_8004DAEC",
       "target_path": "build/objdiff/func_8004DAEC.target.o",
       "base_path": "build/split/objects/src/func_8004DAEC.c.o",
@@ -2369,6 +2401,14 @@
       "name": "func_8004DBC4",
       "target_path": "build/objdiff/func_8004DBC4.target.o",
       "base_path": "build/split/objects/src/func_8004DBC4.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_8004DBFC",
+      "target_path": "build/objdiff/func_8004DBFC.target.o",
+      "base_path": "build/split/objects/src/func_8004DBFC.c.o",
       "metadata": {
         "complete": true
       }
