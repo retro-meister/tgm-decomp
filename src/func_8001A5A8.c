@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad_00[0x34];
-    u8 unk_34;
-} PlayerState;
+#include "game.h"
 
 typedef struct {
     u8 active;

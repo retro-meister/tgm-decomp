@@ -1,12 +1,5 @@
-#include "common.h"
+#include "game.h"
 
-typedef struct {
-    u8 pad_00[0x30];
-    u32 flags;
-    u8 pad_34[0x574];
-} PlayerState;
-
-extern PlayerState D_80176938[2];
 extern u8 D_80172300;
 extern void (*D_800721F8[])(void);
 extern u16 D_80179474;

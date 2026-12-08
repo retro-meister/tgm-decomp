@@ -12,18 +12,27 @@ typedef struct {
     u8 pad_26[0x0A];
     u32 flags;
     u8 unk_34;
-    u8 pad_35[0x1F];
+    u8 pad_35[0x01];
+    u8 unk_36;
+    u8 unk_37;
+    u8 pad_38[0x1C];
     u32 unk_54;
     u32 unk_58;
-    u32 unk_5C;
+    u32 score;
     u8 pad_60[0x02];
     u16 unk_62;
-    u16 unk_64;
+    u16 grade;
     u16 unk_66;
     u8 unk_68;
-    u8 pad_69[0x11];
-    s16 unk_7A;
-    u8 pad_7C[0x1E];
+    u8 pad_69[0x07];
+    u32 unk_70;
+    u8 pad_74[0x04];
+    s16 unk_78[4];
+    s16 unk_80[4];
+    s16 unk_88[4];
+    s16 unk_90[4];
+    u8 unk_98;
+    u8 pad_99[0x01];
     u16 unk_9A;
     u16 unk_9C;
     u16 unk_9E;
@@ -32,8 +41,13 @@ typedef struct {
     u8 pad_A4[0x02];
     s16 unk_A6;
     u16 unk_A8;
-    u8 pad_AA[0x12];
+    u8 pad_AA[0x01];
+    u8 unk_AB;
+    u8 pad_AC[0x10];
     s16 field[22][12]; /* +0xBC: 10x20 playfield with 1-cell border */
+    u8 pad_2CC[0xC0];
+    s16 state;
+    u8 pad_38E[0x21A];
 } PlayerState;
 
 typedef struct {
@@ -79,6 +93,7 @@ typedef struct {
 } Task;
 
 /* Confirmed globals */
+extern PlayerState D_80176938[2];
 extern CoinState D_80172378;
 extern Process *D_801711D4;
 extern MATRIX *D_801C11FC;

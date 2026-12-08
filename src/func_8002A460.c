@@ -1,18 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad_00[0x30];
-    u32 flags;
-    u8 pad_34[0x20];
-    u32 unk_54;
-    u32 unk_58;
-    u32 unk_5C;
-    u8 pad_60[2];
-    u16 unk_62;
-    u16 unk_64;
-    u8 pad_66[2];
-    u8 unk_68;
-} PlayerState;
+#include "game.h"
 
 extern s16 D_80073CD6;
 extern u32 D_80073D24;
@@ -31,10 +17,10 @@ void func_8002A460(PlayerState *p) {
     }
     func_80053178();
     p->flags |= 0x100000;
-    if (p->unk_64 > 16 && p->unk_5C >= func_8002A544(p->unk_64) && p->unk_54 <= D_80073D24 && p->unk_68 == 3) {
+    if (p->grade > 16 && p->score >= func_8002A544(p->grade) && p->unk_54 <= D_80073D24 && p->unk_68 == 3) {
         func_8002A580(p);
         func_8003F028(0, 0x1E, -1);
-        p->unk_64 = 18;
+        p->grade = 18;
         p->unk_58 = p->unk_54;
     }
 }

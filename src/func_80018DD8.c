@@ -1,14 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad_00[0x9C];
-    u16 unk_9C;
-    u16 unk_9E;
-    u8 pad_A0[2];
-    s16 unk_A2;
-    u8 pad_A4[2];
-    s16 unk_A6;
-} PlayerState;
+#include "game.h"
 
 typedef struct {
     s16 x;

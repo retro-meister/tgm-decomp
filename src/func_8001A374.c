@@ -1,9 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad_00[0x30];
-    u32 flags;
-} PlayerState;
+#include "game.h"
 
 s32 func_8001A374(PlayerState *p) {
     u32 flags = p->flags;

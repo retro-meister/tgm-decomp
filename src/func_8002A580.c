@@ -36,7 +36,7 @@ void func_8002A580(PlayerState *p) {
     if (o != NULL) {
         o->active = 1;
         o->type = 10;
-        o->unk_3 = p->unk_64;
+        o->unk_3 = p->grade;
         o->unk_8 = e->unk_2;
         o->unk_A = e->unk_4;
         o->owner = p;

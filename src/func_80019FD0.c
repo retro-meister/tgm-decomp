@@ -1,13 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad_00[0x34];
-    u8 unk_34;
-    u8 pad_35[0x65];
-    u16 unk_9A;
-    u8 pad_9C[0x20];
-    s16 field[22][12];
-} PlayerState;
+#include "game.h"
 
 void func_80048ECC(u8 arg0);
 
