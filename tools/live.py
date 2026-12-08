@@ -263,7 +263,7 @@ HTML_PAGE = """<!doctype html>
   }
   .modal-bg.open { display: flex; }
   .modal {
-    width: min(1280px, 96vw); max-height: 88vh;
+    width: min(1280px, 96vw); height: min(760px, 84vh);
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 10px; display: flex; flex-direction: column;
     overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
@@ -549,9 +549,12 @@ window.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); 
 
 async function openFunction(addr) {
   if (!addr) return;
-  document.getElementById("m-title").textContent = addr;
-  document.getElementById("m-meta").textContent = "Loading…";
-  document.getElementById("m-asm").textContent = "Loading…";
+  const fn = state && state.functions ? state.functions.find(f => f.address === addr) : null;
+  document.getElementById("m-title").textContent = fn ? fn.name : addr;
+  document.getElementById("m-meta").innerHTML = fn
+    ? `${fn.address} · ${fn.size} B · ` + (fn.matched ? '<span class="tag">MATCHED</span>' : "unmatched")
+    : "Loading…";
+  document.getElementById("m-asm").textContent = "";
   document.getElementById("m-c-head").textContent = "Matched C";
   document.getElementById("m-c").textContent = "";
   modalBg.classList.add("open");
