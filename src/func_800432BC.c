@@ -1,7 +1,6 @@
 #include "game.h"
 
 void func_8006DAD0(u32 *buf, s32 size, s32 offset);
-u16 func_80055F1C(void);
 
 void func_800432BC(void) {
     u32 retry = 0;

@@ -2,7 +2,6 @@
 
 extern s32 D_800724D4;
 extern s32 D_800724D8;
-extern s16 D_80073CC2[];
 
 void func_8002A228(PlayerState *p);
 s32 func_8002A2E8(PlayerState *p);
@@ -42,7 +41,7 @@ s32 func_80029DDC(void) {
                     return 0;
                 }
                 if (p1->unk_4C == 0 && !(D_801C1208 & 8)) {
-                    p1->unk_62 = D_80073CC2[lv1] - 1;
+                    p1->unk_62 = D_80073CC4[lv1 - 1] - 1;
                     D_800724D4 = p1->unk_62;
                 } else {
                     if (p1->unk_66 >= 9) {
@@ -65,7 +64,7 @@ s32 func_80029DDC(void) {
                     return 0;
                 }
                 if (p2->unk_4C == 0 && !(D_801C1208 & 8)) {
-                    p2->unk_62 = D_80073CC2[lv2] - 1;
+                    p2->unk_62 = D_80073CC4[lv2 - 1] - 1;
                     D_800724D8 = p2->unk_62;
                 } else {
                     if (p2->unk_66 >= 9) {
@@ -91,7 +90,7 @@ s32 func_80029DDC(void) {
                 return 0;
             }
             if (p1->unk_4C == 0 && !(D_801C1208 & 8)) {
-                p1->unk_62 = D_80073CC2[lv1] - 1;
+                p1->unk_62 = D_80073CC4[lv1 - 1] - 1;
                 D_800724D4 = p1->unk_62;
                 return 0;
             } else {
@@ -114,7 +113,7 @@ s32 func_80029DDC(void) {
             return 0;
         }
         if (p2->unk_4C == 0 && !(D_801C1208 & 8)) {
-            p2->unk_62 = D_80073CC2[lv2] - 1;
+            p2->unk_62 = D_80073CC4[lv2 - 1] - 1;
             D_800724D8 = p2->unk_62;
             return 0;
         } else if (p2->unk_66 < 9) {

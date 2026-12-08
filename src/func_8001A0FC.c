@@ -32,7 +32,7 @@ void func_8001A0FC(void) {
         func_80015DF8(&D_80176938[i], &D_800E8370[i], &D_800F3F00[i]);
         sp = D_80124B70[i];
         for (j = 0; j < 800; j++, sp++) {
-            SetSprt(sp);
+            SetLineF2(sp);
             sp->r0 = 0x80;
             sp->g0 = 0x80;
             sp->b0 = 0x80;

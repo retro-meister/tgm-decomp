@@ -30,9 +30,9 @@ void func_80019740(PlayerState *p) {
     }
     func_8003F028(0, 2, -1);
     type = p->unk_9C & 0xF;
-    x = p->unk_A2;
+    x = p->x.w.hi;
     rot = (s16)p->unk_9E;
-    y = p->unk_A6;
+    y = p->y.w.hi;
     i = 0;
     if ((p->unk_9C & 0xF0) == 0x50) {
         x -= 2;

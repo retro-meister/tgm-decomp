@@ -15,7 +15,6 @@ void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049EE4(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
-s32 func_80055F1C(void);
 
 void func_8004B97C(PlayerTask *task) {
     PlayerState *p = task->player;

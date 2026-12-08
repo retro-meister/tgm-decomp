@@ -30,7 +30,6 @@ extern s32 D_80179770;
 void func_8005881C(void *p, s32 abe);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_80058984(TILE *p);
-void func_80058768(s32 ot, void *p);
 
 void func_800397B4(void) {
     s32 i;

@@ -40,7 +40,6 @@ typedef struct {
 
 extern u32 *D_80179768;
 
-s32 func_80055F1C(void);
 void func_8005018C(u32 *ot, void *prim);
 
 void func_8003B900(Task *task) {

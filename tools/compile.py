@@ -37,6 +37,18 @@ def _exact_names():
             m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", line)
             if m:
                 names.setdefault(int(m.group(2), 16), m.group(1))
+    for data in (ROOT / "build" / "split" / "asm" / "data").glob("*.s"):
+        label = None
+        for line in data.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(r"dlabel\s+(\S+)", line)
+            if m:
+                label = m.group(1)
+                continue
+            if label:
+                a = re.search(r"/\*\s*[0-9A-Fa-f]+\s+([0-9A-Fa-f]{8})\s*\*/", line)
+                if a:
+                    names.setdefault(int(a.group(1), 16), label)
+                    label = None
     return names
 
 

@@ -21,13 +21,13 @@ s32 func_8001910C(PlayerState *p, s16 x, s16 y, s16 rot) {
                         if (type != 2 && j != 2 && j != 3) {
                             for (k = 1; k < 2; k++) {
                                 if (func_80018F7C(p, x + k * 2 + 2, y - 1, rot) == 0) {
-                                    p->unk_A2 += k * 2;
+                                    p->x.w.hi += k * 2;
                                     return 0;
                                 }
                             }
                             for (k = 1; k < 2; k++) {
                                 if (func_80018F7C(p, x - k * 2 + 2, y - 1, rot) == 0) {
-                                    p->unk_A2 -= k * 2;
+                                    p->x.w.hi -= k * 2;
                                     return 0;
                                 }
                             }
@@ -46,13 +46,13 @@ s32 func_8001910C(PlayerState *p, s16 x, s16 y, s16 rot) {
                     if (type != 2 && j != 1) {
                         for (k = 1; k < 2; k++) {
                             if (func_80018F7C(p, x + k, y, rot) == 0) {
-                                p->unk_A2 += k;
+                                p->x.w.hi += k;
                                 return 0;
                             }
                         }
                         for (k = 1; k < 2; k++) {
                             if (func_80018F7C(p, x - k, y, rot) == 0) {
-                                p->unk_A2 -= k;
+                                p->x.w.hi -= k;
                                 return 0;
                             }
                         }

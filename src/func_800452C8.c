@@ -7,16 +7,16 @@ typedef struct {
     SPRT spr[2];
     SPRT row[2][3];
     DR_TPAGE tpage[2];
-} HudPrims;
+} HudShades;
 
-extern HudPrims D_80170698[2];
+extern HudShades D_80170698[2];
 extern u8 *D_80179768;
 extern u8 *D_8013C7D8;
 
 void func_8005018C(void *ot, void *prim);
 
 void func_800452C8(void) {
-    HudPrims *h;
+    HudShades *h;
     s16 i;
     s16 j;
 

@@ -1,11 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} Unk594;
-
-
 void func_8003EDF4(s16 arg0);
 
 void func_8001AF84(void) {

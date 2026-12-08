@@ -25,7 +25,6 @@ typedef struct {
 } Work3AE0C;
 
 extern u8 D_80074164[][3];
-extern SVECTOR *D_80185BC8;
 
 void func_80058894(POLY_G3 *p);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);

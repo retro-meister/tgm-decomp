@@ -3,6 +3,7 @@ __main = 0x80010000; // type:func size:0x8
 _start = 0x80010008; // type:func size:0xac
 
 // Known Arika game functions
+func_80044630 = 0x80044630; // type:func size:0x224
 func_8003B900 = 0x8003b900; // type:func size:0x868
 func_8002D9B8 = 0x8002d9b8; // type:func size:0x614
 func_800265F8 = 0x800265f8; // type:func size:0x1db0
@@ -395,7 +396,7 @@ strcmp = 0x8005600c; // type:func
 strcpy = 0x8005607c; // type:func
 strlen = 0x800560cc; // type:func
 sprintf = 0x80056b8c; // type:func
-SetSprt = 0x80058998; // type:func
+SetLineF2 = 0x80058998; // type:func
 ClearImage = 0x8005921c; // type:func
 ClearImage2 = 0x800592ac; // type:func
 LoadImage = 0x80059344; // type:func
@@ -438,3 +439,4 @@ D_8020001B = 0x8020001B; // ignore:true
 D_8020001C = 0x8020001C; // ignore:true
 D_8020001F = 0x8020001F; // ignore:true
 D_80172300 = 0x80172300; // size:0x28
+D_80073CC4 = 0x80073CC4; // size:0x14

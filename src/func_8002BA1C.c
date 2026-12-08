@@ -57,7 +57,7 @@ void func_8002BA1C(void) {
         ((DRAWENV *)0x801E90EC)->r0 = 0;
         ((DRAWENV *)0x801E90EC)->g0 = 0;
         ((DRAWENV *)0x801E90EC)->b0 = 0;
-        SetSprt(&g->lines[47].line[0]);
+        SetLineF2(&g->lines[47].line[0]);
         g->lines[47].line[0].r0 = 0xFF;
         g->lines[47].line[0].g0 = 0;
         g->lines[47].line[0].b0 = 0;
@@ -66,7 +66,7 @@ void func_8002BA1C(void) {
         g->lines[47].line[0].x1 = 0x1FF;
         g->lines[47].line[0].y1 = 0xF0;
         g->lines[47].line[1] = g->lines[47].line[0];
-        SetSprt(&g->lines[48].line[0]);
+        SetLineF2(&g->lines[48].line[0]);
         g->lines[48].line[0].r0 = 0xFF;
         g->lines[48].line[0].g0 = 0;
         g->lines[48].line[0].b0 = 0;
@@ -77,7 +77,7 @@ void func_8002BA1C(void) {
         g->lines[48].line[1] = g->lines[48].line[0];
         for (i = 0; i < 15; i++) {
             l = &p[i].line[0];
-            SetSprt(l);
+            SetLineF2(l);
             if (i == 0 || i == 15 || i == 2 || i == 13) {
                 l->r0 = 0xFF;
                 l->g0 = 0;
@@ -95,7 +95,7 @@ void func_8002BA1C(void) {
         }
         for (i = 15; i < 47; i++) {
             l = &p[i].line[0];
-            SetSprt(l);
+            SetLineF2(l);
             if (i == 15 || i == 47 || i == 17 || i == 45) {
                 l->r0 = 0xFF;
                 l->g0 = 0;

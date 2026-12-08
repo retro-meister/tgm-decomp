@@ -4,13 +4,28 @@
 #include "common.h"
 #include "psyq.h"
 
+typedef union {
+    s32 l;
+    struct {
+        u16 lo;
+        s16 hi;
+    } w;
+} Fixed;
+
+typedef struct Unk594 {
+    u8 pad_00[0x13];
+    u8 unk_13;
+    u8 unk_14;
+} Unk594;
+
 /* Core per-player gameplay state (fields filled in as functions are matched). */
 typedef struct {
     u8 pad_00[0x20];
     void *other;
     u8 unk_24;
     u8 unk_25;
-    u8 pad_26[0x02];
+    u8 unk_26;
+    u8 unk_27;
     s16 unk_28;
     s16 unk_2A;
     u8 pad_2C[0x04];
@@ -20,9 +35,11 @@ typedef struct {
     u8 unk_36;
     u8 unk_37;
     s16 unk_38;
-    u8 pad_3A[0x04];
+    u16 unk_3A;
+    s16 unk_3C;
     s16 unk_3E;
-    u8 pad_40[0x0C];
+    s32 seed;
+    u8 history[8];
     s32 unk_4C;
     s32 unk_50;
     u32 unk_54;
@@ -37,20 +54,17 @@ typedef struct {
     s32 unk_6C;
     u32 unk_70;
     s16 unk_74;
-    s16 unk_76;
+    u16 unk_76;
     s16 unk_78[4];
     s16 unk_80[4];
     s16 unk_88[4];
     s16 unk_90[4];
-    u8 unk_98;
-    u8 pad_99[0x01];
+    s16 unk_98;
     s16 unk_9A;
     s16 unk_9C;
-    u16 unk_9E;
-    u8 pad_A0[0x02];
-    s16 unk_A2;
-    u8 pad_A4[0x02];
-    s16 unk_A6;
+    s16 unk_9E;
+    Fixed x;
+    Fixed y;
     u16 unk_A8;
     u8 unk_AA;
     u8 unk_AB;
@@ -66,7 +80,7 @@ typedef struct {
     u8 pad_38E[0x02];
     s32 unk_390;
     u8 pad_394[0x200];
-    void *unk_594;
+    struct Unk594 *unk_594;
     s32 unk_598;
     s32 unk_59C;
     s32 unk_5A0;
@@ -111,6 +125,8 @@ typedef struct {
     u16 unk_5A;
     s16 unk_5C;
     s16 unk_5E;
+    u16 unk_60;
+    s16 unk_62;
 } Process;
 
 /* Pooled game object (D_80185BE0, 0x6A entries); fields past the header are per-type work data. */
@@ -218,7 +234,17 @@ typedef struct {
     u8 pad_24[0x04];
 } SceneState;
 
+typedef struct {
+    SPRT spr[14][2];
+} PlayerHud;
+
+typedef struct {
+    PlayerHud hud[2];
+    DR_TPAGE tpage[2];
+} HudPrims;
+
 extern PlayerState D_80176938[2];
+extern HudPrims D_80172394;
 extern CoinState D_80172378;
 extern Process *D_801711D4;
 extern MATRIX *D_801C11FC;
@@ -302,5 +328,21 @@ void func_800696B4(s32 arg0);
 
 /* Matched game functions */
 s32 rng_step(s32 *seed, s32 advance);
+
+s32 func_80055F1C(void);
+
+void func_80058768(void *ot, void *p);
+
+void func_800265F8(s32 arg0, s32 arg1, s32 arg2);
+
+void func_80022E70(s32 arg0, s32 arg1, s32 arg2);
+
+void func_80024A30(s32 arg0, s32 arg1, s32 arg2);
+
+extern u8 D_80072228[][2];
+
+extern s32 D_80172804;
+
+extern SVECTOR *D_80185BC8;
 
 #endif

@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern s16 D_80073CD6;
 extern u32 D_80073D24;
 
 void func_80053178(void);
@@ -11,7 +10,7 @@ void func_8002A460(PlayerState *p) {
     if (p->flags & 0x300000) {
         return;
     }
-    if (p->unk_62 < D_80073CD6) {
+    if (p->unk_62 < D_80073CC4[9]) {
         return;
     }
     func_80053178();

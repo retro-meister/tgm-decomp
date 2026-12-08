@@ -14,14 +14,6 @@ typedef struct {
     s32 end;
 } CubeModel;
 
-typedef union {
-    s32 l;
-    struct {
-        s16 lo;
-        s16 hi;
-    } s;
-} Fixed;
-
 typedef struct {
     MATRIX *src;
     MATRIX m;
@@ -202,10 +194,10 @@ void func_80031CCC(CubeObj *o) {
 
     ang = (col - 6) * 160;
     f->poly[0].tag = -1;
-    w->x.s.lo = w->y.s.lo = w->z.s.lo = 0;
-    w->x.s.hi = (col - 6) * 14 + 7;
+    w->x.w.lo = w->y.w.lo = w->z.w.lo = 0;
+    w->x.w.hi = (col - 6) * 14 + 7;
     w->z.l = 0;
-    w->y.s.hi = row * 14 + 7;
+    w->y.w.hi = row * 14 + 7;
     w->vx = func_8005FA5C(ang) * 12;
     w->vz = func_8005FB2C(ang) * 40;
     w->vy = (22 - row) * 0x3800 + func_80055F1C() % 0x1200;

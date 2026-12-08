@@ -17,12 +17,10 @@ typedef struct {
     s16 cursorX;
 } Work4D878;
 
-extern SVECTOR *D_80185BC8;
 extern u32 *D_80179768;
 
 void func_80060C3C(MATRIX *m);
 void func_80060CCC(MATRIX *m);
-void func_80058768(u32 *ot, void *p);
 
 void func_8004D878(Work4D878 *w, MATRIX *m) {
     LINE_F3 *l0;

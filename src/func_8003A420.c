@@ -45,7 +45,6 @@ void func_8005881C(void *p, s32 abe);
 void func_800588BC(POLY_F4 *p);
 void func_800588E4(POLY_G4 *p);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void func_80058768(s32 ot, void *p);
 
 void func_8003A420(void) {
     s32 i;

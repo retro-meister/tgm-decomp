@@ -22,7 +22,6 @@ extern Player D_80176938[2];
 extern u8 D_80179764[2];
 
 void func_8001026C(Player *p);
-s32 func_80055F1C(void);
 
 void func_800100C4(void) {
     Player *p;

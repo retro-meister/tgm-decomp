@@ -1,4 +1,4 @@
-#include "../build/match/func_80034508/game.h"
+#include "game.h"
 
 #define setRGB0(p, _r0, _g0, _b0) \
     (p)->r0 = (_r0), (p)->g0 = (_g0), (p)->b0 = (_b0)

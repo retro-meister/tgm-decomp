@@ -157,7 +157,7 @@ void func_80047EF0(void) {
             }
             ln = &g->tick[j][0];
             y = D_800748C0[j].y;
-            SetSprt(ln);
+            SetLineF2(ln);
             ln->r0 = 0xC8;
             ln->g0 = 0xC8;
             ln->b0 = 0xC8;
@@ -166,7 +166,7 @@ void func_80047EF0(void) {
             ln->x1 = x + 3;
             ln->y1 = y;
             ln = &g->tick[j][1];
-            SetSprt(ln);
+            SetLineF2(ln);
             y += 0x1F;
             ln->r0 = 0xC8;
             ln->g0 = 0xC8;
@@ -176,7 +176,7 @@ void func_80047EF0(void) {
             ln->x1 = x + 3;
             ln->y1 = y;
             ln = &g->tick[j][2];
-            SetSprt(ln);
+            SetLineF2(ln);
             y += 0x1E;
             ln->r0 = 0xC8;
             ln->g0 = 0xC8;

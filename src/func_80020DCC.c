@@ -1,15 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    SPRT spr[14][2];
-} PlayerHud;
-
-typedef struct {
-    PlayerHud hud[2];
-    DR_TPAGE tpage[2];
-} HudPrims;
-
-extern HudPrims D_80172394;
 
 u16 func_80051E10(s32 arg0);
 s32 func_80051DCC(s32 arg0);

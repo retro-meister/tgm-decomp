@@ -159,7 +159,7 @@ void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
                     ft->r0 = ft->g0 = ft->b0 = 0xFF;
                 } else {
                     ft->clut = clut;
-                    ft->r0 = ft->g0 = ft->b0 = *(s16 *)&p->pad_3A[2] * 3 + 0x46;
+                    ft->r0 = ft->g0 = ft->b0 = p->unk_3C * 3 + 0x46;
                 }
                 if (p->flags & 0x10000000 ? p->unk_88[2] != 0x800 : p->unk_88[2] == -0x800) {
                     ft->u0 = u - 1;

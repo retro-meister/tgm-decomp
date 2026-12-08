@@ -56,7 +56,7 @@ void func_8001DE14(s16 *done) {
     char *buf;
 
     for (cur = 0; cur < 2; cur++) {
-        SetSprt(&cursor[cur]);
+        SetLineF2(&cursor[cur]);
         c = 0x96 + cur * 0x69;
         cursor[cur].r0 = c;
         cursor[cur].g0 = c;
@@ -190,8 +190,8 @@ void func_8001DE14(s16 *done) {
             y = 22;
             break;
         case 2:
-            x = p->unk_A2 + 1;
-            y = p->unk_A6 - 2;
+            x = p->x.w.hi + 1;
+            y = p->y.w.hi - 2;
             break;
         default:
             x = col;

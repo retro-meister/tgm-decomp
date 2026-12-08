@@ -1,11 +1,5 @@
 #include "game.h"
 
-typedef struct Unk594 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u8 unk_14;
-} Unk594;
-
 typedef struct {
     u8 active;
     u8 arg;
@@ -32,7 +26,6 @@ extern u8 D_8012B030[];
 extern s16 D_80124950[22][12];
 extern POLY_FT4 D_8012AF70[2][2];
 extern u8 D_800721DE[];
-extern s16 D_80073CD6;
 extern s32 D_80072C84[];
 extern u32 D_801859A0;
 extern u8 D_80176930;
@@ -890,7 +883,7 @@ void func_80011550(PlayerState *p) {
             p->unk_2A = 0;
             p->flags &= ~0x20;
             if (!(p->flags & 0x100000)) {
-                if (p->unk_62 < D_80073CD6) {
+                if (p->unk_62 < D_80073CC4[9]) {
                     p->unk_62++;
                 }
             }

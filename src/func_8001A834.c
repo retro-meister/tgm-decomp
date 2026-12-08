@@ -12,7 +12,6 @@ typedef struct {
     s32 unk_384;
 } Player;
 
-s32 func_80055F1C(void);
 
 void func_8001A834(Player *p) {
     s32 tries;

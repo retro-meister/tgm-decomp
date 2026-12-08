@@ -146,7 +146,7 @@ s32 strcmp(const char *s1, const char *s2);
 char *strcpy(char *dst, const char *src);
 s32 strlen(const char *s);
 s32 sprintf(char *buf, const char *fmt, ...);
-void SetSprt(void *p);
+void SetLineF2(void *p);
 s32 ClearImage(RECT *rect, u8 r, u8 g, u8 b);
 s32 ClearImage2(RECT *rect, u8 r, u8 g, u8 b);
 s32 LoadImage(RECT *rect, u32 *p);

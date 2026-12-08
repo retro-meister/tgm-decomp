@@ -6,7 +6,6 @@ extern s32 D_801C0150;
 void func_80010630(PlayerState *p);
 s32 func_8001A374(PlayerState *p);
 s32 func_8001D920(s32 player);
-s32 func_80055F1C(void);
 
 void func_80010DBC(PlayerState *p) {
     PlayerState *o;

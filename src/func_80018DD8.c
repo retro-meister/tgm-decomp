@@ -11,8 +11,8 @@ void func_80060C3C(PlayerState *p);
 void func_80060CCC(PlayerState *p);
 
 void func_80018DD8(PlayerState *p, Unk18DD8 *out) {
-    s32 col = p->unk_A2 - 6;
-    s32 row = p->unk_A6;
+    s32 col = p->x.w.hi - 6;
+    s32 row = p->y.w.hi;
 
     out->x = col * 14;
     out->y = row * 14;
