@@ -440,10 +440,10 @@ void func_80011550(PlayerState *p) {
                 }
                 p->unk_9A = (p->unk_9A | 0x100) & 0x7FF;
                 p->unk_9A |= (D_80176930 + 1) << 11;
-                if (D_801C2128[p->unk_34] & 0x20) {
-                    p->flags |= 0x2000;
-                    break;
-                }
+            }
+            if (D_801C2128[p->unk_34] & 0x20) {
+                p->flags |= 0x2000;
+                break;
             }
             move = func_8001965C(p, pad);
             if (p->unk_3C != 0) {
@@ -903,21 +903,21 @@ void func_80011550(PlayerState *p) {
         if (D_801C1208 & 3) {
             break;
         }
-        for (i = 20; i >= 2; i--) {
-            for (j = 1; j < 11; j++) {
-                p->field[i][j] = p->field[i - 1][j];
+        for (j = 20; j >= 2; j--) {
+            for (n = 1; n < 11; n++) {
+                p->field[j][n] = p->field[j - 1][n];
             }
         }
-        for (j = 1; j < 11; j++) {
-            p->field[1][j] = p->unk_2CC[0][j - 1] & 0xF;
+        for (n = 1; n < 11; n++) {
+            p->field[1][n] = p->unk_2CC[0][n - 1] & 0xF;
         }
-        for (i = 0; i < 7; i++) {
-            for (j = 0; j < 10; j++) {
-                p->unk_2CC[i][j] = p->unk_2CC[i + 1][j];
+        for (j = 0; j < 7; j++) {
+            for (n = 0; n < 10; n++) {
+                p->unk_2CC[j][n] = p->unk_2CC[j + 1][n];
             }
         }
-        for (j = 9; j >= 0; j--) {
-            p->unk_2CC[7][j] = 0;
+        for (n = 9; n >= 0; n--) {
+            p->unk_2CC[7][n] = 0;
         }
         p->unk_25 = 0x50;
         p->unk_28 = 4;
