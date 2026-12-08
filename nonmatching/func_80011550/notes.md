@@ -64,3 +64,8 @@ Best: 99.68% (draft.c; shared include/game.h, no local header needed)
 ## Scheduler trace findings (tools/cc1trace)
 - 0x1E call setup: stores and arg loads all priority 1; schedule_select picks stores first (potential hazard), so args land before the stores. Target needs sh 0x28 not ready when args are placed.
 - 0x73 timer: arm-1 RMW store has priority 2 (lw latency) vs timer store 1, so sched1 hoists the timer store and jump2 (after sched2) cannot cross-jump. `D_801C005C` as struct member fixes 0x73 exactly but breaks 0x74 (p->flags load must pass the D_801C005C store there, which needs scalar no-alias). Contradiction unresolved; the original must differ in 0x73 arm 1 somehow.
+
+## Searches at 99.88 (no gain)
+- Per-statement do-while(0) wrap scan (433 statements, one at a time): no improvement; 180 worse, rest neutral.
+- Renamer (case + loop modes) on the 99.88 draft: no accepts.
+- `SET_STATE(p, s, t)` do-while macro over the 5 adjacent unk_25/unk_28 pairs: neutral at 4 sites, worse at the 0x50/4 site (case 0x46) and all-sites 98.95. Without the 0x1E wrapper the plain draft is 99.78.
