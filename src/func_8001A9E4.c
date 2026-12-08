@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern u8 D_80172300;
 extern void (*D_800721F8[])(void);
 
 void func_8001AAE8(void);
@@ -25,6 +24,6 @@ void func_8001A9E4(void) {
             D_801C1208 = D_801C005C &= ~2;
         }
         func_80051620();
-        D_800721F8[D_80172300]();
+        D_800721F8[D_80172300.unk_00]();
     }
 }

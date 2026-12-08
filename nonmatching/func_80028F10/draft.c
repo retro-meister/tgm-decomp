@@ -9,7 +9,6 @@ typedef struct {
 extern PanelPos D_800723FC[2][2][4];
 extern s32 D_8006E508[];
 extern char D_8006E510[];
-extern u8 D_80172310;
 
 void func_80028518(u16 x, u16 y, char *str, PlayerState *p);
 void func_80028688(u16 x, u16 y, char *str, PlayerState *p);
@@ -34,7 +33,7 @@ void func_80028F10(u8 arg0) {
         p1 = p2;
         pos1 = D_800723FC[0][1];
     }
-    if (D_80172310 != 0) {
+    if (D_80172300.unk_10 != 0) {
         func_80029BD4(arg0, ((u32)D_801C1208 >> 12) & 1);
     }
     for (i = 0; i < 4; i++, pos1++, pos2++) {

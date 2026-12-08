@@ -1,12 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} GameScene;
-
-extern GameScene D_80172300;
 extern u8 D_80170370[];
 extern s32 D_801C0070;
 
@@ -24,7 +17,7 @@ void func_800325D0(void);
 void func_8001B1B4(void) {
     PlayerState *p1 = &D_80176938[0];
     PlayerState *p2 = &D_80176938[1];
-    u8 state = D_80172300.unk_02;
+    u8 state = D_80172300.state;
 
     switch (state) {
     case 0:
@@ -44,20 +37,20 @@ void func_8001B1B4(void) {
         }
         if ((p1->flags & 4) || (p2->flags & 4)) {
             D_80172300.unk_01 = 2;
-            D_80172300.unk_02 = 0;
+            D_80172300.state = 0;
             D_801C005C |= 1;
             func_8003EDF4(0);
             func_8003EDF4(0x411);
         }
         if (!(D_801C1208 & 0x600)) {
-            D_80172300.unk_02++;
+            D_80172300.state++;
             func_80059000(0);
             D_801C0068.unk_06 = 1;
             func_8003EDF4(0);
         }
         break;
     case 1:
-        D_80172300.unk_02 = 0;
+        D_80172300.state = 0;
         func_800403D0(-1);
         func_80051578();
         D_801711D4->state[0] = 0;

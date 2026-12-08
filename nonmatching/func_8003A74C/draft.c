@@ -6,7 +6,6 @@ typedef struct {
     SPRT spr[2][16];
 } SprtSet;
 
-extern u8 D_8017230C;
 
 void func_80058934(SPRT *p);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
@@ -24,7 +23,7 @@ void func_8003A74C(SprtSet *h) {
         h->spr[1][i] = h->spr[0][i];
     }
     s = h->spr[0];
-    switch (D_8017230C) {
+    switch (D_80172300.unk_0C) {
     case 0:
         s->x0 = 0x84;
         break;

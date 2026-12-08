@@ -185,7 +185,7 @@ def main():
     if args.c:
         base_o = work / f"{name}.base.o"
         rtl_base = (work / "rtl") if args.dump_rtl else None
-        compile_c(args.c, base_o, compiler=args.compiler, dump_rtl=rtl_base)
+        compile_c(args.c, base_o, compiler=args.compiler, dump_rtl=rtl_base, canon=True)
         od = objdiff_path()
         res = subprocess.run(
             [str(od), "diff", "-1", str(target_o), "-2", str(base_o), "-o", "-", name],

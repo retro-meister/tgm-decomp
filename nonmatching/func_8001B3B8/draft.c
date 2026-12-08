@@ -19,26 +19,6 @@
     (p)->u3 = (_u3), (p)->v3 = (_v3)
 
 typedef struct {
-    u8 unk_00;
-    u8 unk_01;
-    u8 state;
-    u8 sub;
-    s16 timer;
-    s16 unk_06;
-    u8 pad_08[0x02];
-    s16 unk_0A;
-    u8 unk_0C;
-    u8 round;
-    u8 wins[2];
-    u8 unk_10;
-    u8 unk_11;
-    u8 pad_12[0x06];
-    s32 unk_18[2];
-    s16 unk_20;
-    s16 unk_22;
-} VsMatch;
-
-typedef struct {
     POLY_FT4 ft4[5][2];
     DR_TPAGE tpage[2];
     POLY_F4 f4[2];
@@ -49,11 +29,9 @@ typedef struct {
 
 #define VS ((VsPrims *)0x801E6000)
 
-extern VsMatch D_80172300;
 extern u8 *D_80179768;
 extern s32 D_80179770;
 extern u16 D_8017976C;
-extern u8 D_8017230D;
 extern u8 D_80170370[];
 extern char D_8006E01C[];
 extern Object D_80185BE0[0x6A];
@@ -345,7 +323,7 @@ void func_8001B3B8(void) {
         func_800107CC(p2);
         break;
     case 4:
-        if ((D_801C2128[0] & 0x800) && (D_801C2128[1] & 0x800) && D_8017230D == 1) {
+        if ((D_801C2128[0] & 0x800) && (D_801C2128[1] & 0x800) && D_80172300.round == 1) {
             D_801C005C |= 0x2000;
         }
         if (D_801C1208 & 0x2000) {
@@ -385,7 +363,7 @@ void func_8001B3B8(void) {
         func_800107CC(p2);
         break;
     case 5:
-        if ((D_801C2128[0] & 0x800) && (D_801C2128[1] & 0x800) && D_8017230D == 1) {
+        if ((D_801C2128[0] & 0x800) && (D_801C2128[1] & 0x800) && D_80172300.round == 1) {
             D_801C005C |= 0x2000;
         }
         if (D_801C1208 & 0x2000) {
@@ -694,7 +672,7 @@ void func_8001B3B8(void) {
         if (D_80172300.timer == 100) {
             D_80172300.unk_01 = 1;
             D_80172300.state = 0;
-            D_80172300.unk_11 = 99;
+            D_80172300.bgm_level = 99;
             p1->flags &= ~8;
             p2->flags &= ~8;
             D_801C005C &= ~8;

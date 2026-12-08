@@ -304,7 +304,7 @@ def main():
     target_s, target_o, base_o = work / f"{name}.target.s", work / f"{name}.target.o", work / f"{name}.base.o"
     target_s.write_text(localize_jump_tables(folder, asm_text), encoding="utf-8")
     subprocess.run([local["binutils"]["as"], *TOOLCHAINS["as_flags"], "-I", "include", "-o", str(target_o), str(target_s)], cwd=ROOT, check=True)
-    compile_c(args.c, base_o)
+    compile_c(args.c, base_o, canon=True)
 
     od = subprocess.run([str(objdiff_path()), "diff", "-1", str(target_o), "-2", str(base_o), "-o", "-", name], cwd=ROOT, capture_output=True, text=True)
     pct = 0.0

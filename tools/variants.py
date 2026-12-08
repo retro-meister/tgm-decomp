@@ -48,7 +48,7 @@ def parse_file(path):
 
 def score(od, target_o, src, obj, name):
     try:
-        compile_c(src, obj)
+        compile_c(src, obj, canon=True)
     except subprocess.CalledProcessError:
         return None
     res = subprocess.run([str(od), "diff", "-1", str(target_o), "-2", str(obj), "-o", "-", name], cwd=ROOT, capture_output=True, text=True)

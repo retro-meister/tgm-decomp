@@ -1,12 +1,6 @@
 #include "game.h"
 
 typedef struct {
-    u8 unk_00;
-    u8 pad_01[0x0B];
-    u8 unk_0C;
-} SceneState;
-
-typedef struct {
     RECT clip;
     s16 ofs[2];
     RECT tw;
@@ -26,7 +20,6 @@ typedef struct {
     s16 cy;
 } BgTim;
 
-extern SceneState D_80172300;
 extern u8 D_800727DC[][3];
 extern char D_800727F4[][0x10];
 extern BgTim *D_80072A04[];
@@ -57,7 +50,7 @@ void func_8002F218(void) {
         *p++ = 0;
     } while (--i != 0);
 
-    switch (D_8017230C) {
+    switch (D_80172300.unk_0C) {
     case 1:
         D_8017947C[0] = -0x800;
         D_8017947C[2] = -0x200;

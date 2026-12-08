@@ -1,17 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    s32 unk_00;
-    u8 pad_04[0x08];
-    u8 unk_0C;
-    u8 pad_0D[0x04];
-    u8 unk_11;
-    u8 pad_12[0x0E];
-    s16 unk_20;
-    s16 unk_22;
-} SceneState;
-
-extern SceneState D_80172300;
 extern u8 D_80170370[];
 
 void func_800100C4(void);
@@ -22,7 +10,7 @@ void func_8001AC1C(void) {
     s32 i;
     s32 j;
 
-    D_80172301 = 1;
+    D_80172300.unk_01 = 1;
     func_800100C4();
     func_8003A74C(D_80170370);
     if (D_801C1208 & 0x200) {
@@ -89,7 +77,7 @@ void func_8001AC1C(void) {
     D_80172300.unk_22 = 0;
     D_80172300.unk_20 = 0;
     D_801C0068.unk_06 = D_80172300.unk_0C = 0;
-    D_80172300.unk_11 = 0xFF;
+    D_80172300.bgm_level = 0xFF;
     D_801C005C |= 0x800;
     D_801C005C |= 0x20;
     D_801C005C &= ~0x4000;

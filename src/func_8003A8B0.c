@@ -53,14 +53,14 @@ void func_8003A8B0(s32 *arg0) {
                 func_8002A460(p2);
             }
             if (id != 0) {
-                if (!(p1->flags & 0x100000) && !(p2->flags & 0x100000) && id != D_8017230C) {
+                if (!(p1->flags & 0x100000) && !(p2->flags & 0x100000) && id != D_80172300.unk_0C) {
                     func_800403D0(id);
                 }
             } else {
-                if ((p1->flags & 1) && !(p2->flags & 0x100001) && D_8017230C != p1->unk_66) {
+                if ((p1->flags & 1) && !(p2->flags & 0x100001) && D_80172300.unk_0C != p1->unk_66) {
                     func_800403D0(p1->unk_66);
                 }
-                if ((p2->flags & 1) && !(p1->flags & 0x100001) && D_8017230C != p2->unk_66) {
+                if ((p2->flags & 1) && !(p1->flags & 0x100001) && D_80172300.unk_0C != p2->unk_66) {
                     func_800403D0(p2->unk_66);
                 }
             }

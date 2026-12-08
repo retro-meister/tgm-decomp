@@ -1,16 +1,10 @@
 #include "game.h"
 
 typedef struct {
-    u8 pad_00[0x11];
-    u8 bgm_level;
-} SceneBgm;
-
-typedef struct {
     u8 pad_00[0x13];
     u8 unk_13;
 } Unk594;
 
-extern SceneBgm D_80172300;
 
 void func_8003EDF4(s16 arg0);
 

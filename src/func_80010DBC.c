@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern u8 D_80172310;
 extern s32 D_801711D8;
 extern s32 D_801C0150;
 
@@ -76,7 +75,7 @@ void func_80010DBC(PlayerState *p) {
                 }
                 return;
             }
-            D_80172310 = 0;
+            D_80172300.unk_10 = 0;
         }
     } else {
         if (D_801C1208 & 0x10000) {

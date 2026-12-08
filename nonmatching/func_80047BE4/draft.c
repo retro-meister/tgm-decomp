@@ -5,12 +5,6 @@ typedef struct {
     DR_TPAGE tpage[2][3];
 } SprtSet2x3;
 
-typedef struct {
-    u8 pad_00[0x0E];
-    u8 unk_0E[2];
-} SceneState;
-
-extern SceneState D_80172300;
 extern s32 D_8007480C[2][2];
 extern SprtSet2x3 D_80185850[2];
 extern s16 D_8013DA38[2];
@@ -42,7 +36,7 @@ void func_80047BE4(void) {
     p = &D_80185850[D_80179770];
     n = func_800491D0();
     for (i = 0; i < 2; i++) {
-        cnt = D_80172300.unk_0E[i];
+        cnt = D_80172300.wins[i];
         for (j = 0; j < n; j++) {
             x = i;
             y = j;

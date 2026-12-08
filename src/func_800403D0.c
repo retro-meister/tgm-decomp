@@ -1,12 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    s32 unk_00;
-    u8 pad_04[0x08];
-    u8 unk_0C;
-} SceneState;
-
-extern SceneState D_80172300;
 extern s32 D_800741F0;
 extern char *D_800741B8[];
 
@@ -23,12 +16,12 @@ s32 func_800403D0(s32 n) {
         n -= 0x100;
     }
     if (n < 0) {
-        D_8017230C = 0;
+        D_80172300.unk_0C = 0;
     } else {
-        D_8017230C = n;
+        D_80172300.unk_0C = n;
     }
     if (n >= 10) {
-        D_8017230C = 9;
+        D_80172300.unk_0C = 9;
     }
     for (i = 0; i < 10; i++) {
         if (func_8003F4F4((void *)0x801C9000, D_800741B8[D_80172300.unk_0C]) >= 0) {

@@ -1,13 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    u8 pad_00[0x18];
-    s32 unk_18[2];
-} SceneScroll;
-
-extern SceneScroll D_80172300;
-extern s16 D_80172320;
-extern s16 D_80172322;
 
 void func_80031010(s32 arg0);
 void func_80031210(s32 x, s32 y, s32 z);
@@ -39,16 +31,16 @@ void func_80015BCC(PlayerState *p) {
         switch (p->unk_34) {
         case 0:
             if (p->flags & 0x10000000) {
-                func_80031210(-0xAF, D_80172320 + 0x134, 0);
+                func_80031210(-0xAF, D_80172300.unk_20 + 0x134, 0);
             } else {
-                func_80031210(-0xAF, D_80172320, 0);
+                func_80031210(-0xAF, D_80172300.unk_20, 0);
             }
             break;
         case 1:
             if (p->flags & 0x10000000) {
-                func_80031210(0xAF, D_80172322 + 0x134, 0);
+                func_80031210(0xAF, D_80172300.unk_22 + 0x134, 0);
             } else {
-                func_80031210(0xAF, D_80172322, 0);
+                func_80031210(0xAF, D_80172300.unk_22, 0);
             }
             break;
         }

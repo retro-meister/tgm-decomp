@@ -21,7 +21,7 @@ void func_8002F408(void) {
     func_8006038C(D_801C2150, D_801C1218, D_801C2148);
     func_80060C3C(D_801C2148);
     func_80060CCC(D_801C2148);
-    switch (D_8017230C) {
+    switch (D_80172300.unk_0C) {
     case 0:
         func_80050BD0(0x801CEEC4, D_80179768 + 0x170, D_80179770);
         break;

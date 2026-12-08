@@ -1,9 +1,89 @@
 import argparse
+from functools import lru_cache
 from pathlib import Path
+import re
 import subprocess
 import sys
 
 from common import ROOT, TOOLCHAINS, compiler_dir, maspsx_script, require_local, target_compiler
+
+
+@lru_cache(maxsize=1)
+def _symbol_table():
+    addrs = {}
+    sized = []
+    for path in (ROOT / "build" / "split" / "undefined_syms.txt", ROOT / "config" / "symbols.txt"):
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;(.*)", line)
+            if not m or "ignore:true" in m.group(3):
+                continue
+            name, addr = m.group(1), int(m.group(2), 16)
+            addrs[name] = addr
+            size = re.search(r"size:(0x[0-9A-Fa-f]+|\d+)", m.group(3))
+            if size and "type:func" not in m.group(3):
+                sized.append((addr, int(size.group(1), 0), name))
+    sized.sort()
+    return addrs, sized
+
+
+@lru_cache(maxsize=1)
+def _exact_names():
+    names = {}
+    path = ROOT / "build" / "split" / "undefined_syms.txt"
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", line)
+            if m:
+                names.setdefault(int(m.group(2), 16), m.group(1))
+    return names
+
+
+def _splat_name(addr):
+    _, sized = _symbol_table()
+    best = None
+    for start, size, name in sized:
+        if start > addr:
+            break
+        if addr < start + size:
+            best = (start, name)
+    return best
+
+
+def canonicalize_symbols(asm_text):
+    """Rename data references the way splat names them (enclosing sized symbol + offset).
+
+    The linked bytes are unchanged; this only makes relocations in our object agree with the
+    target object when C names the same address through a different symbol (e.g. D_801C2120-2
+    versus splat's D_801C1220+0xEFE, or a struct field versus a splat-invented interior symbol)."""
+    addrs, _ = _symbol_table()
+
+    def fix(m):
+        name, off = m.group(1), m.group(2)
+        if name not in addrs:
+            return m.group(0)
+        addr = addrs[name] + (int(off.replace(" ", ""), 0) if off else 0)
+        hit = _splat_name(addr)
+        if hit is None:
+            exact = _exact_names().get(addr)
+            if exact is None or exact == name and not off:
+                return m.group(0)
+            hit = (addr, exact)
+        start, base = hit
+        delta = addr - start
+        if base == name and delta == (addr - addrs[name]):
+            return m.group(0)
+        return base if delta == 0 else f"{base}+{delta}"
+
+    out = []
+    for line in asm_text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if not stripped or stripped.startswith((".", "#")) or stripped.split()[0].endswith(":"):
+            out.append(line)
+            continue
+        out.append(re.sub(r"\b([A-Za-z_][A-Za-z0-9_]*)(\s*[+-]\s*(?:0x[0-9A-Fa-f]+|\d+))?\b", fix, line))
+    return "".join(out)
 
 
 def compile_c(
@@ -16,6 +96,7 @@ def compile_c(
     extra_maspsx=(),
     extra_cpp=(),
     dump_rtl=None,
+    canon=False,
 ):
     local = require_local()
     version = compiler or target_compiler("MAIN.BIN", local)
@@ -85,7 +166,10 @@ def compile_c(
         sys.stderr.write(maspsx_proc.stderr.decode("utf-8", errors="replace"))
         raise subprocess.CalledProcessError(maspsx_proc.returncode, maspsx_cmd)
 
-    as_proc = subprocess.run(as_cmd, input=maspsx_proc.stdout, cwd=ROOT, capture_output=True)
+    asm_out = maspsx_proc.stdout
+    if canon:
+        asm_out = canonicalize_symbols(asm_out.decode("utf-8", errors="replace")).encode("utf-8")
+    as_proc = subprocess.run(as_cmd, input=asm_out, cwd=ROOT, capture_output=True)
     if as_proc.returncode != 0:
         sys.stderr.write(as_proc.stderr.decode("utf-8", errors="replace"))
         raise subprocess.CalledProcessError(as_proc.returncode, as_cmd)
@@ -99,6 +183,7 @@ def main():
     parser.add_argument("--compiler", help="Override compiler version")
     parser.add_argument("--aspsx-version", help="Override maspsx --aspsx-version")
     parser.add_argument("--dump-rtl", type=Path, help="Dump GCC 2.7.2 RTL passes with this path prefix")
+    parser.add_argument("--canon", action="store_true", help="Rename data references the way splat names them (for matching, not the real build)")
     args = parser.parse_args()
     compile_c(
         args.source,
@@ -107,6 +192,7 @@ def main():
         aspsx_version=args.aspsx_version,
         depfile=args.depfile,
         dump_rtl=args.dump_rtl,
+        canon=args.canon,
     )
 
 

@@ -26,7 +26,6 @@ typedef struct {
 extern Panel D_8012B058[2];
 extern PanelPos D_80072294[4][10];
 extern SprDef D_80072244[10];
-extern u8 D_80172310;
 extern PlayerState D_80176EE0;
 extern u8 *D_80179768;
 
@@ -60,7 +59,7 @@ void func_800296A4(u8 arg0) {
         p = &D_80176EE0;
         pos1 = D_80072294[1];
     }
-    if (D_80172310 != 0) {
+    if (D_80172300.unk_10 != 0) {
         func_8005018C(ot, &D_8012B058[D_80179770].c);
     }
     if (!(D_801C1208 & 8)) {

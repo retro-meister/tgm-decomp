@@ -203,7 +203,7 @@ def main():
     target_s.write_text(localize_jump_tables(folder, asm_text), encoding="utf-8")
     subprocess.run([local["binutils"]["as"], *TOOLCHAINS["as_flags"], "-I", "include", "-o", str(target_o), str(target_s)], cwd=ROOT, check=True)
     rtl_base = work / "rtl"
-    compile_c(args.c, base_o, dump_rtl=rtl_base)
+    compile_c(args.c, base_o, dump_rtl=rtl_base, canon=True)
 
     od = subprocess.run([str(objdiff_path()), "diff", "-1", str(target_o), "-2", str(base_o), "-o", "-", name], cwd=ROOT, capture_output=True, text=True)
     pct = 0.0

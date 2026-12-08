@@ -57,7 +57,7 @@ def setup_permuter_dir(func_query, c_file, compiler=None):
         'INPUT="$1"\n'
         'OUTPUT="$3"\n'
         f"exec {shlex.quote(sys.executable)} {shlex.quote(str(ROOT / 'tools' / 'compile.py'))} "
-        f'"$INPUT" -o "$OUTPUT"{comp_flag}\n',
+        f'"$INPUT" -o "$OUTPUT" --canon{comp_flag}\n',
         encoding="utf-8",
     )
     compile_sh.chmod(0o755)

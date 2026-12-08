@@ -16,19 +16,8 @@ typedef struct {
     s16 y;
 } PanelPos;
 
-typedef struct {
-    s32 unk_00;
-    u8 pad_04[0x08];
-    u8 unk_0C;
-    u8 pad_0D[0x03];
-    u8 unk_10;
-    u8 pad_11[0x03];
-    s32 unk_14;
-} SceneState;
-
 extern Panel D_8012B058[2];
 extern PanelPos D_800724B0[][2];
-extern SceneState D_80172300;
 extern char D_8006E510[];
 
 void func_80028518(u16 x, u16 y, char *str, PlayerState *ps);
