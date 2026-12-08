@@ -80,7 +80,7 @@ segments:
       - [0xa9e4, c, func_8001A9E4]
       - [0xaae8, c, func_8001AAE8]
       - [0xabdc, c, func_8001ABDC]
-      - [0xac1c, asm, game_00ac1c]
+      - [0xac1c, c, func_8001AC1C]
       - [0xaf84, c, func_8001AF84]
       - [0xb1b4, asm, game_00b1b4]
       - [0xd920, c, func_8001D920]
