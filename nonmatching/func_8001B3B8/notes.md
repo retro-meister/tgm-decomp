@@ -50,3 +50,6 @@ Ours follows source order. Spellings tried:
 - Case 10's object loop is `Object *o = D_80185BE0; for (i = 0; i < 0x6A; i++, o++) o->state = 2;`.
 - `D_801C005C` and-chains are written as separate `&=` statements, which gives a single store.
 - Case 7 end-of-round: `if (wins[0] >= n || wins[1] >= n) {...} else {round 99}`. The `unk_06 == 0` path is `else if (wins[0] >= n) { if (wins[1] >= n) draw; else P1-loses } else P2-loses`.
+
+## Permuter hit (2026-12-09)
+- `do { obj->arg = D_80172300.sub++; obj->unk_0E = 0xCC; obj->unk_AA = x; } while (0); obj->unk_AE = val;` (loop-note scheduling barrier) gives 99.92 (score 60). Probably a spawn macro in the original; not applied yet.

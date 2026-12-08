@@ -26,12 +26,11 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
     RankTable tmp;
     s32 i;
     u8 pos;
-    u32 bits;
 
-    bits = n->rank & 7;
-    if (bits) {
+    pos = n->rank & 7;
+    if (pos) {
         tmp = D_80170330;
-        for (i = 0, pos = bits >> 1; i < 3; i++) {
+        for (i = 0, pos >>= 1; i < 3; i++) {
             if (i == pos) {
                 D_80170330.e[i].grade = p->grade;
                 strcpy(D_80170330.e[i].name, n->name);
@@ -45,10 +44,10 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
             }
         }
     }
-    bits = n->rank & 0x70;
-    if (bits) {
+    pos = n->rank & 0x70;
+    if (pos) {
         tmp = D_80171198;
-        for (i = 0, pos = bits >> 5; i < 3; i++) {
+        for (i = 0, pos >>= 5; i < 3; i++) {
             if (i == pos) {
                 D_80171198.e[i].grade = p->grade;
                 strcpy(D_80171198.e[i].name, n->name);

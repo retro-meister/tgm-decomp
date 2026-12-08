@@ -17,3 +17,8 @@ Best: 99.66%
 - Swapping `cy += 8; cx = sx;` doesn't change loop-carried live length and swaps two instructions (96.96%).
 - Local `u16 *cnt = D_801C3958;` eliminates `84: move t3, t4` (95.41%).
 - Splitting `sp = D_801797B0[D_80179770].unk_0000; sp += D_801C3958[D_80179770];` regresses to 88.24%.
+
+## Permuter hit (2026-12-09)
+- Score 0 with junk: `if (cx) { str++; cx += 8; } else { str++; cx += 8; }` at the loop tail. Ablation shows only this piece matters (decl swap, sp alias, v0 temp are noise).
+- Remaining diff is a t4/t5 tie in global-alloc: `sx` (pseudo 88) and the hoisted sprite base temp (pseudo 102) both prio 625, so lower pseudo (sx) wins t4. The junk `if (cx)` changes cx refs/live enough to flip it.
+- Tried without success: continue/for/else-if/switch loop shapes, sx dropped/s32/int/assigned later, cx/cy decl order, char local.
