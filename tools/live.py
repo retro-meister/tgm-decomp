@@ -128,10 +128,13 @@ class StateCache:
         log = load_match_log()
         log_by_addr = {e.get("address", "").lower(): e for e in log}
         handwritten_addrs = {e.get("address", "").lower() for e in log if e.get("event") == "asm"}
+        stamps = load_stamps()
+        for fn in funcs:
+            if not fn["matched"] and f"{fn['address']:#010x}" not in handwritten_addrs and fn["name"] in stamps:
+                fn["matched"] = True
         matched_funcs = sum(1 for fn in funcs if fn["matched"] or f"{fn['address']:#010x}" in handwritten_addrs)
         matched_bytes = sum(fn["size"] for fn in funcs if fn["matched"] or f"{fn['address']:#010x}" in handwritten_addrs)
         total_bytes = sum(fn["size"] for fn in funcs)
-        stamps = load_stamps()
         compact_funcs = [
             {
                 "name": fn["name"],
@@ -140,7 +143,7 @@ class StateCache:
                 "tier": fn["tier"],
                 "matched": fn["matched"],
                 "handwritten": (not fn["matched"]) and (f"{fn['address']:#010x}" in handwritten_addrs),
-                "pending": (not fn["matched"]) and (f"{fn['address']:#010x}" not in handwritten_addrs) and fn["name"] in stamps,
+                "pending": False,
                 "ts": log_by_addr.get(f"{fn['address']:#010x}", {}).get("ts") or stamps.get(fn["name"]),
             }
             for fn in funcs
@@ -352,7 +355,6 @@ HTML_PAGE = """<!doctype html>
         <span>Function Treemap (sized by bytes)</span>
         <span class="legend">
           <span><span class="swatch" style="background:#3fb950"></span>matched</span>
-          <span><span class="swatch" style="background:#58a6ff"></span>matched, awaiting promote<span id="pendingCount"></span></span>
           <span><span class="swatch" style="background:#d29922"></span>hand-asm</span>
           <span><span class="swatch" style="background:#da3633"></span>asm</span>
         </span>

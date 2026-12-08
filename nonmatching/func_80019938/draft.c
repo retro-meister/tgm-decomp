@@ -25,7 +25,6 @@ void func_80050BD0(CubeModel *model, u8 *ot, s32 idx);
 void func_80051854(void);
 void func_8005186C(void);
 s32 func_80055F1C(void);
-void func_8005881C(POLY_F4 *p, s32 abe);
 void func_800588BC(POLY_F4 *p);
 s32 func_8005FA5C(s32 a);
 s32 func_8005FB2C(s32 a);

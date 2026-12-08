@@ -51,7 +51,6 @@ typedef struct {
 extern u8 D_8007A0C8[][3];
 
 s32 func_80055F1C(void);
-void func_8005881C(POLY_F4 *p, s32 abe);
 void func_800588BC(POLY_F4 *p);
 s32 func_8005FA5C(s32 a);
 s32 func_8005FB2C(s32 a);

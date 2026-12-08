@@ -8,26 +8,28 @@ typedef struct {
 } SprDef;
 
 typedef struct {
+    SPRT small[64];
+    SPRT big[32];
+} TextPrims;
+
+typedef struct {
     SPRT a[10];
     SPRT b[10];
     SPRT c;
     SPRT d[2];
-    DR_TPAGE tpage[3];
+    DR_TPAGE tpage0;
+    DR_TPAGE tpage1;
+    DR_TPAGE tpage2;
 } Panel;
 
 extern u16 D_8012B048;
 extern u16 D_8012B04A;
-extern s16 D_8012B050[2];
-extern s16 D_8012B054[2];
-extern SPRT D_8012B058[];
-extern SPRT D_8012B120[];
-extern SPRT D_8012B1E8[];
-extern SPRT D_8012B1FC[];
-extern DR_TPAGE D_8012B224[];
-extern SPRT D_801C1220[][96];
-extern SPRT D_801C1720[][96];
+extern u16 D_8012B050[2];
+extern u16 D_8012B054[2];
+extern Panel D_8012B058[2];
+extern TextPrims D_801C1220[2];
 extern SprDef D_80072244[10];
-extern u8 D_8006E4FC[];
+extern char D_8006E4FC[];
 
 u16 func_80051DCC(s32 a);
 u16 func_80051E48(s32 a, s32 b);
@@ -37,13 +39,11 @@ void func_80058844(SPRT *p, s32 abe);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 void func_80028D50(s32 a);
 void func_8002A63C(void);
-s32 func_8003F4F4(u32 *addr, u8 *name);
 void func_8005BCBC(u32 *addr);
 TIM_IMAGE *func_8005BCCC(TIM_IMAGE *tim);
 
-#define PANEL(base, j) ((SPRT *)((u8 *)(base) + (j) * sizeof(Panel)))
-
 void func_8002882C(void) {
+    RECT rect;
     TIM_IMAGE tim;
     SPRT *a;
     SPRT *b;
@@ -54,8 +54,8 @@ void func_8002882C(void) {
     D_8012B04A = func_80051E48(0, 0);
     func_80055EEC(D_801C1220, 0, 0xF00);
 
-    a = D_801C1220[0];
-    b = D_801C1220[1];
+    a = D_801C1220[0].small;
+    b = D_801C1220[1].small;
     for (i = 0; i < 32; i++, a++, b++) {
         func_80058934(a);
         func_80058934(b);
@@ -68,8 +68,8 @@ void func_8002882C(void) {
         a->clut = b->clut = D_8012B04A;
     }
 
-    a = D_801C1720[0];
-    b = D_801C1720[1];
+    a = D_801C1220[0].big;
+    b = D_801C1220[1].big;
     for (i = 0; i < 32; i++, a++, b++) {
         func_80058934(a);
         func_80058934(b);
@@ -85,9 +85,9 @@ void func_8002882C(void) {
     for (j = 0; j < 2; j++) {
         D_8012B050[j] = 0;
         D_8012B054[j] = 0;
-        for (i = 0; i < 10; i++) {
-            a = &PANEL(D_8012B058, j)[i];
-            b = &PANEL(D_8012B120, j)[i];
+        a = D_8012B058[j].a;
+        b = D_8012B058[j].b;
+        for (i = 0; i < 10; i++, a++, b++) {
             func_80058934(a);
             func_80058934(b);
             func_80058844(a, 1);
@@ -105,7 +105,7 @@ void func_8002882C(void) {
     }
 
     for (j = 0; j < 2; j++) {
-        a = PANEL(D_8012B1E8, j);
+        a = &D_8012B058[j].c;
         func_80058934(a);
         func_80058844(a, 1);
         a->w = 0x14;
@@ -117,13 +117,13 @@ void func_8002882C(void) {
     }
 
     for (j = 0; j < 2; j++) {
-        a = PANEL(D_8012B1FC, j);
-        b = a + 1;
+        a = &D_8012B058[j].d[0];
+        b = &D_8012B058[j].d[1];
         func_80058934(a);
         func_80058934(b);
         func_80058844(a, 1);
         func_80058844(b, 1);
-        a->h = a->w = b->h = b->w = 0x10;
+        b->w = b->h = a->w = a->h = 0x10;
         a->u0 = 0;
         a->v0 = 0xCF;
         b->u0 = 0;
@@ -136,12 +136,12 @@ void func_8002882C(void) {
 
     func_80028D50(0);
     func_8002A63C();
-    func_80058A40(&D_8012B224[0], 0, 1, D_8012B048);
-    func_80058A40((DR_TPAGE *)((u8 *)D_8012B224 + sizeof(Panel)), 0, 1, D_8012B048);
-    func_80058A40(&D_8012B224[1], 0, 1, D_8012B048);
-    func_80058A40((DR_TPAGE *)((u8 *)D_8012B224 + sizeof(Panel)) + 1, 0, 1, D_8012B048);
-    func_80058A40(&D_8012B224[2], 0, 1, D_8012B048);
-    func_80058A40((DR_TPAGE *)((u8 *)D_8012B224 + sizeof(Panel)) + 2, 0, 1, D_8012B048);
+    func_80058A40(&D_8012B058[0].tpage0, 0, 1, D_8012B048);
+    func_80058A40(&D_8012B058[1].tpage0, 0, 1, D_8012B048);
+    func_80058A40(&D_8012B058[0].tpage1, 0, 1, D_8012B048);
+    func_80058A40(&D_8012B058[1].tpage1, 0, 1, D_8012B048);
+    func_80058A40(&D_8012B058[0].tpage2, 0, 1, D_8012B048);
+    func_80058A40(&D_8012B058[1].tpage2, 0, 1, D_8012B048);
 
     for (i = 0; i < 10; i++) {
         if (func_8003F4F4((u32 *)0x801C9000, D_8006E4FC) >= 0) {
