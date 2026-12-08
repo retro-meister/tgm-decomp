@@ -112,8 +112,8 @@ class StateCache:
         log = load_match_log()
         log_by_addr = {e.get("address", "").lower(): e for e in log}
         handwritten_addrs = {e.get("address", "").lower() for e in log if e.get("event") == "asm"}
-        matched_funcs = sum(1 for fn in funcs if fn["matched"])
-        matched_bytes = sum(fn["size"] for fn in funcs if fn["matched"])
+        matched_funcs = sum(1 for fn in funcs if fn["matched"] or f"{fn['address']:#010x}" in handwritten_addrs)
+        matched_bytes = sum(fn["size"] for fn in funcs if fn["matched"] or f"{fn['address']:#010x}" in handwritten_addrs)
         total_bytes = sum(fn["size"] for fn in funcs)
         compact_funcs = [
             {
@@ -502,14 +502,14 @@ function render(data, overrideMatched = null) {
   let mFuncs = 0, mBytes = 0;
   for (const fn of data.functions) {
     const isMatched = overrideMatched ? overrideMatched.has(fn.address) : fn.matched;
-    if (isMatched) {
+    const isHandwritten = !isMatched && !overrideMatched && !!fn.handwritten;
+    if (isMatched || isHandwritten) {
       mFuncs++;
       mBytes += fn.size;
       if (!overrideMatched && prevMatched.size > 0 && !prevMatched.has(fn.address)) {
         newlyMatched.add(fn.address);
       }
     }
-    const isHandwritten = !isMatched && !overrideMatched && !!fn.handwritten;
     const el = cellMap.get(fn.address);
     if (!el) continue;
     el.setAttribute("fill", isMatched ? "#3fb950" : (isHandwritten ? "#d29922" : "#da3633"));
@@ -519,11 +519,13 @@ function render(data, overrideMatched = null) {
     el.dataset.handwritten = isHandwritten ? "1" : "0";
     el.dataset.ts = fn.ts || "";
     if (newlyMatched.has(fn.address) && el.animate) {
+      const baseCol = isHandwritten ? "#d29922" : "#3fb950";
+      const hiCol = isHandwritten ? "#ffe5a3" : "#d8ffe0";
       el.animate(
         [
-          { fill: "#3fb950", stroke: "#0d1117", strokeWidth: "0.6" },
-          { fill: "#d8ffe0", stroke: "#ffffff", strokeWidth: "1.8", offset: 0.4 },
-          { fill: "#3fb950", stroke: "#0d1117", strokeWidth: "0.6" },
+          { fill: baseCol, stroke: "#0d1117", strokeWidth: "0.6" },
+          { fill: hiCol, stroke: "#ffffff", strokeWidth: "1.8", offset: 0.4 },
+          { fill: baseCol, stroke: "#0d1117", strokeWidth: "0.6" },
         ],
         { duration: 1200, iterations: 3, easing: "ease-in-out" }
       );
@@ -532,7 +534,7 @@ function render(data, overrideMatched = null) {
 
   if (!overrideMatched) {
     if (newlyMatched.size > 0) playMatchPing();
-    prevMatched = new Set(data.functions.filter(f => f.matched).map(f => f.address));
+    prevMatched = new Set(data.functions.filter(f => f.matched || f.handwritten).map(f => f.address));
   }
 
   const pct = data.total_bytes ? (100 * mBytes / data.total_bytes) : 0;

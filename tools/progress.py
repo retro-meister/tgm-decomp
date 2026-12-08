@@ -134,10 +134,11 @@ def backfill_from_git():
 
 def record_snapshot(history):
     inventory = build_inventory()
+    handwritten = load_handwritten_addrs()
     targets = {}
     for name in TARGETS:
         funcs = inventory[name]
-        matched = [fn for fn in funcs if fn["matched"]]
+        matched = [fn for fn in funcs if fn["matched"] or fn["address"] in handwritten]
         targets[name] = {
             "functions": len(matched),
             "total_functions": len(funcs),
@@ -215,8 +216,8 @@ def render_progress_map(target, funcs):
     colors = {"matched": "#3fb950", "handwritten": "#d29922", "asm": "#da3633"}
 
     total_bytes = sum(f["size"] for f in funcs)
-    matched_bytes = sum(f["size"] for f in funcs if f["status"] == "matched")
-    matched_fns = sum(1 for f in funcs if f["status"] == "matched")
+    matched_bytes = sum(f["size"] for f in funcs if f["status"] in ("matched", "handwritten"))
+    matched_fns = sum(1 for f in funcs if f["status"] in ("matched", "handwritten"))
     pct = (matched_bytes / total_bytes * 100.0) if total_bytes else 0.0
     tile_h = 380.0
     total_h = int(round(header_h + tile_h + bottom_pad))

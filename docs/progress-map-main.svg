@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="478" viewBox="0 0 1200 478" font-family="ui-monospace,Menlo,Consolas,monospace">
 <rect width="1200" height="478" fill="#0d1117"/>
 <text x="14" y="34" fill="#e6edf3" font-size="24" font-weight="700">Tetris: The Grand Master (MAIN.BIN)</text>
-<text x="14" y="62" fill="#3fb950" font-size="20" font-weight="700">2.96% matched</text>
-<text x="185" y="62" fill="#8b949e" font-size="14">8,260 / 279,464 bytes · 103 / 471 functions</text>
+<text x="14" y="62" fill="#3fb950" font-size="20" font-weight="700">3.00% matched</text>
+<text x="185" y="62" fill="#8b949e" font-size="14">8,384 / 279,464 bytes · 107 / 471 functions</text>
 <rect x="870" y="48" width="14" height="14" rx="2" fill="#3fb950"/>
 <text x="890" y="60" fill="#e6edf3" font-size="13">matched</text>
 <rect x="975" y="48" width="14" height="14" rx="2" fill="#d29922"/>
