@@ -327,6 +327,7 @@ segments:
       - [0x391f4, asm, game_0391f4]
       - [0x39bd4, c, func_80049BD4]
       - [0x39bec, asm, game_039bec]
+      - [0x39d54, c, func_80049D54]
       - [0x39e64, c, func_80049E64]
       - [0x39ee4, c, func_80049EE4]
       - [0x39f24, c, func_80049F24]
