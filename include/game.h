@@ -123,7 +123,7 @@ typedef struct Object {
     u8 pad_05[0x03];
     u16 unk_08;
     u16 unk_0A;
-    u8 pad_0C[0x02];
+    s16 unk_0C;
     s16 unk_0E;
     u8 pad_10[0x9A];
     s16 unk_AA;
