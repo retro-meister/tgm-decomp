@@ -1,10 +1,10 @@
 # func_80011550
 
-Best: 99.52%
+Best: 99.66%
 
 # func_80011550 — player piece state machine (suggested name: player_update / PlayerStateMachine)
 
-Best: 99.52% (draft.c; shared include/game.h, no local header needed)
+Best: 99.66% (draft.c; shared include/game.h, no local header needed)
 (quoted include resolves to the draft dir first). Header diff vs include/game.h: see header.diff.
 
 ## Structure (switch on p->unk_25, jtbl_8006DE34, 118 entries; code order)
@@ -52,3 +52,4 @@ Best: 99.52% (draft.c; shared include/game.h, no local header needed)
 - 0x73 GAME OVER poly: setXY4/setUV4/setRGB0 on `&D_8012AF70[i][0]` directly, direct .tpage/.clut stores, no `poly` local (99.19 -> 99.43; permuter hits pointed at this block).
 - 0x14: the `D_801C2128[p->unk_34] & 0x20` check is outside the `(D_801859A0 & 2) && (... & 0x40)` if (target branch lands on it): 99.43 -> 99.49.
 - 0x46: loops renamed outer j / inner n (99.49 -> 99.52). Remaining diff is mostly register partition: target i=s1, j=s0, steps=s2 in different sites; one var per pseudo, so the original reused variables differently per case (e.g. case 10 "i" is not the 0x32 "i").
+- Variable-rename brute force (scratchpad renamer.py: per case region, rename each s32 local to every other, greedy, 16 threads): 99.52 -> 99.66. Names are now arbitrary (saved/bonus/row/j reused); what matters is which uses share a variable. Clean up names later by renaming whole variables consistently.
