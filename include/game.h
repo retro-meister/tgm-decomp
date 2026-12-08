@@ -173,6 +173,26 @@ extern s16 D_801859B6;
 extern s16 D_801C120C;
 extern s16 D_801C5CA0;
 
+extern u16 D_80179474;
+extern s32 D_80179770;
+extern u8 D_801C007A;
+extern void func_8006029C(MATRIX *a, MATRIX *b);
+
+/* Game functions */
+void func_80020120(s32 arg0, s32 arg1);
+void func_800202C4(s32 arg0, s32 arg1);
+void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
+s32 func_8003F4F4(void *dst, char *name);
+Object *func_8004FDF4(void);
+void func_8004FE30();
+void func_80055CAC(s32 arg0);
+void func_80055CBC(u32 arg0);
+void func_80055CCC(void);
+void func_80055CDC(void);
+void func_8005881C(void *p, s32 abe);
+s32 func_8005FA5C(s32 a);
+s32 func_8005FB2C(s32 a);
+
 /* Matched game functions */
 s32 rng_step(s32 *seed, s32 advance);
 

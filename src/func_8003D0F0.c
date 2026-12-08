@@ -2,7 +2,6 @@
 
 void func_8003D17C(Task *task);
 void func_8003D4B0(Task *task);
-void func_8004FE30(Task *task);
 
 void func_8003D0F0(Task *task) {
     switch (task->state) {

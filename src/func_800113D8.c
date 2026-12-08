@@ -1,7 +1,5 @@
 #include "game.h"
 
-extern s32 D_801C1208;
-
 void func_8001085C(PlayerState *p);
 void func_80010DBC(PlayerState *p);
 

@@ -1,7 +1,5 @@
 #include "game.h"
 
-extern u32 D_801C005C;
-
 void func_80010630(PlayerState *obj);
 
 void func_80011478(PlayerState *obj) {

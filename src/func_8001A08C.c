@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 #include "psyq.h"
 
 void func_8001A08C(SPRT_16 *sprt) {

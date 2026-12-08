@@ -1,6 +1,4 @@
-#include "common.h"
-
-extern u16 D_801859F0;
+#include "game.h"
 
 void func_80020FD0(s32 arg0);
 void func_80021910(s32 arg0);

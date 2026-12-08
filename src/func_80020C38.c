@@ -1,7 +1,5 @@
-#include "common.h"
+#include "game.h"
 
-extern u8 D_801C007A;
-extern u16 D_80179474;
 extern u16 D_8017976C;
 extern s32 D_801C42A8;
 

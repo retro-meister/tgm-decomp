@@ -10,7 +10,6 @@ typedef struct {
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
 
 extern u32 *D_80179768;
-extern s32 D_80179770;
 
 void func_80058984(TILE *p);
 

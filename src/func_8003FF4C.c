@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 s32 func_800406D4(void);
 void func_80040184(s32 arg0);

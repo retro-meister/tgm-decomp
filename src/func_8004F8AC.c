@@ -2,7 +2,6 @@
 
 extern char D_800704F4[];
 
-s32 func_8003F4F4(void *dst, void *name);
 void func_80029D44(u32 *addr, TimPos *pos);
 void func_8004F90C(void);
 

@@ -5,9 +5,6 @@ typedef struct {
     s16 repeat;
 } RepeatState;
 
-extern u16 D_801C2120[2];
-extern u16 D_801C2128[2];
-
 s32 func_8001965C(RepeatState *s, s32 pad) {
     s32 result = 0;
 

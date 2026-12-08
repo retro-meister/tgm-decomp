@@ -2,7 +2,6 @@
 
 extern char D_80070504[];
 
-s32 func_8003F4F4(void *dst, void *name);
 void func_80040BBC(void *dst);
 void func_800404B4(void);
 

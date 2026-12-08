@@ -13,7 +13,6 @@ typedef struct {
 
 extern PlayerHud D_80172394[2];
 extern u8 *D_80179768;
-extern s32 D_80179770;
 extern u16 D_80172248;
 extern u8 D_8017036C;
 extern u8 D_801C006B;

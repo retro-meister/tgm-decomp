@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 void func_800477D0(void);
 void func_800479A0(void);

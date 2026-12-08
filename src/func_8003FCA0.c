@@ -5,7 +5,6 @@ typedef struct {
 } Block32;
 
 extern Block32 D_80172820[0x200];
-extern u8 D_801C007A;
 
 void func_8003FCA0(void) {
     Block32 *src = (Block32 *)0x1F3F8000;

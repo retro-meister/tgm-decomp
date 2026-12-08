@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 typedef struct {
     s32 mode;

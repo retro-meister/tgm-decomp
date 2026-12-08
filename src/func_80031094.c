@@ -1,7 +1,5 @@
-#include "common.h"
+#include "game.h"
 #include "psyq.h"
-
-extern MATRIX *D_801C1218;
 
 void func_80031094(MATRIX *dst) {
     s32 *d = (s32 *)dst;

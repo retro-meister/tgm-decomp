@@ -1,7 +1,6 @@
 #include "game.h"
 
 extern u8 *D_80179768;
-extern s32 D_80179770;
 extern SprtPair D_801793F8[];
 
 void func_8005018C(u8 *ot, void *prim);

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 #include "psyq.h"
 
 void func_8003117C(MATRIX *mat) {

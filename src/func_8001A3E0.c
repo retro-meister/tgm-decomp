@@ -1,7 +1,6 @@
 #include "game.h"
 
 void func_8003EEA8(s16 arg0);
-void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
 void func_80065B80(s32 arg0, s16 arg1, s16 arg2);
 
 void func_8001A3E0(PlayerState *p) {

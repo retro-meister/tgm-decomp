@@ -4,7 +4,6 @@ extern void func_80061B3C(s32 angle, MATRIX *m);
 extern void func_80061CDC(s32 angle, MATRIX *m);
 extern void func_80061E7C(s32 angle, MATRIX *m);
 extern void func_80060C3C(MATRIX *m);
-extern void func_8006029C(MATRIX *a, MATRIX *b);
 
 void func_800313D8(s32 angle, u8 axis) {
     s32 *src = (s32 *)D_801C1200;

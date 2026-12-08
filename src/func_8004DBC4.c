@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 #include "psyq.h"
 
 MATRIX *func_8006138C(SVECTOR *r, MATRIX *m);

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 typedef struct {
     u8 pad[0xBC];

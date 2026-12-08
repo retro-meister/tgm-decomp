@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 extern s32 D_800741B8[10];
 

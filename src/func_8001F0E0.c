@@ -1,7 +1,6 @@
 #include "game.h"
 
 void func_8006DD60(s32 arg0);
-void func_800202C4(s32 arg0, s32 arg1);
 
 void func_8001F0E0(s32 arg0, s32 arg1, s32 arg2) {
     s32 mode = D_801859F0 & 0x1F;

@@ -1,6 +1,5 @@
-#include "common.h"
+#include "game.h"
 
-extern u16 D_801C1204;
 extern u8 D_80074800[];
 
 u8 func_800491D0(void) {

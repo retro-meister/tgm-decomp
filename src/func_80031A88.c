@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 extern u8 *D_80170C80;
 

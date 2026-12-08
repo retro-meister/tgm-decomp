@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern u8 D_801C007A;
 extern u8 D_80170330[0x3C];
 
 s32 func_8006DA14(void *buf, s32 size, s32 offset);

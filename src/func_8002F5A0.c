@@ -4,9 +4,7 @@ extern s32 D_80072A20[];
 extern u16 D_8017947C[];
 extern MATRIX D_80179788;
 extern u8 *D_80179768;
-extern s32 D_80179770;
 
-s32 func_8005FB2C(s32 a);
 void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
 void func_80060CCC(MATRIX *m);
 void func_80050BD0(s32 obj, void *ot, s32 idx);

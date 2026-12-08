@@ -1,9 +1,6 @@
 #include "game.h"
 
-extern s32 D_801C1208;
-
 s32 func_8001A4C0(PlayerState *p);
-Object *func_8004FDF4(void);
 
 void func_8001A5A8(PlayerState *p) {
     s32 n = func_8001A4C0(p);

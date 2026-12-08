@@ -13,9 +13,7 @@ typedef struct {
     u8 btnCnt[3];
 } PadView;
 
-extern u16 D_801C2128[2];
 extern u8 *D_80179768;
-extern s32 D_80179770;
 extern u8 D_80073E80[3][6][2];
 extern u8 D_80073EB0[7][2];
 

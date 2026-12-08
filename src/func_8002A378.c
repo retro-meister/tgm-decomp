@@ -2,7 +2,6 @@
 
 u32 func_8002A544(s16 grade);
 void func_8002A580(PlayerState *p);
-void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
 
 s32 func_8002A378(PlayerState *p) {
     u8 promoted;

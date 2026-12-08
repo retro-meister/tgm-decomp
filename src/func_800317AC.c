@@ -3,8 +3,6 @@
 extern MATRIX *D_801C2124;
 extern VECTOR *D_80170290;
 
-s32 func_8005FB2C(s32 a);
-s32 func_8005FA5C(s32 a);
 void func_80060D4C(s32 h);
 void func_80060AFC(MATRIX *m, VECTOR *v);
 

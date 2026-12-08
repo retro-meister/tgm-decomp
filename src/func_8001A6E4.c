@@ -1,7 +1,6 @@
 #include "game.h"
 
 void func_80048ECC(u8 arg0);
-Object *func_8004FDF4(void);
 
 void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines) {
     s32 i;

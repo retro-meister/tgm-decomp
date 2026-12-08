@@ -1,7 +1,6 @@
 #include "game.h"
 
 extern u8 D_8006F578[];
-s32 func_8003F4F4(void *dst, void *name);
 void func_80040BBC(void *dst);
 void func_800404B4(void);
 

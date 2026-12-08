@@ -9,7 +9,6 @@ typedef struct {
 
 extern Unk800722A0 D_800722A0[];
 extern Unk800722A0 D_80072390[];
-Object *func_8004FDF4(void);
 
 void func_8002A580(PlayerState *p) {
     Unk800722A0 *e;

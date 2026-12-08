@@ -1,6 +1,4 @@
-#include "common.h"
-
-extern s32 D_800747F8;
+#include "game.h"
 
 s32 func_800469F0(s32 value) {
     if (value != -1) {

@@ -1,10 +1,8 @@
 #include "game.h"
 
-extern s32 D_801C1208;
 extern char D_8006E00C[];
 
 s32 func_8001A4C0(PlayerState *p);
-s32 sprintf(char *buf, const char *fmt, ...);
 void func_8004AD28(s32 x, s32 y, char *str, s32 arg3);
 
 void func_8001A664(PlayerState *p) {

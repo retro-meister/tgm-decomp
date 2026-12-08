@@ -252,3 +252,5 @@ LoadImage = 0x80059344; // type:func
 StoreImage = 0x800593a4; // type:func
 MoveImage = 0x80059404; // type:func
 D_80185BE0 = 0x80185BE0; // size:0x39BF8
+D_801C1220 = 0x801C1220; // size:0xF00
+D_8012B058 = 0x8012B058; // size:0x3C8

@@ -31,11 +31,8 @@ typedef struct {
 } RingEffect;
 
 extern u8 *D_80179768;
-extern s32 D_80179770;
 
 void func_8005018C(void *ot, void *prim);
-s32 func_8005FA5C(s32 a);
-s32 func_8005FB2C(s32 a);
 
 void func_8003CA6C(RingEffect *e) {
     RingPrims *p;

@@ -19,7 +19,6 @@ typedef struct {
 } DebrisTask;
 
 extern u8 *D_80179768;
-extern s32 D_80179770;
 
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);

@@ -1,6 +1,4 @@
-#include "common.h"
-
-extern u8 D_801C0068;
+#include "game.h"
 
 void func_8001FAF0(void);
 void func_8001FBC4(void);

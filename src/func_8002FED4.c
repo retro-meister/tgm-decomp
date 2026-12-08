@@ -1,7 +1,6 @@
 #include "game.h"
 
 extern u16 D_801C1210[2];
-extern u16 D_801C2120[2];
 extern char D_8006EFB8[];
 extern char D_8006EFD0[];
 extern char D_8006EFE0[];

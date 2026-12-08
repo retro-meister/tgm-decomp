@@ -1,7 +1,6 @@
 #include "game.h"
 
 extern char D_800741B4[];
-extern u8 D_801C007A;
 
 void func_80059098(s32 mode);
 char *func_80055F5C(char *dst, char *src);

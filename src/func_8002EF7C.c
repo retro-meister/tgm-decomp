@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern u8 D_801C007A;
 extern s32 D_801711D8;
 extern s32 D_801C42A8;
 

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 extern u8 D_8013D8B8[];
 void func_800469F0(s32 arg0);

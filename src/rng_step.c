@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 s32 rng_step(s32 *seed, s32 advance) {
     s32 val = *seed;

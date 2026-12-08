@@ -1,9 +1,4 @@
-#include "common.h"
-
-extern s16 D_801859B4;
-extern s16 D_801859B6;
-extern s16 D_801C120C;
-extern s16 D_801C5CA0;
+#include "game.h"
 
 void func_8001E82C(void);
 

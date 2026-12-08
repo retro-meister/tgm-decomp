@@ -1,7 +1,5 @@
 #include "game.h"
 
-extern MATRIX *D_801C1200;
-
 void func_800311C4(s16 *scale, MATRIX *m)
 {
     s32 *src = (s32 *)D_801C1200;

@@ -6,7 +6,6 @@ extern u32 D_80073D24;
 void func_80053178(void);
 u32 func_8002A544(s16 grade);
 void func_8002A580(PlayerState *p);
-void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
 
 void func_8002A460(PlayerState *p) {
     if (p->flags & 0x300000) {

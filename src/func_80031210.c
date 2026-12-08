@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern MATRIX *D_80170298;
 extern void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
 
 void func_80031210(s32 x, s32 y, s32 z)

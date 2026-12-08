@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game.h"
 
 extern s16 D_8013DA38[];
 
