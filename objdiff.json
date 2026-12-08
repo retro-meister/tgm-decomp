@@ -886,6 +886,22 @@
       }
     },
     {
+      "name": "func_8002C374",
+      "target_path": "build/objdiff/func_8002C374.target.o",
+      "base_path": "build/split/objects/src/func_8002C374.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_8002C6F8",
+      "target_path": "build/objdiff/func_8002C6F8.target.o",
+      "base_path": "build/split/objects/src/func_8002C6F8.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_8002CA34",
       "target_path": "build/objdiff/func_8002CA34.target.o",
       "base_path": "build/split/objects/src/func_8002CA34.c.o",
@@ -905,6 +921,14 @@
       "name": "func_8002D534",
       "target_path": "build/objdiff/func_8002D534.target.o",
       "base_path": "build/split/objects/src/func_8002D534.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_8002D5DC",
+      "target_path": "build/objdiff/func_8002D5DC.target.o",
+      "base_path": "build/split/objects/src/func_8002D5DC.c.o",
       "metadata": {
         "complete": true
       }
@@ -1326,9 +1350,25 @@
       }
     },
     {
+      "name": "func_800397B4",
+      "target_path": "build/objdiff/func_800397B4.target.o",
+      "base_path": "build/split/objects/src/func_800397B4.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_80039B34",
       "target_path": "build/objdiff/func_80039B34.target.o",
       "base_path": "build/split/objects/src/func_80039B34.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_80039DE8",
+      "target_path": "build/objdiff/func_80039DE8.target.o",
+      "base_path": "build/split/objects/src/func_80039DE8.c.o",
       "metadata": {
         "complete": true
       }
@@ -1481,6 +1521,14 @@
       "name": "func_8003E0B4",
       "target_path": "build/objdiff/func_8003E0B4.target.o",
       "base_path": "build/split/objects/src/func_8003E0B4.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_8003E0D0",
+      "target_path": "build/objdiff/func_8003E0D0.target.o",
+      "base_path": "build/split/objects/src/func_8003E0D0.c.o",
       "metadata": {
         "complete": true
       }
@@ -1814,6 +1862,14 @@
       }
     },
     {
+      "name": "func_80040C68",
+      "target_path": "build/objdiff/func_80040C68.target.o",
+      "base_path": "build/split/objects/src/func_80040C68.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_80040E60",
       "target_path": "build/objdiff/func_80040E60.target.o",
       "base_path": "build/split/objects/src/func_80040E60.c.o",
@@ -1833,6 +1889,14 @@
       "name": "func_80041744",
       "target_path": "build/objdiff/func_80041744.target.o",
       "base_path": "build/split/objects/src/func_80041744.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_800417C8",
+      "target_path": "build/objdiff/func_800417C8.target.o",
+      "base_path": "build/split/objects/src/func_800417C8.c.o",
       "metadata": {
         "complete": true
       }
@@ -1945,6 +2009,14 @@
       "name": "func_800435E0",
       "target_path": "build/objdiff/func_800435E0.target.o",
       "base_path": "build/split/objects/src/func_800435E0.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_80043618",
+      "target_path": "build/objdiff/func_80043618.target.o",
+      "base_path": "build/split/objects/src/func_80043618.c.o",
       "metadata": {
         "complete": true
       }
@@ -2073,6 +2145,14 @@
       "name": "func_800477D0",
       "target_path": "build/objdiff/func_800477D0.target.o",
       "base_path": "build/split/objects/src/func_800477D0.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_800479A0",
+      "target_path": "build/objdiff/func_800479A0.target.o",
+      "base_path": "build/split/objects/src/func_800479A0.c.o",
       "metadata": {
         "complete": true
       }
@@ -2377,6 +2457,14 @@
       "name": "func_8004F2E4",
       "target_path": "build/objdiff/func_8004F2E4.target.o",
       "base_path": "build/split/objects/src/func_8004F2E4.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_8004F330",
+      "target_path": "build/objdiff/func_8004F330.target.o",
+      "base_path": "build/split/objects/src/func_8004F330.c.o",
       "metadata": {
         "complete": true
       }
