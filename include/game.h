@@ -12,11 +12,14 @@ typedef struct {
     u8 pad_26[0x0A];
     u32 flags;
     u8 unk_34;
-    u8 pad_35[0x2D];
+    u8 pad_35[0x1F];
+    u32 unk_54;
+    u8 pad_58[0x0A];
     u16 unk_62;
-    u8 pad_64[0x02];
+    u16 unk_64;
     u16 unk_66;
-    u8 pad_68[0x12];
+    u8 unk_68;
+    u8 pad_69[0x11];
     s16 unk_7A;
     u8 pad_7C[0x1E];
     u16 unk_9A;
@@ -39,7 +42,42 @@ typedef struct {
     s16 unk_08[4];
 } EffectState;
 
+typedef struct {
+    u8 flags;
+    u8 unk_01;
+    s16 unk_02;
+    u8 coins[2];
+    u8 credits[2];
+    u8 unk_08;
+    u8 unk_09;
+    s16 unk_0A;
+    s16 unk_0C;
+    u8 pad_0E[2];
+    s32 unk_10;
+    s32 unk_14;
+} CoinState;
+
+typedef struct {
+    s16 unk_00;
+    s16 unk_02;
+    u8 pad_04[0x44];
+    u16 state[8];
+    u16 unk_58;
+    u16 unk_5A;
+} Process;
+
+typedef struct {
+    u8 pad_00[4];
+    u8 state;
+} Task;
+
 /* Confirmed globals */
+extern CoinState D_80172378;
+extern Process *D_801711D4;
+extern MATRIX *D_801C11FC;
+extern MATRIX *D_801C1214;
+extern s16 D_8012B568[][3];
+extern s32 D_80072C78[];
 extern MATRIX *D_801C1218;
 extern MATRIX *D_80170298;
 extern MATRIX *D_801C1200;

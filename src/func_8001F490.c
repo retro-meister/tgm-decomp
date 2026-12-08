@@ -1,14 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 unk0[4];
-    u8 unk4;
-    u8 unk5;
-    u8 unk6;
-} Unk80172378;
-
-extern u8 D_80172378[];
-extern u16 D_801859F0;
+#include "game.h"
 
 void func_8001F490(s32 arg0) {
     s32 mode = D_801859F0 & 0x1F;
@@ -16,20 +6,18 @@ void func_8001F490(s32 arg0) {
     switch (mode) {
     case 0:
     case 1: {
-        Unk80172378 *p = (Unk80172378 *)(D_80172378 + arg0);
-        u8 n = p->unk4 * (mode + 1);
+        u8 n = D_80172378.coins[arg0] * (mode + 1);
 
-        p->unk4 = 0;
-        p->unk6 += n;
+        D_80172378.coins[arg0] = 0;
+        D_80172378.credits[arg0] += n;
         break;
     }
     case 2: {
-        Unk80172378 *p = (Unk80172378 *)(D_80172378 + arg0);
 
-        if (p->unk4 > 18) {
-            p->unk4 = 18;
+        if (D_80172378.coins[arg0] > 18) {
+            D_80172378.coins[arg0] = 18;
         }
-        p->unk6 = p->unk4 >> 1;
+        D_80172378.credits[arg0] = D_80172378.coins[arg0] >> 1;
         break;
     }
     }

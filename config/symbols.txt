@@ -3,6 +3,27 @@ __main = 0x80010000; // type:func size:0x8
 _start = 0x80010008; // type:func size:0xac
 
 // Known Arika game functions
+func_8001EC0C = 0x8001ec0c; // type:func size:0xdc
+func_8001EB30 = 0x8001eb30; // type:func size:0xdc
+func_8001FEF8 = 0x8001fef8; // type:func size:0xd4
+func_80031AD0 = 0x80031ad0; // type:func size:0xc8
+func_8002A228 = 0x8002a228; // type:func size:0xc0
+func_8002A580 = 0x8002a580; // type:func size:0xbc
+func_80031B98 = 0x80031b98; // type:func size:0xa8
+func_8002D534 = 0x8002d534; // type:func size:0xa8
+func_8002AEF8 = 0x8002aef8; // type:func size:0xa0
+func_8002AC54 = 0x8002ac54; // type:func size:0xa0
+func_800314BC = 0x800314bc; // type:func size:0x9c
+func_8002EEE4 = 0x8002eee4; // type:func size:0x98
+func_80051DCC = 0x80051dcc; // type:func size:0x44
+func_8004FB74 = 0x8004fb74; // type:func size:0x44
+func_80049FD8 = 0x80049fd8; // type:func size:0x40
+func_80049F24 = 0x80049f24; // type:func size:0x40
+func_80049EE4 = 0x80049ee4; // type:func size:0x40
+func_8003EE68 = 0x8003ee68; // type:func size:0x40
+func_8004FDF4 = 0x8004fdf4; // type:func size:0x3c
+func_80048ECC = 0x80048ecc; // type:func size:0x3c
+func_80051E48 = 0x80051e48; // type:func size:0x38
 func_80015FC0 = 0x80015fc0; // type:func size:0xc4
 func_8001FE24 = 0x8001fe24; // type:func size:0xd4
 func_8001FBC4 = 0x8001fbc4; // type:func size:0xd4

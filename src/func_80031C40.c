@@ -1,10 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    u8 pad_00[4];
-    u8 state;
-} Task;
-
 void func_80031CCC(Task *task);
 void func_80032328(Task *task);
 void func_8004FE30(Task *task);
