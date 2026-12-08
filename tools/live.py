@@ -1,6 +1,7 @@
 """Live progress dashboard with interactive treemap, SSE updates, timelapse replay, and Cloudflare Tunnel."""
 
 import argparse
+import fcntl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import re
@@ -54,7 +55,15 @@ class StateCache:
         with self._lock:
             if not force and fp == self._fp and self._payload is not None:
                 return False
-        funcs = build_inventory(allow_split=False)["MAIN.BIN"]
+        lock_path = ROOT / "build" / "split" / "MAIN.BIN" / ".split.lock"
+        if lock_path.is_file():
+            with lock_path.open("r", encoding="utf-8") as lock_fh:
+                fcntl.flock(lock_fh.fileno(), fcntl.LOCK_SH)
+                funcs = build_inventory(allow_split=False)["MAIN.BIN"]
+        else:
+            funcs = build_inventory(allow_split=False)["MAIN.BIN"]
+        if len(funcs) < 400:
+            return False
         log = load_match_log()
         log_by_addr = {e.get("address", "").lower(): e for e in log}
         matched_funcs = sum(1 for fn in funcs if fn["matched"])

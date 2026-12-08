@@ -5,3 +5,14 @@
 {"ts":"2026-12-08T16:49:38.083Z","event":"match","target":"MAIN.BIN","name":"func_800311A8","address":"0x800311a8","size":28,"source":"src/func_800311A8.c","tier":"trivial","agent":"claude-opus-5-5"}
 {"ts":"2026-12-08T16:49:40.470Z","event":"match","target":"MAIN.BIN","name":"func_80031A88","address":"0x80031a88","size":40,"source":"src/func_80031A88.c","tier":"trivial","agent":"claude-opus-5-5"}
 {"ts":"2026-12-08T16:49:42.925Z","event":"match","target":"MAIN.BIN","name":"func_80031068","address":"0x80031068","size":44,"source":"src/func_80031068.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:50:41.794Z","event":"match","target":"MAIN.BIN","name":"func_8001FAC4","address":"0x8001fac4","size":44,"source":"src/func_8001FAC4.c","tier":"easy","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:50:44.312Z","event":"match","target":"MAIN.BIN","name":"func_8001EB00","address":"0x8001eb00","size":48,"source":"src/func_8001EB00.c","tier":"easy","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:50:46.816Z","event":"match","target":"MAIN.BIN","name":"func_8001EFCC","address":"0x8001efcc","size":56,"source":"src/func_8001EFCC.c","tier":"easy","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:50:49.213Z","event":"match","target":"MAIN.BIN","name":"func_8001FDEC","address":"0x8001fdec","size":56,"source":"src/func_8001FDEC.c","tier":"easy","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:50:51.760Z","event":"match","target":"MAIN.BIN","name":"func_8001A040","address":"0x8001a040","size":76,"source":"src/func_8001A040.c","tier":"easy","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:50:54.289Z","event":"match","target":"MAIN.BIN","name":"func_8003F8E8","address":"0x8003f8e8","size":8,"source":"src/func_8003F8E8.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:50:56.860Z","event":"match","target":"MAIN.BIN","name":"func_800519E8","address":"0x800519e8","size":8,"source":"src/func_800519E8.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:50:59.408Z","event":"match","target":"MAIN.BIN","name":"func_800406D4","address":"0x800406d4","size":12,"source":"src/func_800406D4.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:51:01.912Z","event":"match","target":"MAIN.BIN","name":"func_8004EDBC","address":"0x8004edbc","size":12,"source":"src/func_8004EDBC.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:51:04.530Z","event":"match","target":"MAIN.BIN","name":"func_80051AAC","address":"0x80051aac","size":16,"source":"src/func_80051AAC.c","tier":"trivial","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T16:51:07.124Z","event":"match","target":"MAIN.BIN","name":"func_8003FD88","address":"0x8003fd88","size":20,"source":"src/func_8003FD88.c","tier":"trivial","agent":"claude-opus-5-5"}
