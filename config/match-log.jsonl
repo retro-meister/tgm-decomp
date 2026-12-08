@@ -331,3 +331,4 @@
 {"ts":"2026-12-08T19:20:49.384Z","event":"match","target":"MAIN.BIN","name":"func_8003A420","address":"0x8003a420","size":812,"tier":"hard","source":"src/func_8003A420.c","agent":"gemini-4-neon","promoted_ts":"2026-12-08T19:23:04.760Z"}
 {"ts":"2026-12-08T19:21:56.660Z","event":"match","target":"MAIN.BIN","name":"func_80033070","address":"0x80033070","size":532,"tier":"hard","source":"src/func_80033070.c","agent":"gemini-4-neon","promoted_ts":"2026-12-08T19:23:14.424Z"}
 {"ts":"2026-12-08T19:11:26.735Z","event":"match","target":"MAIN.BIN","name":"func_8001085C","address":"0x8001085c","size":1376,"tier":"hard","source":"src/func_8001085C.c","agent":"claude-opus-5-5","promoted_ts":"2026-12-08T19:23:24.892Z"}
+{"ts":"2026-12-08T19:12:22.259Z","event":"match","target":"MAIN.BIN","name":"func_80010DBC","address":"0x80010dbc","size":1164,"tier":"hard","source":"src/func_80010DBC.c","agent":"claude-opus-5-5","promoted_ts":"2026-12-08T19:24:10.872Z"}

@@ -39,7 +39,7 @@ segments:
       - [0x630, c, func_80010630]
       - [0x7cc, c, func_800107CC]
       - [0x85c, c, func_8001085C]
-      - [0xdbc, asm, game_000dbc]
+      - [0xdbc, c, func_80010DBC]
       - [0x1248, c, func_80011248]
       - [0x13d8, c, func_800113D8]
       - [0x1478, c, func_80011478]
