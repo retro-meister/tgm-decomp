@@ -103,7 +103,16 @@ def split_splat_yaml(yaml_path, rom_start, rom_end, unit_name):
 
 
 def append_match_log(name, address, size, source_rel, tier, agent=None, note=None, event="match"):
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    ts = now
+    stamp = ROOT / "build" / "match" / name / "matched.json"
+    if event == "match" and stamp.is_file():
+        try:
+            first = json.loads(stamp.read_text(encoding="utf-8")).get("ts")
+            if first and first < now:
+                ts = first
+        except (OSError, ValueError):
+            pass
     record = {
         "ts": ts,
         "event": event,
@@ -119,6 +128,8 @@ def append_match_log(name, address, size, source_rel, tier, agent=None, note=Non
         record["agent"] = agent
     if note:
         record["note"] = note
+    if ts != now:
+        record["promoted_ts"] = now
     with MATCH_LOG.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(record, separators=(",", ":")) + "\n")
     return record

@@ -160,7 +160,28 @@ def parse_rtl(rtl_base):
             disp[int(p)] = regname(int(h))
     for p, s in stats.items():
         s["prio"] = int(floor_log2(s["refs"]) * s["refs"] / max(s["live"], 1) * 10000)
-    return stats, uservars, order, prefs, disp
+    spill = {
+        "needs": Counter(re.findall(r";; Need (\d+ regs? of class \w+) \(for insn \d+\)", greg)),
+        "need_insns": sorted({int(x) for x in re.findall(r";; Need .*?\(for insn (\d+)\)", greg)}),
+        "spilled_hard": [regname(int(x)) if int(x) < 32 else {64: "hi", 65: "lo"}.get(int(x), f"r{x}") for x in dict.fromkeys(re.findall(r"Spilling reg (\d+)\.", greg))],
+        "to_stack": [int(x) for x in re.findall(r"Register (\d+) now on stack", greg)],
+        "moved": [(int(a), regname(int(b))) for a, b in re.findall(r"Register (\d+) now in (\d+)\.", greg)],
+    }
+    spill["never"] = sorted(p for p in stats if p not in disp and p not in spill["to_stack"])
+    return stats, uservars, order, prefs, disp, spill
+
+
+def frame_info(insns):
+    """Frame size and sp-relative slot traffic, excluding callee-saved/ra save+restore."""
+    frame, slots = 0, defaultdict(lambda: [0, 0])
+    for _, op, ops in insns:
+        if op == "addiu" and ops[:2] == ["sp", "sp"] and ops[2].lstrip("-").isdigit() and ops[2].startswith("-"):
+            frame = -int(ops[2])
+        if len(ops) == 3 and ops[2] == "sp" and op in ("lw", "sw", "lh", "lhu", "sh", "lb", "lbu", "sb"):
+            if op in ("lw", "sw") and norm(ops[0]) in CALLEE_SAVED | {"ra"}:
+                continue
+            slots[int(ops[1], 0)][0 if op.startswith("l") else 1] += 1
+    return frame, slots
 
 
 # ---------- report ----------
@@ -207,7 +228,7 @@ def main():
                 where[(norm(a), norm(b))].append(t[0])
 
     vars_ = stabs_vars(local, args.c, name)
-    stats, uservars, order, prefs, disp = parse_rtl(rtl_base)
+    stats, uservars, order, prefs, disp, spill = parse_rtl(rtl_base)
     by_reg = defaultdict(list)
     for v in vars_:
         by_reg[v[2]].append(v)
@@ -281,6 +302,48 @@ def main():
             notes.append("prefers " + "/".join(prefs[p]))
         rk = str(r) if r < 10**6 else "-"
         print(f"  {p:>6} {h:>4} {rk:>4} {s['prio']:>7} {s['refs']:>4} {s['live']:>5} {s['calls']:>5}  {'; '.join(notes)}")
+
+    fo, so = frame_info(ours)
+    ft, st = frame_info(target)
+    print("\n== Stack / spill / reload report ==")
+    print(f"  frame: ours {fo:#x}, target {ft:#x}" + ("" if fo == ft else f"   <-- differs by {ft - fo:+#x} (target - ours)"))
+    lo, lt = sum(v[0] for v in so.values()), sum(v[0] for v in st.values())
+    wo, wt = sum(v[1] for v in so.values()), sum(v[1] for v in st.values())
+    print(f"  sp-relative traffic (excl. s-reg/ra saves): ours {lo} loads / {wo} stores in {len(so)} slots; "
+          f"target {lt} loads / {wt} stores in {len(st)} slots")
+    only_t, only_o = sorted(set(st) - set(so)), sorted(set(so) - set(st))
+    if only_t:
+        print("  slots only in target: " + ", ".join(f"{o:#x}(l{st[o][0]}/s{st[o][1]})" for o in only_t[:16]))
+    if only_o:
+        print("  slots only in ours:   " + ", ".join(f"{o:#x}(l{so[o][0]}/s{so[o][1]})" for o in only_o[:16]))
+    diff = [o for o in sorted(set(st) & set(so)) if st[o] != so[o]]
+    if diff:
+        print("  same slot, different traffic: " + ", ".join(f"{o:#x}(ours l{so[o][0]}/s{so[o][1]}, target l{st[o][0]}/s{st[o][1]})" for o in diff[:10]))
+
+    def pdesc(p):
+        s = stats.get(p)
+        if not s:
+            return f"{p}"
+        kind = "uservar" if p in uservars else "temp"
+        return f"{p} ({kind}, refs {s['refs']}, live {s['live']}, calls {s['calls']}, prio {s['prio']})"
+
+    if spill["needs"]:
+        print("  reload needs: " + "; ".join(f"{k} x{n}" for k, n in spill["needs"].items())
+              + f"  (RTL insns {', '.join(map(str, spill['need_insns'][:8]))}; see rtl.greg)")
+    if spill["spilled_hard"]:
+        print("  hard regs taken back for reloads: " + ", ".join(spill["spilled_hard"]))
+    for p in spill["to_stack"]:
+        print(f"  pseudo kicked to stack by reload: {pdesc(p)}")
+    for p, h in spill["moved"]:
+        print(f"  pseudo moved by reload: {pdesc(p)} -> {h}")
+    for p in spill["never"][:20]:
+        print(f"  pseudo never got a hard reg (lives on stack): {pdesc(p)}")
+    if ft > fo:
+        print("  -> target keeps MORE values on the stack: some value that we hold in a register is spilled there")
+        print("     (typically it is live across a call with all s-regs taken, or across a div/mult needing hi/lo).")
+    elif ft < fo:
+        print("  -> target keeps FEWER values on the stack: we spill something the target keeps in a register")
+        print("     (shorten its live range, or free an s-reg by merging/removing a variable).")
 
     if hunks:
         print(f"\n== Structural hunks (non-register differences), first {min(args.hunks, len(hunks))} of {len(hunks)} ==")

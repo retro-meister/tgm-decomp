@@ -1,6 +1,7 @@
 """Single-function matching workflow helper: extract asm, draft with m2c, compile & diff with objdiff-cli."""
 
 import argparse
+from datetime import datetime, timezone
 import difflib
 import json
 from pathlib import Path
@@ -67,6 +68,55 @@ def build_m2c_context(work_dir, local, header="include/game.h"):
     return ctx_path
 
 
+def print_side_by_side(t_asm, b_asm, context=3, width=46):
+    """Side-by-side target | ours diff. Markers: '|' changed, '<' target only, '>' ours only, 'r' register-only change."""
+    def clean(lines):
+        out = []
+        for l in lines:
+            m = re.match(r"^\s*([0-9a-f]+):\s+(.*)$", l)
+            if m:
+                out.append((m.group(1), re.sub(r"\s+", " ", m.group(2)).strip()))
+        return out
+
+    reg = re.compile(r"\b(zero|at|v[01]|a[0-3]|t[0-9]|s[0-8]|k[01]|gp|sp|fp|ra)\b")
+    t, b = clean(t_asm), clean(b_asm)
+    sm = difflib.SequenceMatcher(a=[x[1] for x in t], b=[x[1] for x in b], autojunk=False)
+    rows = []
+    for tag, a0, a1, b0, b1 in sm.get_opcodes():
+        if tag == "equal":
+            rows.extend((" ", t[a0 + i], b[b0 + i]) for i in range(a1 - a0))
+            continue
+        n = max(a1 - a0, b1 - b0)
+        for i in range(n):
+            l = t[a0 + i] if a0 + i < a1 else None
+            r = b[b0 + i] if b0 + i < b1 else None
+            if l and r:
+                mark = "r" if reg.sub("R", l[1]) == reg.sub("R", r[1]) else "|"
+            else:
+                mark = "<" if l else ">"
+            rows.append((mark, l, r))
+    keep = [context < 0] * len(rows)
+    if context >= 0:
+        for i, row in enumerate(rows):
+            if row[0] != " ":
+                for j in range(max(0, i - context), min(len(rows), i + context + 1)):
+                    keep[j] = True
+    print(f"{'TARGET':<{width + 6}}   {'OURS'}")
+    gap = False
+    for k, (mark, l, r) in zip(keep, rows):
+        if not k:
+            gap = True
+            continue
+        if gap:
+            print("  ...")
+            gap = False
+        ls = f"{l[0]:>4}: {l[1]}" if l else ""
+        rs = f"{r[0]:>4}: {r[1]}" if r else ""
+        print(f"{ls[:width + 6]:<{width + 6}} {mark} {rs}")
+    counts = {m: sum(1 for row in rows if row[0] == m) for m in "r|<>"}
+    print(f"summary: {counts['r']} register-only, {counts['|']} changed, {counts['<']} target-only, {counts['>']} ours-only")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Extract a function, draft with m2c, or diff a C file with objdiff-cli.")
     parser.add_argument("func", help="Function symbol name (e.g. func_80031068) or hex VRAM (e.g. 0x80031068)")
@@ -74,6 +124,8 @@ def main():
     parser.add_argument("--m2c", action="store_true", help="Run m2c to print a starter C draft")
     parser.add_argument("--context", help="Header to preprocess as m2c context (default: include/game.h; 'none' to disable)", default="include/game.h")
     parser.add_argument("--compiler", help="Override old-gcc version")
+    parser.add_argument("--sbs", action="store_true", help="Print a side-by-side (target | ours) instruction diff instead of a unified diff")
+    parser.add_argument("--sbs-context", type=int, default=3, help="Context lines around differences in --sbs mode (-1 = whole function)")
     parser.add_argument("--dump-rtl", action="store_true", help="Dump GCC 2.7.2 RTL passes into build/match/<func>/rtl.*")
     args = parser.parse_args()
 
@@ -124,6 +176,10 @@ def main():
         left_sym = next((s for s in diff_data.get("left", {}).get("symbols", []) if s.get("name") == name), None)
         pct = left_sym.get("match_percent", 0.0) if left_sym else 0.0
         if pct == 100.0:
+            stamp = work / "matched.json"
+            if not stamp.exists():
+                ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+                stamp.write_text(json.dumps({"ts": ts, "source": str(args.c)}) + "\n", encoding="utf-8")
             print(f"MATCH {name}: 100.0%")
             raise SystemExit(0)
         print(f"MISMATCH {name}: {pct:.2f}%")
@@ -141,8 +197,11 @@ def main():
                 text=True,
                 check=True,
             ).stdout.splitlines()
-            for line in difflib.unified_diff(t_asm, b_asm, fromfile="target", tofile="base", lineterm=""):
-                print(line)
+            if args.sbs:
+                print_side_by_side(t_asm, b_asm, args.sbs_context)
+            else:
+                for line in difflib.unified_diff(t_asm, b_asm, fromfile="target", tofile="base", lineterm=""):
+                    print(line)
         raise SystemExit(1)
     elif not args.m2c:
         print(f"Extracted {name} @ {addr:#010x} -> {target_s.relative_to(ROOT)}")
