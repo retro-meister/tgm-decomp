@@ -1,0 +1,42 @@
+# func_80011550
+
+Best: 99.03%
+
+# func_80011550 — player piece state machine (suggested name: player_update / PlayerStateMachine)
+
+Best: 99.03%
+(quoted include resolves to the draft dir first). Header diff vs include/game.h: see header.diff.
+
+## Structure (switch on p->unk_25, jtbl_8006DE34, 118 entries; code order)
+- prologue: flags 0x400000 (unk_62 < 100 || flags&0x40000000), 0x100000 game-over hook, 0x200000 -> state 0x6E
+- 0     init: -> 10 (versus/config) or 0x5A (READY)
+- 0x5A..0x60  READY/GO intro polys at fixed 0x801E4000 (POLY_FT4 [4][2]), 0x5D just ++
+- 0x64  wait (ARE) -> 10
+- 10    spawn piece: randomizer (history[4] 4-roll), IRS, initial gravity, 20G
+- 0x14  active piece: rotate (func_8001910C) w/ kick, shift (func_8001965C DAS), gravity, lock delay unk_3C
+- 0x1E  lock: line detection, score/combo, garbage copying (vs mode), item objects, -> 0x28 or 0x3C
+- 0x28  line-clear delay; 0x32 collapse lines; 0x3C ARE
+- 0x46/0x50/0x51 garbage rising (vs)
+- 0x6E..0x75 game over sequence (grey-out rows, name entry/ranking, "GAME OVER" poly D_8012AF70)
+- default/end: flags&0x10 -> unk_24 = 2 (shared tail)
+
+## Key findings so far
+- 0x801E4000 is a fixed-address work struct (lui/ori kept in s0 from the prologue = local `w`):
+  `typedef struct { POLY_FT4 poly[2][2]; POLY_FT4 poly2[2][2]; } IntroWork;` (READY / GO sprites, [player][buffer]).
+- uv/xy/rgb stores use libgpu macros on `&w->poly[pl][buf]` (address-of form), while `.tpage`/`.clut`
+  and the buffer-copy lines are direct member stores (get_inner_reference form) -> different
+  address association; this distinction is required.
+- D_80200000 is NOT a symbol: it is the constant address `((u8 *)0x80200000)[p->unk_76]`
+  (devkit RAM piece table). Only the relocation differs; splat's undefined_syms entry should be dropped.
+- `for (j = 1, hit = 0; ...)` order in the line-detect loop flips global alloc so p gets s4 (as target).
+- unk_9C must stay s16 with `s32 saved = p->unk_9C` inside the `(p->unk_9C & 0xF0) == 0x40` test.
+- sound selection in 0x1E is calls-in-each-arm (cross-jumped), not a variable.
+
+## Remaining blockers at 99.03% (no goto)
+1. D_80200000 relocation: target uses a plain constant 0x80200000; drop splat's invented symbol (undefined_syms.txt).
+2. 0x14: unk_9A store scheduling; extra sra/move around `row = y >> 16` (target row=s1, steps=s2).
+3. 0x1E: `li s0,1` lands in the bnez delay slot in target (D_801C0068.unk_03 / unk_13 checks); sound-call args scheduled before unk_25/unk_28 stores.
+4. 0x32: target `sra`, ours `srl` (signedness of one shift operand).
+5. 0x73: target does not fold `p->unk_28 = 1; if (--p->unk_28 == 0)`; target re-materializes &D_801C1208 after the
+   func_8005881C call (ours keeps it in s1); poly store order u0..u3 last (reordering x/u/v statements: no effect).
+6. Register partition in 10 (speed/steps/-0x10000) and 0x1E (i=s2, j=s1, hit=s0, col=s3, row=s5).
