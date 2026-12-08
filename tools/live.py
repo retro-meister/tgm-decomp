@@ -265,8 +265,7 @@ HTML_PAGE = """<!doctype html>
   .cell { stroke: #0d1117; stroke-width: 0.6; cursor: pointer; }
   .cell:hover { stroke: #ffffff; stroke-width: 1.5; }
   .cell.sel { stroke: #ffffff; stroke-width: 1.4; }
-  .cell.hl { stroke: #ffffff; stroke-width: 3; filter: drop-shadow(0 0 4px #ffffff); }
-  #treemap.has-hl .cell:not(.hl) { opacity: 0.45; }
+  .cell.hl { stroke: #ffffff; stroke-width: 1.5; }
   #treemap.has-sel .cell:not(.sel) { opacity: 0.35; }
   #treemap { user-select: none; -webkit-user-select: none; touch-action: none; }
   #sel-box { position: absolute; display: none; border: 1px solid #58a6ff; background: rgba(88,166,255,0.15); pointer-events: none; z-index: 5; }
