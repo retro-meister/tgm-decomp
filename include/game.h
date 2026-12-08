@@ -60,7 +60,8 @@ typedef struct {
 typedef struct {
     s16 unk_00;
     s16 unk_02;
-    u8 pad_04[0x44];
+    s32 unk_04;
+    u8 pad_08[0x40];
     u16 state[8];
     u16 unk_58;
     u16 unk_5A;

@@ -129,3 +129,17 @@
 {"ts":"2026-12-08T17:28:14.915Z","event":"match","target":"MAIN.BIN","name":"func_8001FEF8","address":"0x8001fef8","size":212,"tier":"medium","source":"src/func_8001FEF8.c","agent":"claude-opus-5-5"}
 {"ts":"2026-12-08T17:28:19.217Z","event":"match","target":"MAIN.BIN","name":"func_8001EB30","address":"0x8001eb30","size":220,"tier":"medium","source":"src/func_8001EB30.c","agent":"claude-opus-5-5"}
 {"ts":"2026-12-08T17:28:23.649Z","event":"match","target":"MAIN.BIN","name":"func_8001EC0C","address":"0x8001ec0c","size":220,"tier":"medium","source":"src/func_8001EC0C.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:35:58.175Z","event":"match","target":"MAIN.BIN","name":"func_80053228","address":"0x80053228","size":68,"tier":"easy","source":"src/func_80053228.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:05.388Z","event":"match","target":"MAIN.BIN","name":"func_8003FD40","address":"0x8003fd40","size":72,"tier":"easy","source":"src/func_8003FD40.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:11.994Z","event":"match","target":"MAIN.BIN","name":"func_8004F2E4","address":"0x8004f2e4","size":76,"tier":"easy","source":"src/func_8004F2E4.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:18.346Z","event":"match","target":"MAIN.BIN","name":"func_8004F5C0","address":"0x8004f5c0","size":76,"tier":"easy","source":"src/func_8004F5C0.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:24.796Z","event":"match","target":"MAIN.BIN","name":"func_8004FD20","address":"0x8004fd20","size":76,"tier":"easy","source":"src/func_8004FD20.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:31.046Z","event":"match","target":"MAIN.BIN","name":"func_8003EFD8","address":"0x8003efd8","size":80,"tier":"easy","source":"src/func_8003EFD8.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:37.649Z","event":"match","target":"MAIN.BIN","name":"func_8004F294","address":"0x8004f294","size":80,"tier":"easy","source":"src/func_8004F294.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:44.872Z","event":"match","target":"MAIN.BIN","name":"func_80040E60","address":"0x80040e60","size":84,"tier":"easy","source":"src/func_80040E60.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:52.274Z","event":"match","target":"MAIN.BIN","name":"func_80042ED0","address":"0x80042ed0","size":84,"tier":"easy","source":"src/func_80042ED0.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:36:59.440Z","event":"match","target":"MAIN.BIN","name":"func_8004DB70","address":"0x8004db70","size":84,"tier":"easy","source":"src/func_8004DB70.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:37:06.417Z","event":"match","target":"MAIN.BIN","name":"func_8004F758","address":"0x8004f758","size":84,"tier":"easy","source":"src/func_8004F758.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:37:13.602Z","event":"match","target":"MAIN.BIN","name":"func_8004F038","address":"0x8004f038","size":88,"tier":"easy","source":"src/func_8004F038.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:37:21.137Z","event":"match","target":"MAIN.BIN","name":"func_80040678","address":"0x80040678","size":92,"tier":"easy","source":"src/func_80040678.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T17:37:28.374Z","event":"match","target":"MAIN.BIN","name":"func_8004F7AC","address":"0x8004f7ac","size":92,"tier":"easy","source":"src/func_8004F7AC.c","agent":"claude-opus-5-5"}
