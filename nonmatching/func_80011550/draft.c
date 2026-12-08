@@ -57,6 +57,8 @@ s32 func_80051F98(Unk594 *s, PlayerState *p);
 void func_80053228(PlayerState *p);
 void func_80055EEC(void *dst, s32 c, s32 n);
 
+#define SOUND_CLEAR_800() do { D_801C005C &= ~0x800; } while (0)
+
 void func_80011550(PlayerState *p) {
     IntroWork *w = (IntroWork *)0x801E4000;
     PlayerState *other;
@@ -93,7 +95,7 @@ void func_80011550(PlayerState *p) {
     if (p->flags & 0x100000) {
         func_80053228(p);
         if (!(D_801C1208 & 0x100)) {
-            D_801C005C &= ~0x800;
+            SOUND_CLEAR_800();
         }
         func_8003EEA8(p->unk_34 + 6);
     }
@@ -102,7 +104,7 @@ void func_80011550(PlayerState *p) {
         p->unk_25 = 0x6E;
         p->flags = (p->flags & ~1) | 0x20000;
         if (!(D_801C1208 & 0x100)) {
-            D_801C005C &= ~0x800;
+            SOUND_CLEAR_800();
         }
     }
     other = p->other;
@@ -433,17 +435,19 @@ void func_80011550(PlayerState *p) {
             break;
         }
         if (!(p->flags & 8)) {
-            if ((D_801859A0 & 2) && (D_801C2120[p->unk_34] & 0x40)) {
-                D_80176930++;
-                if (D_80176930 >= 0x12) {
-                    D_80176930 = 0;
+            if (D_801859A0 & 2) {
+                if (D_801C2120[p->unk_34] & 0x40) {
+                    D_80176930++;
+                    if (D_80176930 >= 0x12) {
+                        D_80176930 = 0;
+                    }
+                    p->unk_9A = (p->unk_9A | 0x100) & 0x7FF;
+                    p->unk_9A |= (D_80176930 + 1) << 11;
                 }
-                p->unk_9A = (p->unk_9A | 0x100) & 0x7FF;
-                p->unk_9A |= (D_80176930 + 1) << 11;
-            }
-            if (D_801C2128[p->unk_34] & 0x20) {
-                p->flags |= 0x2000;
-                break;
+                if (D_801C2128[p->unk_34] & 0x20) {
+                    p->flags |= 0x2000;
+                    break;
+                }
             }
             move = func_8001965C(p, pad);
             if (p->unk_3C != 0) {
@@ -785,10 +789,7 @@ void func_80011550(PlayerState *p) {
             other->unk_AA += cleared;
         }
         if (lines != 0) {
-            p->unk_25 = 0x28;
-            p->unk_28 = 0x28;
-            p->unk_4C = lines;
-            func_8003F028(0, 6, -1);
+p->unk_25 = 0x28; do { p->unk_28 = 0x28; p->unk_4C = lines; func_8003F028(0, 6, -1); } while (0);
             p->flags |= 0x20;
             break;
         }
@@ -966,7 +967,7 @@ void func_80011550(PlayerState *p) {
         p->unk_25++;
         p->unk_2A = 4;
         if (!(D_801C1208 & 0x100)) {
-            D_801C005C &= ~0x800;
+            SOUND_CLEAR_800();
         }
         func_8003EEA8(p->unk_34 + 6);
     case 0x6F:
@@ -976,7 +977,7 @@ void func_80011550(PlayerState *p) {
         }
         if (!(D_801C1208 & 3)) {
             if (!(D_801C1208 & 0x100)) {
-                D_801C005C &= ~0x800;
+                SOUND_CLEAR_800();
             }
             p->unk_25++;
             func_80019470(p);
@@ -996,7 +997,7 @@ void func_80011550(PlayerState *p) {
         }
         if (!(D_801C1208 & 3)) {
             if (!(D_801C1208 & 0x100)) {
-                D_801C005C &= ~0x800;
+                SOUND_CLEAR_800();
             }
             if (D_801C2128[p->unk_34] & 0x800) {
                 p->unk_2A = 1;
@@ -1030,13 +1031,13 @@ void func_80011550(PlayerState *p) {
                 p->unk_594->unk_13 = 0;
             }
             if (!(D_801C1208 & 0x100)) {
-                D_801C005C &= ~0x800;
+                SOUND_CLEAR_800();
             }
         }
         break;
     case 0x72:
         if (!(D_801C1208 & 0x100)) {
-            D_801C005C &= ~0x800;
+            SOUND_CLEAR_800();
         }
         if (p->unk_594->unk_13 != 0 && func_80051F98(p->unk_594, p) != 0) {
             break;
@@ -1049,7 +1050,7 @@ void func_80011550(PlayerState *p) {
         }
         if (!(D_801C1208 & 3)) {
             if (!(D_801C1208 & 0x100)) {
-                D_801C005C &= ~0x800;
+                SOUND_CLEAR_800();
                 p->unk_28 = 1;
             } else {
                 p->unk_28 = 1;
@@ -1093,7 +1094,7 @@ void func_80011550(PlayerState *p) {
             break;
         }
         if (!(D_801C1208 & 0x100)) {
-            D_801C005C &= ~0x800;
+            SOUND_CLEAR_800();
         }
         func_8001A664(p);
         if (D_801C2128[p->unk_34] & 0x800) {
@@ -1118,7 +1119,7 @@ void func_80011550(PlayerState *p) {
                     if (D_801C1208 & steps) {
                         D_801C005C |= 0x800;
                     } else {
-                        D_801C005C &= ~0x800;
+                        SOUND_CLEAR_800();
                     }
                 }
                 D_801C005C |= 0x80;
