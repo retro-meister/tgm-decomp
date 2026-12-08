@@ -233,3 +233,7 @@
 {"ts":"2026-12-08T18:12:00.291Z","event":"asm","target":"MAIN.BIN","name":"func_80051B5C","address":"0x80051b5c","size":164,"tier":"medium","note":"hand-written acos via binary search on rcos (0x14 frame, addi/sub/add/neg)"}
 {"ts":"2026-12-08T18:12:01.057Z","event":"asm","target":"MAIN.BIN","name":"func_80051578","address":"0x80051578","size":168,"tier":"medium","note":"hand-written memory pool init (no frame, t-regs only, reads table at func_80051A68)"}
 {"ts":"2026-12-08T17:59:41.030Z","event":"match","target":"MAIN.BIN","name":"func_8003CA6C","address":"0x8003ca6c","size":1668,"tier":"hard","source":"src/func_8003CA6C.c","agent":"claude-opus-5-5","promoted_ts":"2026-12-08T18:16:02.222Z"}
+{"ts":"2026-12-08T18:16:47.179Z","event":"match","target":"MAIN.BIN","name":"func_8001F1BC","address":"0x8001f1bc","size":236,"tier":"hard","source":"src/func_8001F1BC.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T18:16:58.273Z","event":"match","target":"MAIN.BIN","name":"func_8001ECE8","address":"0x8001ece8","size":240,"tier":"hard","source":"src/func_8001ECE8.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T18:17:04.862Z","event":"match","target":"MAIN.BIN","name":"func_8001FC98","address":"0x8001fc98","size":232,"tier":"hard","source":"src/func_8001FC98.c","agent":"claude-opus-5-5"}
+{"ts":"2026-12-08T18:17:11.194Z","event":"match","target":"MAIN.BIN","name":"func_8001FFCC","address":"0x8001ffcc","size":232,"tier":"hard","source":"src/func_8001FFCC.c","agent":"claude-opus-5-5"}

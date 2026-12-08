@@ -103,6 +103,73 @@ def split_splat_yaml(yaml_path, rom_start, rom_end, unit_name):
     yaml_path.write_text("".join(out_lines), encoding="utf-8")
 
 
+def find_jump_tables(name):
+    """Return the contiguous ROM range [start, end) of the jump tables a function's asm references, or None."""
+    base_vram = int(TARGETS["MAIN.BIN"]["vram"], 0)
+    asm_dir = ROOT / "build" / "split" / "asm"
+    body = None
+    for path in sorted(asm_dir.glob("*.s")):
+        text = path.read_text(encoding="utf-8")
+        m = re.search(rf"^glabel {re.escape(name)}$.*?^endlabel {re.escape(name)}$", text, re.M | re.S)
+        if m:
+            body = m.group(0)
+            break
+    if body is None:
+        return None
+    tables = sorted(set(re.findall(r"\bjtbl_([0-9A-Fa-f]{8})\b", body)))
+    if not tables:
+        return None
+    ranges = []
+    rodata = "".join(p.read_text(encoding="utf-8") for p in sorted((asm_dir / "data").glob("*.rodata.s")))
+    for tb in tables:
+        m = re.search(rf"^dlabel jtbl_{tb}$(.*?)^enddlabel jtbl_{tb}$", rodata, re.M | re.S)
+        if not m:
+            raise ValueError(f"Jump table jtbl_{tb} not found in split rodata")
+        words = len(re.findall(r"\.word", m.group(1)))
+        start = int(tb, 16) - base_vram
+        ranges.append((start, start + words * 4))
+    ranges.sort()
+    for (_, e0), (s1, _) in zip(ranges, ranges[1:]):
+        if s1 - e0 not in (0, 4):
+            raise ValueError(f"Jump tables of {name} are not contiguous in rodata: {[(hex(a), hex(b)) for a, b in ranges]}")
+    return ranges[0][0], ranges[-1][1]
+
+
+def split_rodata_yaml(yaml_path, rom_start, rom_end, unit_name):
+    """Carve [rom_start, rom_end) out of the enclosing `rodata` subsegment as [rom_start, .rodata, unit_name]."""
+    cfg = load_splat_config("MAIN.BIN")
+    main = next(seg for seg in cfg["segments"] if isinstance(seg, dict) and seg.get("name") == "main")
+    subs = main["subsegments"]
+    seg_end = int(cfg["segments"][1][0])
+    enclosing = None
+    for idx, sub in enumerate(subs):
+        start = int(sub[0])
+        end = int(subs[idx + 1][0]) if idx + 1 < len(subs) else seg_end
+        if sub[1] == "rodata" and start <= rom_start and rom_end <= end:
+            enclosing = (start, end)
+            break
+    if enclosing is None:
+        raise ValueError(f"No rodata subsegment encloses ROM range {rom_start:#x}..{rom_end:#x}")
+    lines = yaml_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    out, replaced = [], False
+    for line in lines:
+        m = SUBSEG_LINE_RE.match(line.rstrip("\r\n"))
+        if m and not replaced:
+            indent, off_str, kind, seg_name = m.groups()
+            if int(off_str, 0) == enclosing[0] and kind == "rodata":
+                if enclosing[0] < rom_start:
+                    out.append(f"{indent}- [{enclosing[0]:#x}, rodata, {seg_name.strip()}]\n")
+                out.append(f"{indent}- [{rom_start:#x}, .rodata, {unit_name}]\n")
+                if rom_end < enclosing[1]:
+                    out.append(f"{indent}- [{rom_end:#x}, rodata, rodata_{rom_end:06x}]\n")
+                replaced = True
+                continue
+        out.append(line)
+    if not replaced:
+        raise ValueError(f"Failed to locate rodata subsegment line at {enclosing[0]:#x}")
+    yaml_path.write_text("".join(out), encoding="utf-8")
+
+
 def append_match_log(name, address, size, source_rel, tier, agent=None, note=None, event="match"):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
     ts = now
@@ -193,7 +260,10 @@ def main():
 
     try:
         update_symbols_txt(sym_p, sym_name, fn["address"], fn["size"])
+        jt = find_jump_tables(fn["name"])
         split_splat_yaml(yaml_p, rom_start, rom_end, sym_name)
+        if jt:
+            split_rodata_yaml(yaml_p, jt[0], jt[1], sym_name)
         subprocess.run([sys.executable, "tools/configure.py"], cwd=ROOT, check=True)
         subprocess.run(["ninja"], cwd=ROOT, check=True)
         od = objdiff_path()
@@ -214,6 +284,7 @@ def main():
         sym_p.write_text(orig_sym, encoding="utf-8")
         if created_src and dst_src.is_file():
             dst_src.unlink()
+        subprocess.run([sys.executable, "tools/configure.py"], cwd=ROOT, capture_output=True)
         raise
 
     stale = ROOT / "nonmatching" / sym_name
