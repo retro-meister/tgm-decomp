@@ -55,6 +55,19 @@ def load_function_detail(addr_hex):
                 matched = True
                 source_rel = f"{snap.relative_to(ROOT)} (awaiting promote)"
                 c_code = snap.read_text(encoding="utf-8")
+    stalled_pct = None
+    if not matched:
+        folder = ROOT / "nonmatching" / (meta["name"] if meta else name)
+        if (folder / "draft.c").is_file():
+            c_code = (folder / "draft.c").read_text(encoding="utf-8")
+            try:
+                stalled_pct = json.loads((folder / "status.json").read_text(encoding="utf-8")).get("percent")
+            except (OSError, ValueError):
+                stalled_pct = None
+            source_rel = f"nonmatching/{folder.name}/draft.c"
+            notes = folder / "notes.md"
+            if notes.is_file():
+                c_code += "\n\n/* ---- notes.md ----\n" + notes.read_text(encoding="utf-8") + "\n*/\n"
 
     # Trim boilerplate header lines from extracted asm for clean display
     asm_lines = asm_text.splitlines()
@@ -68,7 +81,24 @@ def load_function_detail(addr_hex):
         "source": source_rel,
         "asm": clean_asm,
         "c": c_code,
+        "stalled": stalled_pct is not None or (source_rel or "").startswith("nonmatching/"),
+        "stalled_pct": stalled_pct,
     }
+
+
+def load_stalled():
+    """Stalled drafts in nonmatching/<func>/: {func_name: percent or None}."""
+    out = {}
+    for folder in (ROOT / "nonmatching").glob("func_*"):
+        if not (folder / "draft.c").is_file():
+            continue
+        pct = None
+        try:
+            pct = json.loads((folder / "status.json").read_text(encoding="utf-8")).get("percent")
+        except (OSError, ValueError):
+            pass
+        out[folder.name] = pct
+    return out
 
 
 def load_match_log():
@@ -143,6 +173,7 @@ class StateCache:
         log_by_addr = {e.get("address", "").lower(): e for e in log}
         handwritten_addrs = {e.get("address", "").lower() for e in log if e.get("event") == "asm"}
         stamps = load_stamps()
+        stalled = load_stalled()
         for fn in funcs:
             if not fn["matched"] and f"{fn['address']:#010x}" not in handwritten_addrs and fn["name"] in stamps:
                 fn["matched"] = True
@@ -157,6 +188,8 @@ class StateCache:
                 "tier": fn["tier"],
                 "matched": fn["matched"],
                 "handwritten": (not fn["matched"]) and (f"{fn['address']:#010x}" in handwritten_addrs),
+                "stalled": (not fn["matched"]) and fn["name"] in stalled,
+                "stalled_pct": stalled.get(fn["name"]),
                 "pending": False,
                 "ts": log_by_addr.get(f"{fn['address']:#010x}", {}).get("ts") or stamps.get(fn["name"]),
             }
@@ -378,7 +411,8 @@ HTML_PAGE = """<!doctype html>
         <span>Function Treemap (sized by bytes)</span>
         <span class="legend">
           <span><span class="swatch" style="background:#3fb950"></span>matched</span>
-          <span><span class="swatch" style="background:#d29922"></span>hand-asm</span>
+          <span><span class="swatch" style="background:#58a6ff"></span>hand-asm</span>
+          <span><span class="swatch" style="background:#d29922"></span>stalled draft (click for best attempt)</span>
           <span><span class="swatch" style="background:#da3633"></span>asm</span>
         </span>
       </div>
@@ -559,6 +593,7 @@ function render(data, overrideMatched = null) {
     const isHandwritten = shownNow && !fn.matched && !!fn.handwritten;
     const isMatched = shownNow && !isHandwritten && (overrideMatched ? true : fn.matched);
     const isPending = !isMatched && !isHandwritten && !overrideMatched && !!fn.pending;
+    const isStalled = !isMatched && !isHandwritten && !overrideMatched && !!fn.stalled;
     if (isMatched || isHandwritten) {
       mFuncs++;
       mBytes += fn.size;
@@ -570,7 +605,9 @@ function render(data, overrideMatched = null) {
     }
     const el = cellMap.get(fn.address);
     if (!el) continue;
-    el.setAttribute("fill", isMatched ? "#3fb950" : (isHandwritten ? "#d29922" : (isPending ? "#58a6ff" : "#da3633")));
+    el.setAttribute("fill", isMatched ? "#3fb950" : (isHandwritten ? "#58a6ff" : (isStalled ? "#d29922" : "#da3633")));
+    el.dataset.stalled = isStalled ? "1" : "0";
+    el.dataset.stalledPct = fn.stalled_pct == null ? "" : String(fn.stalled_pct);
     el.dataset.pending = isPending ? "1" : "0";
     el.dataset.name = fn.name;
     el.dataset.tier = fn.tier;
@@ -578,8 +615,8 @@ function render(data, overrideMatched = null) {
     el.dataset.handwritten = isHandwritten ? "1" : "0";
     el.dataset.ts = fn.ts || "";
     if (newlyMatched.has(fn.address) && el.animate) {
-      const baseCol = isHandwritten ? "#d29922" : (isPending ? "#58a6ff" : "#3fb950");
-      const hiCol = isHandwritten ? "#ffe5a3" : (isPending ? "#dbeaff" : "#d8ffe0");
+      const baseCol = isHandwritten ? "#58a6ff" : "#3fb950";
+      const hiCol = isHandwritten ? "#dbeaff" : "#d8ffe0";
       el.animate(
         [
           { fill: baseCol, stroke: "#0d1117", strokeWidth: "0.6" },
@@ -615,7 +652,7 @@ function render(data, overrideMatched = null) {
     row.dataset.addr = item.address;
     const t = item.ts ? new Date(item.ts).toLocaleString() : "";
     const isAsm = item.event === "asm";
-    const nameCls = isAsm ? 'style="color:#d29922"' : 'class="tag"';
+    const nameCls = isAsm ? 'style="color:#58a6ff"' : 'class="tag"';
     const badge = isAsm ? "hand-asm" : (item.tier || "");
     row.innerHTML = `<div class="feed-top"><span ${nameCls}>${item.name}</span><span>${item.size} B</span></div>`
       + `<div class="feed-meta"><span>${item.address} · ${badge}</span><span>${t}</span></div>`;
@@ -646,11 +683,16 @@ async function openFunction(addr) {
     const info = await res.json();
     document.getElementById("m-title").textContent = info.name;
     document.getElementById("m-meta").innerHTML = `${info.address} · ${info.size} B · `
-      + (info.matched ? '<span class="tag">MATCHED</span>' : 'unmatched');
+      + (info.matched ? '<span class="tag">MATCHED</span>'
+        : (info.stalled ? `<span style="color:#d29922">STALLED DRAFT${info.stalled_pct != null ? " · best " + info.stalled_pct + "%" : ""}</span>` : 'unmatched'));
     document.getElementById("m-asm").textContent = info.asm || "(assembly unavailable)";
     const cHead = document.getElementById("m-c-head");
     const cPre = document.getElementById("m-c");
-    if (info.matched && info.c) {
+    if (info.stalled && info.c) {
+      cHead.textContent = `Best attempt so far${info.stalled_pct != null ? " (" + info.stalled_pct + "%)" : ""}: ${info.source}`;
+      cPre.classList.remove("empty");
+      cPre.textContent = info.c;
+    } else if (info.matched && info.c) {
       cHead.textContent = info.source || "Matched C";
       cPre.classList.remove("empty");
       cPre.textContent = info.c;
@@ -684,7 +726,7 @@ function updateSelStats() {
     n++; bytes += size;
     if (el.dataset.matched === "1") { mN++; mB += size; }
     else if (el.dataset.handwritten === "1") { hN++; hB += size; }
-    else if (el.dataset.pending === "1") { pN++; pB += size; }
+    else if (el.dataset.stalled === "1") { pN++; pB += size; }
   }
   const doneN = mN + hN, doneB = mB + hB;
   const pct = (a, b) => b ? (100 * a / b).toFixed(1) + "%" : "0%";
@@ -694,7 +736,7 @@ function updateSelStats() {
     + ` · <b>${fmt(doneB)}</b> / ${fmt(bytes)} B (${pct(doneB, bytes)})`
     + ` &nbsp;|&nbsp; remaining <b>${fmt(n - doneN)}</b> functions · <b>${fmt(bytes - doneB)}</b> B`;
   if (hN) html += ` &nbsp;|&nbsp; of matched, hand-asm ${fmt(hN)} · ${fmt(hB)} B`;
-  if (pN) html += ` &nbsp;|&nbsp; awaiting promote ${fmt(pN)} · ${fmt(pB)} B`;
+  if (pN) html += ` &nbsp;|&nbsp; stalled drafts ${fmt(pN)} · ${fmt(pB)} B`;
   html += `<button id="sel-clear">Clear</button>`;
   selStats.innerHTML = html;
 }
@@ -787,8 +829,8 @@ document.getElementById("treemap").addEventListener("mousemove", e => {
   if (!el.classList || !el.classList.contains("cell")) { tip.style.display = "none"; return; }
   const status = el.dataset.matched === "1"
     ? '<span class="tag">MATCHED</span>'
-    : (el.dataset.handwritten === "1" ? '<span style="color:#d29922">HAND-WRITTEN ASM</span>'
-      : (el.dataset.pending === "1" ? '<span style="color:#58a6ff">MATCHED · awaiting promote</span>' : "unmatched"));
+    : (el.dataset.handwritten === "1" ? '<span style="color:#58a6ff">HAND-WRITTEN ASM</span>'
+      : (el.dataset.stalled === "1" ? `<span style="color:#d29922">STALLED DRAFT${el.dataset.stalledPct ? " · best " + el.dataset.stalledPct + "%" : ""}</span>` : "unmatched"));
   const tsLine = el.dataset.ts ? `<br/><span class="sub">${new Date(el.dataset.ts).toLocaleString()}</span>` : "";
   tip.innerHTML = `<b>${el.dataset.name}</b> (${status})<br/>${el.dataset.addr} · ${el.dataset.size} B · ${el.dataset.tier}${tsLine}`;
   tip.style.left = Math.min(window.innerWidth - 240, e.clientX + 14) + "px";
