@@ -1076,6 +1076,7 @@ void func_80011550(PlayerState *p) {
                 }
                 poly = &D_8012AF70[i][0];
                 poly->y0 = 0x72;
+                poly->u0 = 0x70;
                 poly->y1 = 0x72;
                 poly->y2 = 0x7E;
                 poly->y3 = 0x7E;
@@ -1087,7 +1088,6 @@ void func_80011550(PlayerState *p) {
                 poly->v3 = 0x7A;
                 poly->x0 = j;
                 poly->x2 = j;
-                poly->u0 = 0x70;
                 poly->u1 = 0xCD;
                 poly->u2 = 0x70;
                 poly->u3 = 0xCD;

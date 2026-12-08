@@ -1,10 +1,10 @@
 # func_80011550
 
-Best: 99.17%
+Best: 99.19%
 
 # func_80011550 — player piece state machine (suggested name: player_update / PlayerStateMachine)
 
-Best: 99.17% (draft.c; shared include/game.h, no local header needed)
+Best: 99.19% (draft.c; shared include/game.h, no local header needed)
 (quoted include resolves to the draft dir first). Header diff vs include/game.h: see header.diff.
 
 ## Structure (switch on p->unk_25, jtbl_8006DE34, 118 entries; code order)
@@ -48,3 +48,4 @@ Best: 99.17% (draft.c; shared include/game.h, no local header needed)
 ## Tools
 - GCC source of the exact compiler: decompals/old-gcc release 0.14 `b18.tar.gz` (cdk-gcc-b18) + patches in that repo.
 - `match.py --dump-rtl` per-pass dumps; pass order cse2 -> flow_analysis (no pass between).
+- 0x73 poly: `poly->u0 = 0x70;` right after `poly->y0` (permuter hit, 99.17 -> 99.19).
