@@ -337,9 +337,9 @@ def plot_history(history):
             else:
                 lbl = f"{label}, bytes ({values[-1]:.2f}%)"
             if len(dates) == 1:
-                axis.plot(dates, values, marker="o", color=colors[target], linestyle=style, label=lbl, clip_on=False)
+                axis.plot(dates, values, marker="o", color=colors[target], linestyle=style, label=lbl, clip_on=True)
             else:
-                axis.step(dates, values, where="post", color=colors[target], linewidth=width, linestyle=style, label=lbl, clip_on=False)
+                axis.step(dates, values, where="post", color=colors[target], linewidth=width, linestyle=style, label=lbl, clip_on=True)
 
     fig.suptitle("Tetris: The Grand Master (tgmj) decompilation progress", fontsize=15, fontweight="bold")
     axis.set_title("Percentage of Arika game functions (solid) and bytes (dashed) matched to C", fontsize=11)
