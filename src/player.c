@@ -2537,8 +2537,8 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     if (j != 0) {
         func_80050BD0(barModel, ((u32 *)D_80179768) + 0x30, D_80179770);
     }
-    func_8005018C(((u32 *)D_80179768) + 0x9C, ((u8 (*)[2][8])&D_8012B010)[p->unk_34][D_80179770]);
-    func_800174B8(p, ((u8 (*)[0x48EC])&D_80117E10)[p->unk_34]);
+    func_8005018C(((u32 *)D_80179768) + 0x9C, &D_8012B010[p->unk_34][D_80179770]);
+    func_800174B8(p, (PrimHeader *)&D_80117E10[p->unk_34]);
 }
 
 void func_80017060(s32 arg0, PrimHeader *hdr) {

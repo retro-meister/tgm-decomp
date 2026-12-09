@@ -1,29 +1,8 @@
-#include "common.h"
+#include "game.h"
 #include "psyq.h"
 
-typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    s32 unk_04;
-    u8 pad_08[0x04];
-    s32 unk_0C;
-    u8 pad_10[0x38];
-    u16 state[8];
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-} Process;
 
 Process *D_801711D4;
-typedef struct {
-    union {
-        u32 raw;
-        u16 p[2];
-    } u;
-    u32 pad;
-} PadSlot;
-extern PadSlot D_801C2128[4];
 
 s32 func_8003F4F4(void *dst, char *name);
 void func_80059000(s32 arg0);

@@ -8,18 +8,7 @@ typedef struct {
     s16 count;
     Field field;
 } SavedField;
-typedef struct {
-    u8 active;
-    u8 type;
-    s16 wait;
-    s16 timer;
-    u8 pad_06[2];
-    u8 step;
-    u8 pad_09[3];
-    SavedField saved;
-    u8 pad_21E[0x1EE];
-    PlayerState *player;
-} PlayerTask;
+typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
 void func_80055EEC(void *dst, s32 val, s32 len);
@@ -148,28 +137,21 @@ typedef struct {
     s16 x0;
     s16 x1;
 } Wipe;
-typedef struct {
+struct PlayerTask {
     u8 active;
     u8 type;
-    s16 timer;
-    s16 count;
-    u8 pad_06[2];
+    s16 unk_02;
+    s16 unk_04;
+    s16 unk_06;
     u8 step;
     u8 pad_09[3];
-    Wipe w;
-    u8 pad_A4[0x368];
+    union {
+        SavedField saved;
+        Wipe w;
+        u8 pad[0x400];
+    } u;
     PlayerState *player;
-} PlayerTask_2;
-typedef struct {
-    u8 active;
-    u8 type;
-    s16 count;
-    s16 timer;
-    s16 wait;
-    u8 step;
-    u8 pad_09[0x403];
-    PlayerState *player;
-} PlayerTask_3;
+};
 void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
 typedef struct {
     s32 a;
@@ -246,7 +228,7 @@ u8 D_800748E4[] = { 1, 2, 3, 9, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 
 void func_800471BC(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    SavedField *s = &task->saved;
+    SavedField *s = &task->u.saved;
     s32 i;
     s32 j;
 
@@ -260,12 +242,12 @@ void func_800471BC(PlayerTask *task) {
         if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
             p->unk_AB = 9;
             other->flags |= 0x2008;
-            task->wait = 50;
+            task->unk_02 = 50;
             task->step++;
         }
         break;
     case 2:
-        task->wait = 0;
+        task->unk_02 = 0;
         s->count = 0;
         s->field = *(Field *)other->field;
         for (i = 1; i < 21; i++) {
@@ -285,7 +267,7 @@ void func_800471BC(PlayerTask *task) {
             other->unk_80[1] = 0x9A;
             other->unk_88[2] += 0x40;
             if (other->unk_88[2] >= 0x800) {
-                task->timer = 20;
+                task->unk_04 = 20;
                 task->step++;
             }
         } else {
@@ -293,34 +275,34 @@ void func_800471BC(PlayerTask *task) {
             other->unk_80[1] = -0x9A;
             other->unk_88[2] -= 0x40;
             if (other->unk_88[2] <= -0x800) {
-                task->timer = 20;
+                task->unk_04 = 20;
                 task->step++;
             }
         }
         break;
     case 4:
-        if (--task->timer == 0) {
-            task->timer = 4;
+        if (--task->unk_04 == 0) {
+            task->unk_04 = 4;
             task->step++;
         }
         break;
     case 5:
         other->unk_80[1] -= 8;
-        if (--task->timer == 0) {
-            task->timer = 2;
+        if (--task->unk_04 == 0) {
+            task->unk_04 = 2;
             task->step++;
         }
         break;
     case 6:
         other->unk_80[1] += 16;
-        if (--task->timer == 0) {
+        if (--task->unk_04 == 0) {
             task->step++;
         }
         break;
     case 7:
         func_8003F028(0, 3, -1);
         if (s->count <= 0) {
-            task->wait = 50;
+            task->unk_02 = 50;
             task->step = 10;
             break;
         }
@@ -333,11 +315,11 @@ void func_800471BC(PlayerTask *task) {
                 break;
             }
         }
-        task->timer = 20;
+        task->unk_04 = 20;
         task->step++;
         break;
     case 8:
-        if (--task->timer == 0) {
+        if (--task->unk_04 == 0) {
             task->step++;
         }
         break;
@@ -362,12 +344,12 @@ void func_800471BC(PlayerTask *task) {
             other->unk_90[i] = 0;
             other->unk_80[i] = 0;
         }
-        task->wait = 50;
+        task->unk_02 = 50;
         task->step++;
         break;
     case 1:
     case 10:
-        if (--task->wait == 0) {
+        if (--task->unk_02 == 0) {
             task->step++;
         }
         break;
@@ -1083,10 +1065,10 @@ u8 func_800491D0(void) {
     return D_80074800[D_801C1204 & 3];
 }
 
-void func_800491F4(PlayerTask_2 *task) {
+void func_800491F4(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    Wipe *w = &task->w;
+    Wipe *w = &task->u.w;
     s32 i;
     s32 k;
 
@@ -1108,7 +1090,7 @@ void func_800491F4(PlayerTask_2 *task) {
                 setRGB3(&w->g4[0][i], 0xF0, 0xF0, 0xF0);
                 w->g4[1][i] = w->g4[0][i];
             }
-            task->count = 1;
+            task->unk_04 = 1;
             w->x0 = -70;
             w->frame = 0;
             w->x1 = -56;
@@ -1116,12 +1098,12 @@ void func_800491F4(PlayerTask_2 *task) {
             p->flags |= 8;
             other->flags |= 8;
             p->flags |= 0x2000;
-            task->timer = 50;
+            task->unk_02 = 50;
             task->step++;
         }
         break;
     case 1:
-        if (--task->timer == 0) {
+        if (--task->unk_02 == 0) {
             task->step++;
             func_8003F028(0, 6, -1);
         }
@@ -1129,13 +1111,13 @@ void func_800491F4(PlayerTask_2 *task) {
     case 2:
         if (w->frame++ & 1) {
             for (SP_I = 1; SP_I < 21; SP_I++) {
-                SP_T = other->field[SP_I][task->count];
+                SP_T = other->field[SP_I][task->unk_04];
                 if (!(SP_T & 0x100)) {
-                    other->field[SP_I][task->count] = p->field[SP_I][task->count];
+                    other->field[SP_I][task->unk_04] = p->field[SP_I][task->unk_04];
                 }
-                p->field[SP_I][task->count] = SP_T & ~0x100;
+                p->field[SP_I][task->unk_04] = SP_T & ~0x100;
             }
-            task->count++;
+            task->unk_04++;
         }
         SP_RECT[0].w = 10;
         SP_RECT[0].x = w->x0;
@@ -1158,13 +1140,13 @@ void func_800491F4(PlayerTask_2 *task) {
             other->field[21][k] = 0;
             p->field[21][k] = 0;
         }
-        if (task->count == 11) {
-            task->timer = 50;
+        if (task->unk_04 == 11) {
+            task->unk_02 = 50;
             task->step++;
         }
         break;
     case 3:
-        if (--task->timer == 0) {
+        if (--task->unk_02 == 0) {
             p->flags &= ~8;
             other->flags &= ~8;
             other->flags &= ~0x2000;
@@ -1175,7 +1157,7 @@ void func_800491F4(PlayerTask_2 *task) {
     }
 }
 
-void func_80049680(PlayerTask_3 *task) {
+void func_80049680(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;
@@ -1193,119 +1175,119 @@ void func_80049680(PlayerTask_3 *task) {
         if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
             p->unk_AB = 2;
             other->flags |= 0x2008;
-            task->count = 50;
+            task->unk_02 = 50;
             task->step++;
         }
         break;
     case 1:
-        task->count--;
-        if (task->count == 0) {
+        task->unk_02--;
+        if (task->unk_02 == 0) {
             task->step++;
         }
         break;
     case 2:
-        task->count = 0;
+        task->unk_02 = 0;
         for (i = 1; i < 21; i++) {
             for (j = 1; j < 11; j++) {
                 if (other->field[i][j] & 0xF) {
-                    task->count = i;
+                    task->unk_02 = i;
                 }
             }
         }
-        if (task->count <= 0) {
+        if (task->unk_02 <= 0) {
             other->flags &= ~8;
             p->unk_AB = 0;
             func_8004EDBC(task);
         } else {
-            task->timer = 1;
-            task->wait = 4;
+            task->unk_04 = 1;
+            task->unk_06 = 4;
             func_8003F028(0, 5, -1);
             task->step++;
         }
         break;
     case 3:
-        if (task->timer > task->count) {
-            task->timer = 1;
-            task->wait = 4;
+        if (task->unk_04 > task->unk_02) {
+            task->unk_04 = 1;
+            task->unk_06 = 4;
             func_8003F028(0, 5, -1);
             task->step++;
             break;
         }
-        if (task->wait == 4) {
+        if (task->unk_06 == 4) {
             for (j = 1; j < 11; j++) {
-                v = other->field[task->timer][j];
+                v = other->field[task->unk_04][j];
                 if (!(v & 0x100) && (v & 0xF)) {
-                    other->field[task->timer][j] = 1;
+                    other->field[task->unk_04][j] = 1;
                 }
             }
         }
         for (j = 1; j < 11; j++) {
             other->field[21][j] = 0;
         }
-        if (--task->wait == 0) {
-            task->wait = 4;
-            task->timer++;
+        if (--task->unk_06 == 0) {
+            task->unk_06 = 4;
+            task->unk_04++;
             func_8003F028(0, 5, -1);
         }
         break;
     case 4:
-        if (task->timer > task->count) {
-            task->timer = 1;
-            task->wait = 4;
+        if (task->unk_04 > task->unk_02) {
+            task->unk_04 = 1;
+            task->unk_06 = 4;
             func_8003F028(0, 5, -1);
             task->step++;
             break;
         }
-        if (task->wait == 4) {
+        if (task->unk_06 == 4) {
             found = 0;
             for (j = 1; j < 11; j++) {
-                if (other->field[task->timer][j] & 0xF) {
+                if (other->field[task->unk_04][j] & 0xF) {
                     found = 1;
                     break;
                 }
             }
             if (found) {
                 for (j = 1; j < 11; j++) {
-                    v = other->field[task->timer][j];
+                    v = other->field[task->unk_04][j];
                     if (!(v & 0x100)) {
                         if (v & 0xF) {
-                            other->field[task->timer][j] = 0;
+                            other->field[task->unk_04][j] = 0;
                         } else {
-                            other->field[task->timer][j] = 1;
+                            other->field[task->unk_04][j] = 1;
                         }
                     }
                 }
             }
         }
-        if (--task->wait == 0) {
-            task->wait = 4;
-            task->timer++;
+        if (--task->unk_06 == 0) {
+            task->unk_06 = 4;
+            task->unk_04++;
             func_8003F028(0, 5, -1);
         }
         break;
     case 5:
-        if (task->timer > task->count) {
-            task->timer = 1;
-            task->wait = 4;
+        if (task->unk_04 > task->unk_02) {
+            task->unk_04 = 1;
+            task->unk_06 = 4;
             task->step++;
             func_8003F028(0, 5, -1);
             break;
         }
-        if (task->wait == 4) {
+        if (task->unk_06 == 4) {
             for (j = 1; j < 11; j++) {
-                if ((other->field[task->timer][j] & 0xF) == 1) {
-                    other->field[task->timer][j] = task->timer % 7 + 2;
+                if ((other->field[task->unk_04][j] & 0xF) == 1) {
+                    other->field[task->unk_04][j] = task->unk_04 % 7 + 2;
                 }
             }
         }
-        if (--task->wait == 0) {
-            task->wait = 4;
-            task->timer++;
+        if (--task->unk_06 == 0) {
+            task->unk_06 = 4;
+            task->unk_04++;
             func_8003F028(0, 5, -1);
         }
         break;
     case 6:
-        task->count = 0;
+        task->unk_02 = 0;
         for (i = 1; i < 21; i++) {
             for (j = 1; j < 11; j++) {
                 if (!(other->field[i][j] & 0xF)) {
@@ -1313,23 +1295,23 @@ void func_80049680(PlayerTask_3 *task) {
                 }
             }
             if (j >= 11) {
-                task->count = 1;
+                task->unk_02 = 1;
                 break;
             }
         }
-        task->timer = 50;
+        task->unk_04 = 50;
         task->step++;
         break;
     case 7:
-        task->timer--;
-        if (task->timer == 0) {
+        task->unk_04--;
+        if (task->unk_04 == 0) {
             task->step++;
         }
         break;
     case 8:
         other->flags &= ~8;
         other->flags &= ~0x2000;
-        if (task->count != 0) {
+        if (task->unk_02 != 0) {
             other->unk_25 = 30;
         }
         task->step++;
