@@ -150,9 +150,6 @@ typedef struct {
     TILE tile3[2];
     TILE tile2[2];
 } TutorialWork;
-typedef struct {
-    u8 data[32];
-} PieceSeq;
 extern char **D_8007A4B4;
 extern char **D_8007A4B8;
 extern char **D_8007A4BC;
@@ -244,7 +241,7 @@ DemoHeader D_80073EE0 = {
     },
 };
 
-PieceSeq D_80073F00 = {
+DemoHeader D_80073F00 = {
     {
         7, 2, 3, 5, 4, 3, 8, 7, 5, 3, 5, 6, 8, 3, 2, 6, 2, 8, 5, 3, 7, 6, 2, 8, 7, 5, 4, 3, 8, 7, 2,
         3,
@@ -1510,7 +1507,7 @@ s32 func_80036304(void) {
             }
         }
         w->replayPtr = (u16 *)0x80201000;
-        *(PieceSeq *)0x80200000 = (*(PieceSeq *)&D_80073EC0);
+        *(DemoHeader *)0x80200000 = D_80073EC0;
         func_8003F4F4(&D_80176938[0].field, "MAP00.DAT");
         p->unk_9A = *(u8 *)0x80200000;
     case 2:
@@ -1661,8 +1658,8 @@ s32 func_80036304(void) {
         w->replayPtr = (u16 *)0x80201000;
         while (func_8003F4F4((void *)0x80201000, "PLYD02.HEX") < 0) {
         }
-        *(PieceSeq *)0x80200000 = D_80073F00;
-        p->unk_9A = ((PieceSeq *)0x80200000)->data[0];
+        *(DemoHeader *)0x80200000 = D_80073F00;
+        p->unk_9A = ((DemoHeader *)0x80200000)->data[0];
         func_800396E4();
         func_80039728(1, 0, 20);
         func_80059000(1);
