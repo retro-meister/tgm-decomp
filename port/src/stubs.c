@@ -19,8 +19,6 @@ STUB(KanjiFntClose)
 STUB(KanjiFntFlush)
 STUB(KanjiFntOpen)
 STUB(KanjiFntPrint)
-STUB(MulRotMatrix0)
-STUB(ScaleMatrixL)
 
 /* ZN board library */
 STUB(ZnBiosB60)
@@ -36,7 +34,6 @@ STUB(ZnPadRead)
 STUB(ZnSystemRead)
 
 /* Hand-written assembly and unidentified SDK functions */
-STUB(func_8005018C)
 STUB(func_80050BD0)
 STUB(func_80051ABC)
 STUB(func_800558DC)

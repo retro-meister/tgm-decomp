@@ -53,7 +53,7 @@ target_compile_options(tgmj PRIVATE
 
 # Pointer-size problems (a pointer kept in a 32-bit field or parameter) are the
 # work list for making the game 64-bit clean. Turn this on to see them.
-option(TGM_POINTER_ERRORS "Fail the build on pointer-size conversions" OFF)
+option(TGM_POINTER_ERRORS "Fail the build on pointer-size conversions" ON)
 if(TGM_POINTER_ERRORS)
     target_compile_options(tgmj PRIVATE
         -Werror=int-conversion

@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <psyz.h>
+
 #include "port.h"
 
 /* tgmj [rom-set] [--check-rom]
@@ -25,5 +27,6 @@ int main(int argc, char** argv) {
         return 0;
     }
     PortFrameInit();
+    PortQuirksInit();
     return game_main();
 }

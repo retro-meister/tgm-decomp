@@ -12,6 +12,8 @@
  * the loop makes right after a blank arrives. */
 #include <stdlib.h>
 
+#include <SDL3/SDL.h>
+
 #include <psyz.h>
 #include <libetc.h>
 #include <libgpu.h>
@@ -20,9 +22,36 @@
  * ZN board's 53.693175 MHz video clock: 53693175 / (3412.5 * 263). */
 #define ARCADE_FRAME_RATE 59.8260978565
 
+#define TITLE "Tetris: The Grand Master"
+
 extern volatile unsigned short D_80172358;
 
-void PortFrameInit(void) { Psyz_VideoSetFrameRate(ARCADE_FRAME_RATE); }
+void PortFrameInit(void) {
+    Psyz_VideoSetFrameRate(ARCADE_FRAME_RATE);
+    Psyz_SetTitle(TITLE);
+}
+
+/* Tab toggles fast-forward: the frame limiter is switched off, so the game
+ * runs as fast as the host can draw. */
+static void CheckFastForward(void) {
+    static int was_down;
+    static int fast;
+    static PsyzVsyncMode normal_mode;
+    const bool* keys = SDL_GetKeyboardState(NULL);
+    int down = keys != NULL && keys[SDL_SCANCODE_TAB];
+    if (down && !was_down) {
+        fast = !fast;
+        if (fast) {
+            normal_mode = Psyz_VideoGetVsyncMode();
+            Psyz_VideoSetVsyncMode(PSYZ_VSYNC_LIMITLESS);
+            Psyz_SetTitle(TITLE " (fast forward)");
+        } else {
+            Psyz_VideoSetVsyncMode(normal_mode);
+            Psyz_SetTitle(TITLE);
+        }
+    }
+    was_down = down;
+}
 
 int PortDrawSync(int mode) {
     static int last = -1;
@@ -36,6 +65,7 @@ int PortDrawSync(int mode) {
         if (Psyz_QuitRequested()) {
             exit(0);
         }
+        CheckFastForward();
     }
     last = D_80172358;
     return DrawSync(mode);
