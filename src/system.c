@@ -605,18 +605,14 @@ u32 D_8007462C[] = {
     (u32)"of the law.                                ", 65535, 0,
 };
 
-TextEntry *D_8007468C[2][8] = {
-    {
-        D_80074264, D_800742FC, D_8007439C, D_80074414, D_80074494, D_80074514, D_8007458C,
-        D_8007460C,
-    },
-    {
-        D_80074284, D_8007431C, D_800742AC, D_80074344, D_800743BC, D_80074434, D_800744B4,
-        D_80074534,
-    },
+TextEntry *D_8007468C[10] = {
+    D_80074264, D_800742FC, D_8007439C, D_80074414, D_80074494,
+    D_80074514, D_8007458C, D_8007460C, D_80074284, D_8007431C,
 };
 
-void *D_800746CC[] = { D_800745AC, D_8007462C };
+SpawnEntry *D_800746B4[8] = {
+    D_800742AC, D_80074344, D_800743BC, D_80074434, D_800744B4, D_80074534, D_800745AC, D_8007462C,
+};
 
 void func_80042710(void) {
     s32 i;
@@ -764,9 +760,9 @@ void func_80042710(void) {
 void func_80042D98(void) {
     TextEntry *e;
 
-    e = *(D_8007468C[0] + D_801C0068.region);
+    e = D_8007468C[D_801C0068.region];
     if (*(u8 *)0x1FBFFFFE & 1) {
-        e = *(D_8007468C[1] + D_801C0068.region);
+        e = D_8007468C[D_801C0068.region + 8];
     }
     while (e->x != 0xFFFF) {
         func_8004AD28(e->x, e->y, e->str, e->attr & 0xF);
@@ -777,7 +773,7 @@ void func_80042D98(void) {
 void func_80042E40(void) {
     SpawnEntry *e;
 
-    for (e = (SpawnEntry *)(D_8007468C[1] + 2)[D_801C0068.region]; e->id != 0xFFFF; e++) {
+    for (e = D_800746B4[D_801C0068.region]; e->id != 0xFFFF; e++) {
         func_8004AD28((u16)e->id, (u8)e->unk_02, e->unk_04, e->unk_03 & 0xF);
     }
 }
