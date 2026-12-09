@@ -263,7 +263,7 @@ segments:
       - [0x2ca6c, c, func_8003CA6C]
       - [0x2d0f0, c, func_8003D0F0]
       - [0x2d17c, c, func_8003D17C]
-      - [0x2d4b0, asm, game_02d4b0]
+      - [0x2d4b0, c, func_8003D4B0]
       - [0x2dcdc, c, func_8003DCDC]
       - [0x2dd68, c, func_8003DD68]
       - [0x2de44, c, func_8003DE44]
