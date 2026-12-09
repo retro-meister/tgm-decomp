@@ -1,0 +1,55 @@
+--- a/local-alloc.c
++++ b/local-alloc.c
+@@ -476,6 +476,7 @@
+       else
+ 	reg_qty[i] = -1;
+     }
++  { extern char *getenv (); extern char *strstr (); char *wi = getenv ("WI_NONLOCAL"); if (wi) { char buf[16]; for (i = FIRST_PSEUDO_REGISTER; i < max_regno; i++) { sprintf (buf, ",%d,", i); if (strstr (wi, buf)) { reg_qty[i] = -1; fprintf (stderr, "WI nonlocal %d\n", i); } } } }
+ 
+   /* Force loop below to initialize entire quantity array.  */
+   next_qty = max_qty;
+--- a/sched.c
++++ b/sched.c
+@@ -119,6 +119,7 @@
+ 
+ #include <stdio.h>
+ #include "config.h"
++extern char *getenv ();
+ #include "rtl.h"
+ #include "basic-block.h"
+ #include "regs.h"
+@@ -2090,6 +2091,7 @@
+       int max_reg = max_reg_num ();
+       rtx link;
+ 
++      if (! getenv (reload_completed ? "WI_NOLB2" : "WI_NOLB1")) {
+       for (i = 0; i < max_reg; i++)
+ 	{
+ 	  rtx u;
+@@ -2102,6 +2104,7 @@
+       reg_pending_sets_all = 1;
+ 
+       flush_pending_lists (insn, 0);
++      }
+ 
+       link = loop_notes;
+       while (XEXP (link, 1))
+@@ -3233,6 +3251,18 @@
+   if (file)
+     fprintf (file, ";;\t -- basic block number %d from %d to %d --\n",
+ 	     b, INSN_UID (basic_block_head[b]), INSN_UID (basic_block_end[b]));
++  { char *wd = getenv ("WI_DROPDEP");
++    if (wd && reload_completed) { rtx ii; int a, c; char *q = wd;
++      while (sscanf (q, "%d:%d", &a, &c) == 2) {
++        for (ii = basic_block_head[b]; ii; ii = NEXT_INSN (ii)) {
++          if (GET_RTX_CLASS (GET_CODE (ii)) == 'i' && INSN_UID (ii) == a) {
++            rtx l, pl = 0;
++            for (l = LOG_LINKS (ii); l; pl = l, l = XEXP (l, 1))
++              if (INSN_UID (XEXP (l, 0)) == c) { if (pl) XEXP (pl, 1) = XEXP (l, 1); else LOG_LINKS (ii) = XEXP (l, 1); fprintf (stderr, "WI dropdep %d->%d\n", a, c); break; }
++          }
++          if (ii == basic_block_end[b]) break;
++        }
++        while (*q && *q != ',') q++; if (*q) q++; } } }
+ 
+   i = max_reg_num ();
+   reg_last_uses = (rtx *) alloca (i * sizeof (rtx));

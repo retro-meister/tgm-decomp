@@ -140,7 +140,7 @@ def main():
             print(f"  {label:<28} {'ERROR':>8}")
         else:
             delta = pct - (base_pct or 0.0)
-            print(f"  {label:<28} {pct:>8.2f} {delta:>+8.2f}{'  MATCH' if pct == 100.0 else ''}")
+            print(f"  {label:<28} {pct:>8.4f} {delta:>+8.4f}{'  MATCH' if pct == 100.0 else ''}")
     best = ranked[0] if ranked else None
     if best and best[1] is not None and args.keep_best and best[1] > (base_pct or 0.0):
         out = work / "variant_best.c"

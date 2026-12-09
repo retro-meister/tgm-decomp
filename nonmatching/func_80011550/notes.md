@@ -4,11 +4,42 @@ Best: 100.0%
 
 # func_80011550
 
-Best: 100.0%
+Best: **99.99%** (shows as 100.00%, draft.c). Only 3 instructions differ, all in case 0x73 (`li a0,1` vs `li v0,1`, register only).
 
-# func_80011550
+## Pass 5 (2026-12-09): two compiler states proven to give the exact bytes
+The compiler what-if switches (tools/cc1trace/whatif.patch, built into .tools/cc1trace/cc1) force one internal decision each.
+Both of these give `MATCH func_80011550: 100.0%` (delete matched.json afterwards, it is not a real match):
 
-Best: **99.99%** (shows as 100.00%). Only 3 instructions differ, all in case 0x73 (`li a0,1` vs `li v0,1`, register only).
+- **State A: arm 1's `HIGH(D_801C005C)` pseudo is not block-local.**
+  `WI_NONLOCAL=,5245, TGMJ_CC1=.tools/cc1trace/cc1 uv run tools/match.py 0x80011550 --c nonmatching/func_80011550/alt_wi_stateA.c`
+  alt_wi_stateA.c (x_k2.c) is the `key` form: arm 1 `SOUND_CLEAR_800(); key = 1; p->unk_28 = key;`, arm 2 `key = 1; p->unk_28 = key;`.
+  With pseudo 5245 (the hi) left to global-alloc, arm 1 is a 2-qty block (val v0, mask v1) and global-alloc gives the hi a0,
+  which it shares with `key` (no conflict). Everything else in the function is already right.
+- **State B: sched1 emits `lui; li mask; lw` and sched2 is not held back by an inherited dependence.**
+  `WI_DROPDEP=12258:12256 WI_NOLB2=1 TGMJ_CC1=.tools/cc1trace/cc1 uv run tools/match.py 0x80011550 --c nonmatching/func_80011550/alt_wi_stateB.c`
+  alt_wi_stateB.c (f07.c) arm 1: `{ u32 *s = &D_801C005C; do { u32 m = ~0x800; *s &= m; } while (0); }` then the key tail. Its registers are all right
+  but sched2 leaves `li` before `lw` plus a nop: the lw->li dependence from sched1 is still in LOG_LINKS (sched.c never clears
+  them between passes) and the loop note from the do-while is a barrier in sched2 too. Dropping both gives the target.
+  (Pseudo and insn uids are for these exact files; latrace/--dump-rtl give them for others.)
+
+Facts from the compiler source (sched.c / local-alloc.c / reload1.c in .tools/gcc-src/cdk-gcc-b18):
+- local-alloc's 3-qty hand sort compares fixed qty numbers, so with qtys born hi, val, mask it can only give `lui v0 / lw v1 / li a0`.
+  The target needs a 2-qty block (A), qsort over 4+ qtys, or birth order hi, mask, val with pri hi < mask < val (B).
+- sched1 is bottom-up on a clock; lw has latency 2 so `li mask` is ready one cycle before the lw and fills that slot. Ties go to
+  the higher luid. The birthing boost (sched1 only) raises a SET of a live single-set pseudo to max priority; `key` (multi-set) and
+  stores are not boosted. For State B naturally, a boosted competitor would have to be ready exactly at T(and)+1 and then vanish
+  before sched2 (deleted no-op move), or the hi would have to cross a block boundary that is gone by sched2.
+- reload_cse_regs (reload1.c:2140) runs before sched2 and deletes no-op sets; dependences on deleted insns are dropped in sched2.
+- The only spill register in this function is t3 ("Spilling reg 11" in rtl.greg), so reload rematerialisation can't put the 1 in a0.
+- A block-local constant always gets v0 (arm 2 is just `li; sh`), so the original's constant is a function-wide variable.
+
+Ruled out this pass (repro harness nonmatching/func_80011550/rp/: rp.py compiles a case-0x73 body in the full function, rp2.py greps the arm-1 RMW;
+generators gen*.py with inputs v*.json; saved outputs v7.out, v10.out):
+- every topological order of pointer / mask / temp statements for the RMW, with and without do-while(0), key or literal tail;
+- multi-set mask variables, an extra case setting the mask, inline helper functions, constant addresses, a real 1-trip loop;
+- a conditional inside arm 1 before the RMW (always-false tests on k, `D_801C005C |= 0x80`, `key = 2`, `p->unk_25++`) to split the arm.
+None reproduces A or B. The best plausible C stays draft.c (3 register-only diffs); alt_wi_stateA.c (5 register-only without the switch) is the shape closer
+to the original's variable use.
 
 ## Pass 3 (2026-12-09): 0x1E call site fixed with plain C, no do-while wrapper
 - 0x1E: `p->unk_25 = 0x28; p->unk_28 = 0x28;` then `if (lines == 4) { p->unk_4C = lines; func_8003F028(0, 6, -1); p->flags |= 0x20; } else { <same> } break;`.

@@ -1,4 +1,5 @@
 import argparse
+import os
 from functools import lru_cache
 from pathlib import Path
 import re
@@ -114,7 +115,7 @@ def compile_c(
     version = compiler or target_compiler("MAIN.BIN", local)
     cdir = compiler_dir(version)
     cpp_bin = cdir / "cpp"
-    cc1_bin = cdir / "cc1"
+    cc1_bin = Path(os.environ["TGMJ_CC1"]) if os.environ.get("TGMJ_CC1") else cdir / "cc1"
     as_bin = local["binutils"]["as"]
     maspsx = maspsx_script()
 

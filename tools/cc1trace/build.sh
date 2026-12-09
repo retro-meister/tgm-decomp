@@ -3,6 +3,10 @@
 # Same source and patches as decompals/old-gcc's macOS build, plus sched-trace.patch,
 # which adds ";; TRACE sorted" lines (priority, tie-break class, luid) to -dS dumps,
 # and regalloc-trace.patch, which adds ";; RA" lines (global-alloc inputs per allocno) to -dg dumps.
+# whatif.patch adds env-gated what-if switches (no effect unless set): WI_NONLOCAL=",N,M," makes pseudos N, M
+# non-local in local-alloc (global-alloc colours them), WI_NOLB1/WI_NOLB2=1 drop the loop-note scheduling barrier
+# in sched1/sched2, WI_DROPDEP="A:B,..." removes the dependence of insn uid A on uid B in sched2.
+# Run one with TGMJ_CC1=.tools/cc1trace/cc1 uv run tools/match.py ... to test a compiler state.
 # Output is byte-identical to the normal cc1. Requires: brew install byacc
 set -e
 
@@ -33,6 +37,7 @@ patch -su -p1 < "$PATCHES/psx-2.7.2-cdk.patch"
 patch -u -p1 < "$HERE/sched-trace.patch"
 patch -u -p1 < "$HERE/regalloc-trace.patch"
 patch -u -p1 < "$HERE/lalloc-trace.patch"
+patch -u -p1 < "$HERE/whatif.patch"
 
 chmod +w config.guess config.sub
 curl -fsL "https://raw.githubusercontent.com/gcc-mirror/gcc/74af13c174714dd3b9f1ded4b39955f003c16361/config.guess" -o config.guess

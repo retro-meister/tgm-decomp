@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--rtl", help="dump rtl with this basename (e.g. build/x/rtl)")
     args = ap.parse_args()
 
-    cc1 = ROOT / ".tools/cc1trace/cc1"
+    cc1 = Path(os.environ["LATRACE_CC1"]) if os.environ.get("LATRACE_CC1") else ROOT / ".tools/cc1trace/cc1"
     if not cc1.exists():
         sys.exit("missing .tools/cc1trace/cc1: run tools/cc1trace/build.sh")
     local = require_local()
