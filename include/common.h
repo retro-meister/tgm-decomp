@@ -20,4 +20,6 @@ typedef unsigned int u32;
 #define FALSE 0
 #endif
 
+#define BREAK(code) __asm__ volatile("break " #code)
+
 #endif

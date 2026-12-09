@@ -25,6 +25,7 @@ s32 func_80054158(u8 bank, u16 *src, u32 size) {
                 }
                 return 0;
             }
+            BREAK(0x400);
         }
     }
     return (s32)flash;

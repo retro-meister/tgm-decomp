@@ -28,6 +28,7 @@ s32 func_80054074(u8 bank) {
             }
             return 0;
         }
+        BREAK(0x400);
     }
     return (s32)flash;
 }

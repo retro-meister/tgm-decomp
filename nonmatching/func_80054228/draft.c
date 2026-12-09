@@ -46,6 +46,7 @@ volatile u16 *func_80054228(u32 addr, u16 *src, u32 size) {
                     }
                     break;
                 }
+                BREAK(0x400);
             }
         }
         base[0x555] = 0xAAAA;
@@ -59,6 +60,7 @@ volatile u16 *func_80054228(u32 addr, u16 *src, u32 size) {
                 }
                 return NULL;
             }
+            BREAK(0x400);
         }
     }
     return base;

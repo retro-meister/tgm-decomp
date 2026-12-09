@@ -3340,6 +3340,22 @@
       "metadata": {
         "complete": true
       }
+    },
+    {
+      "name": "func_80054074",
+      "target_path": "build/objdiff/func_80054074.target.o",
+      "base_path": "build/split/objects/src/func_80054074.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
+      "name": "func_80054158",
+      "target_path": "build/objdiff/func_80054158.target.o",
+      "base_path": "build/split/objects/src/func_80054158.c.o",
+      "metadata": {
+        "complete": true
+      }
     }
   ]
 }
