@@ -156,9 +156,49 @@ def cast_narrow_calls(text_all, name, casts):
     return "".join(out)
 
 
+def header_decls():
+    """Typedef bodies and extern declarations of the shared headers."""
+    types, externs = {}, {}
+    for header in ("common.h", "psyq.h", "game.h"):
+        path = ROOT / "include" / header
+        if not path.is_file():
+            continue
+        text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        text = re.sub(r"//[^\n]*", "", text)
+        for kind, item in top_level_items(text):
+            if kind != "decl":
+                continue
+            what, name = decl_name(item)
+            if what == "type":
+                types[name] = norm(item)
+            elif what == "extern":
+                externs[name] = norm(item)
+    return types, externs
+
+
+def extern_shape(text):
+    """`extern T name[dims];` without the first array size, to compare `x[]` with `x[4]`."""
+    return re.sub(r"(\b\w+)\s*\[[^\]]*\]", r"\1[]", norm(text), count=1)
+
+
+def view_cast(text, name):
+    """An expression that reads `name` with the type of this extern declaration, or None."""
+    m = re.match(rf"^extern\s+(.*?)\b{name}\b\s*(.*);$", norm(text))
+    if not m or "(" in m.group(1) + m.group(2):
+        return None
+    prefix, suffix = m.group(1).strip(), m.group(2).strip()
+    if suffix.startswith("["):
+        rest = suffix[suffix.index("]") + 1 :]
+        if not suffix.startswith("[]"):
+            return f"(*({prefix} (*){suffix})&{name})"
+        return f"(({prefix} (*){rest})&{name})" if rest else f"(({prefix} *)&{name})"
+    return f"(*({prefix} *)&{name})"
+
+
 def merge_sources(paths):
     includes, decls, funcs, seen, named, warnings = [], [], [], set(), {}, []
-    types, taken = {}, set()
+    head_types, head_externs = header_decls()
+    types, taken, local_externs = dict(head_types), set(), {}
     paths = [p if isinstance(p, tuple) else (p.name, p.read_text(encoding="utf-8")) for p in paths]
     defs = {}
     for _, text_all in paths:
@@ -168,10 +208,63 @@ def merge_sources(paths):
                 m = re.search(r"\b(\w+)\s*\([^()]*\)\s*$", head)
                 if m and param_types(head) is not None:
                     defs[m.group(1)] = param_types(head)
+    wider = {}
+    for _, text_all in paths:
+        for kind, text in top_level_items(text_all):
+            what, name = decl_name(text) if kind == "decl" else (None, None)
+            if what == "proto" and name in defs and param_types(text) is not None:
+                mine = [t for t in param_types(text) if t != "void"]
+                have = [t for t in defs[name] if t != "void"]
+                if len(mine) > len(have) and len(mine) > len(wider.get(name, [])):
+                    wider[name] = mine
+    grown = []
+    for fname, text_all in paths:
+        for name, mine in wider.items():
+            m = re.search(rf"^([\w \*]+?\b{name})\s*\(([^()]*)\)(\s*\{{)", text_all, re.M)
+            if not m:
+                continue
+            have = [] if m.group(2).strip() in ("", "void") else [x.strip() for x in m.group(2).split(",")]
+            extra = [f"{t} arg{i}".replace("* arg", "*arg") for i, t in enumerate(mine) if i >= len(have)]
+            text_all = text_all[: m.start()] + f"{m.group(1)}({', '.join(have + extra)}){m.group(3)}" + text_all[m.end() :]
+            defs[name] = [t for t in defs[name] if t != "void"] + mine[len(have) :]
+            warnings.append(f"{name} gets {len(extra)} more parameter(s): its callers pass them")
+        grown.append((fname, text_all))
+    paths = grown
+    variants = {}
+    for _, text_all in paths:
+        for kind, text in top_level_items(text_all):
+            what, name = decl_name(text) if kind == "decl" else (None, None)
+            if what == "proto" and name not in defs and param_types(text) is not None:
+                variants.setdefault(name, []).append(norm(text))
+    canon = {}
+    for name, texts in variants.items():
+        keys = {proto_key(t) for t in texts}
+        if len(keys) < 2:
+            continue
+        rets = [re.match(rf"^(.*?)\b{name}\b", t).group(1).strip() for t in texts]
+        ret = next((r for r in rets if r != "void"), "void")
+        lists = [param_types(t) for t in texts]
+        width = max(len(l) for l in lists)
+        base = next(l for l in lists if len(l) == width)
+        params = []
+        for i in range(width):
+            options = [l[i] for l in lists if i < len(l)]
+            params.append(next((o for o in options if o not in NARROW), base[i]))
+        canon[name] = f"{ret} {name}({', '.join(params)});".replace("* ", "*")
+        defs[name] = params
+        warnings.append(f"proto {name}: {len(keys)} variants, using `{canon[name]}`")
     fixed = []
     for fname, text_all in paths:
         for kind, text in top_level_items(text_all):
             what, name = decl_name(text) if kind == "decl" else (None, None)
+            if what == "proto" and name in canon and param_types(text) is not None:
+                mine, real = param_types(text), defs[name]
+                casts = {i: t for i, t in enumerate(mine) if i < len(real) and t != real[i] and t in NARROW and real[i] not in NARROW}
+                text_all = text_all.replace(text, canon[name], 1)
+                if casts:
+                    text_all = cast_narrow_calls(text_all, name, casts)
+                    warnings.append(f"calls of {name} in {fname} get casts {casts}: its prototype there was narrower")
+                continue
             if what == "proto" and name in defs and param_types(text) is not None:
                 mine, real = param_types(text), defs[name]
                 casts = {i: t for i, t in enumerate(mine) if i < len(real) and t != real[i] and t in NARROW and real[i] not in NARROW}
@@ -202,6 +295,27 @@ def merge_sources(paths):
                     warnings.append(f"type {name}: {path.name} defines it differently, kept as {new}")
             else:
                 types[name] = body
+        for kind, text in top_level_items(text_all):
+            what, name = decl_name(text) if kind == "decl" else (None, None)
+            if what == "type" and name in head_types and head_types[name] == norm(text):
+                text_all = text_all.replace(text, "", 1)
+            if what != "extern":
+                continue
+            if name not in head_externs and name not in local_externs:
+                local_externs[name] = norm(text)
+                continue
+            where = "game.h" if name in head_externs else "an earlier function"
+            first = head_externs.get(name) or local_externs[name]
+            if extern_shape(text) == extern_shape(first):
+                text_all = text_all.replace(text, "", 1)
+                continue
+            view = view_cast(text, name)
+            if view is None:
+                warnings.append(f"extern {name}: {path.name} declares `{norm(text)}`, {where} `{first}`")
+                continue
+            body_start = text_all.index(text) + len(text)
+            text_all = text_all[: text_all.index(text)] + re.sub(rf"\b{name}\b", lambda m: view, text_all[body_start:])
+            warnings.append(f"view: {path.name} reads {name} as `{norm(text)[7:-1]}` ({where}: `{first[7:-1]}`), kept through a cast")
         for kind, text in top_level_items(text_all):
             key = norm(text)
             if kind == "func":

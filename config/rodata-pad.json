@@ -1,0 +1,11 @@
+{
+  "src/tu_8002B380.c": {
+    "ELECTRIC COUNTER  (1P SHOT2)": "730000"
+  },
+  "src/tu_8002EBA4.c": {
+    "IN  EEPROM...": "6b65"
+  },
+  "src/tu_8003E330.c": {
+    "%dx%d": "000c"
+  }
+}

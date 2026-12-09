@@ -299,8 +299,12 @@ def log_points(target, totals):
         if e.get("target", target) == target and e.get("ts"):
             events.append(e)
     events.sort(key=lambda e: e["ts"])
-    points, funcs, size = [], 0, 0
+    points, funcs, size, seen = [], 0, 0, set()
     for e in events:
+        key = e.get("address") or e.get("name")
+        if key in seen:
+            continue
+        seen.add(key)
         funcs += 1
         size += int(e.get("size", 0))
         stamp = datetime.fromisoformat(e["ts"].replace("Z", "+00:00")).astimezone().isoformat()
