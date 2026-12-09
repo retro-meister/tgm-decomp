@@ -1,8 +1,13 @@
 /* Finds and loads the user's ROM set. The port ships no game data.
  *
- * The set is a folder, a .zip or a .7z. It is taken from the command line, else from the settings file
- * written by an earlier run, else from a dialog. A path that loads is
- * remembered; a remembered path that stops working is asked for again. */
+ * The set is a folder, a .zip or a .7z. It is taken from the command line,
+ * else from the settings file written by an earlier run, else from a dialog.
+ * A path that loads is remembered; a remembered path that stops working is
+ * asked for again.
+ *
+ * The board BIOS (its kanji font draws the Japanese demo text) is looked for
+ * in the set, then, as MAME keeps it, in coh3002c.zip, coh3002c.7z or a
+ * coh3002c folder next to the set. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,10 +17,19 @@
 #include "port.h"
 
 #define ROM_SIZE 0x400000
+#define BIOS_SIZE 0x80000
 
 static const char* const FIXED_ROM = "ate-05m.3h";
 static const char* const BANK_ROM = "ate-06m.4h";
 static const char* const COUNTRY_ROM = "atej_04.2h";
+static const char* const BIOS_ROM = "m534002c-59.ic353";
+static const char* const BIOS_SETS[] = {
+    "coh3002c.zip",
+    "coh3002c.7z",
+    "coh3002c",
+};
+
+enum { LOADED, NO_GAME, NO_BIOS };
 
 static unsigned char* read_file(const char* src, const char* name,
                                 size_t* size) {
@@ -41,24 +55,72 @@ static unsigned char* read_file(const char* src, const char* name,
     return data;
 }
 
+static unsigned char* read_bios(const char* set) {
+    char parent[2048];
+    char path[2048];
+    size_t size = 0, n;
+    unsigned char* bios = read_file(set, BIOS_ROM, &size);
+    int i;
+
+    if (bios && size == BIOS_SIZE) {
+        return bios;
+    }
+    free(bios);
+    snprintf(parent, sizeof(parent), "%s", set);
+    n = strlen(parent);
+    while (n > 1 && (parent[n - 1] == '/' || parent[n - 1] == '\\')) {
+        parent[--n] = 0;
+    }
+    while (n > 0 && parent[n - 1] != '/' && parent[n - 1] != '\\') {
+        parent[--n] = 0;
+    }
+    if (n == 0) {
+        snprintf(parent, sizeof(parent), "./");
+    }
+    for (i = 0; i < (int)(sizeof(BIOS_SETS) / sizeof(BIOS_SETS[0])); i++) {
+        snprintf(path, sizeof(path), "%s%s", parent, BIOS_SETS[i]);
+        size = 0;
+        bios = read_file(path, BIOS_ROM, &size);
+        if (bios && size == BIOS_SIZE) {
+            return bios;
+        }
+        free(bios);
+    }
+    return NULL;
+}
+
 static int load_from(const char* dir) {
     size_t fixed_size = 0, bank_size = 0, country_size = 0;
     unsigned char* fixed = read_file(dir, FIXED_ROM, &fixed_size);
     unsigned char* bank = read_file(dir, BANK_ROM, &bank_size);
     unsigned char* country = read_file(dir, COUNTRY_ROM, &country_size);
+    unsigned char* bios;
 
     if (!fixed || !bank || !country || fixed_size != ROM_SIZE ||
         bank_size != ROM_SIZE) {
         free(fixed);
         free(bank);
         free(country);
-        return -1;
+        return NO_GAME;
+    }
+    bios = read_bios(dir);
+    if (!bios) {
+        free(fixed);
+        free(bank);
+        free(country);
+        return NO_BIOS;
     }
     PortHwInit(fixed, bank, 1, country, country_size);
+    PortKanjiSetBios(bios);
     free(fixed);
     free(country);
-    return 0;
+    return LOADED;
 }
+
+static const char* const MISSING_BIOS =
+    "The board BIOS m534002c-59.ic353 is missing. Put it in the ROM set, "
+    "or keep MAME's coh3002c.zip (or .7z, or a coh3002c folder) next to "
+    "the set.";
 
 static char* settings_path(void) {
     char* pref = SDL_GetPrefPath("", "tgm");
@@ -133,7 +195,8 @@ static char* ask_for_dir(void) {
     box.title = "ROM set needed";
     box.message = "Choose your own dump of the game: a MAME-style .zip or "
                   ".7z, or a folder,\nholding ate-05m.3h, ate-06m.4h and "
-                  "atej_04.2h.";
+                  "atej_04.2h.\nThe board BIOS m534002c-59.ic353 must be in "
+                  "it too, or in coh3002c.zip next to it.";
     box.numbuttons = 3;
     box.buttons = buttons;
     if (!SDL_ShowMessageBox(&box, &choice) || choice == 0) {
@@ -159,16 +222,21 @@ int PortRomLoad(const char* arg) {
     char* dir;
 
     if (arg) {
-        if (load_from(arg) == 0) {
+        switch (load_from(arg)) {
+        case LOADED:
             remember_dir(arg);
             return 0;
+        case NO_BIOS:
+            fprintf(stderr, "%s\n", MISSING_BIOS);
+            return -1;
+        default:
+            fprintf(stderr, "No ROM set in %s (need %s, %s, %s)\n", arg,
+                    FIXED_ROM, BANK_ROM, COUNTRY_ROM);
+            return -1;
         }
-        fprintf(stderr, "No ROM set in %s (need %s, %s, %s)\n", arg, FIXED_ROM,
-                BANK_ROM, COUNTRY_ROM);
-        return -1;
     }
     dir = remembered_dir();
-    if (dir && load_from(dir) == 0) {
+    if (dir && load_from(dir) == LOADED) {
         SDL_free(dir);
         return 0;
     }
@@ -178,15 +246,22 @@ int PortRomLoad(const char* arg) {
         if (!dir) {
             return -1;
         }
-        if (load_from(dir) == 0) {
+        switch (load_from(dir)) {
+        case LOADED:
             remember_dir(dir);
             SDL_free(dir);
             return 0;
+        case NO_BIOS:
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "BIOS not found",
+                                     MISSING_BIOS, NULL);
+            break;
+        default:
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "ROM set not found",
+                                     "The three ROM files are not in there. "
+                                     "Choose again.",
+                                     NULL);
+            break;
         }
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "ROM set not found",
-                                 "The three ROM files are not in there. "
-                                 "Choose again.",
-                                 NULL);
         SDL_free(dir);
     }
 }

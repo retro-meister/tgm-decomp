@@ -1,11 +1,13 @@
 /* Switches for testing the port without watching it, read from the
  * environment. Frames are vertical blanks, counted from 1, the same numbers
  * the input scripts use (input.c); a frame's picture is the first one the
- * game draws at or after that blank.
+ * game puts on screen at or after that blank.
  *
  *   TGM_FAST=1         run without the frame limiter from the start
- *   TGM_SHOT=n,m,...   save those frames as PNG (the area the game drew,
- *                      read back from VRAM) to shot_<n>.png; a-b/s takes
+ *   TGM_SHOT=n,m,...   save those frames as PNG (the displayed area, read
+ *                      back from VRAM when the game flips buffers, so it
+ *                      includes what libgpu's print streams drew on top of
+ *                      the ordering table) to shot_<n>.png; a-b/s takes
  *                      every s-th frame from a to b
  *   TGM_SHOT_DIR=dir   where to put them (default: current directory)
  *   TGM_OTDUMP=n       print every primitive of frame n to stderr, in
@@ -122,7 +124,7 @@ static void Dump(OT_TYPE *start) {
 }
 
 static void Shot(void) {
-    RECT r = D_80179768->draw.clip;
+    RECT r = D_80179768->disp.disp;
     u16 *vram;
     u8 *rgb;
     void *png;
@@ -171,7 +173,6 @@ void PortDrawOTag(OT_TYPE *ot) {
         dump_at = 0;
         Dump(ot);
     }
-    DrawOTag(ot);
     for (i = 0; i < shot_count; i++) {
         if (shots[i] != 0 && shots[i] <= now) {
             frame = shots[i];
@@ -179,6 +180,7 @@ void PortDrawOTag(OT_TYPE *ot) {
             Shot();
         }
     }
+    DrawOTag(ot);
     if (exit_at != 0 && now >= exit_at) {
         fprintf(stderr, "[test] exiting at frame %ld (%ld pictures drawn)\n",
                 now, pictures);

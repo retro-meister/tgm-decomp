@@ -18,6 +18,10 @@ int PortArchiveKind(const char* path);
 unsigned char* PortArchiveRead(const char* archive, const char* name,
                                size_t* size);
 
+/* Points the kanji ROM font at the board BIOS, which stays allocated
+ * (kanji.c). */
+void PortKanjiSetBios(const unsigned char* bios);
+
 /* Sets PsyZ's frame limiter to the arcade board's refresh rate. */
 void PortFrameInit(void);
 

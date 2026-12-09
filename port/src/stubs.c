@@ -12,14 +12,7 @@
         return 0;                                                              \
     }
 
-/* PSY-Q functions missing from PsyZ */
-STUB(KanjiFntClose)
-STUB(KanjiFntFlush)
-STUB(KanjiFntOpen)
-STUB(KanjiFntPrint)
-
 /* Hand-written assembly and unidentified SDK functions */
-STUB(func_80051ABC)
 STUB(func_800558DC)
 
 /* Sound bank (VAB header and body) that the arcade build links into MAIN.BIN. */
