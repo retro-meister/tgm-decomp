@@ -57,8 +57,11 @@ def _symbols(data, secs):
     return out
 
 
-def linked_bytes_match(obj_path, func_name, func_addr, func_size):
-    """True if our function links to the same bytes as MAIN.BIN, False if not, None if it cannot be decided."""
+def linked_bytes_match(obj_path, func_name, func_addr, func_size, rodata_base=None):
+    """True if our function links to the same bytes as MAIN.BIN, False if not, None if it cannot be decided.
+
+    rodata_base: vram the function's own .rodata (its jump tables) is placed at, if it has any.
+    """
     data = obj_path.read_bytes()
     secs = _parse_elf(data)
     syms = _symbols(data, secs)
@@ -83,6 +86,8 @@ def linked_bytes_match(obj_path, func_name, func_addr, func_size):
         if s["type"] == 3:
             if s["shndx"] == text_idx:
                 return func_addr - start
+            if rodata_base is not None and s["name"] == ".rodata":
+                return rodata_base
             return None
         if s["shndx"] == text_idx and s["name"]:
             return func_addr - start + s["value"]

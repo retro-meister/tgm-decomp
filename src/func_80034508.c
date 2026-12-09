@@ -23,7 +23,6 @@ typedef struct {
     u8 data[32];
 } DemoHeader;
 
-extern DemoHeader D_80200000;
 extern DemoHeader D_80073EC0;
 extern DemoHeader D_80073EE0;
 extern DemoHeader D_80073F20;
@@ -89,10 +88,11 @@ static inline void demo_text(s32 index) {
 
 #define DEMO_FRAME()                                                    \
     if (!(D_801C1208 & 1) && D_80176938[0].unk_25 < 110) {              \
-        pad = *w->demo++ & 0xFF9D;                                      \
+        pad = *w->demo & 0xFF9D;                                        \
         D_801C2128[0] = pad;                                            \
         D_801C2120[0] = pad & ~D_801C2128[4];                           \
         D_801C42C8[0] = D_801C2128[4] ^ pad;                            \
+        w->demo++;                                                      \
         D_801711D4->unk_60++;                                           \
     } else {                                                            \
         D_801C2128[0] = D_801C2128[4];                                  \
@@ -120,7 +120,7 @@ static inline void demo_text(s32 index) {
     D_801C005C |= 1;                                                    \
     D_80176938[0].flags |= 8
 
-void func_80034508(void) {
+s32 func_80034508(void) {
     DemoWork *w = (DemoWork *)0x801C9000;
     PlayerState *p1;
     s32 i;
@@ -157,10 +157,11 @@ void func_80034508(void) {
         D_801711D4->unk_60 = 0;
         D_801711D4->state[2]++;
         func_80059000(1);
+        p1 = &D_80176938[0];
         w->dirCnt = 0;
         w->btnCnt = 0;
         D_801C2128[0] = 0;
-        D_80176938[0].unk_9A = 2;
+        p1->unk_9A = 2;
         func_80058984(&w->back[0]);
         w->back[0].x0 = 0x9C;
         w->back[0].y0 = 0x23;
@@ -169,17 +170,17 @@ void func_80034508(void) {
         w->back[0].h = 0x4A;
         w->back[1] = w->back[0];
         func_80058984(&w->frame[0]);
+        setRGB0(&w->frame[0], 0xF0, 0xF0, 0xF0);
         w->frame[0].x0 = 0x9B;
         w->frame[0].y0 = 0x21;
         w->frame[0].w = 0x7A;
-        setRGB0(&w->frame[0], 0xF0, 0xF0, 0xF0);
         w->frame[0].h = 0x4E;
         w->frame[1] = w->frame[0];
         func_80058984(&w->boxA[0]);
-        w->boxA[0].x0 = 0x76;
-        w->boxA[0].w = 0xC4;
         setRGB0(&w->boxA[0], 0, 0, 0);
+        w->boxA[0].x0 = 0x76;
         w->boxA[0].y0 = 0x74;
+        w->boxA[0].w = 0xC4;
         w->boxA[0].h = 0x58;
         w->boxA[1] = w->boxA[0];
         func_80058984(&w->boxB[0]);
@@ -207,12 +208,12 @@ void func_80034508(void) {
         w->bgR[1] = w->bgR[0];
         func_80058934(&w->pad[0]);
         func_8005881C(&w->pad[0], 0);
-        w->pad[0].x0 = 0xA8;
-        w->pad[0].y0 = 0x2B;
-        w->pad[0].v0 = 0x90;
         w->pad[0].clut = 0x7C54;
         setRGB0(&w->pad[0], 0x80, 0x80, 0x80);
+        w->pad[0].x0 = 0xA8;
+        w->pad[0].y0 = 0x2B;
         w->pad[0].u0 = 0;
+        w->pad[0].v0 = 0x90;
         w->pad[0].w = 0x60;
         w->pad[0].h = 0x10;
         w->pad[1] = w->pad[0];
@@ -229,19 +230,19 @@ void func_80034508(void) {
         w->dir[1] = w->dir[0];
         func_80058934(&w->btnA[0]);
         func_8005881C(&w->btnA[0], 0);
+        w->btnA[0].clut = 0x7C54;
+        setRGB0(&w->btnA[0], 0x80, 0x80, 0x80);
         w->btnA[0].x0 = 0xC8;
         w->btnA[0].y0 = 0x53;
         w->btnA[0].u0 = 0x8C;
-        w->btnA[0].w = 0x14;
-        w->btnA[0].clut = 0x7C54;
-        setRGB0(&w->btnA[0], 0x80, 0x80, 0x80);
         w->btnA[0].v0 = 0x80;
+        w->btnA[0].w = 0x14;
         w->btnA[0].h = 0x10;
         w->btnC[1] = w->btnC[0] = w->btnB[1] = w->btnB[0] = w->btnA[1] = w->btnA[0];
-        w->btnB[0].x0 = w->btnB[1].x0 = 0xDC;
-        w->btnB[0].y0 = w->btnB[1].y0 = 0x4F;
-        w->btnC[0].x0 = w->btnC[1].x0 = 0xF0;
-        w->btnC[0].y0 = w->btnC[1].y0 = 0x52;
+        setXY0(&w->btnB[0], 0xDC, 0x4F);
+        setXY0(&w->btnB[1], 0xDC, 0x4F);
+        setXY0(&w->btnC[0], 0xF0, 0x52);
+        setXY0(&w->btnC[1], 0xF0, 0x52);
         func_80058A40(&w->tpage[0], 1, 0, 0xB8);
         w->tpage[1] = w->tpage[0];
         func_80060D2C(0xA0, 0x78);
@@ -266,9 +267,9 @@ void func_80034508(void) {
             }
         }
         w->demo = (u16 *)0x80201000;
-        D_80200000 = D_80073EC0;
-        func_8003F4F4(p1->field, D_8006F5EC);
-        p1->unk_9A = D_80200000.data[0];
+        *(DemoHeader *)0x80200000 = D_80073EC0;
+        func_8003F4F4(D_80176938[0].field, D_8006F5EC);
+        p1->unk_9A = ((DemoHeader *)0x80200000)->data[0];
     case 2:
         DEMO_FRAME();
         switch (D_801711D4->state[3]) {
@@ -361,9 +362,9 @@ void func_80034508(void) {
                 break;
             }
         }
-        D_80200000 = D_80073EE0;
-        func_8003F4F4(p1->field, D_8006F604);
-        p1->unk_9A = D_80200000.data[0];
+        *(DemoHeader *)0x80200000 = D_80073EE0;
+        func_8003F4F4(D_80176938[0].field, D_8006F604);
+        p1->unk_9A = ((DemoHeader *)0x80200000)->data[0];
         func_800396E4();
         func_80039728(1, 0, 20);
         func_80059000(1);
@@ -421,9 +422,9 @@ void func_80034508(void) {
                 break;
             }
         }
-        D_80200000 = D_80073F20;
-        func_8003F4F4(p1->field, D_8006F61C);
-        p1->unk_9A = D_80200000.data[0];
+        *(DemoHeader *)0x80200000 = D_80073F20;
+        func_8003F4F4(D_80176938[0].field, D_8006F61C);
+        p1->unk_9A = ((DemoHeader *)0x80200000)->data[0];
         p1->unk_62 = 140;
         func_800396E4();
         func_80039728(1, 0, 20);

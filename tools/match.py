@@ -203,7 +203,8 @@ def main():
         reloc_only = False
         if pct != 100.0:
             size = 4 * sum(1 for l in asm_text.splitlines() if INSN_RE.search(l))
-            if linked_bytes_match(base_o, name, addr, size):
+            jtbls = sorted(int(t, 16) for t in set(re.findall(r"\bjtbl_([0-9A-Fa-f]{8})\b", asm_text)))
+            if linked_bytes_match(base_o, name, addr, size, jtbls[0] if jtbls else None):
                 reloc_only = True
                 pct = 100.0
         if pct == 100.0:
