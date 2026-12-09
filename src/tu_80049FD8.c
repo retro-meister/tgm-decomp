@@ -1,5 +1,6 @@
 #include "game.h"
 
+extern u8 D_800748F4[];
 typedef struct {
     u8 active;
     u8 type;
@@ -10,13 +11,22 @@ typedef struct {
     u8 pad_0E[0x3FE];
     PlayerState *player;
 } PlayerTask;
-
 void func_80019FD0(PlayerState *p);
 s32 func_80049D54(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
-s32 func_80049FD8(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
+
+s32 func_80049FD8(PlayerState *p) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (D_800748F4[i] == p->unk_AB) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_8004A018(PlayerTask *task) {
     PlayerState *p = task->player;
@@ -109,6 +119,129 @@ void func_8004A018(PlayerTask *task) {
     case 8:
         p->unk_80[0] -= 2;
         if (p->unk_80[0] <= 0) {
+            p->unk_80[0] = 0;
+            task->timer[0] = 20;
+            task->step++;
+        }
+        break;
+    case 9:
+        if (--task->timer[0] <= 0) {
+            if (func_80049D54(p)) {
+                func_8003F028(0, 3, -1);
+            }
+            task->timer[0] = 50;
+            task->step++;
+        }
+        break;
+    case 5:
+    case 10:
+        if (--task->timer[0] == 0) {
+            task->step++;
+        }
+        break;
+    case 11:
+        p->unk_AB = 0;
+        *hit = 0;
+        for (i = 0; i < 3; i++) {
+            task->timer[i] = p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
+        }
+        p->flags &= ~8;
+        func_8004EDBC(task);
+        break;
+    }
+}
+
+void func_8004A390(PlayerTask *task) {
+    PlayerState *p = task->player;
+    PlayerState *other = p->other;
+    s32 i;
+    s32 col;
+    s32 k;
+    s32 loop;
+    s16 *hit = &task->hit;
+
+    if (func_80049E64(task) != 0) {
+        return;
+    }
+
+    switch (task->step) {
+    case 0:
+        *hit = 0;
+        task->step++;
+        break;
+    case 1:
+        func_80019FD0(p);
+        if (!(p->flags & 0x20) && p->unk_AB == 0) {
+            if (func_80049FD8(other)) {
+                *hit = 1;
+            }
+            if (func_80049F24(other)) {
+                p->flags |= 0x2000000;
+            } else {
+                p->unk_AB = 7;
+                p->flags |= 0x2000;
+                if (*hit == 0) {
+                    p->flags |= 8;
+                    task->step += 2;
+                } else {
+                    task->step++;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (p->unk_25 == 100) {
+            p->flags |= 8;
+            task->step++;
+        }
+        break;
+    case 3:
+        task->timer[0] = 0;
+        task->step++;
+        p->flags &= ~0x2000000;
+        break;
+    case 4:
+        p->unk_80[0] += 4;
+        if (p->unk_80[0] > 48) {
+            task->timer[0] = 10;
+            task->step++;
+        }
+        break;
+    case 6:
+        p->unk_80[0] -= 32;
+        if (p->unk_80[0] < -15) {
+            task->step++;
+        }
+        break;
+    case 7:
+        for (i = 1; i < 22; i++) {
+            for (col = 1; col < 11; col++) {
+                if (p->field[i][col] == 0) {
+                    k = col + 1;
+                    loop = 1;
+                    while (loop) {
+                        if (k >= 11) {
+                            col = 12;
+                            loop = 0;
+                            break;
+                        }
+                        if (p->field[i][k] != 0) {
+                            p->field[i][col] = p->field[i][k];
+                            p->field[i][k] = 0;
+                            loop = 0;
+                            break;
+                        }
+                        k++;
+                    }
+                }
+            }
+        }
+        func_8003F028(0, 3, -1);
+        task->step++;
+        break;
+    case 8:
+        p->unk_80[0] += 2;
+        if (p->unk_80[0] >= 0) {
             p->unk_80[0] = 0;
             task->timer[0] = 20;
             task->step++;

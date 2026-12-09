@@ -1,7 +1,25 @@
 #include "game.h"
 #include "gtemac.h"
 
-
+extern s32 D_8013E188[2];
+void func_80057DC8(void);
+s32 func_80057ABC(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
+extern s32 D_80074914[];
+void func_800581A4(void *arg0, s32 arg1, s32 arg2);
+void func_80057DE4(s32 arg0);
+typedef struct {
+    u8 active;
+    u8 type;
+    s16 timer;
+    u8 pad_04[4];
+    u8 step;
+    u8 pad_09[0x403];
+    PlayerState *player;
+} PlayerTask;
+void func_80019FD0(PlayerState *p);
+s32 func_80049E64(PlayerTask *task);
+s32 func_80049EE4(PlayerState *p);
+void func_8004EDBC(PlayerTask *task);
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -10,7 +28,6 @@ typedef struct {
     s16 x2, y2;
     u32 pad;
 } LINE_F3;
-
 typedef struct {
     POLY_G4 poly[10];
     LINE_F3 line0[4];
@@ -25,7 +42,6 @@ typedef struct {
     u8 unk_360;
     u8 unk_361;
 } Work4C7D0;
-
 typedef struct {
     u8 active;
     u8 type;
@@ -37,27 +53,93 @@ typedef struct {
     Work4C7D0 work;
     u8 pad_36E[0x40C - 0xC - sizeof(Work4C7D0)];
     PlayerState *player;
-} PlayerTask;
-
+} PlayerTask_2;
 extern u8 D_80074960[5][12];
 extern u8 D_8007499C[];
 extern u8 D_800749A4[];
 extern u32 *D_80179768;
-
-void func_80019FD0(PlayerState *p);
 void func_8003F114(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
-s32 func_80049E64(PlayerTask *task);
-s32 func_80049EE4(PlayerState *p);
-void func_8004D878(Work4C7D0 *w, PlayerState *p);
-void func_8004DAEC(POLY_G4 *g, s32 a1);
-s16 func_8004DB70(PlayerState *p);
-void func_8004EDBC(PlayerTask *task);
 void func_800589C0(LINE_F3 *p);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void func_80060C3C(PlayerState *p);
-void func_80060CCC(PlayerState *p);
+void func_80060C3C(PlayerState *);
+void func_80060CCC(PlayerState *);
+typedef struct {
+    u8 pad0[0x1C8];
+    LINE_F3 line[4];
+    u8 pad1[0x35A - 0x228];
+    s16 cursorX;
+} Work4D878;
+void func_8004D878(Work4D878 *w, MATRIX *m);
+void func_8004DAEC(POLY_G4 *poly, s16 amount);
+s16 func_8004DB70(PlayerState *p);
 
-void func_8004C7D0(PlayerTask *task) {
+void func_8004C528(void) {
+    s32 r;
+    func_80057DC8();
+    r = func_80057ABC(0x78, 0x9C, 0x60, 0x40, 0x3C0, 0x100, 0x3C0, 0x200, 0, 0x40);
+    D_8013E188[1] = r;
+    D_8013E188[0] = r;
+}
+
+void func_8004C590(void) {
+    s32 sel[2];
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        sel[i] = D_80176938[i].grade;
+        sel[i] = (sel[i] < 0) ? 0 : (sel[i] > 18) ? 18 : sel[i];
+    }
+    func_800581A4("%s %s", D_80074914[sel[0]], D_80074914[sel[1]]);
+    func_80057DE4(-1);
+}
+
+void func_8004C634(PlayerTask *task) {
+    PlayerState *p = task->player;
+    PlayerState *other = p->other;
+    Object *obj;
+
+    if (func_80049E64(task) != 0) {
+        return;
+    }
+
+    switch (task->step) {
+    case 0:
+        func_80019FD0(p);
+        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
+            p->unk_AB = 11;
+            obj = func_8004FDF4();
+            if (obj != NULL) {
+                obj->active = 1;
+                obj->type = 2;
+                obj->arg = other->unk_34;
+                obj->unk_08 = 45;
+            }
+            other->flags |= 0x2008;
+            task->timer = 60;
+            task->step++;
+        }
+        break;
+    case 1:
+        task->timer--;
+        if (task->timer == 0) {
+            other->unk_9A = (other->unk_9A & 0xFF0F) | 0x20;
+            task->step++;
+        }
+        break;
+    case 2:
+        other->flags |= 0x04000000;
+        task->step++;
+        break;
+    case 3:
+        other->flags &= ~0x2000;
+        other->flags &= ~8;
+        p->unk_AB = 0;
+        func_8004EDBC(task);
+        break;
+    }
+}
+
+void func_8004C7D0(PlayerTask_2 *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Work4C7D0 *w = &task->work;
@@ -339,4 +421,88 @@ void func_8004C7D0(PlayerTask *task) {
         func_8004EDBC(task);
         break;
     }
+}
+
+void func_8004D878(Work4D878 *w, MATRIX *m) {
+    LINE_F3 *l0;
+    LINE_F3 *l1;
+    s32 z0;
+    s32 z1;
+    s32 buf;
+
+    func_80060C3C(m);
+    func_80060CCC(m);
+    buf = D_80179770;
+    l0 = &w->line[buf * 2];
+    l1 = &w->line[buf * 2 + 1];
+    D_80185BC8->vz = 5;
+    D_80185BC8->vy = 0x134;
+    D_80185BC8->vx = w->cursorX;
+    gte_ldv0(D_80185BC8);
+    gte_rtps();
+    gte_stsxy(&l0->x1);
+    D_80185BC8->vx += 0xE;
+    gte_ldv0(D_80185BC8);
+    gte_rtps();
+    gte_stsxy(&l0->x0);
+    gte_stsxy(&l1->x0);
+    gte_stszotz(&z0);
+    D_80185BC8->vy -= 0xE;
+    gte_ldv0(D_80185BC8);
+    gte_rtps();
+    gte_stsxy(&l1->x1);
+    D_80185BC8->vx = w->cursorX;
+    gte_ldv0(D_80185BC8);
+    gte_rtps();
+    gte_stsxy(&l0->x2);
+    gte_stsxy(&l1->x2);
+    gte_stszotz(&z1);
+    z1 = (z1 + z0) / 2;
+    if (buf != 0) {
+        l0->r0 = 0xFF;
+        l0->g0 = 0xFF;
+        l0->b0 = 0;
+        l1->r0 = 0xFF;
+        l1->g0 = 0xFF;
+        l1->b0 = 0;
+    } else {
+        l0->r0 = 0;
+        l0->g0 = 0xFF;
+        l0->b0 = 0;
+        l1->r0 = 0;
+        l1->g0 = 0xFF;
+        l1->b0 = 0;
+    }
+    func_80058768(&D_80179768[z1 / 4 + 0x1C], l0);
+    func_80058768(&D_80179768[z1 / 4 + 0x1C], l1);
+}
+
+void func_8004DAEC(POLY_G4 *poly, s16 amount) {
+    u8 *colors[4];
+    u8 *c;
+    s32 i;
+    s32 j;
+    s32 v;
+
+    colors[0] = &poly->r0;
+    colors[1] = &poly->r1;
+    colors[2] = &poly->r2;
+    colors[3] = &poly->r3;
+    for (i = 0; i < 4; i++) {
+        c = colors[i];
+        for (j = 0; j < 3; j++) {
+            v = *c;
+            if (v >= amount) {
+                v -= amount;
+            }
+            *c++ = v;
+        }
+    }
+}
+
+s16 func_8004DB70(PlayerState *p) {
+    if ((p->unk_9C & 0xF) == 2 && ((s16)p->unk_9E == 1 || (s16)p->unk_9E == 3)) {
+        return p->x.w.hi + 1;
+    }
+    return p->x.w.hi;
 }

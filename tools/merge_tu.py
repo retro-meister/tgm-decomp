@@ -93,6 +93,9 @@ def proto_key(text):
 
 
 def decl_name(text):
+    m = re.match(r"^extern\s+[\w\s\*]+\(\s*\*\s*(\w+)\s*(\[[^\]]*\])*\s*\)\s*\(", text)
+    if m:
+        return "extern", m.group(1)
     for kind, rx in (("proto", PROTO_RE), ("extern", EXTERN_RE), ("type", TYPE_RE)):
         m = rx.match(text)
         if m:
