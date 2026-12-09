@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="478" viewBox="0 0 1200 478" font-family="ui-monospace,Menlo,Consolas,monospace">
 <rect width="1200" height="478" fill="#0d1117"/>
 <text x="14" y="34" fill="#e6edf3" font-size="24" font-weight="700">Tetris: The Grand Master (MAIN.BIN)</text>
-<text x="14" y="62" fill="#3fb950" font-size="20" font-weight="700">82.85% matched</text>
-<text x="197" y="62" fill="#8b949e" font-size="14">231,536 / 279,464 bytes · 458 / 471 functions</text>
+<text x="14" y="62" fill="#3fb950" font-size="20" font-weight="700">83.45% matched</text>
+<text x="197" y="62" fill="#8b949e" font-size="14">233,224 / 279,464 bytes · 459 / 471 functions</text>
 <rect x="870" y="48" width="14" height="14" rx="2" fill="#3fb950"/>
 <text x="890" y="60" fill="#e6edf3" font-size="13">matched</text>
 <rect x="975" y="48" width="14" height="14" rx="2" fill="#d29922"/>
@@ -39,7 +39,7 @@
 <rect x="467.85" y="198.75" width="51.88" height="56.39" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8004387C  ·  1,836 bytes  ·  matched</title></rect>
 <rect x="467.85" y="255.14" width="51.88" height="53.44" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_800448C8  ·  1,740 bytes  ·  matched</title></rect>
 <rect x="467.85" y="308.58" width="51.88" height="51.97" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_8002B380  ·  1,692 bytes  ·  matched</title></rect>
-<rect x="467.85" y="360.55" width="51.88" height="51.85" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_80019938  ·  1,688 bytes  ·  asm</title></rect>
+<rect x="467.85" y="360.55" width="51.88" height="51.85" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80019938  ·  1,688 bytes  ·  matched</title></rect>
 <rect x="467.85" y="412.40" width="51.88" height="51.60" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80042080  ·  1,680 bytes  ·  matched</title></rect>
 <rect x="519.73" y="84.00" width="47.89" height="55.64" fill="#da3633" stroke="#0d1117" stroke-width="0.6"><title>func_80042710  ·  1,672 bytes  ·  asm</title></rect>
 <rect x="519.73" y="139.64" width="47.89" height="55.64" fill="#3fb950" stroke="#0d1117" stroke-width="0.6"><title>func_80043FA8  ·  1,672 bytes  ·  matched</title></rect>

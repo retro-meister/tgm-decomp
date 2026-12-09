@@ -64,7 +64,7 @@ segments:
       - [0x9470, c, func_80019470]
       - [0x965c, c, func_8001965C]
       - [0x9740, c, func_80019740]
-      - [0x9938, asm, game_009938]
+      - [0x9938, c, func_80019938]
       - [0x9fd0, c, func_80019FD0]
       - [0xa040, c, func_8001A040]
       - [0xa08c, c, func_8001A08C]

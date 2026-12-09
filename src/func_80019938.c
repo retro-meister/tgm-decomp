@@ -25,7 +25,6 @@ void func_80050BD0(CubeModel *model, u8 *ot, s32 idx);
 void func_80051854(void);
 void func_8005186C(void);
 s32 func_80055F1C(void);
-void func_8005881C(POLY_F4 *p, s32 abe);
 void func_800588BC(POLY_F4 *p);
 s32 func_8005FA5C(s32 a);
 s32 func_8005FB2C(s32 a);
@@ -35,21 +34,20 @@ void func_80060CCC(MATRIX *m);
 void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     MATRIX m;
     CubeModel model;
-    u8 *c;
     CubeFace *f;
     POLY_F4 *p;
     u8 r, g, b;
     s32 i, j;
-    s32 x, y, z;
-    s32 dx, dy, dz;
+    Fixed x, y;
+    s32 z;
+    s32 dx, dy;
     s32 ang;
     s32 t;
-    s32 d;
 
-    c = D_8007A0C8[arg3 & 0xF];
-    r = c[0] * 3 / 4 + 0x40;
-    g = c[1] * 3 / 4 + 0x40;
-    b = c[2] * 3 / 4 + 0x40;
+    arg3 &= 0xF;
+    r = D_8007A0C8[arg3][0] * 3 / 4 + 0x40;
+    g = D_8007A0C8[arg3][1] * 3 / 4 + 0x40;
+    b = D_8007A0C8[arg3][2] * 3 / 4 + 0x40;
 
     model.count = 6;
     model.unk02 = 0x28;
@@ -169,25 +167,26 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     f->poly[0].tag = -1;
 
-    x = ((arg2 - 6) * 14 + 7) << 16;
-    y = (s16)(arg1 * 14 + 7) << 16;
+    x.w.lo = 0;
+    x.w.hi = (arg2 - 6) * 14 + 7;
+    y.w.lo = 0;
+    y.w.hi = arg1 * 14 + 7;
     i = (arg2 - 6) * 160;
     dx = func_8005FA5C(i) * 12;
     i = func_8005FB2C(i) * 40;
     t = func_80055F1C();
     z = 0;
-    d = 22 - arg1;
-    dy = d * 0x3800 + t % 0x1200;
-    dx += d * dx / 22;
+    dy = (22 - arg1) * 0x3800 + t % 0x1200;
+    dx += (22 - arg1) * dx / 22;
     m = *arg0;
     ang = 0;
-    while ((y >> 16) >= -83) {
+    while (y.w.hi >= -83) {
         func_80031010(&m);
-        func_80031210(x >> 16, y >> 16, z >> 16);
+        func_80031210(x.w.hi, y.w.hi, z >> 16);
         func_800313D8(ang, 0x78);
         ang -= 500;
-        x += dx;
-        y += dy;
+        x.l += dx;
+        y.l += dy;
         z += i;
         func_80060C3C(D_801C1218);
         dy -= 0x6000;
