@@ -48,3 +48,6 @@ time. That makes `own_thread_p` false, so the scan stops after the `lbu` and the
 - The case-10 tail is also written out in both arms, and cross-jumping merges the copies.
 - The config block needs `sel = D_801859F0;` with `(sel >> 8) & 3` written out at each use.
 - `timer` must be s16.
+
+## Barrier scan (2026-12-09)
+An empty `do { } while (0);` after `D_801C0068.unk_08 = 0;` scores 99.03% -> 99.22%. Any of 4 adjacent placements works, so there is probably a do-while macro in that block of clears.

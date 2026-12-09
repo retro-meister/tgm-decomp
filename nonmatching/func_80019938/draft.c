@@ -168,6 +168,8 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
         f++;
     }
     f->poly[0].tag = -1;
+    do {
+    } while (0);
 
     x = ((x - 6) * 14 + 7) << 16;
     y = (y * 14 + 7) << 16;

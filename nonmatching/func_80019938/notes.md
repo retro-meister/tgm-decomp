@@ -22,3 +22,6 @@ It copies `x = arg2; y = arg1;` at the top, computes `x = ((x - 6) * 14 + 7) << 
 ## Ideas not yet tried
 - A plausible source of "live without code": a DImode/partially-set variable, or dead code that is only removed after flow (jump2 after reload). These are speculative.
 - Permuter, starting from `draft.c`.
+
+## Barrier scan (2026-12-09)
+An empty `do { } while (0);` after `f->poly[0].tag = -1;` scores 95.99% -> 96.13%.
