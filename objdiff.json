@@ -16,15 +16,7 @@
     {
       "name": "func_800100C4",
       "target_path": "build/objdiff/func_800100C4.target.o",
-      "base_path": "build/split/objects/src/func_800100C4.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8001026C",
-      "target_path": "build/objdiff/func_8001026C.target.o",
-      "base_path": "build/split/objects/src/tu_8001026C.c.o",
+      "base_path": "build/split/objects/src/tu_800100C4.c.o",
       "metadata": {
         "complete": true
       }
