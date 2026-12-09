@@ -45,9 +45,7 @@ typedef struct {
     u8 pad00[0x28];
     Point16 pt[8];
 } Scratch;
-extern u8 *D_80179768;
 extern u16 D_8017976C;
-void func_8005018C(void *ot, void *prim);
 
 void func_8003D17C(Task *task);
 void func_8003D4B0(BurstTask *t);
@@ -217,7 +215,7 @@ void func_8003D4B0(BurstTask *t) {
                 setXY2(&w->line[i][j][D_80179770],
                        w->pt[i][j].x >> 12, w->pt[i][j].y >> 12,
                        w->pt[i][j + 1].x >> 12, w->pt[i][j + 1].y >> 12);
-                func_8005018C(D_80179768 + 0x84, &w->line[i][j][D_80179770]);
+                func_8005018C(&D_80179768->ot[5], &w->line[i][j][D_80179770]);
             }
         }
         val = t->timer;
@@ -243,12 +241,12 @@ void func_8003D4B0(BurstTask *t) {
             w->tri[i][D_80179770].y1 = sp->pt[i].y + cy;
             w->tri[i][D_80179770].x2 = sp->pt[(i + 1) % 8].x + cx;
             w->tri[i][D_80179770].y2 = sp->pt[(i + 1) % 8].y + cy;
-            func_8005018C(D_80179768 + 0x84, &w->tri[i][D_80179770]);
+            func_8005018C(&D_80179768->ot[5], &w->tri[i][D_80179770]);
         }
         break;
     case 2:
         t->state++;
         break;
     }
-    func_8005018C(D_80179768 + 0x84, &w->tpage[D_80179770]);
+    func_8005018C(&D_80179768->ot[5], &w->tpage[D_80179770]);
 }

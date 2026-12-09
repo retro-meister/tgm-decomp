@@ -154,7 +154,8 @@ var D_80179478
 var D_8017947C
 gap 0x2c
 var D_801795AC
-gap 0x1b2
+gap 0xa
+var D_801795B8
 var D_80179760
 var D_80179764
 gap 0x2

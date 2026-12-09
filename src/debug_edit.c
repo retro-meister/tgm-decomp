@@ -7,14 +7,10 @@ typedef struct {
 } DebugMenuItem;
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 u16 func_80051738(void (*fn)(void), s32 arg1, u16 *done);
-#define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
-#define getaddr(p) (u32)(((P_TAG *)(p))->addr)
-#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
 s32 D_801711D8;
 char D_801711F8[16];
 u16 D_801C1210[2];
 SVECTOR *D_80185BC8;
-extern u32 *D_80179768;
 void func_8004FBB8(char *buf, s32 x, s32 len);
 void func_80051890(s32 arg0);
 void SetTile(TILE *p);
@@ -281,7 +277,7 @@ void func_8001DE14(s16 *done) {
                 t->w -= 0x22;
             }
             t->h = 0x8E;
-            addPrim(&D_80179768[0x21], t);
+            addPrim(&D_80179768->ot[5], t);
         }
         switch (mode) {
         case 1:
@@ -353,5 +349,5 @@ void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z) {
     p->y0 = y0;
     p->w = tw;
     p->h = th;
-    addPrim(&D_80179768[z + 0x1C], p);
+    addPrim(&D_80179768->ot[z], p);
 }

@@ -17,7 +17,6 @@ typedef struct {
     u8 pad_74[0x398];
     PlayerState *player;
 } Task8004387C;
-extern u8 *D_80179768;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(Task8004387C *);
 s32 func_80049F24(PlayerState *p);
@@ -146,8 +145,8 @@ void func_8004387C(Task8004387C *task) {
         gte_rtps();
         gte_stsxy(&pb->x1);
         z1 = (z1 + z0) / 2;
-        AddPrim(D_80179768 + 0x70 + z1 / 4 * 4, pa);
-        AddPrim(D_80179768 + 0x70 + z1 / 4 * 4, pb);
+        AddPrim(&D_80179768->ot[z1 / 4], pa);
+        AddPrim(&D_80179768->ot[z1 / 4], pb);
         if (task->timer[0] < 40 && (task->timer[0] & 1)) {
             if (task->timer[1] == 1) {
                 func_8003F028(0, 16, -1);

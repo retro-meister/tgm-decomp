@@ -6,8 +6,6 @@ typedef struct {
     SPRT spr[2][16];
 } SprtSet;
 void SetSprt(SPRT *p);
-extern s32 D_80179768;
-void func_8005018C(s32 a, s32 *b);
 void func_8002A378(PlayerState *p);
 void func_8002A460(PlayerState *p);
 s32 func_80029DDC(void);
@@ -57,7 +55,7 @@ void func_8003A8B0(s32 *arg0) {
     s32 mode;
     s32 id;
 
-    func_8005018C(D_80179768 + 0x200, &arg0[D_80179770 * 2 + 1]);
+    func_8005018C(&D_80179768->ot[0x64], &arg0[D_80179770 * 2 + 1]);
     p1 = &D_80176938[0];
     p2 = &D_80176938[1];
     if (!(D_801C1208 & 0x100)) {

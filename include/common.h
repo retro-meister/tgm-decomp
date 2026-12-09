@@ -33,6 +33,7 @@ void PortBreak(int code);
 #define BREAK(code) __asm__ volatile("break " #code)
 #define IMPLICIT_ARG(x)
 typedef u32 uptr;
+typedef s32 sptr;
 #define HW_PTR(addr) (addr)
 #define RAM_PTR(addr) (addr)
 #define BIOS_TCB_TABLE (*(void **)0x110)

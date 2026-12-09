@@ -33,8 +33,6 @@ typedef struct {
     s32 speed;
     POLY_FT4 poly[2];
 } Flare;
-extern u32 *D_80179768;
-void func_8005018C(u32 *ot, void *prim);
 
 void func_8003B740(Task *task);
 void func_8003B900(Task *task);
@@ -150,7 +148,7 @@ void func_8003B900(Task *task) {
                 a->line[D_80179770].x1 = a->line[D_80179770 - 1].x1;
                 a->line[D_80179770].y1 = a->line[D_80179770 - 1].y1;
             }
-            func_8005018C(&D_80179768[0x21], &a->line[D_80179770]);
+            func_8005018C(&D_80179768->ot[5], &a->line[D_80179770]);
             break;
         case 2:
             break;
@@ -196,11 +194,11 @@ void func_8003B900(Task *task) {
                 b->poly[D_80179770].b0 = b->poly[D_80179770 - 1].b0;
                 setXYWH(&b->poly[D_80179770], b->poly[D_80179770 - 1].x0, b->poly[D_80179770 - 1].y0, 8, 8);
             }
-            func_8005018C(&D_80179768[0x21], &b->poly[D_80179770]);
+            func_8005018C(&D_80179768->ot[5], &b->poly[D_80179770]);
             break;
         case 2:
             break;
         }
     }
-    func_8005018C(&D_80179768[0x21], &work->tpage[D_80179770]);
+    func_8005018C(&D_80179768->ot[5], &work->tpage[D_80179770]);
 }

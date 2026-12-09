@@ -7,8 +7,6 @@ typedef struct {
     DR_TPAGE tpage[2];
 } Work3AE0C;
 void SetPolyG3(POLY_G3 *p);
-extern u8 *D_80179768;
-void func_8005018C(u8 *ot, void *prim);
 
 void func_8003AC14(Task *task);
 void func_8003AE0C(Task *task);
@@ -117,7 +115,7 @@ void func_8003AE0C(Task *task) {
         ang += 0x80;
         p->x2 = cx + (r * rsin(ang)) / 4096;
         p->y2 = cy + (r * rcos(ang)) / 4096;
-        func_8005018C(D_80179768 + 0x84, p);
+        func_8005018C(&D_80179768->ot[5], p);
         p->r0 -= p->r0 >> 3;
         p->g0 -= p->g0 >> 3;
         p->b0 -= p->b0 >> 3;
@@ -128,7 +126,7 @@ void func_8003AE0C(Task *task) {
         p->g2 -= p->g2 >> 3;
         p->b2 -= p->b2 >> 3;
     }
-    func_8005018C(D_80179768 + 0x84, &work->tpage[D_80179770]);
+    func_8005018C(&D_80179768->ot[5], &work->tpage[D_80179770]);
     task->unk_08 += 12;
     if ((s16)task->unk_08 > 280) {
         task->state++;

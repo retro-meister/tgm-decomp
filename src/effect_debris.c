@@ -57,11 +57,9 @@ typedef struct {
     Debris debris;
     u8 obj[1];
 } DebrisTask;
-extern u8 *D_80179768;
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_800313D8(s32 angle, u8 axis);
-void func_80050BD0(void *obj, void *ot, s32 idx);
 
 void func_80031CCC(CubeObj *o);
 void func_80032328(DebrisTask *t);
@@ -261,7 +259,7 @@ void func_80032328(DebrisTask *t) {
     func_800313D8(d->angle, 'x');
     SetRotMatrix(D_801C1218);
     SetTransMatrix(D_801C1218);
-    func_80050BD0(t->obj, D_80179768 + 0x70, D_80179770);
+    func_80050BD0(t->obj, D_80179768->ot, D_80179770);
     if (!(D_801C1208 & 3)) {
         d->angle -= 500;
         d->pos[0] += d->vel[0];

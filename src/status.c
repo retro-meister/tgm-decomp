@@ -11,9 +11,7 @@ typedef struct {
     DR_TPAGE tpage1;
     DR_TPAGE tpage2;
 } Panel;
-extern u8 *D_80179768;
 Panel D_8012B058[2];
-void func_8005018C(u8 *ot, void *prim);
 u16 D_8012B04A;
 u16 D_8012B050[2];
 extern s32 D_80072C84[];
@@ -241,11 +239,11 @@ s16 D_80072548 = 0;
 void func_800283A8(void) {
     SPRT *p;
     s32 n;
-    u8 *ot;
+    OT_TYPE *ot;
 
     p = D_801C1220[D_80179770].small;
     n = D_8012B050[D_80179770];
-    ot = D_80179768 + 0x180;
+    ot = &D_80179768->ot[0x44];
     while (n-- > 0) {
         func_8005018C(ot, p++);
     }
@@ -584,14 +582,14 @@ void func_800292E4(u8 arg0) {
     s16 i;
     s16 x;
     s16 w;
-    u8 *ot;
+    OT_TYPE *ot;
     SPRT *s;
     PanelPos *pos;
     PanelPos *pos2;
     PlayerState *p;
     PlayerState *p2;
 
-    ot = D_80179768 + 0x190;
+    ot = &D_80179768->ot[0x48];
     p = &D_80176938[0];
     p2 = &D_80176938[1];
     if (arg0 == 0) {
@@ -659,7 +657,7 @@ void func_800296A4(u8 arg0) {
     PanelPos *pos2;
     SPRT *a;
     SPRT *b;
-    u8 *ot;
+    OT_TYPE *ot;
     PlayerState *p;
     s32 i;
     u16 u;
@@ -668,7 +666,7 @@ void func_800296A4(u8 arg0) {
     s32 m;
     s32 off;
 
-    ot = D_80179768 + 0x190;
+    ot = &D_80179768->ot[0x48];
     func_80028D50(arg0);
     pos1 = D_80072294[0][arg0 << 1];
     pos2 = D_80072294[0][(arg0 << 1) + 1];
@@ -1100,7 +1098,7 @@ void func_8002A7D4(u8 arg0) {
     char buf[8];
     PlayerState *ps0;
     POLY_G4 *row;
-    u8 *ot;
+    OT_TYPE *ot;
     PlayerState *ps;
     PlayerState *ps1;
     POLY_G4 *bg;
@@ -1113,7 +1111,7 @@ void func_8002A7D4(u8 arg0) {
     u16 y;
 
     ps0 = D_80176938;
-    ot = D_80179768 + 0x180;
+    ot = &D_80179768->ot[0x44];
     pos[0] = D_800724DC[arg0][0];
     pos[1] = D_800724DC[arg0][1];
     ps1 = &D_80176938[1];
@@ -1184,7 +1182,7 @@ void func_8002A7D4(u8 arg0) {
             bar->y2 = y + 2;
             bar->x3 = x + lv;
             bar->y3 = y + 2;
-            func_8005018C(ot + 4, bg);
+            func_8005018C(ot + 1, bg);
             func_8005018C(ot, bar);
         }
         n = ps->unk_66;

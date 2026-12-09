@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 typedef uintptr_t uptr;
+typedef intptr_t sptr;
 
 #define HW_BASE 0x1F000000u
 #define HW_SIZE 0x01000000u

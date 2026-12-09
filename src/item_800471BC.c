@@ -29,8 +29,6 @@ typedef struct {
 SprtSet2 D_8013D9C8[2];
 SprtSet2x6 D_8013DA48[2];
 s16 D_8013DA38[2];
-extern u8 *D_80179768;
-void func_8005018C(u8 *, void *);
 typedef struct {
     POLY_G4 bg[2];
     POLY_G4 bar[2];
@@ -433,10 +431,10 @@ void func_80047BE4(void) {
     u16 v;
     s16 cnt;
     s32 buf[16];
-    u8 *ot;
+    OT_TYPE *ot;
     SprtSet2x3 *p;
 
-    ot = D_80179768 + 0x200;
+    ot = &D_80179768->ot[0x64];
     p = &D_80185850[D_80179770];
     n = func_800491D0();
     for (i = 0; i < 2; i++) {
@@ -764,14 +762,14 @@ void func_800486F4(void) {
     s16 i;
     s16 h;
     MeterPrims *p;
-    u8 *ot;
+    OT_TYPE *ot;
     PlayerState *pl;
     Meter *m;
     POLY_G4 *poly;
     s16 lv;
     s32 x0, x1, y, y1;
 
-    ot = D_80179768 + 0x204;
+    ot = &D_80179768->ot[0x65];
     p = &D_8013DC48[D_80179770];
     for (i = 0; i < 2; i++) {
         pl = &D_80176938[i];
@@ -850,8 +848,8 @@ void func_800486F4(void) {
         poly->y2 = y1;
         poly->x3 = x1;
         poly->y3 = y1;
-        func_8005018C(ot + 4, poly);
-        func_8005018C(ot + 4, &p->tp2[i]);
+        func_8005018C(ot + 1, poly);
+        func_8005018C(ot + 1, &p->tp2[i]);
         func_8005018C(ot, &p->l2[i][0]);
         func_8005018C(ot, &p->l2[i][1]);
         func_8005018C(ot, &p->l2[i][2]);
@@ -942,10 +940,10 @@ void func_80048D40(s16 idx, POLY_G4 *p) {
 void func_80048DDC(void) {
     s32 i;
     s16 val;
-    u8 *ot;
+    OT_TYPE *ot;
     SprtPair *pair;
 
-    ot = D_80179768 + 0x200;
+    ot = &D_80179768->ot[0x64];
     pair = &D_8013D9C8[D_80179770];
     for (i = 0; i < 2; i++) {
         val = D_8013DA38[i];
@@ -971,7 +969,7 @@ void func_80048F08(ItemNode *node) {
     u8 cnt[2];
     u8 kind[2];
     u8 slot[2];
-    u8 *ot;
+    OT_TYPE *ot;
     ItemQueuePrims *prims;
     u8 type;
     u8 i;
@@ -988,7 +986,7 @@ void func_80048F08(ItemNode *node) {
     kind[0] = 0;
     slot[1] = 0;
     slot[0] = 0;
-    ot = D_80179768 + 0x188;
+    ot = &D_80179768->ot[0x46];
     prims = &D_8013DA48[D_80179770];
     type = side = func_80049F64(node->unk_01);
     if (type != 0) {
@@ -1325,7 +1323,7 @@ void func_80049BEC(MATRIX *m, POLY_G4 *p) {
     gte_stszotz((s32 *)HW_PTR(0x1F800030));
 
     *(s32 *)HW_PTR(0x1F800030) = (*(s32 *)HW_PTR(0x1F800030) << 1) >> 1;
-    func_8005018C(&((u32 *)D_80179768)[(*(s32 *)HW_PTR(0x1F800030) / 4) + 0x1C], p);
+    func_8005018C(&D_80179768->ot[*(s32 *)HW_PTR(0x1F800030) / 4], p);
 }
 
 s32 func_80049D54(PlayerState *p) {

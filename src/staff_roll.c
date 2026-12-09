@@ -34,8 +34,6 @@ typedef struct {
     DR_TPAGE tpage[2];
 } Unk801606D0;
 Unk801606D0 *D_801606D0[2];
-extern u8 *D_80179768;
-void func_8005018C(u8 *ot, void *prim);
 void SetSemiTrans(void *p, s32 abe);
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
 #define SET_SPEED(s, p) if (D_801C2128[0].u.p[p->unk_34] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
@@ -180,11 +178,11 @@ s32 func_8005326C(PlayerState *p) {
     Unk801606D0 *s;
     Unk801606E0 *q;
     SPRT *sp;
-    u8 *ot;
-    u8 *ot2;
+    OT_TYPE *ot;
+    OT_TYPE *ot2;
     s32 i;
     s32 j;
-    s32 y;
+    sptr y;
     s32 h;
     s32 sum;
     s32 last;
@@ -193,8 +191,8 @@ s32 func_8005326C(PlayerState *p) {
     s32 b;
 
     s = func_80053144(p->unk_34);
-    ot = D_80179768 + 0x1D4;
-    ot2 = D_80179768 + 0x1D0;
+    ot = &D_80179768->ot[0x59];
+    ot2 = &D_80179768->ot[0x58];
 
     switch (s->state) {
     case 0:
@@ -216,7 +214,7 @@ s32 func_8005326C(PlayerState *p) {
             }
         }
         for (i = 0; i < 4; i++) {
-            y = (s32)&s->g4[i];
+            y = (sptr)&s->g4[i];
             SetPolyG4((POLY_G4 *)y);
             SetSemiTrans((POLY_G4 *)y, 1);
             SetShadeTex((POLY_G4 *)y, 0);

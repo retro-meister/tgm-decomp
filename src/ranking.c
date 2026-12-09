@@ -43,9 +43,7 @@ u16 func_80051E48(s32 x, s32 y);
 u16 GetClut(s32 arg0, s32 arg1);
 s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
 s32 ZnEepromRead(void *buf, s32 size, s32 offset);
-extern u8 *D_80179768;
-u8 *D_8013C7D8;
-void func_8005018C(void *ot, void *prim);
+OT_TYPE *D_8013C7D8;
 u8 D_8013D8B8[16];
 typedef struct {
     s16 state;
@@ -383,7 +381,7 @@ void func_8004512C(void) {
 
     s = D_8013C7E8[D_80179770];
     i = D_8013D6E8[D_80179770];
-    D_8013C7D8 = D_80179768 + 0x180;
+    D_8013C7D8 = &D_80179768->ot[0x44];
     h = &D_80170698[D_80179770];
     while (i-- > 0) {
         func_8005018C(D_8013C7D8, s++);
@@ -408,7 +406,7 @@ void func_800452C8(void) {
     s16 i;
     s16 j;
 
-    D_8013C7D8 = D_80179768 + 0x180;
+    D_8013C7D8 = &D_80179768->ot[0x44];
     h = &D_80170698[D_80179770];
     func_8005018C(D_8013C7D8, &h->spr[0]);
     func_8005018C(D_8013C7D8, &h->spr[1]);
@@ -588,7 +586,7 @@ s32 func_800453F8(void) {
     default:
         return 0;
     }
-    D_8013C7D8 = D_80179768 + 0x178;
+    D_8013C7D8 = &D_80179768->ot[0x42];
     if (s->state != 0) {
         for (i = 0; i < 6; i++) {
             func_8005018C(D_8013C7D8, &h->shadeB[i]);
@@ -694,7 +692,7 @@ void func_8004626C(void) {
 
     func_800452C8();
     func_80045CD0();
-    D_8013C7D8 = D_80179768 + 0x180;
+    D_8013C7D8 = &D_80179768->ot[0x44];
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
@@ -719,10 +717,10 @@ void func_8004626C(void) {
             p->b2 = 0;
             p->r3 = 0;
             p->b3 = 0;
-            func_8005018C(D_8013C7D8 + 4, p);
+            func_8005018C(D_8013C7D8 + 1, p);
         }
     }
-    func_8005018C(D_8013C7D8 + 4, &D_8013D888[D_80179770]);
+    func_8005018C(D_8013C7D8 + 1, &D_8013D888[D_80179770]);
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
@@ -747,10 +745,10 @@ void func_8004626C(void) {
             p->r3 = 0x80;
             p->g3 = 0x80;
             p->b3 = 0x80;
-            func_8005018C(D_8013C7D8 + 4, p);
+            func_8005018C(D_8013C7D8 + 1, p);
         }
     }
-    func_8005018C(D_8013C7D8 + 4, &D_8013D878[D_80179770]);
+    func_8005018C(D_8013C7D8 + 1, &D_8013D878[D_80179770]);
     func_800406E0();
 }
 
@@ -927,7 +925,7 @@ void func_80046AF8(void) {
 
     count = 0;
     g = &D_8013D8C8[D_80179770];
-    D_8013C7D8 = D_80179768 + 0x180;
+    D_8013C7D8 = &D_80179768->ot[0x44];
     for (i = 0; i < 6; i++) {
         if (i < 3) {
             val = D_80170330[i].unk_0E;

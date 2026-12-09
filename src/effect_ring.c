@@ -24,8 +24,6 @@ typedef struct {
     u8 pad10[0xA8];
     RingPrims prims;
 } RingEffect;
-extern u8 *D_80179768;
-void func_8005018C(void *ot, void *prim);
 
 void func_8003C7F4(RingEffect *t);
 void func_8003CA6C(RingEffect *e);
@@ -137,8 +135,8 @@ void func_8003CA6C(RingEffect *e) {
     p->ring[0][D_80179770].x2 = cx + (((r / 2) * rsin(ang)) >> 12);
     p->ring[0][D_80179770].y2 = cy + (((r / 2) * rcos(ang)) >> 12);
 
-    func_8005018C(D_80179768 + 0x84, &p->disc[0][D_80179770]);
-    func_8005018C(D_80179768 + 0x84, &p->tpage[D_80179770]);
+    func_8005018C(&D_80179768->ot[5], &p->disc[0][D_80179770]);
+    func_8005018C(&D_80179768->ot[5], &p->tpage[D_80179770]);
 
     if (tick) {
         e->angA = (e->angA - 0x28) & 0xFFF;

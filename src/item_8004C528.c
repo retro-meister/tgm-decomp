@@ -36,7 +36,6 @@ struct PlayerTask {
     } u;
     PlayerState *player;
 };
-extern u32 *D_80179768;
 void func_8003F114(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 typedef struct {
     u8 pad0[0x1C8];
@@ -257,13 +256,13 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&l1->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            AddPrim(&D_80179768[z1 / 4 + 0x1C], l0);
-            AddPrim(&D_80179768[z1 / 4 + 0x1C], l1);
+            AddPrim(&D_80179768->ot[z1 / 4], l0);
+            AddPrim(&D_80179768->ot[z1 / 4], l1);
             for (i = 0; i < w->unk_35E; i++) {
                 setRGB0(&w->trail[buf][i * 2], 0x10, 0xA0, 0x10);
                 setRGB0(&w->trail[buf][i * 2 + 1], 0x10, 0xA0, 0x10);
-                AddPrim(&D_80179768[z1 / 4 + 0x1C], &w->trail[buf][i * 2]);
-                AddPrim(&D_80179768[z1 / 4 + 0x1C], &w->trail[buf][i * 2 + 1]);
+                AddPrim(&D_80179768->ot[z1 / 4], &w->trail[buf][i * 2]);
+                AddPrim(&D_80179768->ot[z1 / 4], &w->trail[buf][i * 2 + 1]);
             }
         }
         if (w->unk_35C <= 0) {
@@ -322,9 +321,9 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&g->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            AddPrim(&D_80179768[z1 / 4 + 0x1C], g);
+            AddPrim(&D_80179768->ot[z1 / 4], g);
         }
-        AddPrim(&D_80179768[z1 / 4 + 0x1C], &w->tpage[buf]);
+        AddPrim(&D_80179768->ot[z1 / 4], &w->tpage[buf]);
         i = task->unk_04;
         if (i >= 2) {
             task->unk_04--;
@@ -385,9 +384,9 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&g->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            AddPrim(&D_80179768[z1 / 4 + 0x1C], g);
+            AddPrim(&D_80179768->ot[z1 / 4], g);
         }
-        AddPrim(&D_80179768[z1 / 4 + 0x1C], &w->tpage[buf]);
+        AddPrim(&D_80179768->ot[z1 / 4], &w->tpage[buf]);
         if (task->unk_02 <= 0) {
             task->unk_04--;
             if (task->unk_04 == 0) {
@@ -467,8 +466,8 @@ void func_8004D878(Work4D878 *w, MATRIX *m) {
         l1->g0 = 0xFF;
         l1->b0 = 0;
     }
-    AddPrim(&D_80179768[z1 / 4 + 0x1C], l0);
-    AddPrim(&D_80179768[z1 / 4 + 0x1C], l1);
+    AddPrim(&D_80179768->ot[z1 / 4], l0);
+    AddPrim(&D_80179768->ot[z1 / 4], l1);
 }
 
 void func_8004DAEC(POLY_G4 *poly, s16 amount) {

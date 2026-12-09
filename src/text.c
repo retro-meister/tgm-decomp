@@ -5,7 +5,6 @@ typedef struct {
     SPRT_8 unk_0800[768];
     SPRT unk_3800[512];
 } TextBuf;
-extern u32 *D_80179768;
 TextBuf D_801797B0[2];
 DR_TPAGE D_80172808[2];
 DR_TPAGE D_80177488[2];
@@ -13,7 +12,6 @@ DR_TPAGE D_80179370[2];
 u16 D_801C3958[2];
 u16 D_801C5BB4[2];
 u16 D_801C5C9C[2];
-void func_8005018C(u32 *ot, void *prim);
 u16 D_801C3994;
 u16 D_801859F8[16];
 u16 D_801C3960[16];
@@ -52,13 +50,13 @@ void func_8004A710(void) {
     s32 n;
     SPRT_8 *sp8;
     SPRT *sp;
-    u32 *ot1;
-    u32 *ot2;
+    OT_TYPE *ot1;
+    OT_TYPE *ot2;
 
     sp8 = D_801797B0[D_80179770].unk_0000;
     n = D_801C3958[D_80179770];
-    ot1 = &D_80179768[0x420];
-    ot2 = &D_80179768[0x1F];
+    ot1 = &D_80179768->ot[0x404];
+    ot2 = &D_80179768->ot[3];
     while (n-- > 0) {
         func_8005018C(ot1, sp8++);
     }

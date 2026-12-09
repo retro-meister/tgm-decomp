@@ -22,7 +22,6 @@ typedef struct {
     u8 dir;
 } VsPrims;
 #define VS ((VsPrims *)RAM_PTR(0x801E6000))
-extern u8 *D_80179768;
 s32 D_80179770;
 extern u16 D_8017976C;
 Object D_80185BE0[0x6A];
@@ -40,7 +39,6 @@ void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 void func_8004EC7C(void);
 void func_8004EDC8(void);
 void func_8004FD6C(void);
-void func_8005018C(u8 *ot, void *prim);
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
 s32 rand(void);
@@ -381,7 +379,7 @@ void func_8001B3B8(void) {
                     vs->frame++;
                 }
             }
-            func_8005018C(D_80179768 + 0x74, &vs->ft4[4][D_80179770]);
+            func_8005018C(&D_80179768->ot[1], &vs->ft4[4][D_80179770]);
             if (--D_80172300.timer == 0) {
                 D_80172300.timer = 60;
                 D_80172300.sub++;
@@ -419,7 +417,7 @@ void func_8001B3B8(void) {
                         vs->frame++;
                     }
                 }
-                func_8005018C(D_80179768 + 0x74, &vs->ft4[4][D_80179770]);
+                func_8005018C(&D_80179768->ot[1], &vs->ft4[4][D_80179770]);
                 if (--D_80172300.timer == 0) {
                     D_801C0068.unk_06 = 0;
                     D_80172300.state++;
@@ -505,8 +503,8 @@ void func_8001B3B8(void) {
             func_8003F028(0, 0x20, -1);
             break;
         }
-        func_8005018C(D_80179768 + 0x78, &vs->ft4[0][D_80179770]);
-        func_8005018C(D_80179768 + 0x78, &vs->ft4[1][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &vs->ft4[0][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &vs->ft4[1][D_80179770]);
         func_800107CC(p1);
         func_800107CC(p2);
         break;
@@ -546,7 +544,7 @@ void func_8001B3B8(void) {
             func_8003F028(0, 0x21, -1);
             func_8003EDF4(0x420);
         }
-        func_8005018C(D_80179768 + 0x78, &vs->ft4[0][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &vs->ft4[0][D_80179770]);
         func_800107CC(p1);
         func_800107CC(p2);
         break;
@@ -561,7 +559,7 @@ void func_8001B3B8(void) {
         j = (vs->scale * 0x2F) >> 16;
         setXYWH(&vs->ft4[1][D_80179770], (0x140 - i) / 2, (0xF0 - j) / 2, i, j);
         vs->scale += 0x4000;
-        func_8005018C(D_80179768 + 0x78, &vs->ft4[1][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &vs->ft4[1][D_80179770]);
         i = vs->ft4[1][D_80179770].r0;
         if (i >= 0x10) {
             i -= 0x10;
@@ -674,8 +672,8 @@ void func_8001B3B8(void) {
             }
             setXY4(&vs->ft4[0][D_80179770], 0x20, 0x73, 0x50, 0x73, 0x20, 0x7E, 0x50, 0x7E);
             setXY4(&vs->ft4[1][D_80179770], 0xEC, 0x73, 0x11C, 0x73, 0xEC, 0x7E, 0x11C, 0x7E);
-            func_8005018C(D_80179768 + 0x74, &vs->ft4[0][D_80179770]);
-            func_8005018C(D_80179768 + 0x74, &vs->ft4[1][D_80179770]);
+            func_8005018C(&D_80179768->ot[1], &vs->ft4[0][D_80179770]);
+            func_8005018C(&D_80179768->ot[1], &vs->ft4[1][D_80179770]);
             break;
         case 1:
             if (j == 1) {
@@ -685,8 +683,8 @@ void func_8001B3B8(void) {
             }
             setXY4(&vs->ft4[0][D_80179770], 0x25, 0x72, 0x4B, 0x72, 0x25, 0x7E, 0x4B, 0x7E);
             setXY4(&vs->ft4[1][D_80179770], 0xEE, 0x72, 0x11B, 0x72, 0xEE, 0x7E, 0x11B, 0x7E);
-            func_8005018C(D_80179768 + 0x74, &vs->ft4[0][D_80179770]);
-            func_8005018C(D_80179768 + 0x74, &vs->ft4[1][D_80179770]);
+            func_8005018C(&D_80179768->ot[1], &vs->ft4[0][D_80179770]);
+            func_8005018C(&D_80179768->ot[1], &vs->ft4[1][D_80179770]);
             break;
         case 2:
             if (j == 1) {
@@ -696,8 +694,8 @@ void func_8001B3B8(void) {
             }
             setXY4(&vs->ft4[0][D_80179770], 0xF1, 0x72, 0x117, 0x72, 0xF1, 0x7E, 0x117, 0x7E);
             setXY4(&vs->ft4[1][D_80179770], 0x22, 0x72, 0x4F, 0x72, 0x22, 0x7E, 0x4F, 0x7E);
-            func_8005018C(D_80179768 + 0x74, &vs->ft4[0][D_80179770]);
-            func_8005018C(D_80179768 + 0x74, &vs->ft4[1][D_80179770]);
+            func_8005018C(&D_80179768->ot[1], &vs->ft4[0][D_80179770]);
+            func_8005018C(&D_80179768->ot[1], &vs->ft4[1][D_80179770]);
             break;
         }
         if (!(D_801C1208 & 2)) {

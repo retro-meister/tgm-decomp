@@ -38,8 +38,6 @@ typedef struct {
     u8 pad_05[0xB3];
     Work8003EA44 work;
 } Task8003EA44;
-extern u8 *D_80179768;
-void func_8005018C(void *ot, void *prim);
 
 void func_8003E8F8(Task3E8F8 *task);
 void func_8003EA44(Task8003EA44 *t);
@@ -106,10 +104,10 @@ void func_8003E8F8(Task3E8F8 *task) {
 void func_8003EA44(Task8003EA44 *t) {
     Work8003EA44 *w;
     POLY_FT4 *p;
-    u8 *ot;
+    OT_TYPE *ot;
 
     w = &t->work;
-    ot = D_80179768 + 0x78;
+    ot = &D_80179768->ot[2];
     p = &w->poly[D_80179770];
     switch (w->unk_58) {
     case 0:

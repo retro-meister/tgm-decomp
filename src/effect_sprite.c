@@ -24,8 +24,6 @@ typedef struct {
     SprtWork work;
 } SprtTask;
 s32 func_80051DCC(s32 arg0);
-extern u8 *D_80179768;
-void func_8005018C(void *ot, void *prim);
 u16 func_80051E48(s32 arg0, s32 arg1);
 
 void func_8003DD68(SprtTask *t);
@@ -74,7 +72,7 @@ void func_8003DD68(SprtTask *t) {
 void func_8003DE44(SprtTask *t) {
     SprtWork *w;
     SPRT *s;
-    u8 *ot;
+    OT_TYPE *ot;
     s32 arg;
     s32 x;
     s32 y;
@@ -87,7 +85,7 @@ void func_8003DE44(SprtTask *t) {
     arg = t->arg;
     x = t->unk_AA;
     y = t->unk_AE;
-    ot = D_80179768 + 0x84;
+    ot = &D_80179768->ot[5];
     s = &w->sprt[D_80179770];
     if (arg >= 18) {
         u = 0xBE;

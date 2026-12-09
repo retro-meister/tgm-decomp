@@ -2,13 +2,6 @@
 #include "gtemac.h"
 #include "psyq.h"
 
-typedef struct {
-    DISPENV disp;
-    DRAWENV draw;
-    u32 ot[0x41A];
-} DB;
-#define DB_BUF ((DB *)RAM_PTR(0x801E8000))
-extern DB *D_80179768;
 void PadInit(s32);
 void GsInit3D(void);
 void InitGeom(void);
@@ -111,12 +104,8 @@ void func_80040C68(s32 arg0, s32 arg1, s32 arg2) {
     SetDefDispEnv(&DB_BUF[1].disp, 0, 0, arg0, arg1);
     DB_BUF[0].draw.isbg = DB_BUF[1].draw.isbg = 1;
     DB_BUF[0].draw.dtd = DB_BUF[1].draw.dtd = 1;
-    (&DB_BUF[0].draw)->r0 = 0;
-    (&DB_BUF[0].draw)->g0 = 0;
-    (&DB_BUF[0].draw)->b0 = 0;
-    (&DB_BUF[1].draw)->r0 = 0;
-    (&DB_BUF[1].draw)->g0 = 0;
-    (&DB_BUF[1].draw)->b0 = 0;
+    setRGB0(&DB_BUF[0].draw, 0, 0, 0);
+    setRGB0(&DB_BUF[1].draw, 0, 0, 0);
     rect.x = 0;
     rect.y = 0;
     rect.w = 1024;
@@ -290,8 +279,8 @@ void func_80041744(void) {
     rect.w = 512;
     rect.h = 480;
     ClearImage(&rect, 0, 0, 0);
-    ClearOTagR((u32 *)RAM_PTR(0x801E8070), 0x41A);
-    ClearOTagR((u32 *)RAM_PTR(0x801E9148), 0x41A);
+    ClearOTagR(DB_BUF[0].ot, 0x41A);
+    ClearOTagR(DB_BUF[1].ot, 0x41A);
     D_801C3A20 = 0;
     D_80185BD8 = 0;
     SetDispMask(1);

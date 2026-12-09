@@ -37,8 +37,6 @@ typedef struct {
 typedef struct {
     Point p[32];
 } Scratch;
-extern u8 *D_80179768;
-void func_8005018C(u8 *ot, void *prim);
 
 void func_8003C1F4(Task8003C1F4 *t);
 void func_8003C40C(Task *task);
@@ -158,9 +156,9 @@ void func_8003C40C(Task *task) {
             r += -r >> 3;
             (work->poly[i] + D_80179770)->b0 = r;
         }
-        func_8005018C(D_80179768 + 0x80, &work->poly[i][D_80179770]);
+        func_8005018C(&D_80179768->ot[4], &work->poly[i][D_80179770]);
     }
-    func_8005018C(D_80179768 + 0x80, &work->tpage[D_80179770]);
+    func_8005018C(&D_80179768->ot[4], &work->tpage[D_80179770]);
     if (tick) {
         task->unk_08--;
         if ((s16)task->unk_08 == 0) {

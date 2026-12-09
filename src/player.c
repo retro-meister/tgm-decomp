@@ -40,7 +40,7 @@ typedef struct {
     POLY_FT4 poly2[2][2];
 } IntroWork;
 #define setUVWH(p, _u0, _v0, _w, _h) ((p)->u0 = (p)->u2 = (_u0), (p)->v0 = (p)->v1 = (_v0), (p)->u1 = (p)->u3 = (_u0) + (_w), (p)->v2 = (p)->v3 = (_v0) + (_h))
-u8 *D_80179768;
+DB *D_80179768;
 u16 D_8017976C;
 s32 D_80179778;
 s32 D_801C42A8;
@@ -56,7 +56,6 @@ void func_8002EF7C(void);
 void func_8002F078(void);
 void func_8003EEA8(s16 arg0);
 Channel *func_8004ED18(void);
-void func_8005018C(u8 *, void *);
 u16 func_80051DCC(s32 arg0);
 Unk594 *func_80051E80(s32 arg0);
 u8 func_80051EB4(PlayerState *p);
@@ -96,11 +95,11 @@ typedef struct {
 } Piece;
 PlayerBufA D_800E8370[2];
 PlayerBufB D_800F3F00[2];
-SPRT_16 D_80124B70[2][2][400];
+LINE_F2 D_80124B70[2][2][400];
 Panel D_80120FF0[2];
 Panel D_80122310[2];
 Panel D_80123630[2];
-void func_80031010(s32);
+void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
 void func_80031384(void *arg);
@@ -137,12 +136,6 @@ void SetPolyFT4(POLY_FT4 *p);
 void SetPolyF4(POLY_F4 *p);
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 typedef struct {
-    u32 tag;
-    u32 color;
-    u32 xy0;
-    u32 xy1;
-} LinePrim;
-typedef struct {
     s16 count;
     s16 type;
 } PrimHeader;
@@ -158,7 +151,6 @@ s32 *D_80176924;
 s32 *D_80176928;
 s32 *D_8017692C;
 u8 D_801859B8[2];
-void func_80050BD0(void *, void *, s32);
 typedef struct {
     POLY_G4 prim[2];
     u8 pad_48[0x04];
@@ -232,8 +224,8 @@ void func_80011478(PlayerState *obj);
 void func_800114E0(PlayerState *p);
 void func_80011550(PlayerState *p);
 void func_80015BCC(PlayerState *p);
-void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, LinePrim *line);
-void func_80017060(s32 arg0, PrimHeader *hdr);
+void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, LINE_F2 *line);
+void func_80017060(PlayerState *p, PrimHeader *hdr);
 void func_800174B8(PlayerState *p, PrimHeader *model);
 void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p);
 void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p);
@@ -881,7 +873,7 @@ void func_80011550(PlayerState *p) {
         } else {
             setXY4(&w->poly[p->unk_34][D_80179770], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
         }
-        func_8005018C(D_80179768 + 0x78, &w->poly[p->unk_34][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &w->poly[p->unk_34][D_80179770]);
         if (!(D_801C1208 & 3)) {
             p->unk_28++;
         }
@@ -923,7 +915,7 @@ void func_80011550(PlayerState *p) {
         }
         w->poly2[p->unk_34][D_80179770].tpage = func_80051DCC(2);
         w->poly2[p->unk_34][D_80179770].clut = 0x7A48;
-        func_8005018C(D_80179768 + 0x78, &w->poly2[p->unk_34][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &w->poly2[p->unk_34][D_80179770]);
         if (p->unk_28 >= 0x1F) {
             p->unk_28 = 0;
             p->unk_25++;
@@ -945,7 +937,7 @@ void func_80011550(PlayerState *p) {
         } else {
             setXY4(&w->poly[p->unk_34][D_80179770], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
         }
-        func_8005018C(D_80179768 + 0x78, &w->poly[p->unk_34][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &w->poly[p->unk_34][D_80179770]);
         if (!(D_801C1208 & 3)) {
             p->unk_28++;
         }
@@ -977,7 +969,7 @@ void func_80011550(PlayerState *p) {
         } else {
             setXY4(&w->poly[p->unk_34][D_80179770], 0x89, 0x70, 0xB7, 0x70, 0x89, 0x80, 0xB7, 0x80);
         }
-        func_8005018C(D_80179768 + 0x78, &w->poly[p->unk_34][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &w->poly[p->unk_34][D_80179770]);
         if (!(D_801C1208 & 3)) {
             p->unk_28++;
         }
@@ -1004,7 +996,7 @@ void func_80011550(PlayerState *p) {
         if (!(D_801C1208 & 3)) {
             p->unk_28++;
         }
-        func_8005018C(D_80179768 + 0x78, &w->poly[p->unk_34][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &w->poly[p->unk_34][D_80179770]);
         if (p->unk_28 >= 0x1F) {
             p->unk_28 = 0;
             p->unk_25++;
@@ -1026,7 +1018,7 @@ void func_80011550(PlayerState *p) {
         } else {
             setXY4(&w->poly[p->unk_34][D_80179770], 0x89, 0x70, 0xB7, 0x70, 0x89, 0x80, 0xB7, 0x80);
         }
-        func_8005018C(D_80179768 + 0x78, &w->poly[p->unk_34][D_80179770]);
+        func_8005018C(&D_80179768->ot[2], &w->poly[p->unk_34][D_80179770]);
         if (!(D_801C1208 & 3)) {
             p->unk_28++;
         }
@@ -1899,7 +1891,7 @@ void func_80011550(PlayerState *p) {
         } else {
             D_8012AF70[p->unk_34][D_80179770].clut = 0x47E;
         }
-        func_8005018C(D_80179768 + 0x80, &D_8012AF70[p->unk_34][D_80179770]);
+        func_8005018C(&D_80179768->ot[4], &D_8012AF70[p->unk_34][D_80179770]);
         break;
     case 0x75:
         if (p->flags & 0x10) {
@@ -2097,7 +2089,7 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
     tp[1] = tp[0];
 }
 
-void func_80015FC0(LinePrim *prim) {
+void func_80015FC0(LINE_F2 *prim) {
     s32 sz0;
     s32 sz1;
 
@@ -2105,17 +2097,17 @@ void func_80015FC0(LinePrim *prim) {
     gte_rtps();
     gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
     gte_stsz(&sz0);
-    gte_stsxy(&prim->xy0);
+    gte_stsxy(&prim->x0);
     gte_rtps();
     gte_stsz(&sz1);
-    gte_stsxy(&prim->xy1);
+    gte_stsxy(&prim->x1);
     sz0 = (sz0 + sz1) >> 4;
     if (sz0 >= 49 && sz0 < 1024) {
-        func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], prim);
+        func_8005018C(&D_80179768->ot[sz0 + 4], prim);
     }
 }
 
-void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, LinePrim *line) {
+void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, LINE_F2 *line) {
     s32 sz0;
     s32 sz1;
     s32 i;
@@ -2387,13 +2379,13 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         gte_rtps();
                         gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
                         gte_stsz(&sz0);
-                        gte_stsxy(&line->xy0);
+                        gte_stsxy(&line->x0);
                         gte_rtps();
                         gte_stsz(&sz1);
-                        gte_stsxy(&line->xy1);
+                        gte_stsxy(&line->x1);
                         sz0 = (sz0 + sz1) >> 4;
                         if (sz0 >= 49 && sz0 < 1024) {
-                            func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], line);
+                            func_8005018C(&D_80179768->ot[sz0 + 4], line);
                         }
                         line++;
                     }
@@ -2409,13 +2401,13 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         gte_rtps();
                         gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
                         gte_stsz(&sz0);
-                        gte_stsxy(&line->xy0);
+                        gte_stsxy(&line->x0);
                         gte_rtps();
                         gte_stsz(&sz1);
-                        gte_stsxy(&line->xy1);
+                        gte_stsxy(&line->x1);
                         sz0 = (sz0 + sz1) >> 4;
                         if (sz0 >= 49 && sz0 < 1024) {
-                            func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], line);
+                            func_8005018C(&D_80179768->ot[sz0 + 4], line);
                         }
                         line++;
                     }
@@ -2440,13 +2432,13 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         gte_rtps();
                         gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
                         gte_stsz(&sz0);
-                        gte_stsxy(&line->xy0);
+                        gte_stsxy(&line->x0);
                         gte_rtps();
                         gte_stsz(&sz1);
-                        gte_stsxy(&line->xy1);
+                        gte_stsxy(&line->x1);
                         sz0 = (sz0 + sz1) >> 4;
                         if (sz0 >= 49 && sz0 < 1024) {
-                            func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], line);
+                            func_8005018C(&D_80179768->ot[sz0 + 4], line);
                         }
                         line++;
                     }
@@ -2471,13 +2463,13 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         gte_rtps();
                         gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
                         gte_stsz(&sz0);
-                        gte_stsxy(&line->xy0);
+                        gte_stsxy(&line->x0);
                         gte_rtps();
                         gte_stsz(&sz1);
-                        gte_stsxy(&line->xy1);
+                        gte_stsxy(&line->x1);
                         sz0 = (sz0 + sz1) >> 4;
                         if (sz0 >= 49 && sz0 < 1024) {
-                            func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], line);
+                            func_8005018C(&D_80179768->ot[sz0 + 4], line);
                         }
                         line++;
                     }
@@ -2523,18 +2515,18 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     cellHdr->count = i;
     bar++;
     if (i != 0) {
-        func_80050BD0(cellModel, ((u32 *)D_80179768) + 0x20, D_80179770);
+        func_80050BD0(cellModel, &D_80179768->ot[4], D_80179770);
     }
     j = bar - barModel->bars;
     barHdr->count = j;
     if (j != 0) {
-        func_80050BD0(barModel, ((u32 *)D_80179768) + 0x30, D_80179770);
+        func_80050BD0(barModel, &D_80179768->ot[0x14], D_80179770);
     }
-    func_8005018C(((u32 *)D_80179768) + 0x9C, &D_8012B010[p->unk_34][D_80179770]);
+    func_8005018C(&D_80179768->ot[0x80], &D_8012B010[p->unk_34][D_80179770]);
     func_800174B8(p, (PrimHeader *)&D_80117E10[p->unk_34]);
 }
 
-void func_80017060(s32 arg0, PrimHeader *hdr) {
+void func_80017060(PlayerState *p, PrimHeader *hdr) {
     BarPrim *bar;
     FacePrim *face;
     s32 i;
@@ -2864,7 +2856,7 @@ void func_800174B8(PlayerState *p, PrimHeader *model) {
         }
         face++;
     }
-    func_80050BD0(model, D_80179768 + 0x80, D_80179770);
+    func_80050BD0(model, &D_80179768->ot[4], D_80179770);
 }
 
 void func_80017A24(Panel *panel) {
@@ -3152,7 +3144,7 @@ void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
         y1 = y0;
         y0 -= 14;
     }
-    func_80050BD0(model, D_80179768 + 0x84, D_80179770);
+    func_80050BD0(model, &D_80179768->ot[5], D_80179770);
 }
 
 void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p) {
@@ -3384,7 +3376,7 @@ void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p) {
         y1 = y0;
         y0 -= 14;
     }
-    func_80050BD0(model, D_80179768 + 0x80, D_80179770);
+    func_80050BD0(model, &D_80179768->ot[4], D_80179770);
 }
 
 void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
@@ -3595,7 +3587,7 @@ void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
         y1 = y0;
         y0 -= 14;
     }
-    func_80050BD0(model, D_80179768 + 0x84, D_80179770);
+    func_80050BD0(model, &D_80179768->ot[5], D_80179770);
 }
 
 void func_80018DD8(PlayerState *p, Unk18DD8 *out) {
@@ -4032,7 +4024,7 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
         SetRotMatrix(D_801C1218);
         dy -= 0x6000;
         SetTransMatrix(D_801C1218);
-        func_80050BD0(&model, D_80179768 + 0x80, D_80179770);
+        func_80050BD0(&model, &D_80179768->ot[4], D_80179770);
         func_8005186C();
     }
     func_8005186C();
@@ -4080,7 +4072,7 @@ void func_8001A08C(SPRT_16 *sprt) {
 void func_8001A0FC(void) {
     s32 i;
     s32 j;
-    SPRT_16 *sp;
+    LINE_F2 *sp;
 
     for (i = 0; i < 2; i++) {
         D_80176938[i].unk_34 = i;

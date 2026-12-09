@@ -261,6 +261,18 @@ extern PlayerState D_80176938[2];
 extern HudPrims D_80172394;
 extern CoinState D_80172378;
 extern Process *D_801711D4;
+
+typedef struct {
+    DISPENV disp;
+    DRAWENV draw;
+    OT_TYPE ot[0x41A];
+} DB;
+
+#define DB_BUF ((DB *)RAM_PTR(0x801E8000))
+
+extern DB *D_80179768;
+void func_8005018C(OT_TYPE *ot, void *prim);
+void func_80050BD0(void *model, OT_TYPE *ot, s32 idx);
 extern MATRIX *D_801C11FC;
 extern MATRIX *D_801C1214;
 extern s16 D_8012B568[][3];

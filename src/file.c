@@ -52,14 +52,12 @@ SprtPair D_801857B8[2];
 typedef struct {
     s16 unk_00;
     s16 unk_02;
-    u32 unk_04;
-    u32 unk_08;
+    u8 *unk_04;
+    u8 *unk_08;
     s16 unk_0C;
     char *unk_10;
 } Unk8013C780;
 Unk8013C780 D_8013C780;
-extern u8 *D_80179768;
-void func_8005018C(u8 *ot, void *prim);
 u8 D_8013C7D0;
 
 s32 func_8003F5AC(char *arg0);
@@ -303,7 +301,7 @@ void func_8003FD88(void) {
     D_801C0068.region = *(u8 *)HW_PTR(0x1FBFFFFF);
 }
 
-s16 func_8003FD9C(s32 arg0, u16 arg1) {
+s16 func_8003FD9C(void *arg0, u16 arg1) {
     sprintf((char *)HW_PTR(0x1F800000), "sim:ROMFILE/ATE%04X.ROM", arg1);
     sprintf((char *)HW_PTR(0x1F800080), "sim:ROMFILE/ATE%04X.SUM", arg1);
     return func_8003FE08(arg0);
@@ -582,8 +580,8 @@ void func_800406E0(void) {
     SprtPair *p = &D_801857B8[D_80179770];
 
     for (i = 0; i < 2; i++) {
-        func_8005018C(D_80179768 + 0x270, &p->sprt[i]);
-        func_8005018C(D_80179768 + 0x270, &p->tpage[i]);
+        func_8005018C(&D_80179768->ot[0x80], &p->sprt[i]);
+        func_8005018C(&D_80179768->ot[0x80], &p->tpage[i]);
     }
 }
 

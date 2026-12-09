@@ -182,6 +182,12 @@ typedef struct {
     unsigned len : 8;
 } P_TAG;
 
+typedef u32 OT_TYPE;
+
+#define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
+#define getaddr(p) (u32)(((P_TAG *)(p))->addr)
+#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
+
 typedef struct {
     RECT disp;
     RECT screen;
@@ -247,9 +253,9 @@ s32 MoveImage(RECT *rect, s32 x, s32 y);
     (p)->u2 = (_u2), (p)->v2 = (_v2), (p)->u3 = (_u3), (p)->v3 = (_v3)
 
 void ChangeTh(u32 arg0);
-void ClearOTagR(u32 *, s32);
+void ClearOTagR(OT_TYPE *ot, s32 n);
 void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
-void DrawOTag(u32 *ot);
+void DrawOTag(OT_TYPE *ot);
 s32 DrawSync(s32 mode);
 void EnableEvent(s32);
 s16 GetRCnt(u32);
@@ -262,7 +268,7 @@ void MulMatrix(MATRIX *a, MATRIX *b);
 s32 NormalClip(s32 a, s32 b, s32 c);
 s32 OpenEvent(u32, s32, s32, void (*)(void));
 void OpenTIM(u32 *);
-s32 OpenTh(void (*func)(void), u8 *sp, s32 gp);
+s32 OpenTh(void (*func)(void), uptr sp, s32 gp);
 void PutDispEnv(void *disp);
 void PutDrawEnv(void *draw);
 TIM_IMAGE *ReadTIM(TIM_IMAGE *tim);

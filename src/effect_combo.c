@@ -45,9 +45,7 @@ typedef struct {
     u8 pad_10[0xA8];
     Work3E554 work;
 } Task3E554;
-extern u8 *D_80179768;
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
-void func_8005018C(u8 *ot, void *prim);
 
 void func_8003E3BC(Task8003E3BC *t);
 void func_8003E554(Task3E554 *task);
@@ -129,14 +127,14 @@ void func_8003E554(Task3E554 *task) {
     char buf[16];
     Work3E554 *work;
     POLY_G4 *poly;
-    u8 *ot;
+    OT_TYPE *ot;
     s32 x;
     s32 y;
     s32 w;
     s32 left;
 
     work = &task->work;
-    ot = D_80179768 + 0x74;
+    ot = &D_80179768->ot[1];
     if (work->owner->unk_50 < 2) {
         sprintf(buf, "%d", work->owner->unk_74);
     } else {

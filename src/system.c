@@ -11,12 +11,6 @@ extern u16 D_80172248;
 extern volatile u16 D_80172358;
 void ZnBiosB60(void);
 void func_8001E8DC(void);
-typedef struct {
-    u8 disp[0x14];
-    DRAWENV draw;
-    u32 ot[0x41A];
-} DB;
-extern DB *D_80179768;
 s32 D_80176920;
 s32 D_80176934;
 extern u16 D_801C5C10[4];
@@ -68,12 +62,12 @@ void func_8004F724(s32);
     DrawSync(0);                                                      \
     GsInitGraph(w, 0xF0, 0, 0, 0);                                       \
     SetGeomOffset(cx, 0x80);                                               \
-    SetDefDrawEnv(&((DB *)RAM_PTR(0x801E8000))[0].draw, 0, 0, w, 0xF0);             \
-    SetDefDispEnv(&((DB *)RAM_PTR(0x801E8000))[0].disp, 0, 0xF0, w, 0xF0);          \
-    SetDefDrawEnv(&((DB *)RAM_PTR(0x801E8000))[1].draw, 0, 0xF0, w, 0xF0);          \
-    SetDefDispEnv(&((DB *)RAM_PTR(0x801E8000))[1].disp, 0, 0, w, 0xF0);             \
-    ((DB *)RAM_PTR(0x801E8000))[0].draw.isbg = ((DB *)RAM_PTR(0x801E8000))[1].draw.isbg = 1; \
-    ((DB *)RAM_PTR(0x801E8000))[0].draw.dtd = ((DB *)RAM_PTR(0x801E8000))[1].draw.dtd = 1
+    SetDefDrawEnv(&DB_BUF[0].draw, 0, 0, w, 0xF0);             \
+    SetDefDispEnv(&DB_BUF[0].disp, 0, 0xF0, w, 0xF0);          \
+    SetDefDrawEnv(&DB_BUF[1].draw, 0, 0xF0, w, 0xF0);          \
+    SetDefDispEnv(&DB_BUF[1].disp, 0, 0, w, 0xF0);             \
+    DB_BUF[0].draw.isbg = DB_BUF[1].draw.isbg = 1; \
+    DB_BUF[0].draw.dtd = DB_BUF[1].draw.dtd = 1
 typedef struct {
     u16 x;
     u8 y;
@@ -192,8 +186,8 @@ void func_80041C88(void) {
     }
     prev = D_80179768;
     D_80179770 ^= 1;
-    D_80179768 = &((DB *)RAM_PTR(0x801E8000))[D_80179770];
-    PutDispEnv(D_80179768->disp);
+    D_80179768 = &DB_BUF[D_80179770];
+    PutDispEnv(&D_80179768->disp);
     PutDrawEnv(&D_80179768->draw);
     DrawOTag(&prev->ot[0x419]);
     ClearOTagR(D_80179768->ot, 0x41A);
@@ -204,7 +198,7 @@ void func_80041D6C(void) {
 
     prev = D_80179768;
     D_80179770 ^= 1;
-    D_80179768 = &((DB *)RAM_PTR(0x801E8000))[D_80179770];
+    D_80179768 = &DB_BUF[D_80179770];
     while (D_8017688C == 1) {
         if (D_801C2120[0] & 0x800) {
             D_801C2120[1] = 0;
@@ -216,7 +210,7 @@ void func_80041D6C(void) {
         if (!(D_801859A0 & 4)) {
             D_8017688C = 0;
         }
-        PutDispEnv(D_80179768->disp);
+        PutDispEnv(&D_80179768->disp);
         PutDrawEnv(&D_80179768->draw);
         DrawOTag(&prev->ot[0x419]);
         ClearOTagR(D_80179768->ot, 0x41A);
@@ -375,8 +369,8 @@ void func_80042080(PlayerTask *task) {
         gte_rtps();
         gte_stsxy(&f2->x1);
         z1 = (z1 + z0) / 2;
-        AddPrim(&((u32 *)D_80179768)[z1 / 4 + 0x1C], f);
-        AddPrim(&((u32 *)D_80179768)[z1 / 4 + 0x1C], f2);
+        AddPrim(&D_80179768->ot[z1 / 4], f);
+        AddPrim(&D_80179768->ot[z1 / 4], f2);
         if (task->count < 40 && (task->count & 1)) {
             if (task->col == 1) {
                 func_8003F028(0, 16, -1);
@@ -676,20 +670,12 @@ void func_80042710(void) {
             func_80051370();
             func_800396E4();
             D_801711D4->state[0]++;
-            ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
+            setRGB0(&DB_BUF[0].draw, 0, 0, 0);
+            setRGB0(&DB_BUF[1].draw, 0, 0, 0);
             break;
         case 1:
-            ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
+            setRGB0(&DB_BUF[0].draw, 0, 0, 0);
+            setRGB0(&DB_BUF[1].draw, 0, 0, 0);
             D_801711D4->state[0]++;
             D_801711D4->work[0] = 0xF0;
             func_800432BC();
@@ -745,12 +731,8 @@ void func_80042710(void) {
             func_80051D44();
             func_80044630(0);
             func_80044630(2);
-            ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
-            ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
+            setRGB0(&DB_BUF[0].draw, 0, 0, 0);
+            setRGB0(&DB_BUF[1].draw, 0, 0, 0);
             D_801C0068.unk_06 = 1;
             D_801711D4->state[0] = 0;
             func_8004F6C4(1, func_80020DCC);

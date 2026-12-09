@@ -30,8 +30,6 @@ typedef struct {
     u8 pad_10[0xA8];
     PlayerState *owner;
 } Task3B328;
-extern u8 *D_80179768;
-void func_8005018C(u8 *ot, void *prim);
 s32 rand(void);
 void func_8003B104(Task *task);
 void func_8003B328(Task3B328 *task);
@@ -145,14 +143,14 @@ void func_8003B328(Task3B328 *task) {
             if (SquareRoot0(r * r + y * y) < 8) {
                 item->unk_00 = 2;
             }
-            func_8005018C(D_80179768 + 0x80, &item->poly[D_80179770]);
+            func_8005018C(&D_80179768->ot[4], &item->poly[D_80179770]);
             break;
         case 2:
             item->unk_00 = 0;
             break;
         }
     }
-    func_8005018C(D_80179768 + 0x80, &work->tpage[D_80179770]);
+    func_8005018C(&D_80179768->ot[4], &work->tpage[D_80179770]);
     if (task->unk_08 == 0) {
         active = 0;
         for (i = 0; i < 16; i++) {

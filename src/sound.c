@@ -19,7 +19,6 @@ typedef struct {
     s16 pad[12];
 } Unk800558DC;
 void func_800558DC(Unk800558DC *arg);
-s32 D_8013C708[8];
 void SsVabClose(s16 id);
 typedef struct {
     u8 unk_00;
@@ -28,6 +27,7 @@ typedef struct {
     u8 unk_03;
     u8 unk_04;
 } SfxEntry;
+SfxEntry *D_8013C708[8];
 typedef struct {
     s16 unk_0;
     s16 pad[6];
@@ -134,7 +134,7 @@ void func_8003EECC(void) {
     SpuSetKey(0, 0xFFFFFF);
 }
 
-s32 func_8003EEF4(s32 i, char *name, void *buf, s32 arg3) {
+s32 func_8003EEF4(s32 i, char *name, void *buf, SfxEntry *arg3) {
     s32 fd;
     s16 ret;
     s32 retry;
@@ -172,7 +172,7 @@ void func_8003F028(s32 arg0, s32 arg1, s32 arg2) {
     if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((D_801859F0 >> 6) & 1)) {
         return;
     }
-    entry = &((SfxEntry * *)D_8013C708)[arg0][arg1];
+    entry = &D_8013C708[arg0][arg1];
     if (ch < 0) {
         ch = D_8012B588++;
         if (D_8012B588 >= 0x18) {
@@ -192,7 +192,7 @@ void func_8003F114(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((D_801859F0 >> 6) & 1)) {
         return;
     }
-    entry = &((SfxEntry * *)D_8013C708)[arg0][arg1];
+    entry = &D_8013C708[arg0][arg1];
     if (ch < 0) {
         ch = D_8012B588++;
         if (D_8012B588 >= 0x18) {
@@ -221,7 +221,7 @@ static inline void play_sfx_ex(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((D_801859F0 >> 6) & 1)) {
         return;
     }
-    entry = &((SfxEntry * *)D_8013C708)[arg0][arg1];
+    entry = &D_8013C708[arg0][arg1];
     if (ch < 0) {
         ch = D_8012B588++;
         if (D_8012B588 >= 0x18) {

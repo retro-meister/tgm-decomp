@@ -67,9 +67,7 @@ typedef struct {
     u8 pad_18C[0x280];
     PlayerState *player;
 } Unk8004E908Task;
-extern u32 *D_80179768;
 void func_80015BCC(PlayerState *p);
-void func_8005018C(u32 *, void *);
 typedef struct {
     u8 pad_00[0x180];
     TILE tile[2];
@@ -98,8 +96,8 @@ typedef struct Channel {
     struct Channel *next;
 } Channel;
 s16 D_801C42C4;
-s32 D_801722F8;
-s32 D_801C0060;
+Channel *D_801722F8;
+Channel *D_801C0060;
 Channel D_801C42D0[6];
 typedef void (*ChannelFunc)(Channel *);
 void func_80048F08(Channel *node);
@@ -124,13 +122,11 @@ SprtPair D_801793F8[2];
 void func_80040BBC(void *dst);
 void func_800404B4(void);
 void func_800406E0(void);
-typedef struct {
-    u32 data[0x233];
-} PoolEntry;
-extern PoolEntry D_80185BE0[0x6A];
-PoolEntry **D_80176890;
-PoolEntry *D_80179760[1];
+extern Object D_80185BE0[0x6A];
+Object **D_80176890;
 s16 D_801795AC;
+Object *D_801795B8[0x6A];
+s32 D_80179760;
 typedef struct {
     u32 size;
     s16 x;
@@ -572,7 +568,7 @@ void func_8004E908(Unk8004E908Task *task) {
         gte_rtps();
         gte_stsxy(&work->poly[i][D_80179770].x3);
 
-        func_8005018C(&D_80179768[0x21], &work->poly[i][D_80179770]);
+        func_8005018C(&D_80179768->ot[5], &work->poly[i][D_80179770]);
     }
 }
 
@@ -604,7 +600,7 @@ void func_8004EAC8(Unk8004EAC8Task *task) {
 
     work->tile[D_80179770].w = v[0].vx - work->tile[D_80179770].x0;
     work->tile[D_80179770].h = v[0].vy - work->tile[D_80179770].y0;
-    func_8005018C(((u8 *)D_80179768) + 0x84, &work->tile[D_80179770]);
+    func_8005018C(&D_80179768->ot[5], &work->tile[D_80179770]);
 }
 
 void func_8004EBEC(void) {
@@ -625,8 +621,8 @@ void func_8004EC7C(void) {
     s32 i;
 
     D_801C42C4 = 6;
-    D_801722F8 = 0;
-    D_801C0060 = 0;
+    D_801722F8 = NULL;
+    D_801C0060 = NULL;
     for (i = 0; i < 6; i++) {
         D_801C42D0[i].hdr.raw = 0;
         *D_801C42D0[i].unk_08 = 0;
@@ -858,7 +854,7 @@ void func_8004F60C(void) {
         switch ((u16)D_801711D4->unk_00) {
         case 3:
             EnterCriticalSection();
-            D_801711D4->unk_04 = OpenTh(D_801711D4->unk_0C, D_801711D4->unk_08, D_801711D4->unk_10);
+            D_801711D4->unk_04 = OpenTh(D_801711D4->unk_0C, (uptr)D_801711D4->unk_08, D_801711D4->unk_10);
             ExitCriticalSection();
         case 2:
             D_801711D4->unk_00 = 4;
@@ -872,7 +868,7 @@ void func_8004F6C4(s32 i, void *func) {
     Thread *t = &THREADS[i];
     t->flags = 2;
     EnterCriticalSection();
-    t->id = OpenTh(func, t->stack, t->stack_size);
+    t->id = OpenTh(func, (uptr)t->stack, t->stack_size);
     ExitCriticalSection();
 }
 
@@ -964,8 +960,8 @@ void func_8004F90C(void) {
 void func_8004FA5C(s32 i) {
     SprtPair *p = &D_801793F8[D_80179770];
 
-    func_8005018C(((u8 *)D_80179768) + 0x270, &p->sprt[i]);
-    func_8005018C(((u8 *)D_80179768) + 0x270, &p->tpage[i]);
+    func_8005018C(&D_80179768->ot[0x80], &p->sprt[i]);
+    func_8005018C(&D_80179768->ot[0x80], &p->tpage[i]);
 }
 
 void func_8004FAE8(void) {
@@ -1060,18 +1056,18 @@ void func_8004FD20(char *buf, u32 value, s32 len) {
 void func_8004FD6C(void) {
     s32 i;
     u32 j;
-    PoolEntry *p;
+    Object *p;
     u32 *q;
 
     for (i = 0; i < 0x6A; i++) {
         p = &D_80185BE0[i];
-        q = p->data;
-        for (j = 0; j < 0x233; j++) {
+        q = (u32 *)p;
+        for (j = 0; j < sizeof(Object) / 4; j++) {
             *q++ = 0;
         }
     }
     p = &D_80185BE0[0x69];
-    D_80176890 = D_80179760;
+    D_80176890 = &D_801795B8[0x6A];
     for (i = 0; i < 0x6A; i++) {
         *--D_80176890 = p--;
     }
@@ -1081,7 +1077,7 @@ void func_8004FD6C(void) {
 Object *func_8004FDF4(void) {
     if (D_801795AC > 0) {
         D_801795AC--;
-        return (Object *)*D_80176890++;
+        return *D_80176890++;
     }
     return NULL;
 }
@@ -1090,7 +1086,7 @@ void func_8004FE30(s32 *p) {
     p[0] = 0;
     p[1] = 0;
     D_801795AC++;
-    *--D_80176890 = p;
+    *--D_80176890 = (Object *)p;
 }
 
 void func_8004FE60(void) {

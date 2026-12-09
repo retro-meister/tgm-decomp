@@ -10,19 +10,17 @@ typedef struct {
 } BgTim;
 s32 D_80179478;
 s16 D_8017947C[130];
-extern u8 *D_80179768;
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
 void func_800313D8(s32 angle, u8 axis);
-void func_80050BD0(s32 obj, void *ot, s32 idx);
 MATRIX D_80179788;
 #define SCRATCH_MTX ((MATRIX *)HW_PTR(0x1F800200))
 extern u16 D_801C1210[2];
 void func_8002F218(void);
 void func_8002F408(void);
 void func_8002F5A0(void);
-void func_8002F6B8(s32 obj, s32 idx, u16 *angles);
+void func_8002F6B8(void *obj, s32 idx, u16 *angles);
 
 u8 D_800727DC[][3] = {
     { 0xC8, 0x78, 0x50 },
@@ -101,12 +99,8 @@ void func_8002F218(void) {
     for (tim = D_80072A04[D_80172300.unk_0C]; (i = tim->offset) >= 0; tim++) {
         func_8004FF24(i + RAM_PTR(0x801C9000), tim->x, tim->y, (tim->cy << 6) | (((u16)tim->cx >> 4) & 0x3F));
     }
-    ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = D_800727DC[D_80172300.unk_0C][0];
-    ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = D_800727DC[D_80172300.unk_0C][1];
-    ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = D_800727DC[D_80172300.unk_0C][2];
-    ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = D_800727DC[D_80172300.unk_0C][0];
-    ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = D_800727DC[D_80172300.unk_0C][1];
-    ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = D_800727DC[D_80172300.unk_0C][2];
+    setRGB0(&DB_BUF[0].draw, D_800727DC[D_80172300.unk_0C][0], D_800727DC[D_80172300.unk_0C][1], D_800727DC[D_80172300.unk_0C][2]);
+    setRGB0(&DB_BUF[1].draw, D_800727DC[D_80172300.unk_0C][0], D_800727DC[D_80172300.unk_0C][1], D_800727DC[D_80172300.unk_0C][2]);
 
     p = &D_80179478;
     i = 0x41;
@@ -138,28 +132,28 @@ void func_8002F408(void) {
     SetTransMatrix(D_801C2148);
     switch (D_80172300.unk_0C) {
     case 0:
-        func_80050BD0(RAM_PTR(0x801CEEC4), D_80179768 + 0x170, D_80179770);
+        func_80050BD0(RAM_PTR(0x801CEEC4), &D_80179768->ot[0x40], D_80179770);
         break;
     case 1:
-        func_80050BD0(RAM_PTR(0x801CF564), D_80179768 + 0x170, D_80179770);
+        func_80050BD0(RAM_PTR(0x801CF564), &D_80179768->ot[0x40], D_80179770);
         func_8002F5A0();
         break;
     case 2:
-        func_80050BD0(RAM_PTR(0x801CB604), D_80179768 + 0x170, D_80179770);
+        func_80050BD0(RAM_PTR(0x801CB604), &D_80179768->ot[0x40], D_80179770);
         break;
     case 3:
-        func_80050BD0(RAM_PTR(0x801CC744), D_80179768 + 0x170, D_80179770);
+        func_80050BD0(RAM_PTR(0x801CC744), &D_80179768->ot[0x40], D_80179770);
         break;
     case 4:
-        func_80050BD0(RAM_PTR(0x801CBD60), D_80179768 + 0x170, D_80179770);
+        func_80050BD0(RAM_PTR(0x801CBD60), &D_80179768->ot[0x40], D_80179770);
         break;
     case 5:
-        func_80050BD0(RAM_PTR(0x801CDB04), D_80179768 + 0x170, D_80179770);
+        func_80050BD0(RAM_PTR(0x801CDB04), &D_80179768->ot[0x40], D_80179770);
         func_8002F6B8(RAM_PTR(0x801D8C40), 0, D_8017947C);
         func_8002F6B8(RAM_PTR(0x801DBBD8), 1, D_8017947C);
         break;
     case 6:
-        func_80050BD0(RAM_PTR(0x801CF284), D_80179768 + 0x170, D_80179770);
+        func_80050BD0(RAM_PTR(0x801CF284), &D_80179768->ot[0x40], D_80179770);
         break;
     }
 }
@@ -174,11 +168,11 @@ void func_8002F5A0(void) {
         m->t[1] = rcos((s16)D_8017947C[i]) * 7 >> 12;
         CompMatrix(D_801C2148, m, m);
         SetTransMatrix(m);
-        func_80050BD0(D_80072A20[i], D_80179768 + 0x170, D_80179770);
+        func_80050BD0(D_80072A20[i], &D_80179768->ot[0x40], D_80179770);
     }
 }
 
-void func_8002F6B8(s32 obj, s32 idx, u16 *angles) {
+void func_8002F6B8(void *obj, s32 idx, u16 *angles) {
     *SCRATCH_MTX = D_80179788;
     if (!(D_801C1208 & 3)) {
         angles[idx] = (angles[idx] + 0x80) & 0xFFF;
@@ -186,7 +180,7 @@ void func_8002F6B8(s32 obj, s32 idx, u16 *angles) {
     SCRATCH_MTX->t[1] = rcos((s16)angles[idx]) * 8 >> 12;
     CompMatrix(D_801C2148, SCRATCH_MTX, SCRATCH_MTX);
     SetTransMatrix(SCRATCH_MTX);
-    func_80050BD0(obj, D_80179768 + 0x170, D_80179770);
+    func_80050BD0(obj, &D_80179768->ot[0x40], D_80179770);
 }
 
 void func_8002F7D0(void) {

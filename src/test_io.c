@@ -10,8 +10,6 @@ typedef struct {
     s32 seq;
 } Grid;
 #define GRID ((Grid *)RAM_PTR(0x801E6000))
-extern u32 *D_80179768;
-void func_8005018C(u32 *ot, void *prim);
 typedef struct {
     POLY_F4 poly[2];
 } Bar;
@@ -131,7 +129,7 @@ void func_8002B380(void) {
 }
 
 void func_8002BA1C(void) {
-    u32 *ot;
+    OT_TYPE *ot;
     s32 i;
     LINE_F2 *l;
     Grid *g;
@@ -139,16 +137,12 @@ void func_8002BA1C(void) {
 
     g = GRID;
     p = GRID->lines;
-    ot = &D_80179768[0x421];
+    ot = &D_80179768->ot[0x405];
     switch (D_801711D4->state[2]) {
     case 0:
         D_801711D4->state[2] = 1;
-        ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
+        setRGB0(&DB_BUF[0].draw, 0, 0, 0);
+        setRGB0(&DB_BUF[1].draw, 0, 0, 0);
         SetLineF2(&g->lines[47].line[0]);
         g->lines[47].line[0].r0 = 0xFF;
         g->lines[47].line[0].g0 = 0;
@@ -235,22 +229,18 @@ void func_8002BA1C(void) {
 }
 
 void func_8002BE24(void) {
-    u32 *ot;
+    OT_TYPE *ot;
     s32 i;
     POLY_F4 *q;
     Bar *p;
 
     p = BARS;
-    ot = &D_80179768[0x421];
+    ot = &D_80179768->ot[0x405];
     switch (D_801711D4->state[2]) {
     case 0:
         D_801711D4->state[2] = 1;
-        ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
-        ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
+        setRGB0(&DB_BUF[0].draw, 0, 0, 0);
+        setRGB0(&DB_BUF[1].draw, 0, 0, 0);
         for (i = 0; i < 32; i++) {
             q = &p[i].poly[0];
             SetPolyF4(q);

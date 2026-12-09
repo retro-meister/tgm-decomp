@@ -12,7 +12,7 @@ typedef struct {
     s16 unk_06;
 } Unk8007A0F0;
 u16 GetClut(s32 a, s32 b);
-u32 D_80160290[4];
+Unk594 *D_80160290[4];
 typedef struct {
     u8 grade;
     char name[7];
@@ -67,9 +67,7 @@ typedef struct {
     s16 x;
     s16 y;
 } Pos2D;
-extern u32 *D_80179768;
 char *func_800295B8(u32 val);
-void func_8005018C(u32 *ot, void *prim);
 
 void func_800526CC(NameEntry *e, PlayerState *arg1);
 void func_800527B0(NameEntry *n, PlayerState *p);
@@ -103,9 +101,9 @@ u16 func_80051E48(s32 arg0, s32 arg1) {
     return GetClut(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06 + arg1);
 }
 
-u32 func_80051E80(s32 arg0) {
-    D_80160290[0] = RAM_PTR(0x801DC000);
-    D_80160290[1] = RAM_PTR(0x801DC022);
+Unk594 *func_80051E80(s32 arg0) {
+    D_80160290[0] = (Unk594 *)RAM_PTR(0x801DC000);
+    D_80160290[1] = (Unk594 *)RAM_PTR(0x801DC022);
     return D_80160290[arg0];
 }
 
@@ -494,12 +492,12 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
     char buf[64];
     s32 i;
     s32 mode;
-    u32 *ot;
+    OT_TYPE *ot;
     Unk801602A0 *hud;
     Pos2D *pos;
     SPRT *sp;
 
-    ot = &D_80179768[0x1D];
+    ot = &D_80179768->ot[1];
     mode = ((D_801C1208 & 0x100) != 0) ? 2 : 0;
     hud = &D_801602A0[D_80179770];
 
