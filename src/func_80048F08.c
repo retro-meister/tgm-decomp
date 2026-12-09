@@ -45,7 +45,7 @@ void func_80048F08(ItemNode *node) {
     slot[0] = 0;
     ot = D_80179768 + 0x188;
     prims = &D_8013DA48[D_80179770];
-    type = func_80049F64(node->unk_01);
+    type = side = func_80049F64(node->unk_01);
     if (type != 0) {
         drawn = 0;
         p = node->player;
@@ -55,7 +55,8 @@ void func_80048F08(ItemNode *node) {
         for (i = 0; i < 5 && cur != NULL; i++) {
             node = cur;
             cur = cur->next;
-            type = func_80049F64(node->unk_01);
+            side = func_80049F64(node->unk_01);
+            type = side;
             if (type != 0) {
                 p = node->player;
                 side = p->unk_34;

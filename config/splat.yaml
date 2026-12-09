@@ -380,7 +380,7 @@ segments:
       - [0x38d40, c, func_80048D40]
       - [0x38ddc, c, func_80048DDC]
       - [0x38ecc, c, func_80048ECC]
-      - [0x38f08, asm, game_038f08]
+      - [0x38f08, c, func_80048F08]
       - [0x391ac, c, func_800491AC]
       - [0x391d0, c, func_800491D0]
       - [0x391f4, c, func_800491F4]
