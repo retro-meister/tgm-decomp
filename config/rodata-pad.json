@@ -1,37 +1,37 @@
 {
-  "src/tu_8002B380.c": {
+  "src/test_io.c": {
     "ELECTRIC COUNTER  (1P SHOT2)": "730000"
   },
-  "src/tu_8002EBA4.c": {
+  "src/eeprom.c": {
     "IN  EEPROM...": "6b65"
   },
-  "src/tu_8003E330.c": {
+  "src/effect_combo.c": {
     "%dx%d": "000c"
   },
-  "src/tu_80041A68.c": {
+  "src/system.c": {
     "NGNG": "784c56"
   },
-  "src/tu_80044630.c": {
+  "src/ranking.c": {
     "#$%&'.!?*_": "61"
   },
-  "src/tu_8004C528.c": {
+  "src/item_8004C528.c": {
     "%s %s": "5f73"
   },
-  "src/tu_8004DBC4.c": {
+  "src/task.c": {
     "ROULETTE!!": "74",
     "TIM/Q.TIM": "3031"
   },
-  "src/tu_80051D44.c": {
+  "src/name_entry.c": {
     "%c": "5f",
     "To fill tight spots,\\n": "2044"
   },
-  "src/tu_80052F18.c": {
+  "src/staff_roll.c": {
     "EXCELLENT": "7753"
   },
-  "src/data_8007A6F8.c": {
+  "src/rom_file_table.c": {
     "MAIN.BIN": "202047"
   },
-  "src/tu_8003F4F4.c": {
+  "src/file.c": {
     "TIM/TBG00.TIM": "0c00"
   }
 }
