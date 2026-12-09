@@ -46,7 +46,6 @@ typedef struct {
     u16 unk_66;
 } Unk8002A2E8;
 extern u32 D_80073D24;
-void func_80053178(void);
 extern s32 g_grade_score_table[];
 POLY_G4 D_8012B428[2][4];
 typedef struct {
@@ -355,7 +354,7 @@ void func_8002882C(void) {
 
     D_8012B048 = func_80051DCC(0);
     D_8012B04A = func_80051E48(0, 0);
-    memset(D_801C1220, 0, 0xF00);
+    memset(D_801C1220, 0, sizeof(D_801C1220));
 
     a = D_801C1220[0].small;
     b = D_801C1220[1].small;
@@ -993,7 +992,7 @@ void func_8002A460(PlayerState *p) {
     if (p->unk_62 < D_80073CC4[9]) {
         return;
     }
-    func_80053178();
+    func_80053178(p);
     p->flags |= 0x100000;
     if (p->grade > 16 && p->score >= func_8002A544(p->grade) && p->unk_54 <= D_80073D24 && p->unk_68 == 3) {
         func_8002A580(p);

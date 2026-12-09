@@ -19,7 +19,6 @@ void func_8003FCA0(void);
 void func_80040C68(s32, s32, s32);
 void func_8004F5C0(void);
 void func_8004A8E0(void);
-void func_8004F6C4(s32, void (*)(void));
 void func_80042710(void);
 void func_8002AC54(void);
 void func_8003EC28(void);

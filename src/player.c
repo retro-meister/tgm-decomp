@@ -16,14 +16,12 @@ u8 D_80124B60[16];
 void func_8001026C(PlayerState *p);
 u8 D_8012B030[8];
 s32 func_8002A544(s16 grade);
-void func_80048ECC(u8 arg0);
 extern u16 D_80073DF8[];
 extern u16 D_80073E10[];
 extern u16 D_80073E24[];
 extern u16 D_80073E48[];
 extern u16 D_80073E58[];
 extern u16 D_80073E68[];
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 extern s32 D_801711D8;
 s32 D_801C0150;
 s32 func_8001A374(PlayerState *p);
@@ -32,9 +30,11 @@ void func_80020C38(void);
 typedef struct {
     u8 active;
     u8 arg;
-    u8 pad_02[0x40A];
+    u8 pad_02[0x0A];
+    TaskWork work;
     PlayerState *owner;
 } Channel;
+TASK_LAYOUT(Channel, owner);
 typedef struct {
     POLY_FT4 poly[2][2];
     POLY_FT4 poly2[2][2];
@@ -51,7 +51,6 @@ void func_8001A3E0(PlayerState *p);
 void func_8001A5A8(PlayerState *p);
 void func_8001A664(PlayerState *p);
 void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines);
-void func_8001A834(PlayerState *p);
 void func_8002EF7C(void);
 void func_8002F078(void);
 void func_8003EEA8(s16 arg0);
@@ -107,7 +106,6 @@ s32 *D_80176924;
 s32 *D_80176928;
 s32 *D_8017692C;
 u8 D_801859B8[2];
-s32 func_80049EE4(void);
 s32 func_80049F24(PlayerState *p);
 typedef struct {
     PrimHeader hdr;
@@ -158,7 +156,6 @@ typedef struct {
     s32 end;
 } CubeModel;
 extern u8 D_8007A0C8[][3];
-void func_800313D8(s16 angle, s32 arg1);
 void func_80051854(void);
 void func_8005186C(void);
 s32 rsin(s32 a);
@@ -1992,7 +1989,7 @@ void func_80015BCC(PlayerState *p) {
     }
     func_80031384(rot);
     func_80031250(p->unk_5A4, p->unk_5A6, 100);
-    CompMatrix(D_801C2150, D_801C1218, (MATRIX *)p);
+    CompMatrix(D_801C2150, D_801C1218, &p->mat);
 }
 
 void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
@@ -2084,8 +2081,8 @@ void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_
     u8 alpha;
 
     alpha = D_80179764[p->unk_34] * 255 / 100;
-    SetRotMatrix(p);
-    SetTransMatrix(p);
+    SetRotMatrix(&p->mat);
+    SetTransMatrix(&p->mat);
     sv = (SVECTOR *)HW_PTR(0x1F800000);
     D_80185BC8->vx = 0;
     D_80185BC8->vy = 100;
@@ -2663,7 +2660,7 @@ void func_800174B8(PlayerState *p, PrimHeader *model) {
     s32 c;
     POLY_G4 *pp;
 
-    mode = func_80049EE4() != 0;
+    mode = func_80049EE4(p) != 0;
     if (func_80049F24(p->other) != 0) {
         mode = 2;
     }
@@ -3548,8 +3545,8 @@ void func_80018DD8(PlayerState *p, Unk18DD8 *out) {
     out->y = row * 14;
     out->unk_4 = p->unk_9C;
     out->unk_6 = p->unk_9E;
-    SetRotMatrix(p);
-    SetTransMatrix(p);
+    SetRotMatrix(&p->mat);
+    SetTransMatrix(&p->mat);
 }
 
 void func_80018E4C(PlayerState *obj, Vec *v) {
@@ -3579,8 +3576,8 @@ void func_80018E98(PlayerState *p, RECT *r) {
     r->y = y;
     r->w = p->unk_9C;
     r->h = p->unk_9E;
-    SetRotMatrix(p);
-    SetTransMatrix(p);
+    SetRotMatrix(&p->mat);
+    SetTransMatrix(&p->mat);
 }
 
 s32 func_80018F7C(PlayerState *p, s16 x, s16 y, s16 rot) {
@@ -3966,7 +3963,7 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     while (y.w.hi >= -83) {
         func_80031010(&m);
         func_80031210(x.w.hi, y.w.hi, z >> 16);
-        func_800313D8(ang, 0x78);
+        func_800313D8((s16)ang, 'x');
         ang -= 500;
         x.l += dx;
         y.l += dy;

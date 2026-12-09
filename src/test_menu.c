@@ -1,10 +1,7 @@
 #include "game.h"
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 
-void func_8004F724(s32 arg0);
 extern u16 D_801C5C10[4];
 void func_800396E4(void);
-void func_8003EDF4(s32);
 void func_8003EECC(void);
 void func_8004F7AC(s32);
 void ZnCoinOutClear2(s32);
@@ -18,7 +15,6 @@ typedef struct {
     MenuItem item[9];
 } Menu;
 void func_80042710(void);
-void func_8004F6C4(s32, void (*)(void));
 
 void func_8002ACF4(void);
 void func_8002AEF8(void);

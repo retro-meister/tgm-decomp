@@ -6,13 +6,14 @@ typedef struct {
     s16 timer;
     u8 pad_04[4];
     u8 step;
-    u8 pad_09[0x403];
+    u8 pad_09[3];
+    TaskWork work;
     PlayerState *player;
 } PlayerTask;
+TASK_LAYOUT(PlayerTask, player);
 
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
-s32 func_80049EE4(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
 
 void func_8004C370(PlayerTask *task) {

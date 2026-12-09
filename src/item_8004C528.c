@@ -6,7 +6,6 @@ s32 KanjiFntOpen(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
-s32 func_80049EE4(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
 typedef struct {
     POLY_G4 poly[10];
@@ -32,18 +31,13 @@ struct PlayerTask {
     u8 pad_09[3];
     union {
         Work4C7D0 work;
-        u8 pad[0x400];
+        TaskWork pad;
     } u;
     PlayerState *player;
 };
+TASK_LAYOUT(PlayerTask, player);
 void func_8003F114(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
-typedef struct {
-    u8 pad0[0x1C8];
-    LINE_F3 line[4];
-    u8 pad1[0x35A - 0x228];
-    s16 cursorX;
-} Work4D878;
-void func_8004D878(Work4D878 *w, MATRIX *m);
+void func_8004D878(Work4C7D0 *w, MATRIX *m);
 void func_8004DAEC(POLY_G4 *poly, s16 amount);
 s16 func_8004DB70(PlayerState *p);
 
@@ -64,7 +58,7 @@ u8 D_80074960[5][12] = {
 
 u8 D_8007499C[] = { 0, 0x0A, 0x0D, 0x0F, 0x12, 0, 0, 0 };
 
-u8 D_800749A4[] = { 0x0A, 3, 2, 3 };
+u8 D_800749A4[] = { 0x0A, 3, 2, 3 OVERREAD(0x0C) };
 
 void func_8004C528(void) {
     s32 r;
@@ -226,10 +220,10 @@ void func_8004C7D0(PlayerTask *task) {
                 w->cursorX = w->col * 0xE - 0x46;
             }
         }
-        func_8004D878(w, other);
+        func_8004D878(w, &other->mat);
         if (w->unk_35C > 0) {
-            SetRotMatrix(other);
-            SetTransMatrix(other);
+            SetRotMatrix(&other->mat);
+            SetTransMatrix(&other->mat);
             buf = D_80179770;
             D_80185BC8->vz = 5;
             D_80185BC8->vy = w->unk_35C + 0x134;
@@ -293,8 +287,8 @@ void func_8004C7D0(PlayerTask *task) {
         if (task->unk_02 == 0) {
             func_8003F114(0, 0xE, -1, 0x64, 0);
         }
-        SetRotMatrix(other);
-        SetTransMatrix(other);
+        SetRotMatrix(&other->mat);
+        SetTransMatrix(&other->mat);
         buf = D_80179770;
         for (i = 0; i < 5; i++) {
             g = &w->poly[buf * 5 + i];
@@ -353,8 +347,8 @@ void func_8004C7D0(PlayerTask *task) {
         if (task->unk_02 != 0) {
             task->unk_02--;
         }
-        SetRotMatrix(other);
-        SetTransMatrix(other);
+        SetRotMatrix(&other->mat);
+        SetTransMatrix(&other->mat);
         buf = D_80179770;
         for (i = 0; i < 5; i++) {
             g = &w->poly[buf * 5 + i];
@@ -416,7 +410,7 @@ void func_8004C7D0(PlayerTask *task) {
     }
 }
 
-void func_8004D878(Work4D878 *w, MATRIX *m) {
+void func_8004D878(Work4C7D0 *w, MATRIX *m) {
     LINE_F3 *l0;
     LINE_F3 *l1;
     s32 z0;
@@ -426,8 +420,8 @@ void func_8004D878(Work4D878 *w, MATRIX *m) {
     SetRotMatrix(m);
     SetTransMatrix(m);
     buf = D_80179770;
-    l0 = &w->line[buf * 2];
-    l1 = &w->line[buf * 2 + 1];
+    l0 = &w->line1[buf * 2];
+    l1 = &w->line1[buf * 2 + 1];
     D_80185BC8->vz = 5;
     D_80185BC8->vy = 0x134;
     D_80185BC8->vx = w->cursorX;

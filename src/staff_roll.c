@@ -39,8 +39,6 @@ void SetSemiTrans(void *p, s32 abe);
 #define SET_SPEED(s, p) if (D_801C2128[0].u.p[p->unk_34] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
 extern char *D_8007A6D8[6];
 extern u8 D_8007A6F0[6];
-void func_8004AE68(s32 x, s32 y, char *str, s32 color);
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 
 s32 func_8005326C(PlayerState *p);
 s32 func_80053C6C(PlayerState *p);
@@ -157,7 +155,7 @@ void func_80053178(PlayerState *p) {
     D_801606D0[0] = (Unk801606D0 *)RAM_PTR(0x801DEFD0);
     D_801606D0[1] = (Unk801606D0 *)RAM_PTR(0x801E7400);
     s = D_801606D0[idx];
-    memset(s, 0, 0xB4);
+    memset(s, 0, sizeof(*s));
     n = 0;
     if (D_801C1208 & 0x100) {
         n = p->unk_34 + 1;

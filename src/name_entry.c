@@ -47,7 +47,6 @@ void func_80045088(void);
 typedef struct {
     u16 w;
 } Str2;
-void func_80046524(u16 x, u16 y, char *str, s32 color);
 typedef struct {
     s16 w;
     s16 h;

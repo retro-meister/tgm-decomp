@@ -1,7 +1,6 @@
 #include "game.h"
 #include "psyq.h"
 
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 typedef struct {
     LINE_F2 line[2];
 } GridLine;
@@ -17,13 +16,11 @@ typedef struct {
 extern u8 D_80079DB8[];
 extern u8 D_8007A820[];
 extern u8 D_8007B844[];
-void func_8003EDF4(s32 id);
 void func_8003EEF4(s32 arg0, void *arg1, void *arg2, void *arg3);
 extern u32 D_801711D8;
 extern u32 D_80179778;
 extern u32 D_801C0150;
 extern u32 D_801C42A8;
-void func_8004AC00(s32 x, s32 y, char *str, s32 color);
 void RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
 typedef struct {
     s16 x;

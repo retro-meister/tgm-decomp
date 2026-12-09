@@ -20,7 +20,7 @@ typedef struct Unk594 {
 
 /* Core per-player gameplay state (fields filled in as functions are matched). */
 typedef struct {
-    u8 pad_00[0x20];
+    MATRIX mat;
     void *other;
     u8 unk_24;
     u8 unk_25;
@@ -86,6 +86,27 @@ typedef struct {
     s16 unk_5A4;
     s16 unk_5A6;
 } PlayerState;
+
+/* Work area of a task slot: 0x400 bytes on the board, room for the larger host primitives in the port. */
+#ifdef __psyz
+#include <stddef.h>
+#define TASK_WORK_SIZE 0x600
+typedef union {
+    u8 b[TASK_WORK_SIZE];
+    void *align;
+} TaskWork;
+#define TASK_LAYOUT(T, owner) typedef char T##_layout_check[offsetof(T, owner) == 0x10 + TASK_WORK_SIZE ? 1 : -1]
+#else
+typedef u8 TaskWork[0x400];
+#define TASK_LAYOUT(T, owner) typedef char T##_layout_check[1]
+#endif
+
+/* A value the original reads just past the end of a table, where the board finds the next variable. The port stores it after the table. */
+#ifdef __psyz
+#define OVERREAD(x) , x
+#else
+#define OVERREAD(x)
+#endif
 
 typedef struct {
     u8 active;
@@ -445,5 +466,29 @@ typedef struct {
 u8 func_800491D0(void);
 u16 func_8004FF24(TimHeader *tim, s16 x, s16 y, u16 clut);
 #endif
+
+/* Functions called from more than one file. */
+void func_800313D8(s32 angle, u8 axis);
+void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps);
+s32 func_800491AC(void);
+void func_8004FB54(s32 i);
+void func_8004AE68(s32 x, s32 y, u8 *str, s32 color);
+void func_8004AD28(s32 x, s32 y, u8 *str, s32 color);
+void func_8004F724(s16 arg0);
+void func_8004F6C4(s32 i, void *func);
+void func_8004F2E4(u32 index, s16 x, u32 *data, s32 w);
+void func_8004AC00(s32 x, s32 y, u8 *str, s32 color);
+void func_80048ECC(s16 arg0);
+void func_80046524(u16 x, u16 y, u8 *str, u8 color);
+s16 func_800419F0(void);
+void func_80040BBC(u32 *arg0);
+s32 func_80040788(void);
+s32 func_800403D0(s32 n);
+void func_8003EDF4(s16 arg0);
+s32 func_8002A378(PlayerState *p);
+s32 func_80049EE4(PlayerState *p);
+void func_80053178(PlayerState *p);
+void func_8001A834(PlayerState *p);
+void func_80049BEC(MATRIX *m, POLY_G4 *p);
 
 #endif

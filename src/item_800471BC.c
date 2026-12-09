@@ -93,11 +93,13 @@ typedef struct {
 typedef struct ItemNode {
     u8 unk_00;
     u8 unk_01;
-    u8 pad_02[0x40A];
+    u8 pad_02[0x0A];
+    TaskWork work;
     PlayerState *player;
-    u8 pad_410[0x04];
+    struct ItemNode *prev;
     struct ItemNode *next;
 } ItemNode;
+TASK_LAYOUT(ItemNode, player);
 typedef struct {
     SPRT sprt[2][6];
     DR_TPAGE tpage[2];
@@ -122,10 +124,11 @@ struct PlayerTask {
     union {
         SavedField saved;
         Wipe w;
-        u8 pad[0x400];
+        TaskWork pad;
     } u;
     PlayerState *player;
 };
+TASK_LAYOUT(PlayerTask, player);
 void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
 typedef struct {
     s32 a;
@@ -146,10 +149,7 @@ void func_800486F4(void);
 void func_80048BA8(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *arg3);
 void func_80048D40(s16 idx, POLY_G4 *p);
 void func_80048DDC(void);
-void func_80048ECC(s16 arg0);
-void func_80049BEC(MATRIX *m, POLY_G4 *p);
 s32 func_80049E64(PlayerTask *task);
-s32 func_80049EE4(PlayerState *p);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049F64(u8 arg0);
 
@@ -1029,7 +1029,7 @@ void func_80048F08(ItemNode *node) {
     }
 }
 
-u8 func_800491AC(void) {
+s32 func_800491AC(void) {
     return D_800747FC[D_801C1204 & 3];
 }
 
@@ -1104,8 +1104,8 @@ void func_800491F4(PlayerTask *task) {
         SP_RECT[3].x = w->x1;
         SP_RECT[3].y = 0xE;
         SP_T = D_80179770;
-        func_80049BEC(p, &w->g4[SP_T][0]);
-        func_80049BEC(other, &w->g4[SP_T][1]);
+        func_80049BEC(&p->mat, &w->g4[SP_T][0]);
+        func_80049BEC(&other->mat, &w->g4[SP_T][1]);
         w->x0 += 7;
         w->x1 += 7;
         for (k = 1; k < 11; k++) {

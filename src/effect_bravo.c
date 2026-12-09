@@ -26,7 +26,6 @@ typedef struct {
     u8 pad_B0[0x08];
     PlayerState *owner;
 } Task8003E0D0;
-void func_8004AE68(s32 x, s32 y, char *str, s32 color);
 
 void func_8003E0B4(Obj *obj);
 void func_8003E0D0(Task8003E0D0 *t);

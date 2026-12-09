@@ -29,10 +29,13 @@ typedef struct {
     s16 col;
     u8 step;
     u8 pad_09[3];
-    Flash w;
-    u8 pad_74[0x398];
+    union {
+        Flash w;
+        TaskWork pad;
+    } u;
     PlayerState *player;
 } PlayerTask;
+TASK_LAYOUT(PlayerTask, player);
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
@@ -41,12 +44,10 @@ void func_8004EDBC(PlayerTask *task);
 u8 D_80172376;
 u8 D_801C5BB0;
 void SetDispMask(s32);
-void func_800419F0(void);
 void func_8003FD40(void);
 void func_8003FD88(void);
 void ZnCoinOutSet2(s32);
 void ZnCoinOutClear2(s32);
-void func_8003EDF4(s32);
 void func_800513CC(void);
 void func_80051370(void);
 void func_800396E4(void);
@@ -54,9 +55,7 @@ void func_80051D44(void);
 void func_80044630(s32);
 void func_80020DCC(void);
 void func_800325D0(void);
-void func_8004F6C4(s32, void (*)(void));
 void func_8004F808(void (*)(void));
-void func_8004F724(s32);
 #define COIN_FLAGS (*(volatile u8 *)&D_80172378.flags)
 #define SET_SCREEN(w, cx)                                                  \
     DrawSync(0);                                                      \
@@ -74,7 +73,6 @@ typedef struct {
     u8 attr;
     char *str;
 } TextEntry;
-void func_8004AD28(s32, s32, char *, s32);
 typedef struct {
     u16 id;
     u8 unk_02;
@@ -260,7 +258,7 @@ u32 func_80041EAC(void) {
 void func_80042080(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    Flash *w = &task->w;
+    Flash *w = &task->u.w;
     POLY_F4 *f;
     POLY_F4 *f2;
     s32 i;
@@ -340,8 +338,8 @@ void func_80042080(PlayerTask *task) {
         task->step++;
         break;
     case 4:
-        SetRotMatrix(p);
-        SetTransMatrix(p);
+        SetRotMatrix(&p->mat);
+        SetTransMatrix(&p->mat);
         D_80185BC8 += 0;
         k = D_80179770;
         D_80185BC8->vz = 5;

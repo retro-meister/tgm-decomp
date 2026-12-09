@@ -13,7 +13,6 @@ s16 D_8017947C[130];
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
-void func_800313D8(s32 angle, u8 axis);
 MATRIX D_80179788;
 #define SCRATCH_MTX ((MATRIX *)HW_PTR(0x1F800200))
 extern u16 D_801C1210[2];

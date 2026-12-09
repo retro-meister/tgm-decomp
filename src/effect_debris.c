@@ -43,7 +43,6 @@ s32 rsin(s32 a);
 s32 rcos(s32 a);
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
-void func_800313D8(s32 angle, u8 axis);
 
 void func_80031CCC(CubeObj *o);
 void func_80032328(CubeObj *o);

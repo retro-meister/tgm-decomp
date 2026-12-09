@@ -4,11 +4,9 @@ HudPrims D_80172394;
 
 u16 func_80051E10(s32 arg0);
 s32 func_80051DCC(s32 arg0);
-void func_8004F724(s32 arg0);
 extern s32 D_80179770;
 u16 D_80172248;
 u8 D_8017036C;
-void func_8004AD28(s32 x, s32 y, char *str, s32 arg3);
 
 void func_80020F30(void);
 void func_80022D74(s32 arg0);

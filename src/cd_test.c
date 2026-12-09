@@ -17,8 +17,6 @@ s32 CdControl(u8 com, u8 *param, u8 *result);
 CdlLOC *CdIntToPos(s32 i, CdlLOC *p);
 s32 CdPosToInt(CdlLOC *p);
 s32 CdRead2(s32 mode);
-void func_8004F724(s32 arg0);
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 extern u16 D_80172248;
 
 s32 func_8002FD60(s32 bits);

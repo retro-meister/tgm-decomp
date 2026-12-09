@@ -24,7 +24,6 @@ typedef struct {
     s32 w[8];
 } Block32;
 s32 close(s32 fd);
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 s32 PCopen(char *name, s32 mode, s32 arg2);
 void PCclose(s32 fd);
 s32 PCwrite(s32 fd, void *buf, s32 size);
@@ -69,7 +68,6 @@ s32 func_800401FC(FileLoader *arg0);
 s32 func_80040304(FileLoader *r);
 void func_800404B4(void);
 u8 *func_800406D4(void);
-void func_80040BBC(u32 *arg0);
 
 char D_800741B4[] = { 0, 0, 0, 0 };
 

@@ -14,8 +14,6 @@ extern s32 D_801C42A8;
 void func_8002EF7C(void);
 void func_80044630(s32);
 void func_80045088(void);
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
-void func_8003EDF4(s32 id);
 
 void func_8002D5DC(Process *arg0);
 void func_8002E7B0(void);

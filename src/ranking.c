@@ -10,7 +10,6 @@ typedef struct {
 } RankEntry;
 RankEntry D_80170330[3];
 RankEntry D_80171198[3];
-void func_800403D0(s32);
 typedef struct {
     POLY_G4 bg[2];
     POLY_G4 shadeA[6];
@@ -63,14 +62,12 @@ typedef struct {
     DR_TPAGE tpage;
 } SprtGroup6;
 SprtGroup6 D_8013D8C8[2];
-void func_80028518(u16 x, u16 y, char *str, s32 color);
 
 s32 func_80044854(s16 x);
 void func_800448C8(void);
 void func_80044F94(void);
 s32 func_80046170(char *arg0);
 void func_8004626C(void);
-void func_80046524(u16 x, u16 y, u8 *str, u8 color);
 void func_80046708(u16 x, u16 y, u8 *str, u8 color);
 s32 func_80046898(u8 *arg0, u8 *arg1, u8 arg2);
 s32 func_800469F0(s32 value);
@@ -937,7 +934,7 @@ void func_80046AF8(void) {
             x = D_800747A4[i].x;
             y = D_800747A4[i].y;
             sprintf(buf, "%d", val);
-            func_80028518(x + 0x94, y + 4, buf, 0);
+            func_80028518((u16)(x + 0x94), (u16)(y + 4), buf, NULL);
             s->x0 = x + 0x87;
             s->y0 = y + 1;
             func_8005018C(D_8013C7D8, s);

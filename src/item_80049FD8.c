@@ -6,10 +6,13 @@ typedef struct {
     s16 timer[3];
     u8 step;
     u8 pad_09[3];
-    s16 hit;
-    u8 pad_0E[0x3FE];
+    union {
+        s16 hit;
+        TaskWork pad;
+    } u;
     PlayerState *player;
 } PlayerTask;
+TASK_LAYOUT(PlayerTask, player);
 void func_80019FD0(PlayerState *p);
 s32 func_80049D54(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
@@ -39,7 +42,7 @@ void func_8004A018(PlayerTask *task) {
     s32 col;
     s32 k;
     s32 loop;
-    s16 *hit = &task->hit;
+    s16 *hit = &task->u.hit;
 
     if (func_80049E64(task) != 0) {
         return;
@@ -162,7 +165,7 @@ void func_8004A390(PlayerTask *task) {
     s32 col;
     s32 k;
     s32 loop;
-    s16 *hit = &task->hit;
+    s16 *hit = &task->u.hit;
 
     if (func_80049E64(task) != 0) {
         return;

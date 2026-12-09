@@ -23,7 +23,6 @@ u16 D_8012B566;
 extern char *g_rom_file_table[];
 
 
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 s32 ZnBusRegSet(s32 arg0, s32 arg1);
 s32 ZnBusRegGet(s32 arg0);
 s32 func_80054074(u8 arg0);

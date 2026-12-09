@@ -16,13 +16,15 @@ typedef struct {
     u8 pad_06[2];
     u8 step;
     u8 pad_09[3];
-    Wobble wobble;
-    u8 pad_12[0x3FA];
+    union {
+        Wobble wobble;
+        TaskWork pad;
+    } u;
     PlayerState *player;
 } PlayerTask;
+TASK_LAYOUT(PlayerTask, player);
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *);
-s32 func_80049EE4(PlayerState *p);
 typedef struct {
     Fixed x;
     Fixed y;
@@ -41,14 +43,16 @@ typedef struct {
     u8 step;
     u8 sub;
     u8 pad_0A[2];
-    DropWork work;
-    u8 pad_1AC[0x260];
+    union {
+        DropWork work;
+        TaskWork pad;
+    } u;
     PlayerState *player;
 } DropTask;
+TASK_LAYOUT(DropTask, player);
 extern u8 D_801859B8[];
 extern u8 D_8007A0C8[][3];
 extern u16 D_8017976C;
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 void SetTile(TILE *p);
 typedef struct {
     s16 unk_00;
@@ -63,21 +67,14 @@ typedef struct {
 } Unk8004E908Work;
 typedef struct {
     u8 pad_00[0x0C];
-    Unk8004E908Work work;
-    u8 pad_18C[0x280];
+    union {
+        Unk8004E908Work work;
+        TaskWork pad;
+    } u;
     PlayerState *player;
 } Unk8004E908Task;
+TASK_LAYOUT(Unk8004E908Task, player);
 void func_80015BCC(PlayerState *p);
-typedef struct {
-    u8 pad_00[0x180];
-    TILE tile[2];
-} Unk8004EAC8Work;
-typedef struct {
-    u8 pad_00[0x0C];
-    Unk8004EAC8Work work;
-    u8 pad_1AC[0x260];
-    PlayerState *player;
-} Unk8004EAC8Task;
 typedef struct Channel {
     union {
         struct {
@@ -90,11 +87,12 @@ typedef struct Channel {
     } hdr;
     u8 pad_04[4];
     s32 unk_08[1];
-    u8 work[0x400];
-    u8 pad_40C[4];
+    TaskWork work;
+    PlayerState *player;
     struct Channel *prev;
     struct Channel *next;
 } Channel;
+TASK_LAYOUT(Channel, player);
 s16 D_801C42C4;
 Channel *D_801722F8;
 Channel *D_801C0060;
@@ -119,7 +117,6 @@ void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void func_80029D44(u32 *addr, TimPos *pos);
 SprtPair D_801793F8[2];
-void func_80040BBC(void *dst);
 void func_800404B4(void);
 void func_800406E0(void);
 extern Object D_80185BE0[0x6A];
@@ -145,10 +142,9 @@ typedef struct {
 void func_8005186C(void);
 
 void func_8004E908(Unk8004E908Task *task);
-void func_8004EAC8(Unk8004EAC8Task *task);
+void func_8004EAC8(DropTask *task);
 void func_8004EDBC(u8 *arg0);
 void func_8004F294(void);
-void func_8004F724(s16 arg0);
 void func_8004F808(void (*arg0)(void));
 void func_8004F90C(void);
 void func_8004FEA0(void);
@@ -224,7 +220,7 @@ void func_8004DBC4(s16 x, s16 y, s16 z) {
 void func_8004DBFC(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    Wobble *w = &task->wobble;
+    Wobble *w = &task->u.wobble;
 
     if (func_80049E64(task) != 0) {
         return;
@@ -297,7 +293,7 @@ void func_8004DBFC(PlayerTask *task) {
 void func_8004DE74(DropTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    DropWork *w = &task->work;
+    DropWork *w = &task->u.work;
     Object *obj;
     s32 i;
     s32 x;
@@ -539,10 +535,10 @@ void func_8004E908(Unk8004E908Task *task) {
     s16 y;
 
     other = task->player->other;
-    work = &task->work;
+    work = &task->u.work;
     func_80015BCC(other);
-    SetRotMatrix(other);
-    SetTransMatrix(other);
+    SetRotMatrix(&other->mat);
+    SetTransMatrix(&other->mat);
 
     v = (SVECTOR *)HW_PTR(0x1F800000);
     for (i = 0; i < 4; i++) {
@@ -572,16 +568,16 @@ void func_8004E908(Unk8004E908Task *task) {
     }
 }
 
-void func_8004EAC8(Unk8004EAC8Task *task) {
+void func_8004EAC8(DropTask *task) {
     PlayerState *other;
-    Unk8004EAC8Work *work;
+    DropWork *work;
     SVECTOR *v;
 
     other = task->player->other;
-    work = &task->work;
+    work = &task->u.work;
     func_80015BCC(other);
-    SetRotMatrix(other);
-    SetTransMatrix(other);
+    SetRotMatrix(&other->mat);
+    SetTransMatrix(&other->mat);
 
     v = (SVECTOR *)HW_PTR(0x1F800000);
     v[0].vx = -28;
@@ -626,7 +622,7 @@ void func_8004EC7C(void) {
     for (i = 0; i < 6; i++) {
         D_801C42D0[i].hdr.raw = 0;
         *D_801C42D0[i].unk_08 = 0;
-        memset(D_801C42D0[i].work, 0, 0x100);
+        memset(&D_801C42D0[i].work, 0, 0x100);
     }
 }
 
@@ -693,7 +689,7 @@ void func_8004EDC8(void) {
             }
             node->hdr.raw = 0;
             node->unk_08[0] = 0;
-            memset(node->work, 0, 0x400);
+            memset(&node->work, 0, sizeof(node->work));
             D_801C42C4++;
         }
         node = node->next;
@@ -976,7 +972,7 @@ void func_8004FAE8(void) {
     func_800404B4();
 }
 
-void func_8004FB54(void) {
+void func_8004FB54(s32 i) {
     func_800406E0();
 }
 

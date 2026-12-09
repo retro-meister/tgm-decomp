@@ -1,7 +1,6 @@
 #include "game.h"
 s16 D_801C1204;
 
-void func_8004F724(s32 arg0);
 void func_80051620(void);
 void func_80051578(void);
 void func_8004FD6C(void);

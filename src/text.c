@@ -20,7 +20,6 @@ void SetSprt8(SPRT_8 *p);
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
-s32 func_80049EE4(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
 typedef struct {
     s16 cell[22][12];
@@ -40,10 +39,11 @@ struct PlayerTask {
     u8 pad_09[3];
     union {
         FieldWork work;
-        u8 pad[0x400];
+        TaskWork pad;
     } u;
     PlayerState *player;
 };
+TASK_LAYOUT(PlayerTask, player);
 #define SP_COL (*(s32 *)HW_PTR(0x1F800004))
 
 void func_8004A710(void) {
@@ -138,7 +138,7 @@ void func_8004A8E0(void) {
     SetDrawTPage(&D_80179370[1], 0, 1, D_801C3994);
 }
 
-void func_8004AC00(s16 x, s16 y, u8 *str, s32 color) {
+void func_8004AC00(s32 x, s32 y, u8 *str, s32 color) {
     s16 cx;
     s16 cy;
     u8 col;
@@ -181,7 +181,7 @@ void func_8004AC00(s16 x, s16 y, u8 *str, s32 color) {
     }
 }
 
-void func_8004AD28(s16 x, s16 y, u8 *str, s32 color) {
+void func_8004AD28(s32 x, s32 y, u8 *str, s32 color) {
     s16 cx;
     s16 cy;
     s16 sx;
@@ -225,7 +225,7 @@ void func_8004AD28(s16 x, s16 y, u8 *str, s32 color) {
     }
 }
 
-void func_8004AE68(s16 x, s16 y, u8 *str, s32 color) {
+void func_8004AE68(s32 x, s32 y, u8 *str, s32 color) {
     s16 cx;
     s16 cy;
     s16 sx;

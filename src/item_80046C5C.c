@@ -16,13 +16,15 @@ typedef struct {
     u8 pad_04[4];
     u8 step;
     u8 pad_09[3];
-    Wipe w;
-    u8 pad_58[0x3B4];
+    union {
+        Wipe w;
+        TaskWork pad;
+    } u;
     PlayerState *player;
 } PlayerTask;
+TASK_LAYOUT(PlayerTask, player);
 
 void func_80019FD0(PlayerState *p);
-void func_80049BEC(PlayerState *p, POLY_G4 *poly);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
@@ -31,7 +33,7 @@ void func_8004EDBC(PlayerTask *task);
 void func_80046C5C(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    Wipe *w = &task->w;
+    Wipe *w = &task->u.w;
     POLY_G4 *g;
     s32 i;
     s32 k;
@@ -121,7 +123,7 @@ void func_80046C5C(PlayerTask *task) {
         SP_RECT[2].y = row * 14;
         SP_RECT[3].y = row * 14;
         SP_T = D_80179770;
-        func_80049BEC(p, &w->g4[SP_T]);
+        func_80049BEC(&p->mat, &w->g4[SP_T]);
         if ((++task->timer & 7) == 0) {
             func_8003F028(0, 5, -1);
             for (k = 1; k < 11; k++) {

@@ -1,6 +1,5 @@
 #include "game.h"
 
-void func_8004AD28(s32 x, s32 y, char *str, s32 arg3);
 s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
 void func_80044630(s32 arg0);
 void func_80045088(void);

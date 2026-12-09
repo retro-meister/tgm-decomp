@@ -1,20 +1,6 @@
 #include "game.h"
 
 void func_8003EEA8(s16 arg0);
-void func_8004AD28(s32 x, s32 y, char *str, s32 arg3);
-void func_80048ECC(u8 arg0);
-typedef struct {
-    u8 pad_00[0x38];
-    s16 unk_38;
-    u8 pad_3A[0x1A];
-    u32 unk_54;
-    u8 pad_58[0x42];
-    u16 unk_9A;
-    u8 pad_9C[0x2E4];
-    u32 unk_380;
-    s32 unk_384;
-} Player;
-
 s32 func_8001A23C(PlayerState *p) {
     s32 level = 9;
     s32 sum;
@@ -216,7 +202,7 @@ void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines) {
     p->unk_37 = row;
 }
 
-void func_8001A834(Player *p) {
+void func_8001A834(PlayerState *p) {
     s32 tries;
     s32 level;
     s32 sum;
@@ -247,16 +233,16 @@ void func_8001A834(Player *p) {
             }
         }
         piece = i;
-        if (p->unk_380 & (1 << piece)) {
-            p->unk_380 &= ~(1 << piece);
+        if (p->bag_mask & (1 << piece)) {
+            p->bag_mask &= ~(1 << piece);
             break;
         }
         tries++;
     } while (tries < 10000);
     p->unk_9A |= (piece + 1) << 11;
-    p->unk_384++;
-    if (p->unk_384 == 10) {
-        p->unk_384 = 0;
-        p->unk_380 = 0xFFFFF;
+    p->bag_count++;
+    if (p->bag_count == 10) {
+        p->bag_count = 0;
+        p->bag_mask = 0xFFFFF;
     }
 }

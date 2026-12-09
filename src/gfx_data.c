@@ -1,7 +1,6 @@
 #include "game.h"
 
-void func_80050090(u32 *, s32, s32);
-void func_8004F2E4(u32, s32, u32 *, s32);
+u16 func_80050090(void *tim, s16 x, s16 y);
 
 u32 D_80074AC4[] = { 0x84210000, 0xA9B0000E, 0xA9D1BA54, 0x9A58A1F5, 0x96DC969B, 0xB31CA6FC, 0xCB3BBF1B, 0xFFFFDB5B };
 

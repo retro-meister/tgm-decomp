@@ -5,7 +5,6 @@ typedef struct {
     char name[12];
     void (*fn)(void);
 } DebugMenuItem;
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 u16 func_80051738(void (*fn)(void), s32 arg1, u16 *done);
 s32 D_801711D8;
 char D_801711F8[16];
@@ -240,8 +239,8 @@ void func_8001DE14(s16 *done) {
         } else {
             held = p->field[row][col];
         }
-        SetRotMatrix(p);
-        SetTransMatrix(p);
+        SetRotMatrix(&p->mat);
+        SetTransMatrix(&p->mat);
         switch (mode) {
         case 1:
             x = 5;

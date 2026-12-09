@@ -13,10 +13,13 @@ typedef struct {
     s16 timer[3];
     u8 step;
     u8 pad_09[3];
-    Work8004387C w;
-    u8 pad_74[0x398];
+    union {
+        Work8004387C w;
+        TaskWork pad;
+    } u;
     PlayerState *player;
 } Task8004387C;
+TASK_LAYOUT(Task8004387C, player);
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(Task8004387C *);
 s32 func_80049F24(PlayerState *p);
@@ -28,16 +31,19 @@ typedef struct {
     s16 timer[3];
     u8 step;
     u8 pad_09[3];
-    s16 hit;
-    u8 pad_0E[0x3FE];
+    union {
+        s16 hit;
+        TaskWork pad;
+    } u;
     PlayerState *player;
 } PlayerTask;
+TASK_LAYOUT(PlayerTask, player);
 s32 func_80049D54(PlayerState *p);
 
 void func_8004387C(Task8004387C *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    Work8004387C *w = &task->w;
+    Work8004387C *w = &task->u.w;
     s32 i;
     s32 j;
     s32 z0;
@@ -117,8 +123,8 @@ void func_8004387C(Task8004387C *task) {
             task->step++;
             break;
         }
-        SetRotMatrix(p);
-        SetTransMatrix(p);
+        SetRotMatrix(&p->mat);
+        SetTransMatrix(&p->mat);
         D_80185BC8->vz = 5;
         D_80185BC8->vy = 14;
         D_80185BC8->vx = -70;
@@ -209,7 +215,7 @@ void func_80043FA8(PlayerTask *task) {
     s32 k;
     s32 n;
     s32 hole;
-    s16 *hit = &task->hit;
+    s16 *hit = &task->u.hit;
 
     if (func_80049E64(task) != 0) {
         return;

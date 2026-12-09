@@ -45,7 +45,6 @@ typedef struct {
     u8 pad_10[0xA8];
     Work3E554 work;
 } Task3E554;
-void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 
 void func_8003E3BC(Task8003E3BC *t);
 void func_8003E554(Task3E554 *task);

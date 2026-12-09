@@ -1,15 +1,12 @@
 #include "game.h"
 
 void SetSprt(SPRT *p);
-void func_8002A378(PlayerState *p);
 void func_8002A460(PlayerState *p);
 s32 func_80029DDC(void);
-void func_800403D0(s32 id);
 void func_80028F10(u8 mode);
 void func_800296A4(u8 mode);
 void func_8002A7D4(u8 mode);
 void func_80047BE4(void);
-void func_80040788(void);
 void func_800406E0(void);
 void func_8002882C(void);
 
