@@ -111,7 +111,6 @@ segments:
       - [0x5f770, .rodata, tu_8003E028]
       - [0x5f784, .rodata, tu_8003E330]
       - [0x5f790, .rodata, tu_8003F4F4]
-      - [0x5f8a8, rodata, rodata_05f8a8]
       - [0x5f948, .rodata, tu_80040C68]
       - [0x5f95c, .rodata, tu_80041A68]
       - [0x6023c, .rodata, tu_8004387C]

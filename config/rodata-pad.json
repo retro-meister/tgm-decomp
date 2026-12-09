@@ -30,5 +30,8 @@
   },
   "src/data_8007A6F8.c": {
     "MAIN.BIN": "202047"
+  },
+  "src/tu_8003F4F4.c": {
+    "TIM/TBG00.TIM": "0c00"
   }
 }

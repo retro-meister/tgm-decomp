@@ -102,7 +102,7 @@ typedef struct {
     u32 unk_04;
     u32 unk_08;
     s16 unk_0C;
-    s32 unk_10;
+    char *unk_10;
 } Unk8013C780;
 extern Unk8013C780 D_8013C780;
 extern u8 *D_80179768;
@@ -122,18 +122,11 @@ void func_80040BBC(u32 *arg0);
 
 char D_800741B4[] = { 0, 0, 0, 0 };
 
-s32 D_800741B8[10] = {
-    -2147026632, -2147026648, -2147026664, -2147026680, -2147026696, -2147026712, -2147026728,
-    -2147026744, -2147026760, -2147026776,
-};
-
-RECT D_800741E0[2] = { { 320, 256, 256, 240 }, { 576, 256, 64, 240 } };
-
-s32 D_800741F0 = 0;
-
-s32 D_800741F4 = 0;
-
-s32 D_800741F8 = 0;
+extern char *D_800741B8[10];
+extern RECT D_800741E0[2];
+extern s32 D_800741F0;
+extern s32 D_800741F4;
+extern s32 D_800741F8;
 
 s32 func_8003F4F4(void *dst, char *name) {
     s32 ret;
@@ -541,7 +534,7 @@ s32 func_80040304(RomReader_4 *r) {
     return 1;
 }
 
-s32 func_80040398(s32 arg0) {
+char *func_80040398(s32 arg0) {
     s32 i;
 
     if (arg0 >= 0) {
@@ -574,7 +567,7 @@ s32 func_800403D0(s32 n) {
         D_80172300.unk_0C = 9;
     }
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((void *)0x801C9000, ((char * *)&D_800741B8)[D_80172300.unk_0C]) >= 0) {
+        if (func_8003F4F4((void *)0x801C9000, D_800741B8[D_80172300.unk_0C]) >= 0) {
             break;
         }
     }
@@ -673,7 +666,7 @@ static inline s32 load_font(s32 n) {
         D_80172300.unk_0C = 9;
     }
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((void *)0x801C9000, ((char * *)&D_800741B8)[D_80172300.unk_0C]) >= 0) {
+        if (func_8003F4F4((void *)0x801C9000, D_800741B8[D_80172300.unk_0C]) >= 0) {
             break;
         }
     }
@@ -799,3 +792,16 @@ void func_80040BBC(u32 *arg0) {
     LoadImage(tim.crect, tim.caddr);
     func_80059098(0);
 }
+
+char *D_800741B8[10] = {
+    "TIM/TBG00.TIM", "TIM/TBG01.TIM", "TIM/TBG02.TIM", "TIM/TBG03.TIM", "TIM/TBG04.TIM",
+    "TIM/TBG05.TIM", "TIM/TBG06.TIM", "TIM/TBG07.TIM", "TIM/TBG08.TIM", "TIM/TBG09.TIM",
+};
+
+RECT D_800741E0[2] = { { 320, 256, 256, 240 }, { 576, 256, 64, 240 } };
+
+s32 D_800741F0 = 0;
+
+s32 D_800741F4 = 0;
+
+s32 D_800741F8 = 0;
