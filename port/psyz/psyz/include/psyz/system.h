@@ -133,6 +133,17 @@ typedef void (*PsyzVSyncCb)(void);
  */
 PsyzVSyncCb Psyz_SetVSyncCb(PsyzVSyncCb cb);
 
+/**
+ * Makes Krom2RawAdd return glyphs from a console's own kanji ROM font
+ * instead of the built-in one.
+ *
+ * The data is laid out like the BIOS font at 0xBFC66000 (30 bytes per
+ * 16x15 glyph, in the order Krom2RawAdd indexes) and must stay valid.
+ *
+ * @param font Start of the font, or NULL to go back to the built-in one
+ */
+void Psyz_SetKromFont(const unsigned char* font);
+
 #ifdef __cplusplus
 }
 #endif

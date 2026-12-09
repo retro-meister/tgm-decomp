@@ -199,6 +199,12 @@ static const struct {
     {0x8470, 0x847E}, {0x8480, 0x8491}, {0x849F, 0x84BE},
 };
 
+static const unsigned char* krom_data = krom_font;
+
+void Psyz_SetKromFont(const unsigned char* font) {
+    krom_data = font ? font : krom_font;
+}
+
 static int SjisColumn(unsigned short sjis) {
     int trail = sjis & 0xFF;
     return (sjis >> 8) * 188 + trail - 0x40 - (trail >= 0x7F);
@@ -208,7 +214,7 @@ u_long Krom2RawAdd(unsigned short sjis) {
     int i, index = 0;
     if (sjis >= 0x889F && sjis <= 0x9872) {
         index = 524 + SjisColumn(sjis) - SjisColumn(0x889F);
-        return (u_long)&krom_font[index * 30];
+        return (u_long)&krom_data[index * 30];
     }
     if (sjis < 0x8140 || sjis > 0x84BE) {
         return (u_long)-1;
@@ -219,12 +225,12 @@ u_long Krom2RawAdd(unsigned short sjis) {
         }
         if (sjis <= krom_non_kanji[i].last) {
             index += sjis - krom_non_kanji[i].first;
-            return (u_long)&krom_font[index * 30];
+            return (u_long)&krom_data[index * 30];
         }
         index += krom_non_kanji[i].last - krom_non_kanji[i].first + 1;
     }
     // HW returns 0xBFC66000 + sjis * 30, past the end of the ROM font
-    return (u_long)&krom_font[0];
+    return (u_long)&krom_data[0];
 }
 
 int psyz_get_errno(void) {
