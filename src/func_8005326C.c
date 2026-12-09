@@ -43,21 +43,7 @@ void func_8005881C(void *p, s32 abe);
 void func_80058844(void *p, s32 tge);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 
-#define setRGB0(p, _r0, _g0, _b0) \
-    (p)->r0 = (_r0), (p)->g0 = (_g0), (p)->b0 = (_b0)
-#define setRGB1(p, _r1, _g1, _b1) \
-    (p)->r1 = (_r1), (p)->g1 = (_g1), (p)->b1 = (_b1)
-#define setRGB2(p, _r2, _g2, _b2) \
-    (p)->r2 = (_r2), (p)->g2 = (_g2), (p)->b2 = (_b2)
-#define setRGB3(p, _r3, _g3, _b3) \
-    (p)->r3 = (_r3), (p)->g3 = (_g3), (p)->b3 = (_b3)
-#define setXY4(p, _x0, _y0, _x1, _y1, _x2, _y2, _x3, _y3) \
-    (p)->x0 = (_x0), (p)->y0 = (_y0), \
-    (p)->x1 = (_x1), (p)->y1 = (_y1), \
-    (p)->x2 = (_x2), (p)->y2 = (_y2), \
-    (p)->x3 = (_x3), (p)->y3 = (_y3)
 
-#define setXY0(p, _x0, _y0) (p)->x0 = (_x0), (p)->y0 = (_y0)
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
 #define SET_SPEED(s, p) if (D_801C2128[p->unk_34] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
 

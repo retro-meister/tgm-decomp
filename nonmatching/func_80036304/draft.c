@@ -1,22 +1,11 @@
 #include "game.h"
 
-#define setRGB0(p, _r0, _g0, _b0) \
-    (p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0
-
-#define setXY0(p, _x0, _y0) \
-    (p)->x0 = (_x0), (p)->y0 = (_y0)
-
 #define setWH(p, _w, _h) \
     (p)->w = (_w), (p)->h = (_h)
 
 #define setUV0(p, _u0, _v0) \
     (p)->u0 = (_u0), (p)->v0 = (_v0)
 
-#define setXYWH(p, _x0, _y0, _w, _h) \
-    (p)->x0 = (_x0), (p)->y0 = (_y0), \
-    (p)->x1 = (_x0) + (_w), (p)->y1 = (_y0), \
-    (p)->x2 = (_x0), (p)->y2 = (_y0) + (_h), \
-    (p)->x3 = (_x0) + (_w), (p)->y3 = (_y0) + (_h)
 
 #define setUVWH(p, _u0, _v0, _w, _h) \
     (p)->u0 = (_u0), (p)->v0 = (_v0), \

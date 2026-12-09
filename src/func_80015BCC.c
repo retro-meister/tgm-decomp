@@ -1,6 +1,5 @@
 #include "game.h"
 
-
 void func_80031010(s32 arg0);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);

@@ -1,6 +1,5 @@
 #include "game.h"
 
-
 s32 func_8001A23C(PlayerState *p) {
     s32 level = 9;
     s32 sum;

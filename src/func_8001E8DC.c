@@ -1,6 +1,5 @@
 #include "game.h"
 
-
 void func_80020CD8(void);
 void func_800207BC(s32 arg0);
 void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

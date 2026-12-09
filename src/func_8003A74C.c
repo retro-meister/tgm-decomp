@@ -1,8 +1,5 @@
 #include "game.h"
 
-#define setRGB0(p, _r0, _g0, _b0) \
-    (p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0
-
 typedef struct {
     s32 unk0;
     DR_TPAGE tpage[2];

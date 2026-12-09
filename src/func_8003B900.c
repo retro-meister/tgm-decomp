@@ -1,11 +1,5 @@
 #include "game.h"
 
-#define setXYWH(p, _x0, _y0, _w, _h) \
-    (p)->x0 = (_x0), (p)->y0 = (_y0), \
-    (p)->x1 = (_x0) + (_w), (p)->y1 = (_y0), \
-    (p)->x2 = (_x0), (p)->y2 = (_y0) + (_h), \
-    (p)->x3 = (_x0) + (_w), (p)->y3 = (_y0) + (_h)
-
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
