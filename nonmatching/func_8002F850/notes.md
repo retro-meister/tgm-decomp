@@ -1,30 +1,30 @@
 # func_8002F850
 
-Best: 98.83%
+Best: 99.81%
 
-# func_8002F850 — CD-ROM test menu (best 98.83%, draft.c)
+# func_8002F850 — CD-ROM test menu (best 99.81%, draft.c)
 
-Debug "CD COMMAND" screen: CdInit-ish setup, then forever: pad edits a sector (step 1/100), cursor over 6
-commands (CdRead2 / CdlPlay / CdlReadS / CdlSetMode / Play Channel / CdSearchFile); on 0x20 it does
-CdIntToPos+CdlSetloc and runs the command; then prints PLAY SECTOR, ABSOLUTE SECTOR, SEARCH FILE, PLAY CHANNEL,
-the command list, RESULT and CD STATUS bits (D_80072A90 names).
+**The instructions are all identical now.** The only diffs left are relocations caused by the string literals in `.rodata`
+(`.rodata+0/+12/+16` vs the target's `D_8006EEE8/EEF4/EEF8`). The jump table also sits at `.rodata+24`
+instead of `+0`, because our literals come before it in the same section.
 
-## Blockers
-1. **Rodata string literals.** `name` (char[24]) is initialised by an inlined `strcpy(name, "TETBGM.BIN")`:
-   the target copies 11 bytes with *word-aligned* loads (lw/lw/lh/lb) — only a STRING_CST gets that alignment.
-   `"\\"` is likewise copied to 0x1F800000 with lb/sb and reused as a print argument, and `";1"` is used twice.
-   The draft uses literals, so the only diffs there are relocations (`.rodata+N` vs `D_8006EEE8/EEF4/EEF8`).
-   Struct-copy (`typedef struct { char s[11]; }`) gives lwl/lwr (alignment 1); `memcpy(name, D_8006EEE8, 11)`
-   with `extern char D_8006EEE8[]` also lwl/lwr (saved as scratch attempt, 94.2%). Getting a 4-aligned extern
-   would need `__attribute__((aligned(4)))` or a fake word type for the string — not tried as a final answer.
-   Needs a coordinator decision on how literals in rodata should be handled.
-2. **Register chain for the right column:** target keeps 0x50 in s7, sets the command-column y with a fresh
-   `li s5,80`, then `s0 = s7` for RESULT and `s3 = s0` for the status column. Ours: `cy = y` gives `move s5,s7`,
-   and the RESULT/status y is one variable (s3). Tried cy = 0x50 / chained / ordering, ry = 0x50, a separate
-   sy = ry — all ≤ 98.83%.
+## Remaining blocker: rodata string literals (coordinator decision)
+- `strcpy(name, "TETBGM.BIN")` is inlined as an 11-byte word-aligned copy (lw/lw/lh/lb). Only a STRING_CST
+  source gives that. With `extern char D_8006EEE8[]` (or `[12]`), `strcpy` becomes a real call and `memcpy`
+  uses lwl/lwr. Re-tested this pass: 96.4% and 96.1%.
+- `strcpy((char *)0x1F800000, "\\")` is inlined as lb/sb. The same `"\\"` and `";1"` literals are reused as print
+  arguments, which fits the target's shared symbols D_8006EEF4/EEF8.
+- Our literals are laid out in the same order and sizes as the target (12, 4 and 4 bytes, then the jump table).
+  Once rodata is split per file, or the D_8006EEE8..EEFB string symbols are put into this file's rodata, this
+  should be a byte match. Linked bytes probably match too, but match.py's relocation comparison doesn't
+  accept it because the string symbols in the target are named.
 
-## Confirmed spellings
-- `step` is not a separate variable: the dev reuses `i` (`i = 1; if (D_801C2128[0] & 0x40) i = 100;`) — fixes s1/s2.
-- Locals: `char name[24]; u8 result[8]; CdlFILE file; u8 filter[2]; u8 mode;` (frame 0x80).
-- func_80069A50 = CdControl(com, param, result); func_80069EB0 = CdIntToPos; func_80069FB4 = CdPosToInt;
-  func_8006C8B4(mode) = CdRead2; func_80055F5C = strcat.
+## What fixed the register/schedule chain (98.83 -> 99.81)
+1. `y` is `s16`. Because `(s32)y` is a sign_extend, cse can't merge it with copies. combine then uses
+   nonzero_bits (`y` == 0x50) to turn the extend into a copy or constant, which also gives the `ori a1,s3,8`.
+   There is no separate `cy`: the hoisted extend of `y` in the command loop becomes the `li s5,80`, placed
+   after the loop inits.
+2. One reused variable `j`: `for (i = 0, j = cur; ...)` with `(j == i) * 2`, and later
+   `for (i = 0, j = y, x = 0x10; ...)` with `j + x`. Because `j` has 2 sets, it loses the sched1 birthing boost,
+   so `move s3,s0` stays next to `move s1,zero` before the sprintf.
+3. The RESULT and status-count lines use `y` and `y + 8` directly. No `ry` is needed.

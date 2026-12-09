@@ -44,6 +44,8 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 ang;
     s32 t;
 
+    x = arg2;
+    y = arg1;
     c = D_8007A0C8[arg3 & 0xF];
     r = c[0] * 3 / 4 + 0x40;
     g = c[1] * 3 / 4 + 0x40;
@@ -167,16 +169,15 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     f->poly[0].tag = -1;
 
-    arg2 -= 6;
-    x = (arg2 * 14 + 7) << 16;
-    y = (arg1 * 14 + 7) << 16;
-    dx = func_8005FA5C(arg2 * 160) * 12;
-    dz = func_8005FB2C(arg2 * 160) * 40;
+    x = ((x - 6) * 14 + 7) << 16;
+    y = (y * 14 + 7) << 16;
+    dz = (arg2 - 6) * 160;
+    dx = func_8005FA5C(dz) * 12;
+    dz = func_8005FB2C(dz) * 40;
     t = func_80055F1C();
     z = 0;
-    arg1 = 22 - arg1;
-    dy = arg1 * 0x3800 + t % 0x1200;
-    dx += arg1 * dx / 22;
+    dy = (22 - arg1) * 0x3800 + t % 0x1200;
+    dx += (22 - arg1) * dx / 22;
     m = *arg0;
     ang = 0;
     while ((y >> 16) >= -83) {

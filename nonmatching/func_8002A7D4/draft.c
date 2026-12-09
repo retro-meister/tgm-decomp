@@ -11,10 +11,13 @@ extern POLY_G4 D_8012B428[2][4];
 extern u8 *D_80179768;
 extern s16 D_80072548;
 extern char D_8006E524[];
-extern PlayerState D_80176EE0;
 
 void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps);
 void func_8005018C(u8 *ot, void *prim);
+
+static inline s32 clamp(s32 v) {
+    return v < 0 ? 0 : v > 20 ? 20 : v;
+}
 
 void func_8002A7D4(u8 arg0) {
     HudPos *pos[2];
@@ -23,13 +26,13 @@ void func_8002A7D4(u8 arg0) {
     POLY_G4 *row;
     u8 *ot;
     PlayerState *ps;
+    PlayerState *ps1;
     POLY_G4 *bg;
     POLY_G4 *bar;
     s16 i;
     s16 lv;
     s16 lim;
     s16 n;
-    s32 v;
     u16 x;
     u16 y;
 
@@ -37,8 +40,9 @@ void func_8002A7D4(u8 arg0) {
     ot = D_80179768 + 0x180;
     pos[0] = D_800724DC[arg0][0];
     pos[1] = D_800724DC[arg0][1];
+    ps1 = &D_80176938[1];
     if (arg0 == 0 && (D_801C1208 & 0x400)) {
-        ps0 = &D_80176EE0;
+        ps0 = ps1;
         pos[0] = D_800724DC[0][1];
     }
     row = D_8012B428[D_80179770];
@@ -46,7 +50,7 @@ void func_8002A7D4(u8 arg0) {
         if (arg0 == 0 && i != 0) {
             continue;
         }
-        ps = &D_80176EE0;
+        ps = ps1;
         bg = &row[i];
         bar = &row[i + 2];
         if (i == 0) {
@@ -55,15 +59,7 @@ void func_8002A7D4(u8 arg0) {
         if (ps->unk_62 > D_80073CC4[9]) {
             ps->unk_62 = D_80073CC4[9];
         }
-        v = D_80072C84[(s16)ps->unk_62] / 0x10000;
-        if (v >= 0) {
-            lv = v;
-            if (v > 20) {
-                lv = 20;
-            }
-        } else {
-            lv = 0;
-        }
+        lv = clamp(D_80072C84[(s16)ps->unk_62] / 0x10000);
         if (ps->flags & 0x800000) {
             lv = 20;
         }
@@ -121,7 +117,7 @@ void func_8002A7D4(u8 arg0) {
         } else {
             lim = D_80073CC4[(s16)(n < 10 ? n : 9)];
         }
-        if (lim < ps->unk_62) {
+        if (ps->unk_62 > lim) {
             ps->unk_62 = lim;
         }
         if (pos[i][0].enable != 0) {

@@ -13,14 +13,6 @@ typedef struct {
     char name[16];
 } CdlFILE;
 
-typedef struct {
-    char s[11];
-} FileName;
-
-typedef struct {
-    char s[2];
-} Str2;
-
 extern u16 D_801C1210[2];
 extern char D_8006EEFC[];
 extern char D_8006EF10[];
@@ -57,9 +49,8 @@ void func_8002F850(void) {
     u8 cur;
     s32 i;
     s32 x;
-    s32 y;
-    s32 cy;
-    s32 ry;
+    s16 y;
+    s32 j;
 
     func_800697A4();
     func_800638E4(0, 0, 1);
@@ -140,20 +131,18 @@ void func_8002F850(void) {
         sprintf((char *)0x1F800000, D_8006EF38, filter[1]);
         func_8004AD28(0x10, 0x40, (char *)0x1F800000, 6);
         y = 0x50;
-        cy = y;
-        func_8004AD28(0x10, cy, D_8006EF4C, 1);
-        for (i = 0; i < 6; i++) {
-            func_8004AD28(0x24, cy + 8 + i * 8, D_80072A30[i], (cur == i) * 2);
+        func_8004AD28(0x10, y, D_8006EF4C, 1);
+        for (i = 0, j = cur; i < 6; i++) {
+            func_8004AD28(0x24, y + 8 + i * 8, D_80072A30[i], (j == i) * 2);
         }
         sprintf((char *)0x1F800000, D_8006EF58, (u8)res);
-        ry = y;
-        func_8004AD28(0xA0, ry, (char *)0x1F800000, 1);
+        func_8004AD28(0xA0, y, (char *)0x1F800000, 1);
         func_80069A50(1, 0, result);
         sprintf((char *)0x1F800000, D_8006EF68, result[0]);
-        func_8004AD28(0xA0, ry + 8, (char *)0x1F800000, 1);
-        for (i = 0, x = 0x10; i < 8; i++) {
+        func_8004AD28(0xA0, y + 8, (char *)0x1F800000, 1);
+        for (i = 0, j = y, x = 0x10; i < 8; i++) {
             if ((result[0] >> i) & 1) {
-                func_8004AD28(0xB0, ry + x, D_80072A90[i], 5);
+                func_8004AD28(0xB0, j + x, D_80072A90[i], 5);
                 x += 8;
             }
         }
