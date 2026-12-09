@@ -7,6 +7,7 @@
 
 unsigned char port_hw_mem[HW_SIZE];
 unsigned char port_ram_mem[RAM_SIZE + 0x1000];
+unsigned char port_bios_tcb[4 * 0xC0];
 
 #define ROM_FIXED 0x000000  /* 0x1F000000: ate-05m.3h */
 #define ROM_WINDOW 0x400000 /* 0x1F400000: banked view of the other mask ROMs */

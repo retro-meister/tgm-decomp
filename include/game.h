@@ -121,8 +121,8 @@ typedef struct {
     s16 unk_00;
     s16 unk_02;
     s32 unk_04;
-    u32 unk_08;
-    s32 unk_0C;
+    u8 *unk_08;
+    void (*unk_0C)(void);
     s32 unk_10;
     u8 pad_14[0x34];
     u16 state[8];
@@ -159,13 +159,13 @@ typedef struct {
     u16 flags;
     s16 timer;
     s32 id;
-    u32 stack;
-    u8 pad_0C[0x04];
+    u8 *stack;
+    void (*entry)(void);
     s32 stack_size;
     u8 pad_14[0x6C];
 } Thread;
 
-#define THREADS ((Thread *)0x801F2000)
+#define THREADS ((Thread *)RAM_PTR(0x801F2000))
 
 typedef struct {
     s16 px;

@@ -262,7 +262,7 @@ void MulMatrix(MATRIX *a, MATRIX *b);
 s32 NormalClip(s32 a, s32 b, s32 c);
 s32 OpenEvent(u32, s32, s32, void (*)(void));
 void OpenTIM(u32 *);
-s32 OpenTh(s32, u32, s32);
+s32 OpenTh(void (*func)(void), u8 *sp, s32 gp);
 void PutDispEnv(void *disp);
 void PutDrawEnv(void *draw);
 TIM_IMAGE *ReadTIM(TIM_IMAGE *tim);

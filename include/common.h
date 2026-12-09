@@ -35,6 +35,7 @@ void PortBreak(int code);
 typedef u32 uptr;
 #define HW_PTR(addr) (addr)
 #define RAM_PTR(addr) (addr)
+#define BIOS_TCB_TABLE (*(void **)0x110)
 #define HW_ADDR(addr) (addr)
 #define HW_PS1(ptr) ((u32)(ptr))
 #define ROM_SET_BANK(n) (*(u16 *)0x1FB00000 = (n))

@@ -27,6 +27,13 @@ extern unsigned char port_ram_mem[RAM_SIZE + 0x1000];
 
 #define RAM_PTR(addr) (port_ram_mem + ((addr) - RAM_BASE))
 
+/* The BIOS keeps a pointer to its thread control blocks at 0x110. The game
+ * writes a status register value into three of them; the port's threads do
+ * not use it, so the writes go to a spare buffer. */
+extern unsigned char port_bios_tcb[4 * 0xC0];
+
+#define BIOS_TCB_TABLE ((void *)port_bios_tcb)
+
 uptr PortHwAddr(u32 addr);
 u32 PortHwPs1(const void *ptr);
 void PortRomSetBank(int bank);

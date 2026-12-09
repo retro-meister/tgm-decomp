@@ -13,8 +13,6 @@
     }
 
 /* PSY-Q functions missing from PsyZ */
-STUB(ChangeTh)
-STUB(CloseTh)
 STUB(GsInit3D)
 STUB(GsSetRefViewLUnit)
 STUB(KanjiFntClose)
@@ -22,7 +20,6 @@ STUB(KanjiFntFlush)
 STUB(KanjiFntOpen)
 STUB(KanjiFntPrint)
 STUB(MulRotMatrix0)
-STUB(OpenTh)
 STUB(ScaleMatrixL)
 
 /* ZN board library */
@@ -41,12 +38,6 @@ STUB(ZnSystemRead)
 /* Hand-written assembly and unidentified SDK functions */
 STUB(func_8005018C)
 STUB(func_80050BD0)
-STUB(func_80051578)
-STUB(func_80051620)
-STUB(func_80051738)
-STUB(func_80051854)
-STUB(func_8005186C)
-STUB(func_80051890)
 STUB(func_80051ABC)
 STUB(func_800558DC)
 STUB(func_8005E92C)

@@ -153,7 +153,7 @@ void func_8004EAC8(Unk8004EAC8Task *task);
 void func_8004EDBC(u8 *arg0);
 void func_8004F294(void);
 void func_8004F724(s16 arg0);
-void func_8004F808(s32 arg0);
+void func_8004F808(void (*arg0)(void));
 void func_8004F90C(void);
 void func_8004FEA0(void);
 
@@ -841,7 +841,7 @@ s16 func_8004F330(u16 clut, s16 x_off, u16 *src, u16 *dst, s16 count, s16 frames
 }
 
 void func_8004F5C0(void) {
-    ThreadCB *tcb = *(ThreadCB **)0x110;
+    ThreadCB *tcb = BIOS_TCB_TABLE;
     Thread *t = THREADS;
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -854,7 +854,7 @@ void func_8004F5C0(void) {
 }
 
 void func_8004F60C(void) {
-    for (D_801711D4 = (Process *)RAM_PTR(0x801F2000); D_801711D4 < (Process *)RAM_PTR(0x801F2180); D_801711D4++) {
+    for (D_801711D4 = (Process *)RAM_PTR(0x801F2000); D_801711D4 < (Process *)RAM_PTR(0x801F2000) + 3; D_801711D4++) {
         switch ((u16)D_801711D4->unk_00) {
         case 3:
             EnterCriticalSection();
@@ -901,7 +901,7 @@ void func_8004F7AC(s32 i) {
     }
 }
 
-void func_8004F808(s32 arg0) {
+void func_8004F808(void (*arg0)(void)) {
     D_801711D4->unk_00 = 3;
     D_801711D4->unk_0C = arg0;
     EnterCriticalSection();

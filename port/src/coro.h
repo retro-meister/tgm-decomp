@@ -1,0 +1,24 @@
+#ifndef PORT_CORO_H
+#define PORT_CORO_H
+
+/* Coroutines: separate host stacks that run one at a time on the main OS
+ * thread and switch only when asked. The BIOS threads (thread.c) and the
+ * game's own task scheduler (sched.c) are both built on this. */
+typedef struct PortCoro PortCoro;
+
+/* The coroutine that is running now. The program's original stack counts as
+ * one, so this never returns NULL. */
+PortCoro* PortCoroCurrent(void);
+
+/* Creates a coroutine that starts in entry(arg) the first time it is switched
+ * to. entry must not return: it leaves by switching to another coroutine. */
+PortCoro* PortCoroCreate(void (*entry)(void*), void* arg);
+
+/* Suspends the current coroutine and resumes `to`. Returns when something
+ * switches back. */
+void PortCoroSwitch(PortCoro* to);
+
+/* Frees a coroutine that is not running. */
+void PortCoroDestroy(PortCoro* co);
+
+#endif
