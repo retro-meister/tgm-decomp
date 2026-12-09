@@ -1,15 +1,11 @@
 # func_80011550
 
-Best: 99.88%
+Best: 99.95%
 
-# func_80011550
+# func_80011550: player piece state machine (suggested name: player_update)
 
-Best: 99.68%
-
-# func_80011550 — player piece state machine (suggested name: player_update / PlayerStateMachine)
-
-Best: 99.68% (draft.c; shared include/game.h, no local header needed)
-(quoted include resolves to the draft dir first). Header diff vs include/game.h: see header.diff.
+Best: **99.95%** (draft.c). Same as draft.c but without the 0x1E do-while wrapper (see below): 99.85% (draft_nowrap.c).
+Backups: draft_9988.c (start of this pass), draft_9990.c, draft_9994.c, draft_9995.c (= draft.c).
 
 ## Structure (switch on p->unk_25, jtbl_8006DE34, 118 entries; code order)
 - prologue: flags 0x400000 (unk_62 < 100 || flags&0x40000000), 0x100000 game-over hook, 0x200000 -> state 0x6E
@@ -36,19 +32,45 @@ Best: 99.68% (draft.c; shared include/game.h, no local header needed)
 - unk_9C must stay s16 with `s32 saved = p->unk_9C` inside the `(p->unk_9C & 0xF0) == 0x40` test.
 - sound selection in 0x1E is calls-in-each-arm (cross-jumped), not a variable.
 
-## Remaining blockers at 99.17% (no goto)
-1. 0x14: unk_9A store scheduling; extra sra/move around `row = y >> 16` (target row=s1, steps=s2).
-2. 0x1E: `li s0,1` lands in the bnez delay slot in target; register partition (i=s2, j=s1, hit=s0, col=s3, row=s5).
-3. 0x32: `lines &= ~(1 << i); lines >>= 1;` split helps (+0.01); target still `sra` vs our `srl` (u32 lines; s32 lines = 97.93).
-4. 0x73 timer: `p->unk_28 = 1` written in BOTH arms of the 0x100 test (+0.13, also fixes the D_801C1208 reload).
-   Target then cross-jumps the two stores into one at the join (li a0,1 in both arms, store at .L80015100).
-   Ours: sched1 hoists the arm-1 store above the `D_801C005C &= ~0x800` RMW (sched.c *_dependence: a struct store through
-   a varying pointer never conflicts with a non-struct fixed scalar), so the tails differ and jump2 can't cross-jump.
-   Declaring D_801C005C as an array (mem/s) fixes this site exactly (only v0/a0 reg diff) but breaks 0x74 (99.11 overall).
-   A variable (`k = 1` both arms, `p->unk_28 = k`) lets CSE forward the value and drop the lhu reload (worse); u8/s16 types worse.
-   Single store at the join folds in CSE (store 1; decrement is constant) and the block disappears in flow.
-5. Register partition in 10 (speed/steps/-0x10000); renames/decl order no effect.
+## What changed in the 99.88 -> 99.95 pass
+All changes are variable partitioning or statement form. GCC gives each C variable one pseudo, so which uses share
+a variable decides global-alloc priority (floor_log2(refs)*refs/live) and the coloring. A global-alloc simulator
+over rtl.greg (refs, live length, conflicts) was used to predict merges before compiling them.
+- Item-object sites in 0x1E use separate variables `obj`, `obj2`, `obj3`, `obj4` (line-clear loop / type 8 arg 0 /
+  type 8 arg 1 / D_801C0068.unk_13 branch). Fixes the diff-2 registers.
+- Case 10: `for (k = 0, count = 0; k < 4; k++)` (comma init) instead of `count = 0;` before the loop. Fixes diff 3.
+- Whole-function merges `saved` -> `i` and `steps` -> `i`, plus `hit` -> `n` in 0x1E (both loops). These fix the 0x1E
+  allocation (diff 1) and the `li s0,1` delay-slot steal. The delay slot needed s0 not to be live at the label:
+  reorg's mark_target_live_regs only kills a register on a REG_DEAD note.
+- Declaration order `s32 col; s32 bonus;` (col first). Fixes a ties-by-pseudo-number case in global alloc.
+- 0x73: `k = D_801C1208; if (!(k & 3)) { if (!(k & 0x100)) ...`. This is the same variable as case 10's loop counter,
+  which gets a1 as in the target.
 
+## Remaining diffs (all at 99.95)
+1. 0x1E call site (0x32d8-0x32e4): the target has `sh 0x28 -> unk_28` as the first insn after the arguments, with `sw lines -> unk_4C`
+   free to sink. The draft uses `p->unk_25 = 0x28; do { p->unk_28 = 0x28; p->unk_4C = lines; func_8003F028(0, 6, -1); } while (0);`,
+   a single-site wrapper that is NOT plausible as written (+0.10 over plain statements). It may stand for a lost macro (for example a
+   `SET_TIMER`-like do-while macro) but no such macro is used anywhere else. An equivalent: `do { p->unk_25 = 0x28; } while (0);`
+   then plain statements. No natural C was found. The plain form also changes jump2 cross-jumping with case 10's call tail.
+2. 0x73 (0x3b94/0x3bac/0x3bb0): the target's `li a0,1` (x2) / `sh a0` versus our v0. This is understood but unsolved:
+   - Both arms store `p->unk_28 = 1` (a single store at the join lets CSE fold `--p->unk_28 == 0` and drops the block, -0.23).
+     Each arm's constant is a block-local pseudo, so local-alloc gives it v0.
+   - For a0, the constant must be a function-wide variable (global alloc then gives a0, verified with
+     `p->unk_28 = v = 1` for piece/rot/key/first...). But then arm 1 holds only the 3 RMW pseudos of SOUND_CLEAR_800
+     (hi, load+and tied, mask), and local-alloc.c's `case 3:` hand sort calls qty_compare(0,1)/(1,2) on qty NUMBERS,
+     not qty_order[] entries. For these priorities it always allocates hi first, giving `lui v0 / lw v1 / li a0`. The target's
+     `lui a0 / lw v0 / li v1` needs the qsort path (4 or more local qtys) or 2 qtys. So arm 1 of the original has a different
+     number of block-local pseudos than any spelling tried. u8 variables are folded back to a local constant by combine (no change).
+   - Tried: all locals in both arms, one arm only, set before the RMW, set before the if, single join (+ variable), u8/s16.
+     Logs: v73c.log, v73d.log.
+
+## Ruled out in this pass
+- SET_STATE-style do-while macro at every state store (98.98); inline helpers for the 0x1E/0x28 blocks (in1-3).
+- Brute-force barrier placement and statement order at the 0x1E call site (v_call.log 306 variants, v_call2.log 70).
+- hit/saved type changes; single renames of hit/saved/steps (pair1.log). Merging k into saved fixes 0x1E but breaks case 10.
+- `piece = 1; p->unk_28 = piece;` in 0x73 (c73_piece_0.c): constant in a0 but RMW registers permuted (3-qty sort, above).
+
+## Older notes
 ## Tools
 - GCC source of the exact compiler: decompals/old-gcc release 0.14 `b18.tar.gz` (cdk-gcc-b18) + patches in that repo.
 - `match.py --dump-rtl` per-pass dumps; pass order cse2 -> flow_analysis (no pass between).
@@ -64,8 +86,3 @@ Best: 99.68% (draft.c; shared include/game.h, no local header needed)
 ## Scheduler trace findings (tools/cc1trace)
 - 0x1E call setup: stores and arg loads all priority 1; schedule_select picks stores first (potential hazard), so args land before the stores. Target needs sh 0x28 not ready when args are placed.
 - 0x73 timer: arm-1 RMW store has priority 2 (lw latency) vs timer store 1, so sched1 hoists the timer store and jump2 (after sched2) cannot cross-jump. `D_801C005C` as struct member fixes 0x73 exactly but breaks 0x74 (p->flags load must pass the D_801C005C store there, which needs scalar no-alias). Contradiction unresolved; the original must differ in 0x73 arm 1 somehow.
-
-## Searches at 99.88 (no gain)
-- Per-statement do-while(0) wrap scan (433 statements, one at a time): no improvement; 180 worse, rest neutral.
-- Renamer (case + loop modes) on the 99.88 draft: no accepts.
-- `SET_STATE(p, s, t)` do-while macro over the 5 adjacent unk_25/unk_28 pairs: neutral at 4 sites, worse at the 0x50/4 site (case 0x46) and all-sites 98.95. Without the 0x1E wrapper the plain draft is 99.78.

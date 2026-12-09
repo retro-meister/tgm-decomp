@@ -69,21 +69,21 @@ void func_80011550(PlayerState *p) {
     s32 count;
     s32 piece;
     s32 speed;
-    s32 steps;
     s32 y;
     s32 rot;
     u16 pad;
     u16 move;
-    s32 saved;
     s32 key;
     long lines;
     u8 cleared;
-    s32 bonus;
     s32 col;
+    s32 bonus;
     s32 row;
     s32 first;
-    s32 hit;
     Object *obj;
+    Object *o2;
+    Object *o3;
+    Object *o4;
     Channel *ch;
     u8 rank;
 
@@ -334,8 +334,7 @@ void func_80011550(PlayerState *p) {
         p->unk_9C = p->unk_9A;
         do {
             piece = (u16)rng_step(&p->seed, 1) % 7;
-            count = 0;
-            for (k = 0; k < 4; k++) {
+            for (k = 0, count = 0; k < 4; k++) {
                 if (p->history[k] == piece) {
                     count++;
                 }
@@ -383,18 +382,18 @@ void func_80011550(PlayerState *p) {
         if (p->flags & 0x800000) {
             j = 0x140000;
         }
-        steps = j >> 16;
-        if (steps > 0) {
+        i = j >> 16;
+        if (i > 0) {
             y = p->y.l - (j & 0xFFFF);
             if (func_80018F7C(p, p->x.w.hi, y >> 16, p->unk_9E) == 0) {
                 do {
                     if (func_80018F7C(p, p->x.w.hi, (y >> 16) - 1, p->unk_9E) != 0) {
-                        steps = 0;
+                        i = 0;
                     } else {
                         y -= 0x10000;
                     }
-                    steps--;
-                } while (steps > 0);
+                    i--;
+                } while (i > 0);
             }
             p->y.l = y;
         }
@@ -454,11 +453,11 @@ void func_80011550(PlayerState *p) {
                 if ((D_801C2120[pad] & 0x80) || (D_801C2120[pad] & 8) || (p->flags & 0x100)) {
                     if (func_8001910C(p, p->x.w.hi, p->y.w.hi, (p->unk_9E + 1) % 4) == 0) {
                         if ((p->unk_9C & 0xF0) == 0x40) {
-                            saved = p->unk_9C;
+                            i = p->unk_9C;
                             p->unk_9C &= 0xFFF0;
                             p->unk_9C |= p->unk_AC;
                             if (func_8001910C(p, p->x.w.hi, p->y.w.hi, p->unk_9E) != 0) {
-                                p->unk_9C = saved;
+                                p->unk_9C = i;
                             }
                             if (func_8001910C(p, p->x.w.hi, p->y.w.hi, (p->unk_9E + 1) % 4) == 0) {
                                 p->unk_9E = (p->unk_9E + 1) % 4;
@@ -472,11 +471,11 @@ void func_80011550(PlayerState *p) {
                 if (D_801C2120[pad] & 0x10) {
                     if (func_8001910C(p, p->x.w.hi, p->y.w.hi, (p->unk_9E + 3) % 4) == 0) {
                         if ((p->unk_9C & 0xF0) == 0x40) {
-                            saved = p->unk_9C;
+                            i = p->unk_9C;
                             p->unk_9C &= 0xFFF0;
                             p->unk_9C |= p->unk_AC;
                             if (func_8001910C(p, p->x.w.hi, p->y.w.hi, p->unk_9E) != 0) {
-                                p->unk_9C = saved;
+                                p->unk_9C = i;
                             }
                             if (func_8001910C(p, p->x.w.hi, p->y.w.hi, (p->unk_9E + 3) % 4) == 0) {
                                 p->unk_9E = (p->unk_9E + 3) % 4;
@@ -518,20 +517,20 @@ void func_80011550(PlayerState *p) {
             if (p->flags & 0x800000) {
                 j = 0x140000;
             }
-            steps = j >> 16;
-            if (steps <= 0) {
+            i = j >> 16;
+            if (i <= 0) {
                 y = p->y.l - j;
             } else {
                 y = p->y.l - (j & 0xFFFF);
                 if (func_80018F7C(p, p->x.w.hi, y >> 16, p->unk_9E) == 0) {
                     do {
                         if (func_80018F7C(p, p->x.w.hi, (y >> 16) - 1, p->unk_9E) != 0) {
-                            steps = 0;
+                            i = 0;
                         } else {
                             y -= 0x10000;
                         }
-                        steps--;
-                    } while (steps > 0);
+                        i--;
+                    } while (i > 0);
                 }
             }
             speed = y >> 16;
@@ -547,11 +546,11 @@ void func_80011550(PlayerState *p) {
                 }
                 p->y.w.lo = 0xFFFF;
                 p->unk_3C--;
-                steps = 0x4000;
+                i = 0x4000;
                 if (p->flags & 0x10000000) {
-                    steps = 0x1000;
+                    i = 0x1000;
                 }
-                if ((D_801C2128[pad] & 0xF000) == steps) {
+                if ((D_801C2128[pad] & 0xF000) == i) {
                     p->unk_3C = 0;
                 }
             }
@@ -578,18 +577,18 @@ void func_80011550(PlayerState *p) {
             p->unk_6C = 0;
         }
         if (D_801C1208 & 8) {
-            for (saved = 1; saved < 21; saved++) {
+            for (i = 1; i < 21; i++) {
                 for (j = 1; j < 11; j++) {
-                    D_80124950[saved][j] = p->field[saved][j];
+                    D_80124950[i][j] = p->field[i][j];
                 }
             }
         }
         func_80019470(p);
         if (D_801859A0 & 2) {
             if (D_801C2128[p->unk_34] & 2) {
-                for (saved = 1; saved < 21; saved++) {
+                for (i = 1; i < 21; i++) {
                     for (j = 1; j < 11; j++) {
-                        p->field[saved][j] = 0;
+                        p->field[i][j] = 0;
                     }
                 }
             }
@@ -598,22 +597,22 @@ void func_80011550(PlayerState *p) {
         cleared = 0;
         p->unk_98 = 0;
         p->flags &= ~0x40;
-        for (saved = 1; saved < 21; saved++) {
-            for (j = 1, hit = 0; j < 11; j++) {
-                if (p->field[saved][j] == 0) {
-                    hit = 1;
+        for (i = 1; i < 21; i++) {
+            for (j = 1, n = 0; j < 11; j++) {
+                if (p->field[i][j] == 0) {
+                    n = 1;
                 }
             }
-            if (hit == 0) {
-                lines |= 1 << saved;
+            if (n == 0) {
+                lines |= 1 << i;
                 for (j = 1; j < 11; j++) {
                     if (other->unk_AA + cleared < 8 && (D_801C1208 & 8)) {
-                        other->unk_2CC[other->unk_AA + cleared][j - 1] = D_80124950[saved][j];
+                        other->unk_2CC[other->unk_AA + cleared][j - 1] = D_80124950[i][j];
                     }
-                    if (p->field[saved][j] & 0x100) {
-                        p->unk_98 = (u16)p->field[saved][j] >> 11;
+                    if (p->field[i][j] & 0x100) {
+                        p->unk_98 = (u16)p->field[i][j] >> 11;
                         col = j;
-                        bonus = saved;
+                        bonus = i;
                     }
                 }
                 cleared++;
@@ -644,13 +643,13 @@ void func_80011550(PlayerState *p) {
             } else {
                 p->unk_50 = 1;
             }
-            saved = p->unk_62 >> 2;
+            i = p->unk_62 >> 2;
             if (p->unk_62 & 3) {
-                saved++;
+                i++;
             }
-            row = (saved + D_8012B030[p->unk_34]) * cleared * p->unk_50;
+            row = (i + D_8012B030[p->unk_34]) * cleared * p->unk_50;
         }
-        p->unk_74 = (saved + D_8012B030[p->unk_34]) * cleared;
+        p->unk_74 = (i + D_8012B030[p->unk_34]) * cleared;
         if (p->flags & 0x40000) {
             if (cleared == 0) {
                 p->flags &= ~0x40000;
@@ -680,41 +679,41 @@ void func_80011550(PlayerState *p) {
             func_8001A6E4(p, col, bonus, lines);
         }
         first = -1;
-        for (saved = 1; saved < 21; saved++) {
-            hit = 0;
-            if (lines & (1 << saved)) {
+        for (i = 1; i < 21; i++) {
+            n = 0;
+            if (lines & (1 << i)) {
                 for (j = 1; j < 11; j++) {
-                    if ((p->field[saved][j] & 0xF0) == 0x30) {
+                    if ((p->field[i][j] & 0xF0) == 0x30) {
                         lines |= 0x80000000;
-                        lines &= ~(1 << saved);
+                        lines &= ~(1 << i);
                     }
-                    if ((p->field[saved][j] & 0xF0) == 0x20) {
+                    if ((p->field[i][j] & 0xF0) == 0x20) {
                         lines |= 0x80000000;
-                        lines &= ~(1 << saved);
-                        p->field[saved][j] &= 0xFF0F;
-                        hit = 1;
+                        lines &= ~(1 << i);
+                        p->field[i][j] &= 0xFF0F;
+                        n = 1;
                     } else {
                         obj = func_8004FDF4();
                         if (obj != NULL) {
                             obj->active = 1;
                             obj->type = 0;
                             obj->arg = 0;
-                            obj->unk_08 = saved;
+                            obj->unk_08 = i;
                             obj->unk_0A = j;
                             if (first == -1) {
-                                first = saved;
+                                first = i;
                             }
                             if (p->flags & 0x20000000) {
                                 obj->unk_0C = 1;
                             } else {
-                                obj->unk_0C = p->field[saved][j];
+                                obj->unk_0C = p->field[i][j];
                             }
                             obj->owner = p;
                         }
-                        p->field[saved][j] = 0;
+                        p->field[i][j] = 0;
                     }
                 }
-                if (hit != 0) {
+                if (n != 0) {
                     cleared--;
                 }
             }
@@ -724,22 +723,22 @@ void func_80011550(PlayerState *p) {
                 if (func_8001A040(p) != 0) {
                     if (D_801C1208 & 8) {
                         if (cleared >= 2) {
-                            for (saved = 0; saved < cleared; saved++) {
+                            for (i = 0; i < cleared; i++) {
                                 for (j = 1; j < 11; j++) {
-                                    D_80124950[saved][j] = other->unk_2CC[other->unk_AA + saved][j - 1];
+                                    D_80124950[i][j] = other->unk_2CC[other->unk_AA + i][j - 1];
                                 }
                             }
-                            for (saved = 0; saved < cleared; saved++) {
+                            for (i = 0; i < cleared; i++) {
                                 for (j = 1; j < 11; j++) {
-                                    if (other->unk_AA + saved < 8) {
-                                        other->unk_2CC[other->unk_AA + saved][j - 1] = D_80124950[saved][j];
+                                    if (other->unk_AA + i < 8) {
+                                        other->unk_2CC[other->unk_AA + i][j - 1] = D_80124950[i][j];
                                     }
                                 }
                             }
-                            for (saved = 0; saved < cleared; saved++) {
+                            for (i = 0; i < cleared; i++) {
                                 for (j = 1; j < 11; j++) {
-                                    if (other->unk_AA + saved + cleared < 8) {
-                                        other->unk_2CC[other->unk_AA + saved + cleared][j - 1] = D_80124950[saved][j];
+                                    if (other->unk_AA + i + cleared < 8) {
+                                        other->unk_2CC[other->unk_AA + i + cleared][j - 1] = D_80124950[i][j];
                                     }
                                 }
                             }
@@ -748,22 +747,22 @@ void func_80011550(PlayerState *p) {
                                 cleared = 8 - other->unk_AA;
                             }
                         }
-                        obj = func_8004FDF4();
-                        if (obj != NULL) {
-                            obj->active = 1;
-                            obj->type = 8;
-                            obj->arg = 0;
-                            obj->owner = p;
+                        o2 = func_8004FDF4();
+                        if (o2 != NULL) {
+                            o2->active = 1;
+                            o2->type = 8;
+                            o2->arg = 0;
+                            o2->owner = p;
                         }
                     } else {
                         p->unk_35++;
                         p->score += row * 4;
-                        obj = func_8004FDF4();
-                        if (obj != NULL) {
-                            obj->active = 1;
-                            obj->type = 8;
-                            obj->arg = 1;
-                            obj->owner = p;
+                        o3 = func_8004FDF4();
+                        if (o3 != NULL) {
+                            o3->active = 1;
+                            o3->type = 8;
+                            o3->arg = 1;
+                            o3->owner = p;
                         }
                     }
                 } else {
@@ -773,12 +772,12 @@ void func_80011550(PlayerState *p) {
                 if (func_8001A040(p) != 0) {
                     p->unk_35++;
                     p->score += row * 4;
-                    obj = func_8004FDF4();
-                    if (obj != NULL) {
-                        obj->active = 1;
-                        obj->type = 8;
-                        obj->arg = 1;
-                        obj->owner = p;
+                    o4 = func_8004FDF4();
+                    if (o4 != NULL) {
+                        o4->active = 1;
+                        o4->type = 8;
+                        o4->arg = 1;
+                        o4->owner = p;
                     }
                 } else {
                     p->score += row;
@@ -1048,8 +1047,9 @@ p->unk_25 = 0x28; do { p->unk_28 = 0x28; p->unk_4C = lines; func_8003F028(0, 6, 
             p->unk_24 = 2;
             break;
         }
-        if (!(D_801C1208 & 3)) {
-            if (!(D_801C1208 & 0x100)) {
+        k = D_801C1208;
+        if (!(k & 3)) {
+            if (!(k & 0x100)) {
                 SOUND_CLEAR_800();
                 p->unk_28 = 1;
             } else {
@@ -1109,14 +1109,14 @@ p->unk_25 = 0x28; do { p->unk_28 = 0x28; p->unk_4C = lines; func_8003F028(0, 6, 
                 }
                 p->unk_62 = 0;
                 if (p->unk_34 == 0) {
-                    steps = 0x400;
+                    i = 0x400;
                     D_801C005C &= ~0x200;
                 } else {
-                    steps = 0x200;
+                    i = 0x200;
                     D_801C005C &= ~0x400;
                 }
                 if (!(D_801C1208 & 0x100)) {
-                    if (D_801C1208 & steps) {
+                    if (D_801C1208 & i) {
                         D_801C005C |= 0x800;
                     } else {
                         SOUND_CLEAR_800();
