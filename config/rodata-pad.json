@@ -24,5 +24,8 @@
   "src/tu_80051D44.c": {
     "%c": "5f",
     "To fill tight spots,\\n": "2044"
+  },
+  "src/tu_80052F18.c": {
+    "EXCELLENT": "7753"
   }
 }
