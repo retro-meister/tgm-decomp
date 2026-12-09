@@ -62,7 +62,8 @@ s32 func_80053C6C(PlayerState *p) {
         for (i = 0; i < 6; i++) {
             y = i * 10 + 80;
             if (i == 0) {
-                x = s->x - 2;
+                y2 = s->x;
+                x = y2 - 2;
                 y2 = y;
                 if (s->timer > 180 && (s->timer & 2)) {
                     func_8004AE68(x, y2, D_8007A6D8[0], 15);

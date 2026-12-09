@@ -35,3 +35,12 @@ ours:   `lh v0,14(s2); nop; addiu a0,v0,-2; lh v0,4(s2); lhu v1; slti; bnez; mov
 
 ## Plausibility
 The `y2 = y` copy is a little odd, but it's plain C. No asm, volatile or pragma.
+
+## 2026-12-09: 98.91% -> 99.00% (from permuter hit output-170-1)
+- In the i == 0 arm: `y2 = s->x; x = y2 - 2; y2 = y;`. Reusing y2 to hold s->x first puts the structure right: only 1 changed + 1 register-only diff remain.
+  The permuter used `idx` for this; that also works structurally but changes the prologue registers.
+- Remaining: target loads s->x into v1, so sched2 cannot move `lhu v1,4(s2)` (timer & 2) above `addiu a0,v1,-2` (anti-dependence).
+  Ours gets a1 for y2 (preference from `y2 = y` passed as arg 1), so the lhu moves up.
+  Wanted: a holder for s->x that local-alloc puts in v1 and that is not passed as a call arg.
+  - A fresh block-local temp gives v0 plus a load-delay nop (98.91).
+  - x/y/i as the holder are worse.
