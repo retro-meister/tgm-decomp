@@ -1,6 +1,6 @@
 # Tetris: The Grand Master (`tgmj`) Decompilation
 
-Byte-matching decompilation of **Tetris: The Grand Master** (Arika / Capcom, 1998 — Sony ZN-2 `coh3002c`, MAME set `tgmj`), targeting the main MIPS R3000A executable (`MAIN.BIN`). Supply your own retail `tgmj` ROM archive to build.
+Byte-matching decompilation of **Tetris: The Grand Master**.
 
 [![Main game C-match map](docs/progress-map-main.svg)](docs/progress-map-main.svg)
 
