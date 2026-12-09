@@ -153,7 +153,7 @@ segments:
       - [0x196a4, asm, game_0196a4]
       - [0x19bd4, c, func_80029BD4]
       - [0x19d44, c, func_80029D44]
-      - [0x19ddc, asm, game_019ddc]
+      - [0x19ddc, c, func_80029DDC]
       - [0x1a228, c, func_8002A228]
       - [0x1a2e8, c, func_8002A2E8]
       - [0x1a33c, c, func_8002A33C]
