@@ -51,21 +51,6 @@ typedef struct {
     s16 x;
     s16 y;
 } LeverPos;
-typedef struct {
-    u8 flags;
-    u8 unk_01;
-    u8 state[2];
-    u8 coins[2];
-    u8 credits[2];
-    u8 unk_08;
-    u8 unk_09;
-    s16 unk_0A;
-    u8 timer[2];
-    u8 pad_0E[2];
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-} CoinState_2;
 extern u16 D_801C212A;
 void func_8006DD60(s32);
 void func_8006DD90(s32);
@@ -721,28 +706,28 @@ void func_8002D2C0(void) {
         } else {
             func_8006DD60(0x20);
         }
-        switch ((*(CoinState_2 *)&D_80172378).state[0]) {
+        switch (D_80172378.state.p[0]) {
         case 0:
             if (D_801C2128[0] & 0x10) {
-                (*(CoinState_2 *)&D_80172378).state[0] = 1;
-                (*(CoinState_2 *)&D_80172378).timer[0] = 50;
+                D_80172378.state.p[0] = 1;
+                D_80172378.timer.p[0] = 50;
             }
             break;
         case 1:
             if (!(D_801C2128[0] & 0x10)) {
-                (*(CoinState_2 *)&D_80172378).state[0] = 0;
-                (*(CoinState_2 *)&D_80172378).unk_0A++;
-                if ((*(CoinState_2 *)&D_80172378).coins[0] < 0xFF) {
-                    (*(CoinState_2 *)&D_80172378).coins[0]++;
+                D_80172378.state.p[0] = 0;
+                D_80172378.unk_0A++;
+                if (D_80172378.coins[0] < 0xFF) {
+                    D_80172378.coins[0]++;
                 }
             }
-            if (--(*(CoinState_2 *)&D_80172378).timer[0] == 0) {
-                (*(CoinState_2 *)&D_80172378).state[0]++;
+            if (--D_80172378.timer.p[0] == 0) {
+                D_80172378.state.p[0]++;
             }
             break;
         case 2:
             if (!(D_801C2128[0] & 0x10)) {
-                (*(CoinState_2 *)&D_80172378).state[0] = 0;
+                D_80172378.state.p[0] = 0;
             }
             break;
         }

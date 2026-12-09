@@ -61,22 +61,6 @@ void func_800589C0(POLY_F4 *p);
 void func_80060C3C(PlayerState *p);
 void func_80060CCC(PlayerState *p);
 typedef struct {
-    u8 flags;
-    u8 unk_01;
-    s16 unk_02;
-    u8 coins[2];
-    u8 credits[2];
-    u8 unk_08;
-    u8 unk_09;
-    s16 unk_0A;
-    s16 unk_0C;
-} CoinState_2;
-typedef struct {
-    s32 unk_00;
-    u8 pad_04[0x10];
-    s32 unk_14;
-} SceneState_2;
-typedef struct {
     RECT clip;
     s16 ofs[2];
     RECT tw;
@@ -115,7 +99,7 @@ void func_800325D0(void);
 void func_8004F6C4(s32, void (*)(void));
 void func_8004F808(void (*)(void));
 void func_8004F724(s32);
-#define COIN_FLAGS (*(volatile u8 *)&(*(CoinState_2 *)&D_80172378).flags)
+#define COIN_FLAGS (*(volatile u8 *)&D_80172378.flags)
 #define SET_SCREEN(w, cx)                                                  \
     func_80059098(0);                                                      \
     func_8005DC4C(w, 0xF0, 0, 0, 0);                                       \
@@ -669,9 +653,9 @@ void func_80042710(void) {
             } else {
                 D_801859A0 &= ~8;
             }
-            (*(CoinState_2 *)&D_80172378).flags = (*(CoinState_2 *)&D_80172378).unk_01 = (*(CoinState_2 *)&D_80172378).unk_02 = (*(CoinState_2 *)&D_80172378).coins[0] =
-                (*(CoinState_2 *)&D_80172378).coins[1] = (*(CoinState_2 *)&D_80172378).credits[0] = (*(CoinState_2 *)&D_80172378).credits[1] =
-                    (*(CoinState_2 *)&D_80172378).unk_0C = 0;
+            D_80172378.flags = D_80172378.unk_01 = D_80172378.state.both = D_80172378.coins[0] =
+                D_80172378.coins[1] = D_80172378.credits[0] = D_80172378.credits[1] =
+                    D_80172378.timer.both = 0;
             func_8003FD88();
             D_801859F0 = 0xE0;
             D_801C1204 = 0;
@@ -680,11 +664,11 @@ void func_80042710(void) {
             D_801C0068.unk_0E[0] = D_8007425C[0][(sel >> 8) & 3];
             D_801C0068.unk_0E[1] = D_8007425C[1][(sel >> 8) & 3];
             if ((sel & 0x1F) == 0x11) {
-                (*(CoinState_2 *)&D_80172378).flags = COIN_FLAGS | 3;
+                D_80172378.flags = COIN_FLAGS | 3;
                 func_8006DD90(2);
                 func_8006DD90(0x20);
             } else if (((sel >> 8) & 3) == 2) {
-                (*(CoinState_2 *)&D_80172378).flags = COIN_FLAGS | 2;
+                D_80172378.flags = COIN_FLAGS | 2;
                 func_8006DD60(2);
                 func_8006DD90(0x20);
             } else {
@@ -698,9 +682,9 @@ void func_80042710(void) {
             D_801C005C = 0x800;
             D_801C1208 = 0x800;
             D_801C0068.unk_08 = 0;
-            (*(SceneState_2 *)&D_80172300).unk_14 = 0;
+            D_80172300.unk_14 = 0;
             D_80172376 = 0;
-            (*(SceneState_2 *)&D_80172300).unk_00 = 0;
+            *(s32 *)&D_80172300 = 0;
             D_801C5BB0 = 0;
             func_800513CC();
             func_80051370();
