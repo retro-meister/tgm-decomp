@@ -201,7 +201,9 @@ typedef struct {
     u8 unk_04;
     u8 unk_05;
     u8 unk_06;
-    u8 pad_07[0x07];
+    u8 pad_07;
+    s32 unk_08;
+    u8 pad_0C[0x02];
     u8 unk_0E[2];
     u8 pad_10[0x02];
     u8 unk_12;
