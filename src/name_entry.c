@@ -16,9 +16,11 @@ u16 func_80058678(s32 a, s32 b);
 u32 D_80160290[4];
 typedef struct {
     u8 grade;
-    u8 pad_01[7];
-    u32 time;
-    u8 pad_0C[8];
+    char name[7];
+    s32 score;
+    u16 time;
+    u8 unk_0E;
+    u8 pad_0F[5];
 } RankEntry;
 extern RankEntry D_80170330[3];
 extern RankEntry D_80171198[3];
@@ -42,25 +44,8 @@ s32 func_800469F0(s32 value);
 void func_80045088(void);
 s32 func_8005610C(const char *a, const char *b, s32 n);
 typedef struct {
-    u8 grade;
-    char name[7];
-    s32 score;
-    u16 time;
-    u8 unk_0E;
-    u8 pad_0F[5];
-} RankEntry_2;
-typedef struct {
-    RankEntry_2 e[3];
+    RankEntry e[3];
 } RankTable;
-typedef struct {
-    u8 state;
-    u8 pad_01[3];
-    u16 unk_04;
-    u16 unk_06;
-    u8 pad_08[6];
-    u8 name[8];
-    s16 cursor;
-} NameEntry_4;
 typedef struct {
     u16 w;
 } Str2;
@@ -99,7 +84,7 @@ void func_8005018C(u32 *ot, void *prim);
 
 void func_800526CC(NameEntry *e, PlayerState *arg1);
 void func_800527B0(NameEntry *n, PlayerState *p);
-void func_80052A88(NameEntry_4 *entry, u8 player);
+void func_80052A88(NameEntry *entry, u8 player);
 void func_80052BF8(s32 arg0);
 void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p);
 
@@ -148,7 +133,7 @@ u8 func_80051EB4(PlayerState *p) {
             flags |= *f;
             break;
         }
-        if (grade == e->grade && p->unk_58 < e->time) {
+        if (grade == e->grade && p->unk_58 < e->score) {
             flags |= *f;
             break;
         }
@@ -158,7 +143,7 @@ u8 func_80051EB4(PlayerState *p) {
             flags |= *f;
             break;
         }
-        if (grade == e->grade && p->unk_58 < e->time) {
+        if (grade == e->grade && p->unk_58 < e->score) {
             flags |= *f;
             break;
         }
@@ -448,7 +433,7 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
     }
 }
 
-void func_80052A88(NameEntry_4 *entry, u8 player) {
+void func_80052A88(NameEntry *entry, u8 player) {
     char buf[8];
     u16 timer;
     s32 x;
@@ -461,9 +446,9 @@ void func_80052A88(NameEntry_4 *entry, u8 player) {
         return;
     }
     if (entry->state == 1) {
-        timer = entry->unk_04;
+        timer = entry->timer;
     } else {
-        timer = entry->unk_06;
+        timer = entry->holdL;
     }
 
     mode = ((D_801C1208 & 0x100) != 0) ? 2 : 0;
