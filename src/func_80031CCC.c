@@ -52,11 +52,12 @@ void func_80031CCC(CubeObj *o) {
     MATRIX *src;
     CubeFace *f;
     u8 *c;
+    u8 *tbl;
+    s32 color;
     u8 r, g, b;
     s32 i, j;
     s32 sx, sz;
     s32 col, row;
-    s32 ang;
 
     o->timer++;
     w = &o->work;
@@ -68,7 +69,9 @@ void func_80031CCC(CubeObj *o) {
         sx = 0xE;
         sz = 0xA;
     }
-    c = D_8007A0C8[o->color & 0xF];
+    tbl = D_8007A0C8[0];
+    color = o->color;
+    c = tbl + (color & 0xF) * 3;
     row = o->row;
     col = o->col;
     r = c[0] * 3 / 4 + 0x40;
@@ -192,14 +195,14 @@ void func_80031CCC(CubeObj *o) {
         f++;
     }
 
-    ang = (col - 6) * 160;
+    i = (col - 6) * 160;
     f->poly[0].tag = -1;
     w->x.w.lo = w->y.w.lo = w->z.w.lo = 0;
     w->x.w.hi = (col - 6) * 14 + 7;
-    w->z.l = 0;
     w->y.w.hi = row * 14 + 7;
-    w->vx = func_8005FA5C(ang) * 12;
-    w->vz = func_8005FB2C(ang) * 40;
+    w->z.l = 0;
+    w->vx = func_8005FA5C(i) * 12;
+    w->vz = func_8005FB2C(i) * 40;
     w->vy = (22 - row) * 0x3800 + func_80055F1C() % 0x1200;
     w->vx += (22 - row) * w->vx / 22;
     w->m = *src;
