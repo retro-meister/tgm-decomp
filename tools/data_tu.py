@@ -176,6 +176,13 @@ class Emitter:
         self.notes = []
         self.refs = []
         self.used_strings = []
+        self.used_shared = []
+        self.shared = {}
+        lo, hi = snap["data"][0]["addr"] - VRAM, snap["data"][-1]["addr"] + snap["data"][-1]["size"] - VRAM
+        self.pointed = {}
+        for (word,) in struct.iter_unpack("<I", self.rom[lo:hi]):
+            if word in self.strings:
+                self.pointed[word] = self.pointed.get(word, 0) + 1
         self.inside = []
         self.emitted = {}
         self.view = self.own
@@ -187,9 +194,14 @@ class Emitter:
         cast = "(u32)" if raw_int else ""
         if value == 0:
             return "0" if raw_int else "NULL"
-        if value in self.strings and (self.strings[value]["label"] is None or not self.strings[value]["users"]):
+        if value in self.strings:
             raw = self.rom[value - VRAM : self.rom.index(b"\0", value - VRAM)]
             self.used_strings.append(value)
+            if self.pointed.get(value, 0) > 1 or (self.strings[value]["label"] and self.strings[value]["users"]):
+                name = self.strings[value]["label"] or f"D_{value:08X}"
+                self.shared.setdefault(value, (name, f"const char {name}[] = {c_literal(raw)};"))
+                self.used_shared.append(value)
+                return cast + name
             return cast + c_literal(raw)
         name = self.symbols.get(value)
         if name is None and value in self.strings and self.strings[value]["label"]:
@@ -354,13 +366,13 @@ class Emitter:
                 continue
             if addr > end:
                 raise ValueError(f"gap before {name}")
-            self.used_strings = []
+            self.used_strings, self.used_shared = [], []
             view = self.choose_view(sym)
             self.view = view or self.own
             if view is None:
                 head, value = self.guess(sym)
                 self.notes.append(f"{name} is declared by none of its users: guessed `{head}`")
-                out.append({"name": name, "text": f"{head} = {self.render(value)};", "view": None, "strings": self.used_strings})
+                out.append({"name": name, "text": f"{head} = {self.render(value)};", "view": None, "strings": self.used_strings, "shared": self.used_shared})
                 self.emitted[name] = "[" in head
                 end = addr + sym["size"]
                 continue
@@ -381,16 +393,16 @@ class Emitter:
             data = self.bytes_at(addr, size)
             head = re.sub(r"^extern\s+", "", view.extern_text(name)).rstrip(";").strip()
             value = self.init(t, data, name)
-            out.append({"name": name, "text": f"{head} = {self.render(value)};", "view": view, "strings": self.used_strings})
+            out.append({"name": name, "text": f"{head} = {self.render(value)};", "view": view, "strings": self.used_strings, "shared": self.used_shared})
             self.emitted[name] = t[0] == "array"
             end = addr + size
             tail = self.bytes_at(end, addr + extent - end)
             if tail and (any(tail) or len(tail) >= 4):
                 rest = {"addr": end, "size": len(tail), "name": f"D_{end:08X}"}
-                self.used_strings = []
+                self.used_strings, self.used_shared = [], []
                 head, value = self.guess(rest)
                 self.notes.append(f"{len(tail)} bytes after {name} belong to no declaration: guessed `{head}`")
-                out.append({"name": rest["name"], "text": f"{head} = {self.render(value)};", "view": None, "strings": self.used_strings})
+                out.append({"name": rest["name"], "text": f"{head} = {self.render(value)};", "view": None, "strings": self.used_strings, "shared": self.used_shared})
             end = addr + extent
         return out
 
@@ -457,6 +469,12 @@ class Emitter:
 
     def apply(self, run):
         defs = self.definitions(run)
+        done = set()
+        for d in defs:
+            for value in d["shared"]:
+                if value not in done:
+                    done.add(value)
+                    d["text"] = self.shared[value][1] + "\n\n" + d["text"]
         types, externs, protos = self.borrowed(defs)
         names = {d["name"] for d in defs}
         head = "".join(t + "\n\n" for _, t in types) + "".join(e + "\n" for e in externs) + "".join(p + "\n" for p in protos)
@@ -497,6 +515,8 @@ class Emitter:
                 block = head + ("\n" if head else "") + block
             at = anchor(text, k)
             text = text[:at].rstrip("\n") + "\n\n" + block + text[at:]
+        for name, _ in self.shared.values():
+            text = re.sub(rf"^extern (?:char|u8) {name}\[\];", f"extern const char {name}[];", text, flags=re.M)
         return re.sub(r"\n{3,}", "\n\n", text).rstrip("\n") + "\n"
 
 

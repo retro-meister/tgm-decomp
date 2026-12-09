@@ -418,7 +418,7 @@ def rodata_plan(run):
         if users and (users[0] < a or users[-1] > b):
             problems.append(f"{it['kind']} {it['addr']:08X} {it['text']} is also used outside the run")
         elif it["kind"] == "str" and (it["label"] or it.get("via")):
-            if it["label"] and users:
+            if it["label"] and users and not it.get("via"):
                 strings[it["label"]] = c_literal(it["raw"])
             if it.get("garbage"):
                 pads[it["raw"].decode("latin-1")] = it["garbage"].hex()
