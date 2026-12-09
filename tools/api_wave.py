@@ -236,7 +236,7 @@ def main():
     state = {"spent": spent, "reserved": 0.0, "stop": False}
 
     def work(f):
-        system[0]["text"] = (ROOT / "AGENTS.md").read_text()
+        sys_prompt = [dict(system[0], text=(ROOT / "AGENTS.md").read_text())]
         name, cap = f["name"], capf(f["size"])
         skipf = OUT / "skip.txt"
         if skipf.exists() and name in skipf.read_text().split():
@@ -259,7 +259,7 @@ def main():
         err = ""
         w = Worker(f, cap, a.model, client, (OUT / f"{name}.log").open("a"))
         try:
-            final = w.run(system, TASK.format(func=name, addr=f["address"], size=f["size"], start=start, cap=cap))
+            final = w.run(sys_prompt, TASK.format(func=name, addr=f["address"], size=f["size"], start=start, cap=cap))
         except anthropic.APIStatusError as e:
             final, err = "", f"{e.status_code} {e.message}"
         except Exception as e:
