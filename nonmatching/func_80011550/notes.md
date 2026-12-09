@@ -4,6 +4,10 @@ Best: 100.0%
 
 # func_80011550
 
+Best: 100.0%
+
+# func_80011550
+
 Best: **99.99%** (shows as 100.00%). Only 3 instructions differ, all in case 0x73 (`li a0,1` vs `li v0,1`, register only).
 
 ## Pass 3 (2026-12-09): 0x1E call site fixed with plain C, no do-while wrapper
@@ -126,3 +130,41 @@ over rtl.greg (refs, live length, conflicts) was used to predict merges before c
   gives hi a0, and the constant shares a0 because they don't conflict. An untested idea: something in the case 0x73 extended
   basic block before the arm that also references D_801C005C, so cse shares its HIGH.
 - Draft unchanged (99.99%, 3 register-only).
+
+## 2026-12-09 (pass 4): case 0x73 mechanics pinned down, still 3 register-only diffs (draft.c unchanged)
+Experiment files: build/match/func_80011550/x73_*.c (x73_base.c = draft.c). Grid logs in the session scratchpad (summarised here).
+
+Ruled out this pass:
+- Struct overlay for D_801C005C (coordinator's idea). A field at a nonzero offset (`D_801C0058.snd`, +4) changes the addressing:
+  cse shares the struct base, giving `lui/addiu a0` + `lw 4(a0)` instead of `lw %lo(D_801C005C)(a0)`. Not the target, in 0x73 alone or
+  everywhere (x73_s1all.c, x73_s4only.c, x73_s4dw.c). A struct at offset 0 (alias name, x73_z_73.c / x73_z_all.c) gives exactly the
+  same registers as the scalar.
+- Bitfield store `snd.b11 = 0` (x73_bf_plain.c, x73_bf_dw.c): same RMW insns and same 3 register diffs. Side note: the MEM_IN_STRUCT
+  store needs no do-while to keep the timer store after it (the plain scalar RMW gets the `sh` hoisted, about 105 changed).
+- A single store at the join, with or without an empty do-while(0) around or before it: cse2 still folds `--p->unk_28` (about 106 changed).
+- Arm order swapped, or re-reading D_801C1208 instead of k: identical. 0x74-style `if (D_801C1208 & 3) break;`: k's value goes
+  to v1 instead of a1 (6 diffs).
+- Grid of 221 variants (RMW spelled through an existing variable x: r1 `x = D; D = x & ~0x800`, r2 `x = D & ~0x800; D = x`,
+  r3 `x = ~0x800; D &= x`; x in every s32 local; with or without do-while; constant via piece/key or literal). Best is r2 + do-while
+  + constant in piece/key (e.g. x73_h_i_r2_1_key.c): hi a0 and both `li a0,1` match, but val/mask/result come out v1/v0/s2
+  (4 register-only). None of these is plausible and none beats draft.c.
+
+What the compiler source says (each claim checked in .tools/gcc-src/cdk-gcc-b18):
+- The constant: arm 2's block at local-alloc time is exactly [li c; sh c], so a block-local c always gets v0 (no suggestion source,
+  nothing live). The two target `li a0,1` are one insn at the arm 1/join label that dbr copied into the bnez delay slot (or two
+  identical arm tails that jump2 cross-jumped). Either way c must be a global pseudo that conflicts with v0/v1 (a fresh two-set
+  variable gets v0: x73_one.c). Reload remat is out because the only spill reg is t3 ("Spilling reg 11" in greg).
+- The RMW: the 3-qty hand sort (local-alloc.c:1600) can give val v0 / mask v1 / hi a0 only with birth order hi, mask, val
+  (`lui; li; lw`) and pri(val) > pri(mask) > pri(hi). sched1 can't emit that order: it schedules bottom-up on a clock, lw has latency 2
+  so li fills T-1, and ties break by LUID (source order). It would need a second user of the mask pseudo.
+  So arm 1 must be a 2-qty block (hi not local: set in another block, or reg_n_deaths != 1, local-alloc.c:472) or a 4+-qty block
+  (qsort) whose extra qty leaves no code.
+- reload_cse_regs runs after reload in this cc1 (reload1.c:2140, before sched2). It deletes a set when the hard reg already holds the value.
+  So a duplicate `lui a0,%hi(D_801C005C)` (two HIGH pseudos, 4 qtys) would vanish after allocation and give exactly the target
+  arm 1. But cse1/cse2 merge two HIGHs of the same symbol in one block, and no plausible C keeps them apart.
+- update_equiv_regs (local-alloc.c:1130-1180) moves a single-set, single-use constant pseudo next to its use only at loop depth 0,
+  so a do-while(0) around the use keeps such a constant global. Not exploited yet; it could matter for the "c global" half.
+- Qtys with no pseudos (latrace blocks 506/507) are match_scratch qtys from the POLY_FT4 struct copy (movstrsi_internal, 4 temps).
+  Only div/mult/ffs/block-move patterns have GPR scratches, so they can't plausibly be what adds a qty in arm 1.
+
+Remaining unexplained: what made HIGH(D_801C005C) non-local in arm 1 (or a vanishing 4th qty) while c is a global constant in a0.
