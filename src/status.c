@@ -37,11 +37,9 @@ typedef struct {
     s16 y;
 } PanelPos;
 s16 D_8012B04C;
-extern PlayerState D_80176EE0;
 char D_8012B038[16];
 u16 func_80058678(s32 x, s32 y);
 s32 func_80059098(s32 mode);
-extern s32 D_800724D8;
 extern u8 D_80073D28;
 extern u8 D_80073D29;
 extern u32 D_80073D2C;
@@ -226,7 +224,8 @@ PanelPos D_800724B0[][2] = {
     { { 1, 90, 25 }, { 1, 290, 25 } },
 };
 
-s32 D_800724D4[2] = { -1, -1 };
+s32 D_800724D4 = -1;
+s32 D_800724D8 = -1;
 
 HudPos D_800724DC[][2][3] = {
     {
@@ -494,7 +493,7 @@ void func_80028D50(u8 arg0) {
                 }
             }
             if (arg0 != 0 && p2->active != 0) {
-                if (i == 0 && (D_80176EE0.flags & 0x10000000)) {
+                if (i == 0 && ((D_80176938 + 1)->flags & 0x10000000)) {
                     b->x0 = p2->x;
                     b->y0 = p2->y + 0xC3;
                 } else {
@@ -680,11 +679,11 @@ void func_800296A4(u8 arg0) {
     pos1 = D_80072294[0][arg0 << 1];
     pos2 = D_80072294[0][(arg0 << 1) + 1];
     a = D_8012B058[D_80179770].a;
-    p2 = &D_80176EE0;
     p = &D_80176938[0];
+    p2 = p + 1;
     b = D_8012B058[D_80179770].b;
     if (arg0 == 0 && (D_801C1208 & 0x400)) {
-        p = &D_80176EE0;
+        p = p2;
         pos1 = D_80072294[0][1];
     }
     if (D_80172300.unk_10 != 0) {
@@ -827,7 +826,7 @@ s32 func_80029DDC(void) {
     if ((p1->flags & 0x100001) == 1) {
         active = 1;
     } else {
-        D_800724D4[0] = -1;
+        D_800724D4 = -1;
     }
     if ((p2->flags & 0x100001) == 1) {
         active |= 0x10;
@@ -845,12 +844,12 @@ s32 func_80029DDC(void) {
                 return 0;
             }
             if (lv1 != 0) {
-                if (D_800724D4[0] == p1->unk_62) {
+                if (D_800724D4 == p1->unk_62) {
                     return 0;
                 }
                 if (p1->unk_4C == 0 && !(D_801C1208 & 8)) {
                     p1->unk_62 = D_80073CC4[lv1 - 1] - 1;
-                    D_800724D4[0] = p1->unk_62;
+                    D_800724D4 = p1->unk_62;
                 } else {
                     if (p1->unk_66 >= 9) {
                         return 0;
@@ -860,7 +859,7 @@ s32 func_80029DDC(void) {
                     if (!(D_801C1208 & 8)) {
                         func_8003F028(0, 0x1B, -1);
                     }
-                    D_800724D4[0] = p1->unk_62;
+                    D_800724D4 = p1->unk_62;
                     if (p1->unk_62 >= p2->unk_62) {
                         return p1->unk_66;
                     }
@@ -890,7 +889,7 @@ s32 func_80029DDC(void) {
                 }
             }
         } else {
-            if (D_800724D4[0] == p1->unk_62) {
+            if (D_800724D4 == p1->unk_62) {
                 return 0;
             }
             if (lv1 == 0) {
@@ -898,7 +897,7 @@ s32 func_80029DDC(void) {
             }
             if (p1->unk_4C == 0 && !(D_801C1208 & 8)) {
                 p1->unk_62 = D_80073CC4[lv1 - 1] - 1;
-                D_800724D4[0] = p1->unk_62;
+                D_800724D4 = p1->unk_62;
             } else {
                 if (p1->unk_66 < 9) {
                     p1->unk_66++;
@@ -907,12 +906,12 @@ s32 func_80029DDC(void) {
                         func_8003F028(0, 0x1B, -1);
                     }
                 }
-                D_800724D4[0] = p1->unk_62;
+                D_800724D4 = p1->unk_62;
                 return p1->unk_66;
             }
         }
     } else if (active & 0x10) {
-        if (*(D_800724D4 + 1) == p2->unk_62) {
+        if ((&D_800724D4)[1] == p2->unk_62) {
             return 0;
         }
         if (lv2 == 0) {
@@ -920,14 +919,14 @@ s32 func_80029DDC(void) {
         }
         if (p2->unk_4C == 0 && !(D_801C1208 & 8)) {
             p2->unk_62 = D_80073CC4[lv2 - 1] - 1;
-            *(D_800724D4 + 1) = p2->unk_62;
+            (&D_800724D4)[1] = p2->unk_62;
         } else if (p2->unk_66 < 9) {
             p2->unk_66++;
             func_8002A228(p2);
             if (!(D_801C1208 & 8)) {
                 func_8003F028(0, 0x1B, -1);
             }
-            *(D_800724D4 + 1) = p2->unk_62;
+            (&D_800724D4)[1] = p2->unk_62;
             return p2->unk_66;
         }
     }

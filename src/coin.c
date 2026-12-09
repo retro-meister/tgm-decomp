@@ -2,9 +2,6 @@
 
 void func_8006DD60(s32 arg0);
 void func_8006DD90(s32 arg0);
-extern s32 D_80172388;
-extern s32 D_8017238C;
-extern s32 D_80172390;
 s32 func_8006DA14(void *buf, s32 size, s32 offset);
 extern u16 D_8017976C;
 extern s32 D_801C42A8;
@@ -1262,22 +1259,19 @@ void func_80020B34(void) {
 
     D_801C0068.unk_12 = 1;
     buf = (s32 *)0x1F800200;
-    buf[1] = D_80172388;
-    buf[0] = D_80172388;
+    buf[0] = buf[1] = D_80172378.unk_10;
     for (i = 0; i < 10; i++) {
         if (func_8006DA14(buf, 8, 0x10) == 8) {
             break;
         }
     }
-    buf[1] = D_8017238C;
-    buf[0] = D_8017238C;
+    buf[0] = buf[1] = D_80172378.unk_14;
     for (i = 0; i < 10; i++) {
         if (func_8006DA14(buf, 8, 0x18) == 8) {
             break;
         }
     }
-    buf[1] = D_80172390;
-    buf[0] = D_80172390;
+    buf[0] = buf[1] = D_80172378.unk_18;
     for (i = 0; i < 10; i++) {
         if (func_8006DA14(buf, 8, 0x20) == 8) {
             break;

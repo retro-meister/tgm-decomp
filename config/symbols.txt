@@ -515,5 +515,3 @@ D_80172300 = 0x80172300; // size:0x28
 D_80073CC4 = 0x80073CC4; // size:0x14
 D_8012B566 = 0x8012B566;
 
-// Data symbols inside a larger C definition
-D_800724D8 = 0x800724d8;

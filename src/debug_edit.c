@@ -14,13 +14,8 @@ typedef struct {
 #define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
 #define getaddr(p) (u32)(((P_TAG *)(p))->addr)
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
-extern char D_801711F8[];
-typedef struct {
-    s32 count;
-    u8 pad[0x1C];
-    char text[16];
-} TextWork;
-TextWork D_801711D8;
+s32 D_801711D8;
+char D_801711F8[16];
 u16 D_801C1210[2];
 SVECTOR *D_80185BC8;
 extern u32 *D_80179768;
@@ -321,7 +316,7 @@ void func_8001DE14(s16 *done) {
         }
         x -= 0x1E;
         y = 0x90;
-        for (i = 0, buf = D_801711D8.text, hl = (mode != 0) * 2; i < 3; i++) {
+        for (i = 0, buf = (char *)&D_801711D8 + 0x20, hl = (mode != 0) * 2; i < 3; i++) {
             switch (i) {
             case 0:
                 strcpy(D_801711F8, "KIND:");
