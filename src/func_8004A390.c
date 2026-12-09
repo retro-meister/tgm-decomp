@@ -89,11 +89,13 @@ void func_8004A390(PlayerTask *task) {
                     while (loop) {
                         if (k >= 11) {
                             col = 12;
+                            loop = 0;
                             break;
                         }
                         if (p->field[i][k] != 0) {
                             p->field[i][col] = p->field[i][k];
                             p->field[i][k] = 0;
+                            loop = 0;
                             break;
                         }
                         k++;
