@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern u8 D_800748F4[];
 typedef struct {
     u8 active;
     u8 type;
@@ -16,6 +15,11 @@ s32 func_80049D54(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
+
+u8 D_800748F4[] = {
+    3, 0x10, 0x12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x64, 0, 0x8C, 0, 0x32, 0, 0x50, 0, 0xA0,
+    0, 0x8C, 0, 0x32, 0, 0x50, 0,
+};
 
 s32 func_80049FD8(PlayerState *p) {
     s32 i;

@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern char D_800741B4[];
 void func_80059098(s32 mode);
 char *func_80055F5C(char *dst, char *src);
 typedef struct {
@@ -95,9 +94,6 @@ typedef struct {
     u16 *src;
     s32 remaining;
 } RomReader_4;
-extern s32 D_800741B8[10];
-extern s32 D_800741F0;
-extern RECT D_800741E0[2];
 extern SprtPair D_801857B8[2];
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
@@ -111,7 +107,6 @@ typedef struct {
 extern Unk8013C780 D_8013C780;
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
-extern s32 D_800741F8;
 extern u8 D_8013C7D0;
 
 s32 func_8003F5AC(char *arg0);
@@ -124,6 +119,21 @@ s32 func_80040304(RomReader_4 *r);
 void func_800404B4(void);
 u8 *func_800406D4(void);
 void func_80040BBC(u32 *arg0);
+
+char D_800741B4[] = { 0, 0, 0, 0 };
+
+s32 D_800741B8[10] = {
+    -2147026632, -2147026648, -2147026664, -2147026680, -2147026696, -2147026712, -2147026728,
+    -2147026744, -2147026760, -2147026776,
+};
+
+RECT D_800741E0[2] = { { 320, 256, 256, 240 }, { 576, 256, 64, 240 } };
+
+s32 D_800741F0 = 0;
+
+s32 D_800741F4 = 0;
+
+s32 D_800741F8 = 0;
 
 s32 func_8003F4F4(void *dst, char *name) {
     s32 ret;

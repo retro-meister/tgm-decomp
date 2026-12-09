@@ -82,7 +82,6 @@ typedef struct {
     u8 pad_1AC[0x260];
     PlayerState *player;
 } Unk8004EAC8Task;
-extern void (*D_800749A8[])(PlayerState *);
 typedef struct {
     u32 hdr;
     u8 pad_04[4];
@@ -126,7 +125,6 @@ typedef struct {
     s16 unk_14;
     s16 unk_16;
 } TimLoadEntry;
-extern TimLoadEntry D_800749F8[];
 void func_80031558(void);
 void func_8001A9E4(void);
 void func_8003AB60(void);
@@ -193,7 +191,6 @@ extern PoolEntry D_80185BE0[0x6A];
 extern PoolEntry **D_80176890;
 extern PoolEntry *D_80179760[];
 extern s16 D_801795AC;
-extern void (*D_80074A98[])(Object *obj);
 typedef struct {
     u32 id;
     u32 flags;
@@ -231,6 +228,60 @@ void func_8004F724(s16 arg0);
 void func_8004F808(s32 arg0);
 void func_8004F90C(void);
 void func_8004FEA0(void);
+
+void func_8004C370();
+void func_80049680();
+void func_8004AFC8();
+void func_80042080();
+void func_8004387C();
+void func_8004A018();
+void func_8004A390();
+void func_80046C5C();
+void func_800471BC();
+void func_8004B43C();
+void func_8004C634();
+void func_8004C7D0();
+void func_8004BC98();
+void func_8004B97C();
+void func_80043FA8();
+void func_8004B188();
+void func_800491F4();
+void func_8004DBFC(PlayerTask *task);
+void func_8004DE74(DropTask *task);
+void func_80031C40();
+void func_8003AB88();
+void func_8003B078();
+void func_8003B6B4();
+void func_8003C168();
+void func_8003C768();
+void func_8003D0F0();
+void func_8003DCDC();
+void func_8003E028();
+void func_8003E330();
+void func_8003E86C();
+
+void (*D_800749A8[])(PlayerState *) = {
+    (void *)0x0000000C, func_8004C370, func_80049680, func_8004AFC8, func_80042080, func_8004387C,
+    func_8004A018, func_8004A390, func_80046C5C, func_800471BC, func_8004B43C, func_8004C634,
+    func_8004C7D0, func_8004BC98, func_8004B97C, func_80043FA8, func_8004B188, func_800491F4,
+    func_8004DBFC, func_8004DE74,
+};
+
+TimLoadEntry D_800749F8[] = {
+    { { 84, 73, 77, 47, 66, 76, 79, 75, 46, 84, 73, 77, 0, 0, 0, 0, 0, 0 }, 320, 0, 32257 },
+    { { 84, 73, 77, 47, 83, 78, 79, 87, 46, 84, 73, 77, 0, 0, 0, 0, 0, 0 }, 320, 100, 8212 },
+    { { 84, 73, 77, 47, 83, 80, 73, 82, 65, 76, 46, 84, 73, 77, 0, 0, 0, 0 }, 320, 130, 11156 },
+    { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 0, 0, 0 },
+    { { 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0 }, 1, 1, 1 },
+    { { 1, 0, 1, 0, 1, 0, 1, 0, -1, 127, -1, 127, -1, 127, -1, 127, -1, 127 }, 32767, 32767, 32767 },
+};
+
+s32 D_80074A88[] = { 2147450879, 2147450879, 2147450879, 2147450879 };
+
+void (*D_80074A98[])(Object *obj) = {
+    func_80031C40, func_8003AB88, func_8003B078, func_8003B6B4, func_8003C168, func_8003C768,
+    func_8003D0F0, func_8003DCDC, func_8003E028, func_8003E330, func_8003E86C,
+};
 
 void func_8004DBC4(s16 x, s16 y, s16 z) {
     MATRIX m;

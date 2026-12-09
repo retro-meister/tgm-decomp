@@ -4,14 +4,12 @@ void func_800637A4(void);
 void func_800639A4(s32 l, s32 r);
 void func_80063C24(void);
 void func_800652E4(s32 arg0);
-extern s16 *D_800741AC;
 extern s16 D_8012B588;
 extern s8 D_8013C744;
 extern s8 D_8013C745;
 extern s8 D_8013C746;
 extern u16 D_8013C748[8];
 extern s16 D_801C5C00[8];
-extern u16 *D_800741B0;
 typedef struct {
     s32 mode;
     s16 unk_04;
@@ -61,6 +59,10 @@ typedef struct {
 } Flash;
 
 void func_8003EFD8(s32 i);
+
+s16 *D_800741AC = (void *)0x1FB40040;
+
+u16 *D_800741B0 = (void *)0x1FB60000;
 
 void func_8003EC28(void) {
     s32 i;

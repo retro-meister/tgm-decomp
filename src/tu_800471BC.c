@@ -27,8 +27,6 @@ typedef struct {
     SPRT sprt[2][3];
     DR_TPAGE tpage[2][3];
 } SprtSet2x3;
-extern s32 D_80074804[2];
-extern s32 D_8007480C[2][2];
 extern SprtSet2x3 D_80185850[2];
 u16 func_80051DCC(s32);
 u16 func_80051E10(s32 arg0);
@@ -41,11 +39,9 @@ typedef struct {
     SPRT sprt[2][6];
     DR_TPAGE tpage[2];
 } SprtSet2x6;
-extern s32 D_8007481C[2];
 extern SprtSet2 D_8013D9C8[2];
 extern SprtSet2x6 D_8013DA48[2];
 extern s16 D_8013DA38[2];
-extern s32 D_800748BC;
 extern u8 *D_80179768;
 void func_8005018C(u8 *, void *);
 typedef struct {
@@ -89,7 +85,6 @@ typedef struct {
 } GaugePos;
 extern Gauge D_8013DC48[2];
 extern GaugeState D_8013E158[2];
-extern GaugePos D_800748C0[];
 u16 func_8005863C(s32 tp, s32 abr, s32 x, s32 y);
 void func_800588E4(POLY_G4 *p);
 void func_8005881C(void *p, s32 abe);
@@ -145,8 +140,6 @@ typedef struct {
     u8 pad_02[10];
     s16 dir[3];
 } BgColorAnim;
-extern u8 D_800748D0[];
-extern s32 D_80074824[][2];
 typedef struct ItemNode {
     u8 unk_00;
     u8 unk_01;
@@ -159,7 +152,6 @@ typedef struct {
     SPRT sprt[2][6];
     DR_TPAGE tpage[2];
 } ItemQueuePrims;
-extern s32 D_800748D4[2];
 #define SP_I (*(s32 *)0x1F800000)
 #define SP_T (*(s32 *)0x1F800008)
 #define SP_RECT ((RECT *)0x1F800010)
@@ -210,8 +202,6 @@ typedef struct {
     u8 pad_01[0x40B];
     PlayerState *player;
 } PlayerTask_4;
-extern u8 D_800748DC[];
-extern u8 D_800748E4[];
 void func_800477D0(void);
 void func_800479A0(void);
 void func_80047EF0(void);
@@ -226,6 +216,50 @@ s32 func_80049E64(PlayerTask_4 *task);
 s32 func_80049EE4(PlayerState *p);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049F64(u8 arg0);
+
+u8 D_800747FC[4] = { 1, 3, 5, 0 };
+
+u8 D_80074800[4] = { 1, 2, 3, 0 };
+
+s32 D_80074804[2] = { 110, 202 };
+
+s32 D_8007480C[2][2] = { { 224, 78 }, { 224, 70 } };
+
+s32 D_8007481C[2] = { 77, 279 };
+
+s32 D_80074824[][2] = {
+    { 0, 0 },
+    { 32, 0 },
+    { 64, 0 },
+    { 96, 0 },
+    { 128, 0 },
+    { 160, 0 },
+    { 192, 0 },
+    { 224, 0 },
+    { 0, 18 },
+    { 32, 18 },
+    { 64, 18 },
+    { 96, 18 },
+    { 128, 18 },
+    { 160, 18 },
+    { 192, 18 },
+    { 224, 18 },
+    { 0, 36 },
+    { 32, 36 },
+    { 0, 0 },
+};
+
+s32 D_800748BC = 0;
+
+GaugePos D_800748C0[] = { { 0x006E, 0, 0x008A, 0 }, { 0x00C8, 0, 0x008A, 0 } };
+
+u8 D_800748D0[] = { 0, 0, 0, 0 };
+
+s32 D_800748D4[2] = { 110, 180 };
+
+u8 D_800748DC[] = { 4, 5, 6, 7, 8, 0x0F, 0, 0 };
+
+u8 D_800748E4[] = { 1, 2, 3, 9, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0, 0, 0 };
 
 void func_800471BC(PlayerTask *task) {
     PlayerState *p = task->player;

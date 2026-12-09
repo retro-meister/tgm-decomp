@@ -4,7 +4,6 @@
 extern s32 D_8013E188[2];
 void func_80057DC8(void);
 s32 func_80057ABC(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
-extern s32 D_80074914[];
 void func_800581A4(void *arg0, s32 arg1, s32 arg2);
 void func_80057DE4(s32 arg0);
 typedef struct {
@@ -54,9 +53,6 @@ typedef struct {
     u8 pad_36E[0x40C - 0xC - sizeof(Work4C7D0)];
     PlayerState *player;
 } PlayerTask_2;
-extern u8 D_80074960[5][12];
-extern u8 D_8007499C[];
-extern u8 D_800749A4[];
 extern u32 *D_80179768;
 void func_8003F114(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 void func_800589C0(LINE_F3 *p);
@@ -72,6 +68,24 @@ typedef struct {
 void func_8004D878(Work4D878 *w, MATRIX *m);
 void func_8004DAEC(POLY_G4 *poly, s16 amount);
 s16 func_8004DB70(PlayerState *p);
+
+s32 D_80074914[] = {
+    -2147023704, -2147023712, -2147023720, -2147023728, -2147023736, -2147023744, -2147023752,
+    -2147023760, -2147023768, -2147023776, -2147023784, -2147023792, -2147023800, -2147023808,
+    -2147023816, -2147023824, -2147023832, -2147023840, -2147023848,
+};
+
+u8 D_80074960[5][12] = {
+    { 0, 0, 0, 0, 0xC8, 0, 0, 0, 0, 0, 0xC8, 0 },
+    { 0, 0xC8, 0, 0xFF, 0xFF, 0xFF, 0, 0xC8, 0, 0xFF, 0xFF, 0xFF },
+    { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
+    { 0xFF, 0xFF, 0xFF, 0, 0xC8, 0, 0xFF, 0xFF, 0xFF, 0, 0xC8, 0 },
+    { 0, 0xC8, 0, 0, 0, 0, 0, 0xC8, 0, 0, 0, 0 },
+};
+
+u8 D_8007499C[] = { 0, 0x0A, 0x0D, 0x0F, 0x12, 0, 0, 0 };
+
+u8 D_800749A4[] = { 0x0A, 3, 2, 3 };
 
 void func_8004C528(void) {
     s32 r;

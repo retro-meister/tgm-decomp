@@ -15,7 +15,6 @@ typedef struct {
     POLY_G3 poly[32][2];
     DR_TPAGE tpage[2];
 } Work3AE0C;
-extern u8 D_80074164[][3];
 void func_80058894(POLY_G3 *p);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 void func_80060C3C(void *m);
@@ -25,6 +24,33 @@ void func_8005018C(u8 *ot, void *prim);
 
 void func_8003AC14(Task *task);
 void func_8003AE0C(Task *task);
+
+u8 D_80074164[][3] = {
+    { 0xC0, 0, 0 },
+    { 0xC0, 0, 0 },
+    { 0xC0, 0, 0 },
+    { 0, 0, 0xC0 },
+    { 0, 0, 0xC0 },
+    { 0, 0, 0xC0 },
+    { 0, 0, 0xC0 },
+    { 0, 0, 0xC0 },
+    { 0xC0, 0, 0 },
+    { 0xC0, 0, 0 },
+    { 0xC0, 0, 0 },
+    { 0xC0, 0, 0 },
+    { 0xC0, 0, 0 },
+    { 0xC0, 0, 0 },
+    { 0, 0xC0, 0 },
+    { 0xC0, 0, 0 },
+    { 0, 0xC0, 0 },
+    { 0xC0, 0, 0 },
+    { 0xC0, 0, 0 },
+    { 0, 0, 0 },
+    { 2, 4, 6 },
+    { 1, 0xE0, 0x2E },
+    { 0, 0, 0x88 },
+    { 0x13, 0, 0 },
+};
 
 void func_8003AB88(Task *task) {
     switch (task->state) {

@@ -1,7 +1,6 @@
 #include "game.h"
 #include "psyq.h"
 
-extern void (*D_80074148[])(void);
 typedef struct {
     TILE tile[2];
     s32 step;
@@ -30,6 +29,18 @@ typedef struct {
 } WipeEffect;
 void func_800588BC(POLY_F4 *p);
 void func_800588E4(POLY_G4 *p);
+
+void func_800397B4(void);
+void func_80039B34(void);
+void func_80039DE8(void);
+void func_8003A16C(void);
+void func_800396DC(void);
+void func_8003A420(void);
+
+void (*D_80074148[])(void) = {
+    func_800397B4, func_80039B34, func_80039DE8, func_8003A16C, func_800396DC, func_800396DC,
+    func_8003A420,
+};
 
 void func_800396DC(void) {
 }
