@@ -214,6 +214,7 @@ def main():
     parser.add_argument("--allow-volatile", action="store_true", help="Allow legitimate hardware/dev volatile usage")
     parser.add_argument("--allow-pragma", action="store_true", help="Allow legitimate dev #pragma usage")
     parser.add_argument("--rodata-from", help="VRAM where this function's own .rodata starts (e.g. string literals right before its jump table); carved together with the jump tables")
+    parser.add_argument("--rodata-to", help="VRAM just past the end of this function's own .rodata; needed with --rodata-from when the function has no jump table (e.g. strings only)")
     args = parser.parse_args()
 
     fn = find_function_meta(args.func)
@@ -266,9 +267,19 @@ def main():
             ro_start = int(args.rodata_from, 0) - base_vram
             if jt and ro_start > jt[0]:
                 raise ValueError("--rodata-from must not be after the function's jump tables")
-            if not jt:
-                raise ValueError("--rodata-from needs a jump table to end the carved range")
-            jt = (ro_start, jt[1])
+            if args.rodata_to:
+                ro_end = int(args.rodata_to, 0) - base_vram
+                if jt and ro_end != jt[1]:
+                    raise ValueError(f"--rodata-to must equal the end of the jump tables ({jt[1] + base_vram:#010x})")
+            elif jt:
+                ro_end = jt[1]
+            else:
+                raise ValueError("--rodata-from without a jump table needs --rodata-to to end the carved range")
+            if ro_end <= ro_start:
+                raise ValueError("--rodata-to must be after --rodata-from")
+            jt = (ro_start, ro_end)
+        elif args.rodata_to:
+            raise ValueError("--rodata-to needs --rodata-from")
         split_splat_yaml(yaml_p, rom_start, rom_end, sym_name)
         if jt:
             split_rodata_yaml(yaml_p, jt[0], jt[1], sym_name)
