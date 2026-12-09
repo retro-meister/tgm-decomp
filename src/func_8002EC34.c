@@ -14,7 +14,7 @@ void func_80045088(void);
 
 void func_8002EC34(void) {
     u32 i;
-    char *buf;
+    char *buf = (char *)0x1F800100;
 
     D_801C0068.unk_12 = 1;
     if (((u16)D_801C1204 ^ D_801711D4->unk_5A) & 0x600) {
@@ -23,7 +23,6 @@ void func_8002EC34(void) {
     }
     D_801859F0 = D_801711D4->unk_58;
     D_801C1204 = D_801711D4->unk_5A;
-    buf = (char *)0x1F800100;
     strcpy((char *)0x1F800100, (char *)0x1FBFFFF8);
 
     i = 0;
@@ -42,42 +41,46 @@ void func_8002EC34(void) {
             return;
         }
     }
-    for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801859F0, 2, 8) == 2) {
-            goto read3;
+    i = 0;
+    while (func_8006DA14(&D_801859F0, 2, 8) != 2) {
+        if (++i >= 3) {
+            sprintf((char *)0x1F800000, D_8006EE3C);
+            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            memcpy(buf, D_8006EE54, 5);
+            func_8006DA14(buf, 4, 0);
+            return;
         }
     }
-    sprintf((char *)0x1F800000, D_8006EE3C);
-    goto reset;
-read3:
-    for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801859F0, 2, 10) == 2) {
-            goto read4;
+    i = 0;
+    while (func_8006DA14(&D_801859F0, 2, 10) != 2) {
+        if (++i >= 3) {
+            sprintf((char *)0x1F800000, D_8006EE5C);
+            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            memcpy(buf, D_8006EE54, 5);
+            func_8006DA14(buf, 4, 0);
+            return;
         }
     }
-    sprintf((char *)0x1F800000, D_8006EE5C);
-    goto reset;
-read4:
-    for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801C1204, 2, 12) == 2) {
-            goto read5;
+    i = 0;
+    while (func_8006DA14(&D_801C1204, 2, 12) != 2) {
+        if (++i >= 3) {
+            sprintf((char *)0x1F800000, D_8006EE74);
+            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            memcpy(buf, D_8006EE54, 5);
+            func_8006DA14(buf, 4, 0);
+            return;
         }
     }
-    sprintf((char *)0x1F800000, D_8006EE74);
-    goto reset;
-read5:
-    for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801C1204, 2, 14) == 2) {
-            goto ok;
+    i = 0;
+    while (func_8006DA14(&D_801C1204, 2, 14) != 2) {
+        if (++i >= 3) {
+            sprintf((char *)0x1F800000, D_8006EE88);
+            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            memcpy(buf, D_8006EE54, 5);
+            func_8006DA14(buf, 4, 0);
+            return;
         }
     }
-    sprintf((char *)0x1F800000, D_8006EE88);
-reset:
-    func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
-    memcpy(buf, D_8006EE54, 5);
-    func_8006DA14(buf, 4, 0);
-    return;
-ok:
     D_801711D4->state[2] = 3;
     D_801711D4->state[3] = 0;
     D_801C0068.unk_12 = 0;
