@@ -35,3 +35,5 @@ uses literals (strcpy(D_801711F8, "KIND:") and so on); our .rodata is byte-ident
 The code is the same as the struct-copy version. objdiff shows 99.77% only because of .rodata relocation names.
 Still blocked on the same t0/t1 swap. When it matches, promote needs that rodata range carved as this file's
 .rodata. It has no jump table, so promote.py --rodata-from would need an end address (the next function's jtbl_8006E1DC).
+
+Promote command once it matches: `uv run tools/promote.py 0x8001DE14 --c <draft> --rodata-from 0x8006E1BC --rodata-to 0x8006E1DC`. The carve and link were tested on 2026-12-09 and the build comes out the right size.
