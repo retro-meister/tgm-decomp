@@ -4,7 +4,8 @@ __pycache__/
 .venv/
 .tools/
 .local-notes/
-.vscode/
+.vscode/*
+!.vscode/c_cpp_properties.json
 baserom/
 build/
 local.json

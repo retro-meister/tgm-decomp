@@ -1,0 +1,29 @@
+{
+  "configurations": [
+    {
+      "name": "PSX TGM (gcc 2.7.2 cygnus)",
+      "includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/src"
+      ],
+      "defines": [
+        "__GNUC__=2",
+        "__OPTIMIZE__",
+        "mips",
+        "__mips__",
+        "__mips",
+        "psx",
+        "__psx__",
+        "__psx",
+        "_PSYQ",
+        "MIPSEL",
+        "_MIPSEL",
+        "__MIPSEL__"
+      ],
+      "compilerPath": "",
+      "cStandard": "gnu89",
+      "intelliSenseMode": "linux-gcc-x86"
+    }
+  ],
+  "version": 4
+}
