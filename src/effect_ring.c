@@ -27,14 +27,6 @@ typedef struct {
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_80060C3C(void *m);
 void func_80060CCC(void *m);
-typedef struct {
-    u32 unk00;
-    POLY_FT4 ring[2];
-    POLY_FT4 disc[2];
-    DR_TPAGE tpage[2];
-    s16 cx;
-    s16 cy;
-} RingPrims_2;
 extern u8 *D_80179768;
 void func_8005018C(void *ot, void *prim);
 
@@ -98,7 +90,7 @@ void func_8003C7F4(RingEffect *t) {
 }
 
 void func_8003CA6C(RingEffect *e) {
-    RingPrims_2 *p;
+    RingPrims *p;
     s32 tick;
     s32 ang;
     s16 r;
@@ -109,46 +101,46 @@ void func_8003CA6C(RingEffect *e) {
     p = &e->prims;
     tick = D_801C1208 & 2;
     tick = !tick;
-    p->ring[D_80179770].tpage = 0x25;
-    p->ring[D_80179770].clut = 0x2B94;
-    setUV4(&p->ring[D_80179770], 0, 0x82, 0x2B, 0x82, 0, 0xAD, 0x2B, 0xAD);
-    p->disc[D_80179770].tpage = 0x25;
-    p->disc[D_80179770].clut = 0x2B94;
-    setUV4(&p->disc[D_80179770], 0, 0x82, 0x2B, 0x82, 0, 0xAD, 0x2B, 0xAD);
+    p->ring[0][D_80179770].tpage = 0x25;
+    p->ring[0][D_80179770].clut = 0x2B94;
+    setUV4(&p->ring[0][D_80179770], 0, 0x82, 0x2B, 0x82, 0, 0xAD, 0x2B, 0xAD);
+    p->disc[0][D_80179770].tpage = 0x25;
+    p->disc[0][D_80179770].clut = 0x2B94;
+    setUV4(&p->disc[0][D_80179770], 0, 0x82, 0x2B, 0x82, 0, 0xAD, 0x2B, 0xAD);
 
     ang = e->angB;
     r = e->outer;
     cx = p->cx;
     cy = p->cy;
     c = 0x84 - r;
-    setRGB0(&p->disc[D_80179770], c, c, c);
-    p->disc[D_80179770].x0 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
-    p->disc[D_80179770].y0 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
+    setRGB0(&p->disc[0][D_80179770], c, c, c);
+    p->disc[0][D_80179770].x0 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
+    p->disc[0][D_80179770].y0 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
     ang -= 0x400;
-    p->disc[D_80179770].x1 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
-    p->disc[D_80179770].y1 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
+    p->disc[0][D_80179770].x1 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
+    p->disc[0][D_80179770].y1 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
     ang -= 0x400;
-    p->disc[D_80179770].x3 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
-    p->disc[D_80179770].y3 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
+    p->disc[0][D_80179770].x3 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
+    p->disc[0][D_80179770].y3 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
     ang -= 0x400;
-    p->disc[D_80179770].x2 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
-    p->disc[D_80179770].y2 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
+    p->disc[0][D_80179770].x2 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
+    p->disc[0][D_80179770].y2 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
 
     ang = e->angA;
     r = e->inner;
-    p->ring[D_80179770].x0 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
-    p->ring[D_80179770].y0 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
+    p->ring[0][D_80179770].x0 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
+    p->ring[0][D_80179770].y0 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
     ang -= 0x400;
-    p->ring[D_80179770].x1 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
-    p->ring[D_80179770].y1 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
+    p->ring[0][D_80179770].x1 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
+    p->ring[0][D_80179770].y1 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
     ang -= 0x400;
-    p->ring[D_80179770].x3 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
-    p->ring[D_80179770].y3 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
+    p->ring[0][D_80179770].x3 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
+    p->ring[0][D_80179770].y3 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
     ang -= 0x400;
-    p->ring[D_80179770].x2 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
-    p->ring[D_80179770].y2 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
+    p->ring[0][D_80179770].x2 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
+    p->ring[0][D_80179770].y2 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
 
-    func_8005018C(D_80179768 + 0x84, &p->disc[D_80179770]);
+    func_8005018C(D_80179768 + 0x84, &p->disc[0][D_80179770]);
     func_8005018C(D_80179768 + 0x84, &p->tpage[D_80179770]);
 
     if (tick) {
