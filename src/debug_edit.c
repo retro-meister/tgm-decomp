@@ -39,8 +39,8 @@ void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);
 void func_8001DE14(s16 *done);
 
 DebugMenuItem D_80072208[] = {
-    { { 70, 73, 69, 76, 68, 32, 69, 68, 73, 84, 0, 0 }, func_8001DE14 },
-    { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, NULL },
+    { "FIELD EDIT", func_8001DE14 },
+    { "", NULL },
 };
 
 void func_8001DB70(void) {
