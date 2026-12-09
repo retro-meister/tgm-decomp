@@ -439,7 +439,7 @@ s32 func_800453F8(void) {
     s16 t;
 
     h = &D_80170698[D_80179770];
-    s = &(*(RankAnim *)&D_8013D8B8);
+    s = &D_8013D8B8;
     if (s->state >= 5) {
         func_8004626C();
     } else {

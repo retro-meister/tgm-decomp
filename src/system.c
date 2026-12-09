@@ -71,19 +71,6 @@ typedef struct {
     s16 timer[8];
 } Process_2;
 typedef struct {
-    u8 region;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
-    u8 pad_07;
-    s32 unk_08;
-    u8 pad_0C[0x02];
-    u8 unk_0E[2];
-} SysConfig_2;
-typedef struct {
     u8 flags;
     u8 unk_01;
     s16 unk_02;
@@ -700,8 +687,8 @@ void func_80042710(void) {
             D_801C1204 = 0;
             func_80042F88();
             sel = D_801859F0;
-            (*(SysConfig_2 *)&D_801C0068).unk_0E[0] = D_8007425C[0][(sel >> 8) & 3];
-            (*(SysConfig_2 *)&D_801C0068).unk_0E[1] = D_8007425C[1][(sel >> 8) & 3];
+            D_801C0068.unk_0E[0] = D_8007425C[0][(sel >> 8) & 3];
+            D_801C0068.unk_0E[1] = D_8007425C[1][(sel >> 8) & 3];
             if ((sel & 0x1F) == 0x11) {
                 (*(CoinState_2 *)&D_80172378).flags = COIN_FLAGS | 3;
                 func_8006DD90(2);
@@ -715,12 +702,12 @@ void func_80042710(void) {
                 func_8006DD60(0x20);
             }
             func_8003EDF4(((D_801859F0 & 0x80) >> 7) ? 0x3001 : 0x3000);
-            (*(SysConfig_2 *)&D_801C0068).unk_02 = 0;
-            (*(SysConfig_2 *)&D_801C0068).unk_03 = 1;
-            (*(SysConfig_2 *)&D_801C0068).unk_06 = 0;
+            D_801C0068.unk_02 = 0;
+            D_801C0068.unk_03 = 1;
+            D_801C0068.unk_06 = 0;
             D_801C005C = 0x800;
             D_801C1208 = 0x800;
-            (*(SysConfig_2 *)&D_801C0068).unk_08 = 0;
+            D_801C0068.unk_08 = 0;
             (*(SceneState_2 *)&D_80172300).unk_14 = 0;
             D_80172376 = 0;
             (*(SceneState_2 *)&D_80172300).unk_00 = 0;
@@ -804,7 +791,7 @@ void func_80042710(void) {
             ((DRAWENV *)0x801E90EC)->r0 = 0;
             ((DRAWENV *)0x801E90EC)->g0 = 0;
             ((DRAWENV *)0x801E90EC)->b0 = 0;
-            (*(SysConfig_2 *)&D_801C0068).unk_06 = 1;
+            D_801C0068.unk_06 = 1;
             (*(Process_2 * *)&D_801711D4)->state[0] = 0;
             func_8004F6C4(1, func_80020DCC);
             func_8004F808(func_800325D0);

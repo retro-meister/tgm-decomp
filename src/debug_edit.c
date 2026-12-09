@@ -14,9 +14,6 @@ typedef struct {
 #define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
 #define getaddr(p) (u32)(((P_TAG *)(p))->addr)
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
-typedef struct {
-    char text[6];
-} Label;
 extern char D_801711F8[];
 typedef struct {
     s32 count;

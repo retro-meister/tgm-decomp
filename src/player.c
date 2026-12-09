@@ -89,10 +89,6 @@ void func_8001026C(Player *p);
 extern u8 D_8012B030[];
 s32 func_8002A544(s16 grade);
 void func_80048ECC(u8 arg0);
-typedef struct {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} Sub594;
 extern u16 D_80073DF8[];
 extern u16 D_80073E10[];
 extern u16 D_80073E24[];
@@ -227,9 +223,6 @@ typedef struct {
     PrimHeader hdr;
     BarPrim bars[1];
 } BarModel;
-typedef struct {
-    DR_TPAGE tpage[2];
-} FieldTPage;
 extern s32 *D_80176924;
 extern s32 *D_80176928;
 extern s32 *D_8017692C;
@@ -4181,7 +4174,7 @@ void func_8001A0FC(void) {
     for (i = 0; i < 2; i++) {
         D_80176938[i].unk_34 = i;
         func_80015DF8(&D_80176938[i], &D_800E8370[i], &D_800F3F00[i]);
-        sp = (*(SPRT_16 (*)[2][800])&D_80124B70)[i];
+        sp = D_80124B70[i];
         for (j = 0; j < 800; j++, sp++) {
             SetLineF2(sp);
             sp->r0 = 0x80;

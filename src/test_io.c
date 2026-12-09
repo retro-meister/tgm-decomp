@@ -65,15 +65,6 @@ typedef struct {
     s16 y;
 } LeverPos;
 typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    s32 unk_04;
-    u8 pad_08[0x04];
-    s32 unk_0C;
-    u8 pad_10[0x38];
-    u16 state[8];
-} Process_3;
-typedef struct {
     u8 flags;
     u8 unk_01;
     u8 state[2];
@@ -727,9 +718,9 @@ void func_8002D2C0(void) {
     func_8004AD28(0x90, 0x60, "ELECTRIC COUNTER  (1P SHOT2)", 0);
     func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
 
-    switch ((*(Process_3 * *)&D_801711D4)->state[2]) {
+    switch (D_801711D4->state[2]) {
     case 0:
-        (*(Process_3 * *)&D_801711D4)->state[2]++;
+        D_801711D4->state[2]++;
         func_8006DD60(2);
         func_8006DD60(0x20);
     case 1:
@@ -774,9 +765,9 @@ void func_8002D2C0(void) {
     if ((D_801C2128[0] & 0x880) == 0x880) {
         func_8006DD90(2);
         func_8006DD90(0x20);
-        (*(Process_3 * *)&D_801711D4)->state[0]--;
+        D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
-            (*(Process_3 * *)&D_801711D4)->state[i] = 0;
+            D_801711D4->state[i] = 0;
         }
     }
 }

@@ -698,18 +698,18 @@ Channel_2 *func_8004ED18(void) {
     Channel_2 *tail;
 
     if (D_801C42C4 != 0) {
-        p = (*(Channel_2 (*)[6])&D_801C42D0);
+        p = D_801C42D0;
         for (i = 0; i < 6; i++, p++) {
             if (p->active == 0) {
                 D_801C42C4--;
-                if ((*(Channel_2 * *)&D_801722F8) == NULL) {
-                    (*(Channel_2 * *)&D_801C0060) = p;
-                    (*(Channel_2 * *)&D_801722F8) = p;
+                if (D_801722F8 == NULL) {
+                    D_801C0060 = p;
+                    D_801722F8 = p;
                     p->next = NULL;
                     p->prev = NULL;
                 } else {
-                    tail = (*(Channel_2 * *)&D_801C0060);
-                    (*(Channel_2 * *)&D_801C0060) = p;
+                    tail = D_801C0060;
+                    D_801C0060 = p;
                     p->next = tail->next;
                     tail->next = p;
                     p->prev = tail;
@@ -729,11 +729,11 @@ void func_8004EDC8(void) {
     Channel_3 *node;
     u8 type;
 
-    if ((*(Channel_3 * *)&D_801722F8) == NULL) {
+    if (D_801722F8 == NULL) {
         return;
     }
 
-    node = (*(Channel_3 * *)&D_801722F8);
+    node = D_801722F8;
     do {
         if (node->hdr.s.active == 1) {
             type = node->hdr.s.type;
@@ -744,25 +744,25 @@ void func_8004EDC8(void) {
             }
         } else {
             if (node->prev == NULL) {
-                (*(Channel_3 * *)&D_801722F8) = node->next;
+                D_801722F8 = node->next;
             } else {
                 node->prev->next = node->next;
             }
             if (node->next == NULL) {
-                (*(Channel_3 * *)&D_801C0060) = node->prev;
+                D_801C0060 = node->prev;
             } else {
                 node->next->prev = node->prev;
             }
             node->hdr.raw = 0;
             node->unk_08 = 0;
             func_80055EEC(node->work, 0, 0x400);
-            (*(u16 *)&D_801C42C4)++;
+            D_801C42C4++;
         }
         node = node->next;
     } while (node != NULL);
 
-    if ((*(Channel_3 * *)&D_801722F8) != NULL) {
-        func_80048F08((*(Channel_3 * *)&D_801722F8));
+    if (D_801722F8 != NULL) {
+        func_80048F08(D_801722F8);
     }
 }
 
@@ -1139,7 +1139,7 @@ void func_8004FD6C(void) {
 Object *func_8004FDF4(void) {
     if (D_801795AC > 0) {
         D_801795AC--;
-        return (Object *)*(*(s32 ** *)&D_80176890)++;
+        return (Object *)*D_80176890++;
     }
     return NULL;
 }
@@ -1147,8 +1147,8 @@ Object *func_8004FDF4(void) {
 void func_8004FE30(s32 *p) {
     p[0] = 0;
     p[1] = 0;
-    (*(u16 *)&D_801795AC)++;
-    *--(*(s32 ** *)&D_80176890) = p;
+    D_801795AC++;
+    *--D_80176890 = p;
 }
 
 void func_8004FE60(void) {
@@ -1160,7 +1160,7 @@ void func_8004FE80(void) {
 }
 
 void func_8004FEA0(void) {
-    Object *obj = (*(Object (*)[0x6A])&D_80185BE0);
+    Object *obj = D_80185BE0;
     s32 i;
 
     for (i = 0; i < 0x6A; i++, obj++) {

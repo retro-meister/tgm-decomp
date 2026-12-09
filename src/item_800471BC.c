@@ -130,12 +130,6 @@ typedef struct {
     s16 unk14;
 } Meter;
 typedef struct {
-    u16 x;
-    u16 unk2;
-    u16 y;
-    u16 unk6;
-} MeterPos;
-typedef struct {
     s16 mode;
     u8 pad_02[10];
     s16 dir[3];
@@ -743,7 +737,7 @@ void func_800484E8(void) {
         (*(Unk8013E158 (*)[2])&D_8013E158)[i].unk_0E = -1;
         (*(Unk8013E158 (*)[2])&D_8013E158)[i].unk_0C = -1;
 
-        s = &(*(Unk8013DC48 (*)[2])&D_8013DC48)[i];
+        s = &D_8013DC48[i];
         for (j = 0; j < 2; j++) {
             p = &s->poly0[j];
             p->r0 = 0;
@@ -829,10 +823,10 @@ void func_800486F4(void) {
     s32 x0, x1, y, y1;
 
     ot = D_80179768 + 0x204;
-    p = &(*(MeterPrims (*)[2])&D_8013DC48)[D_80179770];
+    p = &D_8013DC48[D_80179770];
     for (i = 0; i < 2; i++) {
         pl = &D_80176938[i];
-        m = &(*(Meter (*)[2])&D_8013E158)[i];
+        m = &D_8013E158[i];
         if (D_800748BC != 0) {
             lv = m->level;
         } else {
@@ -882,9 +876,9 @@ void func_800486F4(void) {
         if (!(D_801C1208 & 3)) {
             func_80048BA8(m, poly, i, pl);
         }
-        x0 = (*(MeterPos (*)[2])&D_800748C0)[i].x + 1;
-        x1 = (*(MeterPos (*)[2])&D_800748C0)[i].x + 8;
-        y = (*(MeterPos (*)[2])&D_800748C0)[i].y;
+        x0 = D_800748C0[i].x + 1;
+        x1 = D_800748C0[i].x + 8;
+        y = D_800748C0[i].y;
         y1 = y + 0x3D;
         poly->x0 = x0;
         poly->y0 = y - (s16)(h - 0x3D);
@@ -1003,7 +997,7 @@ void func_80048DDC(void) {
     SprtPair *pair;
 
     ot = D_80179768 + 0x200;
-    pair = &(*(SprtPair (*)[2])&D_8013D9C8)[D_80179770];
+    pair = &D_8013D9C8[D_80179770];
     for (i = 0; i < 2; i++) {
         val = D_8013DA38[i];
         if (val != 0) {
@@ -1046,7 +1040,7 @@ void func_80048F08(ItemNode *node) {
     slot[1] = 0;
     slot[0] = 0;
     ot = D_80179768 + 0x188;
-    prims = &(*(ItemQueuePrims (*)[2])&D_8013DA48)[D_80179770];
+    prims = &D_8013DA48[D_80179770];
     type = side = func_80049F64(node->unk_01);
     if (type != 0) {
         drawn = 0;

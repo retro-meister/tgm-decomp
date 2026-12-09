@@ -183,26 +183,26 @@ s32 func_8003F70C(u16 *dst, s32 size) {
 s32 func_8003F7C8(u32 *dst) {
     s32 n;
 
-    n = (*(RomReader *)&D_8013C768).size;
-    if ((u32)(*(RomReader *)&D_8013C768).ptr < 0x5FB80000) {
-        if (((u32)(*(RomReader *)&D_8013C768).ptr & 0xFFC00000) == (((u32)(*(RomReader *)&D_8013C768).ptr + n) & 0xFFC00000)) {
+    n = D_8013C768.size;
+    if ((u32)D_8013C768.ptr < 0x5FB80000) {
+        if (((u32)D_8013C768.ptr & 0xFFC00000) == (((u32)D_8013C768.ptr + n) & 0xFFC00000)) {
             for (; n != 0; n -= 4) {
-                *dst++ = *(*(RomReader *)&D_8013C768).ptr++;
+                *dst++ = *D_8013C768.ptr++;
             }
         } else {
             for (; n != 0; n -= 4) {
-                *dst++ = *(*(RomReader *)&D_8013C768).ptr++;
-                if ((u32)(*(RomReader *)&D_8013C768).ptr > 0x1F7FFFFF) {
-                    (*(RomReader *)&D_8013C768).bank++;
-                    *(u16 *)0x1FB00000 = (*(RomReader *)&D_8013C768).bank;
-                    (*(RomReader *)&D_8013C768).ptr = (u32 *)0x1F400000;
+                *dst++ = *D_8013C768.ptr++;
+                if ((u32)D_8013C768.ptr > 0x1F7FFFFF) {
+                    D_8013C768.bank++;
+                    *(u16 *)0x1FB00000 = D_8013C768.bank;
+                    D_8013C768.ptr = (u32 *)0x1F400000;
                 }
             }
         }
     } else {
-        (*(RomReader *)&D_8013C768).ptr = (u32 *)((u32)(*(RomReader *)&D_8013C768).ptr - 0x40000000);
+        D_8013C768.ptr = (u32 *)((u32)D_8013C768.ptr - 0x40000000);
         for (; n != 0; n -= 4) {
-            *dst++ = *(*(RomReader *)&D_8013C768).ptr++;
+            *dst++ = *D_8013C768.ptr++;
         }
     }
     return D_8013C770;
@@ -599,7 +599,7 @@ void func_80040678(s16 a, s16 b) {
     D_8013C780.unk_0C = b;
     D_8013C780.unk_04 = 0x801C9000;
     D_8013C780.unk_08 = 0x801C9000;
-    D_8013C780.unk_02 = (*(u16 *)&D_800741F0) ^ 1;
+    D_8013C780.unk_02 = D_800741F0 ^ 1;
     D_8013C780.unk_10 = D_800741B8[b];
 }
 
