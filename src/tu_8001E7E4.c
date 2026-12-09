@@ -3,6 +3,16 @@
 void func_800317AC(s32 a, s32 b);
 void func_800318E4(s32 x, s32 y, s32 z, s32 a3, s32 a4, s32 a5, s32 a6);
 
+void func_8001E82C(void);
+
+void func_8001E7E4(void) {
+    D_801859B6 = 400;
+    D_801C120C = 0;
+    D_801859B4 = 570;
+    D_801C5CA0 = 154;
+    func_8001E82C();
+}
+
 void func_8001E82C(void) {
     s32 x;
     s32 z;

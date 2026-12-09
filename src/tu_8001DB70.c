@@ -2,38 +2,108 @@
 #include "gtemac.h"
 
 typedef struct {
+    char name[12];
+    void (*fn)(void);
+} DebugMenuItem;
+extern DebugMenuItem D_80072208[];
+void func_8004AD28(s32 x, s32 y, char *str, s32 color);
+u16 func_80051738(void (*fn)(void), s32 arg1, u16 *done);
+typedef struct {
     unsigned addr : 24;
     unsigned len : 8;
 } P_TAG;
-
 #define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
 #define getaddr(p) (u32)(((P_TAG *)(p))->addr)
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
-
 typedef struct {
     char text[6];
 } Label;
-
 extern char D_801711F8[];
 typedef struct {
     s32 count;
     u8 pad[0x1C];
     char text[16];
 } TextWork;
-
 extern TextWork D_801711D8;
-
 extern u16 D_801C1210[2];
 extern SVECTOR *D_80185BC8;
 extern u32 *D_80179768;
-
-void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);
-void func_8004AD28(s32 x, s32 y, char *str, u8 color);
 void func_8004FBB8(char *buf, s32 x, s32 len);
 char *func_80055F5C(char *dst, char *src);
 void func_80060C3C(PlayerState *p);
 void func_80060CCC(PlayerState *p);
 void func_80051890(s32 arg0);
+void func_80058984(TILE *p);
+
+void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);
+
+void func_8001DB70(void) {
+    TILE tiles[2];
+    u16 done;
+    s32 prev;
+    u8 active;
+    s16 sel;
+    s32 pad;
+    s32 now;
+    s32 i;
+    s32 color;
+
+    active = 0;
+    sel = 0;
+    done = 0;
+    prev = 0;
+    while (1) {
+        func_8005186C();
+        if (!(D_801859A0 & 2)) {
+            continue;
+        }
+        pad = D_801C2120[0] | D_801C2120[1];
+        now = func_8006DCC8();
+        if ((~prev & now & 1) && (D_801C2128[0] & 0x800)) {
+            active ^= 1;
+            if (active == 1) {
+                D_801C005C |= 2;
+            } else {
+                D_801C005C &= ~2;
+            }
+            D_801C1208 = D_801C005C;
+        }
+        prev = now;
+        if (!active) {
+            continue;
+        }
+        if (pad & 0x1000) {
+            sel--;
+            if (sel < 0) {
+                sel = 0;
+                while (D_80072208[sel + 1].fn != NULL) {
+                    sel++;
+                }
+            }
+        }
+        if (pad & 0x4000) {
+            sel++;
+            if (D_80072208[sel].fn == NULL) {
+                sel = 0;
+            }
+        }
+        for (i = 0; D_80072208[i].fn != NULL; i++) {
+            color = (i == sel) * 2;
+            func_8004AD28(0xA0 - strlen(D_80072208[i].name) * 4, 0x80 + i * 8, D_80072208[i].name, color);
+        }
+        func_8001E700(tiles, 0x74, 0x80, 0x58, (s16)(i * 8), 5);
+        if (!(pad & 0x20)) {
+            continue;
+        }
+        done = func_80051738(D_80072208[sel].fn, 1, &done);
+        if (!done) {
+            continue;
+        }
+        while (done != 0) {
+            func_8005186C();
+        }
+    }
+}
 
 void func_8001DE14(s16 *done) {
     TILE box[2];
@@ -277,4 +347,22 @@ void func_8001DE14(s16 *done) {
     }
     func_80051890(2);
     *done = 0;
+}
+
+void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z) {
+    TILE *p = &tiles[D_80179770];
+    s16 x0 = x - 2;
+    s16 y0 = y - 2;
+    s16 tw = w + 4;
+    s16 th = h + 4;
+
+    func_80058984(p);
+    p->b0 = 0x78;
+    p->r0 = 0;
+    p->g0 = 0;
+    p->x0 = x0;
+    p->y0 = y0;
+    p->w = tw;
+    p->h = th;
+    addPrim(&D_80179768[z + 0x1C], p);
 }

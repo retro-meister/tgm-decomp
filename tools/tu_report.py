@@ -149,17 +149,24 @@ def is_text_char(b):
 
 
 def split_strings(blob):
-    """Split bytes into NUL-terminated strings padded to 4, or return None if it isn't string data."""
+    """Split bytes into NUL-terminated strings padded to 4, or return None if it isn't string data.
+
+    The original assembler left stale bytes in some alignment pads after the NUL; an ASCII string keeps
+    them as its `pad` (the bytes from the NUL to the next multiple of 4)."""
     out, pos = [], 0
     while pos < len(blob):
         if out and not any(blob[pos:]):
             out.append((pos, len(blob) - pos, None))
             break
         end = blob.find(b"\0", pos)
+        if end == pos == 0:
+            out.append((0, 4, b""))
+            pos = 4
+            continue
         if end <= pos or not all(is_text_char(b) for b in blob[pos:end]):
             return None
         nxt = (end + 4) & ~3
-        if any(blob[end:nxt]):
+        if any(blob[end:nxt]) and not (end - pos >= 2 and all(0x20 <= b < 0x7F for b in blob[pos:end])):
             return None
         out.append((pos, nxt - pos, blob[pos:end]))
         pos = nxt
@@ -206,7 +213,8 @@ def rodata_items(lay, labels, rom):
                 out.append({"label": None, "ptrs": [], "addr": lab["addr"] + pos, "size": size, "kind": "pad", "text": ""})
                 continue
             out.append({"label": lab["name"] if k == 0 else None, "ptrs": [], "addr": lab["addr"] + pos, "size": size,
-                        "kind": "str", "text": show(raw), "raw": raw})
+                        "kind": "str", "text": show(raw), "raw": raw,
+                        "garbage": blob[pos + len(raw) + 1 : pos + size] if any(blob[pos + len(raw) : pos + size]) else b""})
     return out
 
 

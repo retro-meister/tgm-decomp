@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -99,6 +100,31 @@ def canonicalize_symbols(asm_text):
     return "".join(out)
 
 
+def apply_rodata_pads(source_path, asm):
+    """Reproduce stale bytes the original assembler left in the alignment pad after some strings.
+
+    config/rodata-pad.json maps a source file to {string: hex of the bytes after its NUL}. They are
+    emitted as explicit .byte data right after the string, so the next .align adds nothing."""
+    path = ROOT / "config" / "rodata-pad.json"
+    if not path.is_file():
+        return asm
+    try:
+        key = Path(source_path).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        key = Path(source_path).as_posix()
+    pads = json.loads(path.read_text(encoding="utf-8")).get(key)
+    if not pads:
+        return asm
+    lines = asm.decode("latin-1").split("\n")
+    out = []
+    for line in lines:
+        out.append(line)
+        m = re.match(r'\s*\.ascii\s+"(.*)\\000"\s*$', line)
+        if m and m.group(1) in pads:
+            out.append("\t.byte\t" + ",".join(f"0x{b:02x}" for b in bytes.fromhex(pads[m.group(1)])))
+    return "\n".join(out).encode("latin-1")
+
+
 def compile_c(
     source,
     output,
@@ -170,11 +196,15 @@ def compile_c(
             Path(depfile).write_text(f"{output_path.as_posix()}:{rest}", encoding="utf-8")
 
     cc1_proc = subprocess.run(cc1_cmd, input=cpp_proc.stdout, cwd=ROOT, capture_output=True)
+    if cc1_proc.returncode < 0:
+        # this cc1 build can crash while printing a warning; warnings do not change the code
+        cc1_proc = subprocess.run([*cc1_cmd, "-w"], input=cpp_proc.stdout, cwd=ROOT, capture_output=True)
     if cc1_proc.returncode != 0:
         sys.stderr.write(cc1_proc.stderr.decode("utf-8", errors="replace"))
         raise subprocess.CalledProcessError(cc1_proc.returncode, cc1_cmd)
 
-    maspsx_proc = subprocess.run(maspsx_cmd, input=cc1_proc.stdout, cwd=ROOT, capture_output=True)
+    cc1_out = apply_rodata_pads(source_path, cc1_proc.stdout)
+    maspsx_proc = subprocess.run(maspsx_cmd, input=cc1_out, cwd=ROOT, capture_output=True)
     if maspsx_proc.returncode != 0:
         sys.stderr.write(maspsx_proc.stderr.decode("utf-8", errors="replace"))
         raise subprocess.CalledProcessError(maspsx_proc.returncode, maspsx_cmd)

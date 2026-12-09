@@ -1,5 +1,17 @@
 #include "game.h"
 
+extern u8 D_80170370[];
+void func_800100C4(void);
+void func_8003A74C(void *arg0);
+void func_8003EDF4(s16 arg0);
+void func_800155B4(void);
+void func_8003A8B0(void *arg0);
+void func_8004FEA0(void);
+s32 func_800403D0(s32 n);
+void func_80051578(void);
+void func_8004F724(s32 arg0);
+void func_8004F808(void (*fn)(void));
+void func_800325D0(void);
 typedef struct {
     POLY_FT4 ft4[5][2];
     DR_TPAGE tpage[2];
@@ -8,25 +20,16 @@ typedef struct {
     u8 frame;
     u8 dir;
 } VsPrims;
-
 #define VS ((VsPrims *)0x801E6000)
-
 extern u8 *D_80179768;
 extern s32 D_80179770;
 extern u16 D_8017976C;
-extern u8 D_80170370[];
-extern char D_8006E01C[];
 extern Object D_80185BE0[0x6A];
-
 void func_80010630(PlayerState *p);
 void func_800107CC(PlayerState *p);
-void func_800155B4(void);
 void func_8001E7E4(void);
 void func_800396E4(void);
 s32 func_80039728(u8 type, u8 arg, s16 timer);
-void func_8003A74C(void *arg0);
-void func_8003A8B0(void *arg0);
-void func_8003EDF4(s16 arg0);
 void func_8003EEA8(s16 arg0);
 void func_8003EECC(void);
 void func_800477A0(void);
@@ -37,13 +40,218 @@ void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 void func_8004EC7C(void);
 void func_8004EDC8(void);
 void func_8004FD6C(void);
-void func_8004FEA0(void);
 void func_8005018C(u8 *ot, void *prim);
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
 s32 func_80055F1C(void);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 s32 func_8005FE4C(s32 x);
+
+void func_8001AC1C(void) {
+    PlayerState *p;
+    s32 i;
+    s32 j;
+
+    D_80172300.unk_01 = 1;
+    func_800100C4();
+    func_8003A74C(D_80170370);
+    if (D_801C1208 & 0x200) {
+        D_80176938[0].unk_24 = 2;
+        p = &D_80176938[0];
+        for (i = 0; i < 22; i++) {
+            for (j = 0; j < 12; j++) {
+                if (i == 0 || j == 0 || j == 11) {
+                    p->field[i][j] = 1;
+                } else {
+                    p->field[i][j] = 0;
+                }
+            }
+        }
+    } else if (D_801C1208 & 0x400) {
+        D_80176938[1].unk_24 = 2;
+        p = &D_80176938[1];
+        for (i = 0; i < 22; i++) {
+            for (j = 0; j < 12; j++) {
+                if (i == 0 || j == 0 || j == 11) {
+                    p->field[i][j] = 1;
+                } else {
+                    p->field[i][j] = 0;
+                }
+            }
+        }
+    }
+    if (D_801C1208 & 0x10000) {
+        D_801C005C &= ~0x10000;
+        p->flags |= 0x800000;
+    } else {
+        p->flags &= ~0x800000;
+    }
+    if (D_801C1208 & 0x40000) {
+        D_801C005C &= ~0x40000;
+        p->flags |= 0x1000000;
+    } else {
+        p->flags &= ~0x1000000;
+    }
+    if (D_801C1208 & 0x80000) {
+        D_801C005C &= ~0x80000;
+        p->flags |= 0x8000000;
+    } else {
+        p->flags &= ~0x8000000;
+    }
+    if (D_801C1208 & 0x100000) {
+        D_801C005C &= ~0x100000;
+        p->flags |= 0x10000000;
+    } else {
+        p->flags &= ~0x10000000;
+    }
+    if (D_801C1208 & 0x200000) {
+        D_801C005C &= ~0x200000;
+        p->flags |= 0x20000000;
+    } else {
+        p->flags &= ~0x20000000;
+    }
+    if (D_801C1208 & 0x800000) {
+        D_801C005C &= ~0x800000;
+        p->flags |= 0x40000000;
+    } else {
+        p->flags &= ~0x40000000;
+    }
+    D_80172300.unk_22 = 0;
+    D_80172300.unk_20 = 0;
+    D_801C0068.unk_06 = D_80172300.unk_0C = 0;
+    D_80172300.bgm_level = 0xFF;
+    D_801C005C |= 0x800;
+    D_801C005C |= 0x20;
+    D_801C005C &= ~0x4000;
+    D_801C005C &= ~0x400000;
+}
+
+void func_8001AF84(void) {
+    s32 level = 0;
+    PlayerState *p1 = &D_80176938[0];
+    PlayerState *p2 = &D_80176938[1];
+    s32 max;
+    s32 sound;
+
+    if (D_801C1208 & 0x200) {
+        if (p1->flags & 0x100000) {
+            level = 50;
+        }
+        if (p1->unk_25 > 112 && ((Unk594 *)p1->unk_594)->unk_13 != 0) {
+            level = 40;
+        }
+        if (p1->unk_25 > 114) {
+            level = 30;
+        }
+    }
+    if (D_801C1208 & 0x400) {
+        if (p2->flags & 0x100000) {
+            level = 50;
+        }
+        if (p2->unk_25 > 112 && ((Unk594 *)p2->unk_594)->unk_13 != 0) {
+            level = 40;
+        }
+        if (p2->unk_25 > 114) {
+            level = 30;
+        }
+    }
+    if (level != 0) {
+        if (D_80172300.bgm_level < level) {
+            D_80172300.bgm_level = level;
+            switch (level) {
+            case 50:
+                sound = 0x423;
+                break;
+            case 40:
+                sound = 0x410;
+                break;
+            case 30:
+            default:
+                sound = 0x412;
+                break;
+            }
+            func_8003EDF4(sound);
+        }
+    } else if ((p1->flags & 1) || (p2->flags & 1)) {
+        if (p1->unk_62 < p2->unk_62) {
+            max = p2->unk_62;
+        } else {
+            max = p1->unk_62;
+        }
+        if (max < 495) {
+            level = 0;
+        }
+        if (max >= 490 && max < 500) {
+            level = 10;
+        }
+        if (max >= 500) {
+            level = 20;
+        }
+        if (D_80172300.bgm_level != level && (D_80172300.bgm_level < level || D_80172300.bgm_level > 20)) {
+            D_80172300.bgm_level = level;
+            switch (level) {
+            case 0:
+            default:
+                sound = 0x421;
+                break;
+            case 20:
+                sound = 0x422;
+                break;
+            case 10:
+                sound = 0x1200;
+                break;
+            }
+            func_8003EDF4(sound);
+        }
+    }
+}
+
+void func_8001B1B4(void) {
+    PlayerState *p1 = &D_80176938[0];
+    PlayerState *p2 = &D_80176938[1];
+    u8 state = D_80172300.state;
+
+    switch (state) {
+    case 0:
+        func_800107CC(p1);
+        func_800107CC(p2);
+        func_8004FEA0();
+        func_800155B4();
+        func_8003A8B0(D_80170370);
+        func_8001AF84();
+        if (!((D_801859A0 & 2) && (D_801C2128[0] & 0x40)) && !(D_801C1208 & 3)) {
+            if ((p1->flags & 0x120001) == 1) {
+                p1->unk_54++;
+            }
+            if ((p2->flags & 0x120001) == 1) {
+                D_80176938[1].unk_54++;
+            }
+        }
+        if ((p1->flags & 4) || (p2->flags & 4)) {
+            D_80172300.unk_01 = 2;
+            D_80172300.state = 0;
+            D_801C005C |= 1;
+            func_8003EDF4(0);
+            func_8003EDF4(0x411);
+        }
+        if (!(D_801C1208 & 0x600)) {
+            D_80172300.state++;
+            func_80059000(0);
+            D_801C0068.unk_06 = 1;
+            func_8003EDF4(0);
+        }
+        break;
+    case 1:
+        D_80172300.state = 0;
+        func_800403D0(-1);
+        func_80051578();
+        D_801711D4->state[0] = 0;
+        D_801C0068.unk_08 = state;
+        func_8004F724(1);
+        func_8004F808(func_800325D0);
+        break;
+    }
+}
 
 void func_8001B3B8(void) {
     VsPrims *vs = VS;
@@ -309,7 +517,7 @@ void func_8001B3B8(void) {
             D_801C005C |= 0x2000;
         }
         if (D_801C1208 & 0x2000) {
-            func_8004AD28(0x70, 0x96, D_8006E01C, 0xB);
+            func_8004AD28(0x70, 0x96, "NO ITEM MODE", 0xB);
         }
         i = (vs->scale * 0xB2) >> 16;
         j = (vs->scale * 0x27) >> 16;
@@ -349,7 +557,7 @@ void func_8001B3B8(void) {
             D_801C005C |= 0x2000;
         }
         if (D_801C1208 & 0x2000) {
-            func_8004AD28(0x70, 0x96, D_8006E01C, 0xB);
+            func_8004AD28(0x70, 0x96, "NO ITEM MODE", 0xB);
         }
         i = (vs->scale * 0x7C) >> 16;
         j = (vs->scale * 0x2F) >> 16;
