@@ -144,9 +144,7 @@ void func_80042710(void) {
             D_801859F0 = 0xE0;
             D_801C1204 = 0;
             func_80042F88();
-#ifdef PERM_RANDOMIZE
-PERM_RANDOMIZE(
-#endif
+            PERM_RANDOMIZE(
             sel = D_801859F0;
             D_801C0068.unk_0E[0] = D_8007425C[0][(sel >> 8) & 3];
             D_801C0068.unk_0E[1] = D_8007425C[1][(sel >> 8) & 3];
@@ -163,9 +161,7 @@ PERM_RANDOMIZE(
                 func_8006DD60(0x20);
             }
             func_8003EDF4(((D_801859F0 & 0x80) >> 7) ? 0x3001 : 0x3000);
-#ifdef PERM_RANDOMIZE
-)
-#endif
+            )
             D_801C0068.unk_02 = 0;
             D_801C0068.unk_03 = 1;
             D_801C0068.unk_06 = 0;
