@@ -1,34 +1,4 @@
-#include "common.h"
-#include "psyq.h"
-
-typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    s32 unk_04;
-    u8 pad_08[0x04];
-    s32 unk_0C;
-    u8 pad_10[0x38];
-    u16 state[8];
-    u16 unk_58;
-    u16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-} Process;
-
-typedef struct {
-    u8 region;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
-    u8 pad_07[0x07];
-    u8 unk_0E[2];
-    u8 pad_10[0x03];
-    u8 unk_13;
-} SysConfig;
-
+#include "game.h"
 extern Process *D_801711D4;
 extern SysConfig D_801C0068;
 

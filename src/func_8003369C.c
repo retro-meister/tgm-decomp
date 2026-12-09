@@ -1,14 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 pad_00[0x48];
-    u16 state[8];
-    u16 unk_58;
-    u16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-} Process;
-
+#include "game.h"
 extern Process *D_801711D4;
 extern char D_8006F584[];
 

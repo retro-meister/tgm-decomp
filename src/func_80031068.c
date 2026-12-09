@@ -1,6 +1,4 @@
-#include "common.h"
-
-extern s32 *D_801C1200;
+#include "game.h"
 
 void func_80031068(s32 *arg0) {
     s32 *src;

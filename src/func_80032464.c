@@ -1,32 +1,4 @@
-#include "common.h"
-
-typedef struct {
-    u8 flags;
-    u8 unk_01;
-    s16 unk_02;
-    u8 coins[2];
-    u8 credits[2];
-    u8 unk_08;
-    u8 unk_09;
-    s16 unk_0A;
-    s16 unk_0C;
-    u8 pad_0E[2];
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-} CoinState;
-
-typedef struct {
-    u8 region;
-    u8 pad_01[0x0D];
-    u8 unk_0E[2];
-} SysConfig;
-
-typedef struct {
-    u8 pad_00[0x48];
-    u16 state[8];
-} Process;
-
+#include "game.h"
 extern CoinState D_80172378;
 extern SysConfig D_801C0068;
 extern s32 D_801C1208;

@@ -1,5 +1,4 @@
-#include "common.h"
-
+#include "game.h"
 typedef struct Player {
     u8 pad_00[0x20];
     struct Player *other;
@@ -17,9 +16,6 @@ typedef struct Player {
     u8 pad_2CC[0x2DC];
 } Player;
 
-extern u8 D_80176930;
-extern Player D_80176938[2];
-extern u8 D_80179764[2];
 
 void func_8001026C(Player *p);
 
