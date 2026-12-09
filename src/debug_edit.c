@@ -20,9 +20,9 @@ typedef struct {
     u8 pad[0x1C];
     char text[16];
 } TextWork;
-extern TextWork D_801711D8;
-extern u16 D_801C1210[2];
-extern SVECTOR *D_80185BC8;
+TextWork D_801711D8;
+u16 D_801C1210[2];
+SVECTOR *D_80185BC8;
 extern u32 *D_80179768;
 void func_8004FBB8(char *buf, s32 x, s32 len);
 char *func_80055F5C(char *dst, char *src);

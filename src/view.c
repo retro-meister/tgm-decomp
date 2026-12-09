@@ -1,14 +1,18 @@
 #include "game.h"
+MATRIX *D_801C1214;
+MATRIX *D_801C11FC;
+SVECTOR *D_801857B0;
+s16 D_8012B568[4][3];
 
-extern VECTOR *D_80170284;
-extern VECTOR *D_80170290;
+VECTOR *D_80170284;
+VECTOR *D_80170290;
 extern s32 *D_80176924;
 extern s32 *D_80176928;
 extern s32 *D_8017692C;
-extern VECTOR *D_80185BCC;
-extern VECTOR *D_80185BD4;
-extern MATRIX *D_801C2124;
-extern MATRIX *D_801C214C;
+VECTOR *D_80185BCC;
+VECTOR *D_80185BD4;
+MATRIX *D_801C2124;
+MATRIX *D_801C214C;
 void func_80060D2C(s32 x, s32 y);
 void func_80060D4C(s32 h);
 void func_80060AFC(MATRIX *m, VECTOR *v);
@@ -18,7 +22,7 @@ void func_80061B3C(s32 angle, MATRIX *m);
 void func_80061CDC(s32 angle, MATRIX *m);
 void func_80061E7C(s32 angle, MATRIX *m);
 void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
-extern u8 *D_80170C80;
+u8 *D_80170C80;
 void func_80060CEC(void);
 void func_8005FF68(VECTOR *v, s16 *out);
 void func_80060C9C(MATRIX *m);

@@ -16,7 +16,7 @@ typedef struct {
     u8 b;
     u8 pad_0B;
 } Unk8007A508;
-extern Unk801606E0 D_801606E0[2];
+Unk801606E0 D_801606E0[2];
 void func_80029D44(void *buf, TimPos *pos);
 u16 func_80058678(s32 x, s32 y);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
@@ -36,7 +36,7 @@ typedef struct {
     POLY_G4 g4[4];
     DR_TPAGE tpage[2];
 } Unk801606D0;
-extern Unk801606D0 *D_801606D0[2];
+Unk801606D0 *D_801606D0[2];
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
 void func_8005881C(void *p, s32 abe);

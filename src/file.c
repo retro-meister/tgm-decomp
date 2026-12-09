@@ -17,8 +17,8 @@ typedef struct {
 } RomReader;
 void func_8006D70C(s32 arg0, s32 arg1);
 s32 func_8006D7B0(s32 arg0);
-extern RomReader D_8013C768;
-extern RomEntry D_80172820[0x200];
+RomReader D_8013C768;
+RomEntry D_80172820[0x200];
 typedef struct {
     s32 bank;
     u16 *ptr;
@@ -68,7 +68,7 @@ s32 func_80069A50(u8 com, u8 *param, u8 *result);
 CdlFILE *func_8006B794(CdlFILE *fp, char *name);
 s32 func_8006C6B4(s32 sectors, void *buf, s32 mode);
 s32 func_8006C7B4(s32 mode, u8 *result);
-extern u8 D_8013C758;
+u8 D_8013C758;
 typedef struct {
     u8 pad_00[0x08];
     s32 *dst;
@@ -77,7 +77,7 @@ typedef struct {
     u16 *src;
     s32 remaining;
 } RomReader_4;
-extern SprtPair D_801857B8[2];
+SprtPair D_801857B8[2];
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     s16 unk_00;
@@ -87,10 +87,10 @@ typedef struct {
     s16 unk_0C;
     char *unk_10;
 } Unk8013C780;
-extern Unk8013C780 D_8013C780;
+Unk8013C780 D_8013C780;
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
-extern u8 D_8013C7D0;
+u8 D_8013C7D0;
 
 s32 func_8003F5AC(char *arg0);
 s32 func_8003F7C8(u32 *dst);

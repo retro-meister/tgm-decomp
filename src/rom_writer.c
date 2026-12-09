@@ -15,8 +15,8 @@ typedef struct {
     s16 unk_5E;
 } Process;
 
-extern Process *D_801711D4;
-extern u16 D_801C2128[2];
+Process *D_801711D4;
+u16 D_801C2128[2];
 
 s32 func_8003F4F4(void *dst, char *name);
 void func_80059000(s32 arg0);
@@ -28,13 +28,13 @@ typedef struct {
     s32 size;
 } RomEntry;
 
-extern u32 D_8012B550;
-extern u32 D_8012B554;
-extern u32 D_8012B558;
-extern u32 D_8012B55C;
-extern RomEntry *D_8012B560;
-extern u16 D_8012B564;
-extern u16 D_8012B566;
+u32 D_8012B550;
+u32 D_8012B554;
+u32 D_8012B558;
+u32 D_8012B55C;
+RomEntry *D_8012B560;
+u16 D_8012B564;
+u16 D_8012B566;
 extern char *g_rom_file_table[];
 
 

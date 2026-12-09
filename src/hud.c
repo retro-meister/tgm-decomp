@@ -1,4 +1,6 @@
 #include "game.h"
+s32 D_80172804;
+HudPrims D_80172394;
 
 u16 func_80051E10(s32 arg0);
 s32 func_80051DCC(s32 arg0);
@@ -8,8 +10,8 @@ extern u32 D_80176968;
 extern u32 D_80176F10;
 extern u8 *D_80179768;
 extern s32 D_80179770;
-extern u16 D_80172248;
-extern u8 D_8017036C;
+u16 D_80172248;
+u8 D_8017036C;
 void func_8005018C(u8 *ot, void *prim);
 void func_8004AD28(s32 x, s32 y, char *str, s32 arg3);
 

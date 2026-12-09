@@ -4,12 +4,12 @@ void func_800637A4(void);
 void func_800639A4(s32 l, s32 r);
 void func_80063C24(void);
 void func_800652E4(s32 arg0);
-extern s16 D_8012B588;
-extern s8 D_8013C744;
-extern s8 D_8013C745;
-extern s8 D_8013C746;
-extern u16 D_8013C748[8];
-extern s16 D_801C5C00[8];
+s16 D_8012B588;
+s8 D_8013C744;
+s8 D_8013C745;
+s8 D_8013C746;
+u16 D_8013C748[8];
+s16 D_801C5C00[8];
 typedef struct {
     s32 mode;
     s16 unk_04;
@@ -22,7 +22,7 @@ typedef struct {
 } Unk800558DC;
 void func_800558DC(Unk800558DC *arg);
 void func_800659B4(s16 arg0);
-extern s32 D_8013C708[];
+s32 D_8013C708[8];
 s16 func_80068DD4(char *name, s32 mode);
 s16 func_80069504(void *buf, s32 fd);
 void func_800689D4(s16 id);
@@ -38,7 +38,7 @@ typedef struct {
     s16 unk_0;
     s16 pad[6];
 } Unk8013C728;
-extern Unk8013C728 D_8013C728[2];
+Unk8013C728 D_8013C728[2];
 typedef struct {
     s16 timer;
     s16 vab;

@@ -125,6 +125,34 @@ def apply_rodata_pads(source_path, asm):
     return "\n".join(out).encode("latin-1")
 
 
+def split_bss(asm_text):
+    """Give every uninitialised variable its own `.bss.<name>` section.
+
+    maspsx ends the file with one `.section .bss` holding all `.comm`/`.lcomm` symbols. The original linker
+    placed them itself, so tools/configure.py lists the sections in config/bss-layout.txt order instead."""
+    lines = asm_text.split("\n")
+    try:
+        start = max(i for i, l in enumerate(lines) if l.strip() == ".section .bss")
+    except ValueError:
+        return asm_text
+    out, name = lines[:start], None
+    for line in lines[start + 1:]:
+        t = line.strip()
+        if t.startswith(".align"):
+            continue
+        m = re.match(r"\.globl\s+(\S+)", t)
+        if m:
+            name = m.group(1)
+            out.append(f'.section .bss.{name},"aw",@nobits')
+            out.append(line)
+            continue
+        m = re.match(r"(\S+):$", t)
+        if m and m.group(1) != name:
+            out.append(f'.section .bss.{m.group(1)},"aw",@nobits')
+        out.append(line)
+    return "\n".join(out)
+
+
 def compile_c(
     source,
     output,
@@ -209,7 +237,7 @@ def compile_c(
         sys.stderr.write(maspsx_proc.stderr.decode("utf-8", errors="replace"))
         raise subprocess.CalledProcessError(maspsx_proc.returncode, maspsx_cmd)
 
-    asm_out = maspsx_proc.stdout
+    asm_out = split_bss(maspsx_proc.stdout.decode("utf-8", errors="replace")).encode("utf-8")
     if canon:
         asm_out = canonicalize_symbols(asm_out.decode("utf-8", errors="replace")).encode("utf-8")
     as_proc = subprocess.run(as_cmd, input=asm_out, cwd=ROOT, capture_output=True)

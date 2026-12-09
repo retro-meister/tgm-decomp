@@ -1,6 +1,6 @@
 #include "game.h"
 
-extern u8 D_80170370[];
+u8 D_80170370[664];
 void func_800100C4(void);
 void func_8003A74C(void *arg0);
 void func_8003EDF4(s16 arg0);
@@ -22,9 +22,9 @@ typedef struct {
 } VsPrims;
 #define VS ((VsPrims *)0x801E6000)
 extern u8 *D_80179768;
-extern s32 D_80179770;
+s32 D_80179770;
 extern u16 D_8017976C;
-extern Object D_80185BE0[0x6A];
+Object D_80185BE0[0x6A];
 void func_80010630(PlayerState *p);
 void func_800107CC(PlayerState *p);
 void func_8001E7E4(void);

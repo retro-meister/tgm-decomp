@@ -27,7 +27,7 @@ typedef struct {
     SPRT sprt[2][3];
     DR_TPAGE tpage[2][3];
 } SprtSet2x3;
-extern SprtSet2x3 D_80185850[2];
+SprtSet2x3 D_80185850[2];
 u16 func_80051DCC(s32);
 u16 func_80051E10(s32 arg0);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
@@ -39,9 +39,9 @@ typedef struct {
     SPRT sprt[2][6];
     DR_TPAGE tpage[2];
 } SprtSet2x6;
-extern SprtSet2 D_8013D9C8[2];
-extern SprtSet2x6 D_8013DA48[2];
-extern s16 D_8013DA38[2];
+SprtSet2 D_8013D9C8[2];
+SprtSet2x6 D_8013DA48[2];
+s16 D_8013DA38[2];
 extern u8 *D_80179768;
 void func_8005018C(u8 *, void *);
 typedef struct {
@@ -83,8 +83,8 @@ typedef struct {
     u16 y;
     u16 pad06;
 } GaugePos;
-extern Gauge D_8013DC48[2];
-extern GaugeState D_8013E158[2];
+Gauge D_8013DC48[2];
+GaugeState D_8013E158[2];
 u16 func_8005863C(s32 tp, s32 abr, s32 x, s32 y);
 void func_800588E4(POLY_G4 *p);
 void func_8005881C(void *p, s32 abe);

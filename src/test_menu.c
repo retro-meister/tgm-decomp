@@ -28,7 +28,7 @@ void func_8003EDF4(s32);
 void func_8003EECC(void);
 void func_8004F7AC(s32);
 void func_8006DD90(s32);
-extern s16 D_8012B548;
+s16 D_8012B548;
 typedef struct {
     s16 x;
     s16 y;

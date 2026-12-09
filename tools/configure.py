@@ -164,12 +164,49 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
     (ROOT / "objdiff.json").write_text(json.dumps(objdiff_cfg, indent=2) + "\n", encoding="utf-8")
 
 
+def apply_bss_layout(folder):
+    """Link the C-defined .bss variables in config/bss-layout.txt order (see tools/bss_tu.py)."""
+    layout = ROOT / "config" / "bss-layout.txt"
+    if not layout.is_file():
+        return
+    body, names = ["        /* config/bss-layout.txt */"], set()
+    for line in layout.read_text(encoding="utf-8").split("\n"):
+        parts = line.split()
+        if not parts:
+            continue
+        if parts[0] == "gap":
+            body.append(f"        . += {parts[1]};")
+        elif parts[0] == "var":
+            body.append(f"        *(.bss.{parts[1]});")
+            names.add(parts[1])
+        elif parts[0] == "alias":
+            body.append(f"        {parts[1]} = {parts[2]} + {parts[3]};")
+            names.add(parts[1])
+    ld_path = folder / "main.ld"
+    text = ld_path.read_text(encoding="utf-8")
+    text = text.replace(".main_bss (NOLOAD) : SUBALIGN(4)", ".main_bss (NOLOAD) : SUBALIGN(1)")
+    text = re.sub(r"        /\* config/bss-layout\.txt \*/\n(?:        (?:\. \+=|\*\(\.bss\.|\w+ = \w+ \+)[^\n]*\n)*", "", text)
+    marker = "        main_BSS_START = .;\n"
+    if marker not in text:
+        raise ValueError("main.ld has no main_BSS_START")
+    text = text.replace(marker, marker + "\n".join(body) + "\n", 1)
+    if text != ld_path.read_text(encoding="utf-8"):
+        ld_path.write_text(text, encoding="utf-8")
+    for name in ("symbols.ld", "undefined_syms.txt"):
+        path = folder / name
+        lines = path.read_text(encoding="utf-8").split("\n")
+        kept = [l for l in lines if not ((m := re.match(r"\s*(\w+)\s*=", l)) and m.group(1) in names)]
+        if kept != lines:
+            path.write_text("\n".join(kept), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Split MAIN.BIN and generate build.ninja + objdiff.json.")
     parser.add_argument("--force-split", action="store_true")
     args = parser.parse_args()
     local = require_local()
     folder = split("MAIN.BIN", force=args.force_split)
+    apply_bss_layout(folder)
     write_build_ninja(local, folder, "MAIN.BIN")
     print("Wrote build.ninja and objdiff.json")
 

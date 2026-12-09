@@ -6,10 +6,10 @@ typedef struct {
 } RCntSample;
 
 extern volatile u16 D_80172358;
-extern u8 D_801859BA;
-extern RCntSample D_80172360;
+u8 D_801859BA;
+RCntSample D_80172360;
 extern u16 D_8017976C;
-extern s32 D_80172270;
+s32 D_80172270;
 extern s32 D_80176920;
 extern u8 D_80079DB8[];
 extern u8 D_8007A820[];

@@ -1,5 +1,8 @@
 #include "game.h"
 #include "psyq.h"
+MATRIX *D_801C1200;
+MatrixStack *D_80185848;
+MATRIX *D_80170298;
 
 void func_8006038C(MATRIX *, MATRIX *, MATRIX *);
 extern void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);

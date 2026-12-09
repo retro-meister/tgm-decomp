@@ -1,4 +1,8 @@
 #include "game.h"
+s16 D_801C5CA0;
+s16 D_801C120C;
+s16 D_801859B6;
+s16 D_801859B4;
 
 void func_800317AC(s32 a, s32 b);
 void func_800318E4(s32 x, s32 y, s32 z, s32 a3, s32 a4, s32 a5, s32 a6);

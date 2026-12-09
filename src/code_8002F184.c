@@ -1,4 +1,5 @@
 #include "game.h"
+MATRIX *D_801C2148;
 
 typedef struct {
     RECT clip;
@@ -18,8 +19,8 @@ typedef struct {
     s16 cx;
     s16 cy;
 } BgTim;
-extern s32 D_80179478;
-extern s16 D_8017947C[];
+s32 D_80179478;
+s16 D_8017947C[130];
 void func_8004FF24(s32 addr, s16 x, s16 y, s32 clut);
 extern u8 *D_80179768;
 void func_80031010(MATRIX *m);
@@ -30,7 +31,7 @@ void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
 void func_80060C3C(MATRIX *m);
 void func_80060CCC(MATRIX *m);
 void func_80050BD0(s32 obj, void *ot, s32 idx);
-extern MATRIX D_80179788;
+MATRIX D_80179788;
 #define SCRATCH_MTX ((MATRIX *)0x1F800200)
 extern u16 D_801C1210[2];
 void func_8002F218(void);

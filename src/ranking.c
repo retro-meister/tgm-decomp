@@ -8,8 +8,8 @@ typedef struct {
     u8 unk_0E;
     u8 pad_0F[5];
 } RankEntry;
-extern RankEntry D_80170330[3];
-extern RankEntry D_80171198[3];
+RankEntry D_80170330[3];
+RankEntry D_80171198[3];
 void func_800403D0(s32);
 typedef struct {
     POLY_G4 bg[2];
@@ -27,17 +27,17 @@ typedef struct {
     s16 u, v;
     s16 x, y;
 } SprDef;
-extern HudShades D_80170698[2];
-extern SPRT D_8013C7E8[2][96];
-extern s16 D_8013D6E8[2];
-extern SPRT D_8013D6F8[2][8];
-extern s16 D_8013D838[2];
-extern u16 D_8013D848[16];
-extern u16 D_8013D868;
-extern DR_TPAGE D_8013D878[2];
-extern DR_TPAGE D_8013D888[2];
-extern DR_TPAGE D_8013D898[2];
-extern DR_TPAGE D_8013D8A8[2];
+HudShades D_80170698[2];
+SPRT D_8013C7E8[2][96];
+s16 D_8013D6E8[2];
+SPRT D_8013D6F8[2][8];
+s16 D_8013D838[2];
+u16 D_8013D848[16];
+u16 D_8013D868;
+DR_TPAGE D_8013D878[2];
+DR_TPAGE D_8013D888[2];
+DR_TPAGE D_8013D898[2];
+DR_TPAGE D_8013D8A8[2];
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E48(s32 x, s32 y);
 u16 func_80058678(s32 arg0, s32 arg1);
@@ -47,9 +47,9 @@ s32 func_80055E9C(void *a, void *b, s32 size);
 s32 func_8006DAD0(void *buf, s32 size, s32 addr);
 s32 func_8006DA14(void *buf, s32 size, s32 offset);
 extern u8 *D_80179768;
-extern u8 *D_8013C7D8;
+u8 *D_8013C7D8;
 void func_8005018C(void *ot, void *prim);
-extern u8 D_8013D8B8[];
+u8 D_8013D8B8[16];
 void func_80055EEC(void *dst, s32 c, s32 n);
 typedef struct {
     s16 state;
@@ -69,7 +69,7 @@ typedef struct {
     SPRT sprt[6];
     DR_TPAGE tpage;
 } SprtGroup6;
-extern SprtGroup6 D_8013D8C8[2];
+SprtGroup6 D_8013D8C8[2];
 void func_80028518(u16 x, u16 y, char *str, s32 color);
 
 s32 func_80044854(s16 x);

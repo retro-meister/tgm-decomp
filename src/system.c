@@ -10,9 +10,9 @@ typedef struct {
     u32 pad;
 } PadSlot;
 extern u16 D_801C212A;
-extern PadSlot D_801C2140;
+PadSlot D_801C2140;
 extern u16 D_801C42C8[2];
-extern u16 D_801859A4[2];
+u16 D_801859A4[2];
 extern u16 D_801C1210;
 extern u16 D_801C1212;
 extern u16 D_80172248;
@@ -30,8 +30,8 @@ void func_800596FC(void *draw);
 void func_8005968C(u32 *ot);
 void func_80059584(u32 *ot, s32 n);
 void func_80059098(s32 arg0);
-extern s32 D_80176920;
-extern s32 D_80176934;
+s32 D_80176920;
+s32 D_80176934;
 extern u16 D_801C5C10[4];
 u32 func_8006DB64(s32 port);
 typedef struct {
@@ -102,8 +102,8 @@ typedef struct {
     DRAWENV draw;
     u32 ot[0x41A];
 } DB_2;
-extern u8 D_80172376;
-extern u8 D_801C5BB0;
+u8 D_80172376;
+u8 D_801C5BB0;
 void func_80059000(s32);
 void func_800419F0(void);
 void func_8003FD40(void);

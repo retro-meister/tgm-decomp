@@ -1,5 +1,6 @@
 #include "game.h"
 #include "psyq.h"
+u8 D_8017688C;
 
 typedef struct {
     s16 x;

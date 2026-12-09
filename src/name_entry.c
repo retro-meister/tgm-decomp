@@ -13,7 +13,7 @@ typedef struct {
     s16 unk_06;
 } Unk8007A0F0;
 u16 func_80058678(s32 a, s32 b);
-extern u32 D_80160290[];
+u32 D_80160290[4];
 typedef struct {
     u8 grade;
     u8 pad_01[7];
@@ -82,7 +82,7 @@ typedef struct {
     SPRT sprt[2][13];
     DR_TPAGE tpage[2];
 } Unk801602A0;
-extern Unk801602A0 D_801602A0[2];
+Unk801602A0 D_801602A0[2];
 void func_80058844(SPRT *p, s32 abe);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {

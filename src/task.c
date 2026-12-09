@@ -1,6 +1,7 @@
 #include "game.h"
 #include "psyq.h"
 #include "gtemac.h"
+Unk801774D0 D_801774D0[32];
 
 MATRIX *func_8006138C(SVECTOR *r, MATRIX *m);
 void func_80060C3C(MATRIX *);
@@ -89,10 +90,10 @@ typedef struct {
     u8 work[0x400];
     u8 pad_40C[0xC];
 } Channel;
-extern s16 D_801C42C4;
-extern s32 D_801722F8;
-extern s32 D_801C0060;
-extern Channel D_801C42D0[6];
+s16 D_801C42C4;
+s32 D_801722F8;
+s32 D_801C0060;
+Channel D_801C42D0[6];
 void func_80055EEC(void *dst, s32 c, s32 n);
 typedef struct Channel_2 {
     u8 active;
@@ -165,7 +166,7 @@ void func_80055CBC(u32 arg0);
 void func_80055CCC(void);
 void func_80055CDC(void);
 void func_80029D44(u32 *addr, TimPos *pos);
-extern SprtPair D_801793F8[2];
+SprtPair D_801793F8[2];
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_80040BBC(void *dst);
 void func_800404B4(void);
@@ -174,9 +175,9 @@ typedef struct {
     u32 data[0x233];
 } PoolEntry;
 extern PoolEntry D_80185BE0[0x6A];
-extern PoolEntry **D_80176890;
-extern PoolEntry *D_80179760[];
-extern s16 D_801795AC;
+PoolEntry **D_80176890;
+PoolEntry *D_80179760[1];
+s16 D_801795AC;
 typedef struct {
     u32 id;
     u32 flags;

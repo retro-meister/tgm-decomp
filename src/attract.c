@@ -11,7 +11,7 @@ typedef struct {
 } LogoWork;
 extern PlayerState D_80176EE0;
 extern u8 *D_80179768;
-extern u8 D_8012B580;
+u8 D_8012B580;
 extern s32 D_801711D8;
 s32 func_8001A374(PlayerState *p);
 void func_8002EBA4(void);
@@ -74,7 +74,7 @@ typedef struct {
 typedef struct {
     u8 data[32];
 } DemoHeader;
-extern u16 D_801C42C8[2];
+u16 D_801C42C8[2];
 void func_800100C4(void);
 void func_800107CC(PlayerState *p);
 void func_8001026C(PlayerState *p);

@@ -1,4 +1,6 @@
 #include "game.h"
+TextPrims D_801C1220[2];
+u16 D_8012B048;
 
 typedef struct {
     SPRT a[10];
@@ -10,12 +12,12 @@ typedef struct {
     DR_TPAGE tpage2;
 } Panel;
 extern u8 *D_80179768;
-extern Panel D_8012B058[2];
+Panel D_8012B058[2];
 void func_8005018C(u8 *ot, void *prim);
-extern u16 D_8012B04A;
-extern u16 D_8012B050[2];
+u16 D_8012B04A;
+u16 D_8012B050[2];
 extern s32 D_80072C84[];
-extern u16 D_8012B054[2];
+u16 D_8012B054[2];
 typedef struct {
     s16 w;
     s16 h;
@@ -34,9 +36,9 @@ typedef struct {
     u16 x;
     u16 y;
 } PanelPos;
-extern s16 D_8012B04C;
+s16 D_8012B04C;
 extern PlayerState D_80176EE0;
-extern char D_8012B038[];
+char D_8012B038[16];
 u16 func_80058678(s32 x, s32 y);
 typedef struct {
     s16 unk_00;
@@ -68,7 +70,7 @@ typedef struct {
     u8 pad_6[0x36];
 } Unk800722A0;
 extern Unk800722A0 D_800722A0[];
-extern POLY_G4 D_8012B428[2][4];
+POLY_G4 D_8012B428[2][4];
 typedef struct {
     u16 enable;
     u16 x;

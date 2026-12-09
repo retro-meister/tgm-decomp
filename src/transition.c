@@ -1,5 +1,6 @@
 #include "game.h"
 #include "psyq.h"
+EffectState D_801C0158;
 
 typedef struct {
     TILE tile[2];

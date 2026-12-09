@@ -77,8 +77,8 @@ typedef struct {
     MATRIX rot;
     SVECTOR ang;
 } CameraView;
-extern CameraView D_80170608;
-extern MATRIX D_801859C0;
+CameraView D_80170608;
+MATRIX D_801859C0;
 extern MATRIX D_80179788;
 void func_8005EBEC(MATRIX *m, s32 angle);
 s32 func_8005FE4C(s32 x);
@@ -105,7 +105,7 @@ typedef struct {
     SVECTOR ang;
 } Camera412E0;
 void func_8005EDCC(GsRVIEW2 *pv);
-extern MATRIX D_80185828;
+MATRIX D_80185828;
 typedef struct {
     MATRIX m;
     MATRIX view;
@@ -114,8 +114,8 @@ typedef struct {
     SVECTOR rot;
 } Camera;
 void func_80061CDC(s32 angle, MATRIX *m);
-extern u8 D_801C3A20;
-extern u8 D_80185BD8;
+u8 D_801C3A20;
+u8 D_80185BD8;
 void func_80059000(s32 mask);
 typedef struct {
     union {
@@ -127,11 +127,11 @@ typedef struct {
 typedef struct {
     s32 v[5];
 } WidthTable;
-extern u16 D_801C5C10[4];
-extern u16 D_80172358;
+u16 D_801C5C10[4];
+u16 D_80172358;
 void func_8006289C(s32);
 void func_800598C8(DISPENV *);
-extern u16 D_80172374;
+u16 D_80172374;
 
 void func_80040EB4(CameraView *cam);
 

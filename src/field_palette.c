@@ -1,10 +1,10 @@
 #include "game.h"
 
-extern CoinState D_80172378;
-extern SysConfig D_801C0068;
-extern s32 D_801C1208;
-extern u16 D_801859F0;
-extern u16 D_801C2120[2];
+CoinState D_80172378;
+SysConfig D_801C0068;
+s32 D_801C1208;
+u16 D_801859F0;
+u16 D_801C2120[2];
 void func_800209C0(s32 arg0, s32 arg1);
 
 s32 func_8001D920(s32 player) {

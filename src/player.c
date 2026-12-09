@@ -1,6 +1,17 @@
 #include "game.h"
 #include "gtemac.h"
 #include "psyq.h"
+MATRIX *D_801C2150;
+MATRIX *D_801C1218;
+u32 D_801C005C;
+u32 D_801859A0;
+u8 D_80179764[2];
+u16 D_80179474;
+PlayerState D_80176938[2];
+u8 D_80176930;
+s32 D_80172328[6][2];
+SceneState D_80172300;
+u8 D_80124B60[16];
 
 typedef struct {
     u8 pad_00[0x20];
@@ -86,7 +97,7 @@ typedef struct Player_4 {
     u8 pad_2CC[0x2DC];
 } Player_4;
 void func_8001026C(Player *p);
-extern u8 D_8012B030[];
+u8 D_8012B030[8];
 s32 func_8002A544(s16 grade);
 void func_80048ECC(u8 arg0);
 extern u16 D_80073DF8[];
@@ -97,7 +108,7 @@ extern u16 D_80073E58[];
 extern u16 D_80073E68[];
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 extern s32 D_801711D8;
-extern s32 D_801C0150;
+s32 D_801C0150;
 s32 func_8001A374(PlayerState *p);
 s32 func_8001D920(s32 player);
 void func_80020C38(void);
@@ -112,12 +123,12 @@ typedef struct {
     POLY_FT4 poly2[2][2];
 } IntroWork;
 #define setUVWH(p, _u0, _v0, _w, _h) ((p)->u0 = (p)->u2 = (_u0), (p)->v0 = (p)->v1 = (_v0), (p)->u1 = (p)->u3 = (_u0) + (_w), (p)->v2 = (p)->v3 = (_v0) + (_h))
-extern u8 *D_80179768;
-extern u16 D_8017976C;
-extern s32 D_80179778;
-extern s32 D_801C42A8;
-extern s16 D_80124950[22][12];
-extern POLY_FT4 D_8012AF70[2][2];
+u8 *D_80179768;
+u16 D_8017976C;
+s32 D_80179778;
+s32 D_801C42A8;
+s16 D_80124950[22][12];
+POLY_FT4 D_8012AF70[2][2];
 void func_8001A320(PlayerState *p);
 void func_8001A3E0(PlayerState *p);
 void func_8001A5A8(PlayerState *p);
@@ -153,12 +164,12 @@ typedef struct {
     s32 unk_8;
     s32 unk_C;
 } Piece;
-extern PlayerBufA D_800E8370[2];
-extern PlayerBufB D_800F3F00[2];
-extern SPRT_16 D_80124B70[2][2][400];
-extern Panel D_80120FF0[2];
-extern Panel D_80122310[2];
-extern Panel D_80123630[2];
+PlayerBufA D_800E8370[2];
+PlayerBufB D_800F3F00[2];
+SPRT_16 D_80124B70[2][2][400];
+Panel D_80120FF0[2];
+Panel D_80122310[2];
+Panel D_80123630[2];
 extern PlayerState D_80176EE0;
 extern PlayerBufA D_800EE138;
 extern PlayerBufB D_80105E88;
@@ -198,8 +209,8 @@ typedef struct {
 typedef struct {
     u8 data[0x48EC];
 } PlayerGfx;
-extern PlayerGfx D_80117E10[];
-extern DR_TPAGE D_8012B010[][2];
+PlayerGfx D_80117E10[2];
+DR_TPAGE D_8012B010[2][2];
 void func_800588D0(POLY_FT4 *p);
 void func_800588BC(POLY_F4 *p);
 void func_80058844(void *p, s32 tge);
@@ -223,10 +234,10 @@ typedef struct {
     PrimHeader hdr;
     BarPrim bars[1];
 } BarModel;
-extern s32 *D_80176924;
-extern s32 *D_80176928;
-extern s32 *D_8017692C;
-extern u8 D_801859B8[];
+s32 *D_80176924;
+s32 *D_80176928;
+s32 *D_8017692C;
+u8 D_801859B8[2];
 void func_80060C3C();
 void func_80060CCC(PlayerState *);
 s32 func_80060F9C(s32 a, s32 b, s32 c);
