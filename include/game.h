@@ -273,6 +273,49 @@ typedef struct {
 extern DB *D_80179768;
 void func_8005018C(OT_TYPE *ot, void *prim);
 void func_80050BD0(void *model, OT_TYPE *ot, s32 idx);
+
+typedef struct {
+    s16 count;
+    s16 type;
+#ifdef __psyz
+    s32 host_pad;
+#endif
+} PrimHeader;
+typedef struct {
+    POLY_FT4 prim[2];
+    SVECTOR v[4];
+    u8 pad_70[0x08];
+} CellPrim;
+typedef struct {
+    POLY_F4 prim[2];
+    u8 pad_30[0x04];
+    SVECTOR v[4];
+    u8 pad_54[0x08];
+} BarPrim;
+typedef struct {
+    POLY_G4 prim[2];
+    u8 pad_48[0x04];
+    SVECTOR v[4];
+    u8 pad_6C[0x20];
+} FacePrim;
+typedef struct {
+    PrimHeader hdr;
+    CellPrim cells[200];
+    u32 end;
+} CellList;
+typedef struct {
+    PrimHeader hdr;
+    BarPrim bars[800];
+    u32 end;
+} BarList;
+typedef struct {
+    PrimHeader bar_hdr;
+    BarPrim bars[8];
+    PrimHeader face_hdr;
+    FacePrim faces[8];
+    u32 end;
+    u8 pad_74C[0x41A0];
+} WellModel;
 extern MATRIX *D_801C11FC;
 extern MATRIX *D_801C1214;
 extern s16 D_8012B568[][3];

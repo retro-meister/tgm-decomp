@@ -21,6 +21,10 @@ unsigned char* PortArchiveRead(const char* archive, const char* name,
 /* Sets PsyZ's frame limiter to the arcade board's refresh rate. */
 void PortFrameInit(void);
 
+/* Test switches from the environment: TGM_FAST, TGM_SHOT, TGM_EXIT, ...
+ * (testmode.c). */
+void PortTestInit(void);
+
 /* Works around arcade code that depends on PlayStation memory (quirks.c). */
 void PortQuirksInit(void);
 

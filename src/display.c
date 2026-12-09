@@ -3,7 +3,6 @@
 #include "psyq.h"
 
 void PadInit(s32);
-void GsInit3D(void);
 void InitGeom(void);
 void SetColorMatrix(MATRIX *);
 typedef struct {
@@ -46,8 +45,6 @@ typedef struct {
 CameraView D_80170608;
 MATRIX D_801859C0;
 extern MATRIX D_80179788;
-void func_8005EBEC(MATRIX *m, s32 angle);
-void func_8005E92C(MATRIX *m, s32 x, s32 y, s32 z, s32 *ox, s32 *oy, s32 *oz);
 typedef struct {
     u8 pad_00[0x0C];
     MATRIX mat;
@@ -55,7 +52,6 @@ typedef struct {
     MATRIX rot;
     SVECTOR ang;
 } Camera412E0;
-void GsSetRefViewLUnit(GsRVIEW2 *pv);
 MATRIX D_80185828;
 typedef struct {
     MATRIX m;
@@ -151,7 +147,7 @@ void func_80040EB4(CameraView *cam) {
 
     mat = &cam->mat;
     *mat = D_801859C0;
-    func_8005EBEC(mat, -((cam->rz << 12) / 360));
+    gte_rotate_z_matrix(mat, -((cam->rz << 12) / 360));
     len = SquareRoot0((cam->vrx - cam->vpx) * (cam->vrx - cam->vpx) + (cam->vry - cam->vpy) * (cam->vry - cam->vpy) + (cam->vrz - cam->vpz) * (cam->vrz - cam->vpz));
     if (len != 0) {
         flat = cam->vpy - cam->vry;
@@ -179,7 +175,7 @@ void func_80040EB4(CameraView *cam) {
             mp->m[2][0] = -t;
             MulMatrix(mat, mp);
         }
-        func_8005E92C(mat, -cam->vpx, -cam->vpy, -cam->vpz, &x, &y, &z);
+        gte_apply_matrixl(mat, -cam->vpx, -cam->vpy, -cam->vpz, &x, &y, &z);
         cam->mat.t[0] = x;
         cam->mat.t[1] = y;
         cam->mat.t[2] = z;
@@ -209,7 +205,7 @@ void func_800412E0(Camera412E0 *arg0) {
     view->vrx = D_80170608.vrx;
     view->vry = D_80170608.vry;
     view->vrz = D_80170608.vrz;
-    GsSetRefViewLUnit(view);
+    GsSetRefView2L(view);
     arg0->mat = D_80185828;
     dx = D_80170608.vrx - D_80170608.vpx;
     dz = D_80170608.vrz - D_80170608.vpz;

@@ -13,8 +13,6 @@
     }
 
 /* PSY-Q functions missing from PsyZ */
-STUB(GsInit3D)
-STUB(GsSetRefViewLUnit)
 STUB(KanjiFntClose)
 STUB(KanjiFntFlush)
 STUB(KanjiFntOpen)
@@ -34,11 +32,8 @@ STUB(ZnPadRead)
 STUB(ZnSystemRead)
 
 /* Hand-written assembly and unidentified SDK functions */
-STUB(func_80050BD0)
 STUB(func_80051ABC)
 STUB(func_800558DC)
-STUB(func_8005E92C)
-STUB(func_8005EBEC)
 
 /* Sound bank (VAB header and body) that the arcade build links into MAIN.BIN. */
 unsigned char D_8007A820[4];

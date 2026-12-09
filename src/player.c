@@ -63,12 +63,6 @@ s32 func_80051F98(Unk594 *s, PlayerState *p);
 void func_80053228(PlayerState *p);
 #define SOUND_CLEAR_800() do { D_801C005C &= ~0x800; } while (0)
 typedef struct {
-    u8 data[0x5DC8];
-} PlayerBufA;
-typedef struct {
-    u8 data[0x11F88];
-} PlayerBufB;
-typedef struct {
     POLY_FT4 prim[2];
     u8 pad_50[0x28];
 } PanelCell;
@@ -93,8 +87,8 @@ typedef struct {
     s32 unk_8;
     s32 unk_C;
 } Piece;
-PlayerBufA D_800E8370[2];
-PlayerBufB D_800F3F00[2];
+CellList D_800E8370[2];
+BarList D_800F3F00[2];
 LINE_F2 D_80124B70[2][2][400];
 Panel D_80120FF0[2];
 Panel D_80122310[2];
@@ -104,59 +98,15 @@ void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
 void func_80031384(void *arg);
 #define SCRATCH_ROT ((SVECTOR *)HW_PTR(0x1F800020))
-typedef struct {
-    POLY_FT4 prim[2];
-    SVECTOR v[4];
-    u8 pad_70[0x08];
-} CellPrim;
-typedef struct {
-    POLY_F4 prim[2];
-    u8 pad_30[0x04];
-    SVECTOR v[4];
-    u8 pad_54[0x08];
-} BarPrim;
-typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    CellPrim cells[200];
-    u32 end;
-} CellList;
-typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    BarPrim bars[800];
-    u32 end;
-} BarList;
-typedef struct {
-    u8 data[0x48EC];
-} PlayerGfx;
-PlayerGfx D_80117E10[2];
+WellModel D_80117E10[2];
 DR_TPAGE D_8012B010[2][2];
 void SetPolyFT4(POLY_FT4 *p);
 void SetPolyF4(POLY_F4 *p);
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-typedef struct {
-    s16 count;
-    s16 type;
-} PrimHeader;
-typedef struct {
-    PrimHeader hdr;
-    CellPrim cells[1];
-} CellModel;
-typedef struct {
-    PrimHeader hdr;
-    BarPrim bars[1];
-} BarModel;
 s32 *D_80176924;
 s32 *D_80176928;
 s32 *D_8017692C;
 u8 D_801859B8[2];
-typedef struct {
-    POLY_G4 prim[2];
-    u8 pad_48[0x04];
-    SVECTOR v[4];
-    u8 pad_6C[0x20];
-} FacePrim;
 s32 func_80049EE4(void);
 s32 func_80049F24(PlayerState *p);
 typedef struct {
@@ -224,7 +174,7 @@ void func_80011478(PlayerState *obj);
 void func_800114E0(PlayerState *p);
 void func_80011550(PlayerState *p);
 void func_80015BCC(PlayerState *p);
-void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, LINE_F2 *line);
+void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line);
 void func_80017060(PlayerState *p, PrimHeader *hdr);
 void func_800174B8(PlayerState *p, PrimHeader *model);
 void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p);
@@ -2053,7 +2003,7 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
     DR_TPAGE *tp;
 
     cell = cl->cells;
-    cl->unk_02 = 0x2C;
+    cl->hdr.type = 0x2C;
     for (i = 0; i < 200; i++, cell++) {
         for (j = 0; j < 2; j++) {
             POLY_FT4 *prim = &cell->prim[j];
@@ -2073,7 +2023,7 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
         }
     }
     cell->prim[0].tag = -1;
-    bl->unk_02 = 0x28;
+    bl->hdr.type = 0x28;
     bar = bl->bars;
     for (i = 0; i < 800; i++, bar++) {
         for (j = 0; j < 2; j++) {
@@ -2082,7 +2032,7 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
         }
     }
     bar->prim[0].tag = -1;
-    func_80017060(p, &D_80117E10[p->unk_34]);
+    func_80017060(p, &D_80117E10[p->unk_34].bar_hdr);
     i = p->unk_34;
     tp = D_8012B010[i];
     SetDrawTPage(tp, 1, 0, 0x40);
@@ -2107,7 +2057,7 @@ void func_80015FC0(LINE_F2 *prim) {
     }
 }
 
-void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, LINE_F2 *line) {
+void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line) {
     s32 sz0;
     s32 sz1;
     s32 i;
@@ -2523,7 +2473,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, LIN
         func_80050BD0(barModel, &D_80179768->ot[0x14], D_80179770);
     }
     func_8005018C(&D_80179768->ot[0x80], &D_8012B010[p->unk_34][D_80179770]);
-    func_800174B8(p, (PrimHeader *)&D_80117E10[p->unk_34]);
+    func_800174B8(p, &D_80117E10[p->unk_34].bar_hdr);
 }
 
 void func_80017060(PlayerState *p, PrimHeader *hdr) {

@@ -28,5 +28,6 @@ int main(int argc, char** argv) {
     }
     PortFrameInit();
     PortQuirksInit();
+    PortTestInit();
     return game_main();
 }
