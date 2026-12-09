@@ -1966,6 +1966,14 @@
       }
     },
     {
+      "name": "func_8003E8F8",
+      "target_path": "build/objdiff/func_8003E8F8.target.o",
+      "base_path": "build/split/objects/src/func_8003E8F8.c.o",
+      "metadata": {
+        "complete": true
+      }
+    },
+    {
       "name": "func_8003EA44",
       "target_path": "build/objdiff/func_8003EA44.target.o",
       "base_path": "build/split/objects/src/func_8003EA44.c.o",
