@@ -122,9 +122,7 @@ void func_8001DE14(s16 *done) {
     s32 y;
     s32 cur;
     s32 c;
-    s32 hl;
     u8 color;
-    char *buf;
 
     for (cur = 0; cur < 2; cur++) {
         SetLineF2(&cursor[cur]);
@@ -316,26 +314,26 @@ void func_8001DE14(s16 *done) {
         }
         x -= 0x1E;
         y = 0x90;
-        for (i = 0, buf = (char *)&D_801711D8 + 0x20, hl = (mode != 0) * 2; i < 3; i++) {
+        for (i = 0; i < 3; i++) {
             switch (i) {
             case 0:
                 strcpy(D_801711F8, "KIND:");
-                func_8004FBB8(buf + 5, cur & 0xF, 2);
+                func_8004FBB8(D_801711F8 + 5, cur & 0xF, 2);
                 break;
             case 1:
                 strcpy(D_801711F8, "ATTR:");
-                func_8004FBB8(buf + 5, (cur & 0xF0) >> 4, 2);
+                func_8004FBB8(D_801711F8 + 5, (cur & 0xF0) >> 4, 2);
                 break;
             case 2:
                 strcpy(D_801711F8, "ITEM:");
                 if (cur & 0x100) {
-                    strcat(buf, "ON");
+                    strcat(D_801711F8, "ON");
                 } else {
-                    strcat(buf, "OFF");
+                    strcat(D_801711F8, "OFF");
                 }
                 break;
             }
-            color = sel == i ? hl : 0;
+            color = sel == i ? (mode != 0) * 2 : 0;
             func_8004AD28(x, y + i * 8, D_801711F8, color);
         }
         func_8001E700(box, (s16)x, (s16)y, 0x40, 0x18, 5);
