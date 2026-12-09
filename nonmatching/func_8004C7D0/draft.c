@@ -233,6 +233,7 @@ void func_8004C7D0(PlayerTask *task) {
             D_80185BC8->vy = 0x126;
             D_80185BC8->vx = x;
             do {
+            do {
                 gte_ldv0(D_80185BC8);
                 gte_rtps();
                 gte_stsxy(&g->x0);
@@ -246,6 +247,7 @@ void func_8004C7D0(PlayerTask *task) {
                 gte_rtps();
                 gte_stsxy(&g->x3);
                 D_80185BC8->vx = x;
+            } while (0);
             } while (0);
             gte_ldv0(D_80185BC8);
             gte_rtps();

@@ -1,5 +1,9 @@
 # func_8004C7D0
 
+Best: 99.95%
+
+# func_8004C7D0
+
 Best: 99.86%
 
 # func_8004C7D0
@@ -25,3 +29,9 @@ Best: 99.86%
 - regsim on nobar (`nb.c`): `refs 85(buf) 17->15` or `live 85(buf) 276->414` gives exactly the target registers for the case-3/4 pseudos (buf=s6, 636/813=s1, 635/812=s3, 709/878=s5). The refs are 5 in case 2 (set, buf*3 sll+addu, preheader buf*9 sll+addu) and 6 in each of cases 3/4 (set, buf*5 in the loop at weight 2, tpage[buf]). Two fewer refs or 1.5× the live length is needed. j=s6 still needs a separate fix (only `pref j:s6` gives it).
 - Tried: a separate variable per case for buf: case 2 99.22% (changes case-2 scheduling), case 3 99.81%, case 4 99.81% (rotation persists); `l1 = l0 + 1` 94.7%. Merging buf+j makes it worse (regsim). The address-CSE spelling levers (C0366, §H diamond) don't apply once nobar is the base: 0xb98 is already right there.
 - Next idea: find a spelling of the case-2/3/4 buf uses that drops two flow refs without changing code, or that sets buf earlier so it lives longer.
+
+## 2026-12-09 tools/dowrap.py: 99.86% -> 99.95%
+Wrapping the `do {` … `} while (0);` block at draft lines 235–249 in a second, outer `do { } while (0);` gives 99.95%. That is the case 2/3 GTE block, so it now sits inside two nested empty loops. A second round of single wraps doesn't improve it.
+Remaining diffs:
+- j (case 0, 2-iteration outer loop) is in s3; the target has s6.
+- One temporary at 0xa9c/0xaa0: ours `sll a2,v0,1; addu v1,a2,v1`, target `sll v0,v0,1; addu v1,v1,v0`.
