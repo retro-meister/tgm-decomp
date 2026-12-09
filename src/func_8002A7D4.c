@@ -15,8 +15,9 @@ extern char D_8006E524[];
 void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps);
 void func_8005018C(u8 *ot, void *prim);
 
-static inline s32 clamp(s32 v) {
-    return v < 0 ? 0 : v > 20 ? 20 : v;
+static inline s16 clamp(s16 v) {
+    v = v < 0 ? 0 : v > 20 ? 20 : v;
+    return v;
 }
 
 void func_8002A7D4(u8 arg0) {

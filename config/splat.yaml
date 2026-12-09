@@ -162,7 +162,7 @@ segments:
       - [0x1a544, c, func_8002A544]
       - [0x1a580, c, func_8002A580]
       - [0x1a63c, c, func_8002A63C]
-      - [0x1a7d4, asm, game_01a7d4]
+      - [0x1a7d4, c, func_8002A7D4]
       - [0x1ac54, c, func_8002AC54]
       - [0x1acf4, c, func_8002ACF4]
       - [0x1aef8, c, func_8002AEF8]
