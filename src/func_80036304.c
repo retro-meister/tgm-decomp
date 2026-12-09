@@ -133,10 +133,11 @@ s32 func_80036304(void) {
         D_801711D4->unk_60 = 0;
         D_801711D4->state[2]++;
         func_80059000(1);
+        p = &D_80176938[0];
         w->dirCnt = 0;
         w->btnCnt = 0;
         D_801C2128[0] = 0;
-        D_80176938[0].unk_9A = 2;
+        p->unk_9A = 2;
 
         func_80058984(&w->tile0[0]);
         setRGB0(&w->tile0[0], 0, 0, 0);
@@ -252,10 +253,11 @@ s32 func_80036304(void) {
             func_80039728(0, 0, 60);
         }
         if (!(D_801C1208 & 1) && D_80176938[0].unk_25 < 110) {
-            u16 pad = *w->replayPtr++ & 0xFF9D;
+            u16 pad = *w->replayPtr & 0xFF9D;
             D_801C2128[0] = pad;
             D_801C2120[0] = pad & ~D_801C2128[4];
             D_801C42C8[0] = D_801C2128[4] ^ pad;
+            w->replayPtr++;
             D_801711D4->unk_60++;
         } else {
             D_801C2128[0] = D_801C2128[4];
@@ -399,10 +401,11 @@ s32 func_80036304(void) {
         break;
     case 4:
         if (!(D_801C1208 & 1) && D_80176938[0].unk_25 < 110) {
-            u16 pad = *w->replayPtr++ & 0xFF9D;
+            u16 pad = *w->replayPtr & 0xFF9D;
             D_801C2128[0] = pad;
             D_801C2120[0] = pad & ~D_801C2128[4];
             D_801C42C8[0] = D_801C2128[4] ^ pad;
+            w->replayPtr++;
             D_801711D4->unk_60++;
         } else {
             D_801C2128[0] = D_801C2128[4];
