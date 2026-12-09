@@ -127,6 +127,8 @@ typedef struct {
     s16 unk_5E;
     u16 unk_60;
     s16 unk_62;
+    u8 pad_64[0x04];
+    u8 unk_68;
 } Process;
 
 /* Pooled game object (D_80185BE0, 0x6A entries); fields past the header are per-type work data. */
