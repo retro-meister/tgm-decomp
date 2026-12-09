@@ -20,5 +20,9 @@
   "src/tu_8004DBC4.c": {
     "ROULETTE!!": "74",
     "TIM/Q.TIM": "3031"
+  },
+  "src/tu_80051D44.c": {
+    "%c": "5f",
+    "To fill tight spots,\\n": "2044"
   }
 }

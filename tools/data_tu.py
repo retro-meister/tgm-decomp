@@ -71,11 +71,27 @@ def plan(snap):
     slots.append(None)
     n, m = len(syms), len(slots)
     INF = 10**9
+    rom = (BASEROM / "MAIN.BIN").read_bytes()
+    strings = {x["addr"] for x in snap["ro"] if x["kind"] == "str"}
+    entries = [(int(e.group(2), 16) + VRAM, e.group(3), e.group(4)) for e in map(ENTRY_RE.match, splat_yaml_path().read_text().splitlines()) if e]
+
+    def rodata_owner(addr):
+        prev = None
+        for off, kind, name in entries:
+            if off > addr:
+                break
+            prev = (kind, name)
+        return prev[1] if prev and prev[0] == ".rodata" else None
+
     cost = [[0] * m for _ in range(n)]
     for i, s in enumerate(syms):
         users = {of[u] for u in s["users"] if u in of}
+        words = struct.unpack(f"<{s['size'] // 4}I", rom[s["addr"] - VRAM : s["addr"] - VRAM + s["size"] // 4 * 4]) if s["addr"] % 4 == 0 else ()
+        homes = {rodata_owner(w) for w in words if w in strings} - {None}
         for f, stem in enumerate(slots):
-            if stem is None:
+            if len(homes) == 1:
+                cost[i][f] = 0 if stem in homes else 100
+            elif stem is None:
                 cost[i][f] = 2 if users else 1
             else:
                 cost[i][f] = 0 if stem in users else (1 if not users else 5)
@@ -104,6 +120,18 @@ def plan(snap):
             stem = prev if prev and prev.startswith("data_") and runs[prev][-1]["slot"] == f else f"data_{s['addr']:08X}"
         runs.setdefault(stem, []).append(dict(s, slot=f))
         prev = stem
+    names = list(runs)
+    for k, stem in enumerate(names):
+        if not stem.startswith("data_") or k == 0 or names[k - 1].startswith("data_"):
+            continue
+        home = runs[names[k - 1]]
+        lo, hi = home[0]["addr"], home[-1]["addr"] + home[-1]["size"]
+        words = []
+        for s in runs[stem]:
+            if s["addr"] % 4 == 0:
+                words += struct.unpack(f"<{s['size'] // 4}I", rom[s["addr"] - VRAM : s["addr"] - VRAM + s["size"] // 4 * 4])
+        if words and all(w == 0 or lo <= w < hi for w in words) and any(words):
+            home += runs.pop(stem)
     return runs
 
 
@@ -197,11 +225,6 @@ class Emitter:
         if value in self.strings:
             raw = self.rom[value - VRAM : self.rom.index(b"\0", value - VRAM)]
             self.used_strings.append(value)
-            if self.pointed.get(value, 0) > 1 or (self.strings[value]["label"] and self.strings[value]["users"]):
-                name = self.strings[value]["label"] or f"D_{value:08X}"
-                self.shared.setdefault(value, (name, f"const char {name}[] = {c_literal(raw)};"))
-                self.used_shared.append(value)
-                return cast + name
             return cast + c_literal(raw)
         name = self.symbols.get(value)
         if name is None and value in self.strings and self.strings[value]["label"]:
@@ -227,6 +250,16 @@ class Emitter:
                     return cast + (name if t[0] == "array" else f"&{name}")
         return None
 
+    def address(self, value, t):
+        """An address kept in an integer field, as a cast of the string or symbol it points at."""
+        if value not in self.strings and value not in self.data_at and self.symbols.get(value) not in self.func_names:
+            return None
+        text = self.pointer(value, ("void",))
+        if text is None:
+            return None
+        self.notes.append(f"integer field holds the address {text[:30]}: its type should be a pointer")
+        return f"({'s32' if t[2] else 'u32'}){text}"
+
     def number(self, value, size, signed, hexa):
         if signed and value >= 1 << (size * 8 - 1):
             value -= 1 << (size * 8)
@@ -238,6 +271,10 @@ class Emitter:
         k = t[0]
         if k == "int":
             value = int.from_bytes(data[: t[1]], "little")
+            if t[1] == 4 and 0x80010000 <= value < 0x80200000:
+                text = self.address(value, t)
+                if text:
+                    return text
             return self.number(value, t[1], t[2], hexa if hexa is not None else True)
         if k == "ptr":
             value = int.from_bytes(data[:4], "little")
@@ -258,7 +295,11 @@ class Emitter:
             if elem[0] == "int":
                 vals = [int.from_bytes(data[i * size : (i + 1) * size], "little") for i in range(count)]
                 hexa = (not elem[2]) and any(v > 9 for v in vals)
-                return [self.number(v, size, elem[2], hexa) for v in vals]
+                out = []
+                for v in vals:
+                    text = self.address(v, elem) if size == 4 and 0x80010000 <= v < 0x80200000 else None
+                    out.append(text or self.number(v, size, elem[2], hexa))
+                return out
             return [self.init(elem, data[i * size : (i + 1) * size], f"{where}[{i}]") for i in range(count)]
         if k == "struct":
             covered = bytearray(len(data))
@@ -456,14 +497,8 @@ class Emitter:
         for d in defs:
             if d["strings"]:
                 first = min(d["strings"])
-                after = next((x for x in ro if x["addr"] > max(d["strings"]) and any(u in funcs for u in x["users"])), None)
-                before = [x for x in ro if x["addr"] < first and any(u in funcs for u in x["users"])]
-                want = min(funcs.index(u) for u in after["users"] if u in funcs) if after else len(funcs)
-                if not before:
-                    want = 0 if want == 0 or not after else want
-                if want < cur:
-                    raise ValueError(f"{d['name']}: its strings sit before the rodata of an earlier definition's position")
-                cur = want
+                later = [funcs.index(u) for x in ro if x["addr"] > first for u in x["users"] if u in funcs]
+                cur = max(cur, min(later) if later else len(funcs))
             pos.append(cur)
         return pos
 
