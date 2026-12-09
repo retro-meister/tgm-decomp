@@ -518,3 +518,4 @@ D_8012B566 = 0x8012B566;
 // Data symbols inside a larger C definition
 D_800722A0 = 0x800722a0;
 D_800724D8 = 0x800724d8;
+D_800746B4 = 0x800746b4;
