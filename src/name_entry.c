@@ -25,7 +25,7 @@ extern RankEntry D_80171198[3];
 extern u8 D_8007A108[2][3];
 typedef struct {
     u8 state;
-    u8 pad_01[3];
+    u8 pad_01[0x3];
     s16 timer;
     s16 holdL;
     s16 holdR;
@@ -33,7 +33,8 @@ typedef struct {
     s16 rptR;
     char name[5];
     u8 unk_13;
-    u8 pad_14[2];
+    u8 rank;
+    u8 pad_15;
     s16 cursor;
     s16 idx;
 } NameEntry;
@@ -51,11 +52,6 @@ typedef struct {
 typedef struct {
     RankEntry_2 e[3];
 } RankTable;
-typedef struct {
-    u8 pad_00[0xE];
-    char name[6];
-    u8 rank;
-} NameEntry_3;
 typedef struct {
     u8 state;
     u8 pad_01[3];
@@ -102,7 +98,7 @@ char *func_800295B8(u32 val);
 void func_8005018C(u32 *ot, void *prim);
 
 void func_800526CC(NameEntry *e, PlayerState *arg1);
-void func_800527B0(NameEntry_3 *n, PlayerState *p);
+void func_800527B0(NameEntry *n, PlayerState *p);
 void func_80052A88(NameEntry_4 *entry, u8 player);
 void func_80052BF8(s32 arg0);
 void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p);
@@ -411,7 +407,7 @@ void func_800526CC(NameEntry *e, PlayerState *arg1) {
     }
 }
 
-void func_800527B0(NameEntry_3 *n, PlayerState *p) {
+void func_800527B0(NameEntry *n, PlayerState *p) {
     RankTable tmp;
     s32 i;
     u8 pos;

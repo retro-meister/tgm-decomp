@@ -33,11 +33,18 @@ s32 func_80055CFC(s32 fd, void *buf, s32 size);
 s32 func_80055D0C(s32 fd);
 typedef struct {
     s16 state;
-    u8 pad_02[6];
+    u8 pad_02[0x6];
     s32 *dst;
-    u8 pad_0C[4];
+    u8 pad_0C[0x4];
     char *filename;
     s32 fd;
+    u8 pad_18[0x18];
+    s32 unk_30;
+    s32 unk_34;
+    s32 unk_38;
+    s32 unk_3C;
+    s32 unk_40;
+    s32 unk_44;
 } FileLoader;
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 s32 func_8006369C(char *name, s32 mode, s32 arg2);
@@ -62,20 +69,6 @@ CdlFILE *func_8006B794(CdlFILE *fp, char *name);
 s32 func_8006C6B4(s32 sectors, void *buf, s32 mode);
 s32 func_8006C7B4(s32 mode, u8 *result);
 extern u8 D_8013C758;
-typedef struct {
-    s16 state;
-    u8 pad_02[6];
-    void *dst;
-    u8 pad_0C[4];
-    char *filename;
-    u8 pad_14[0x1C];
-    s32 unk_30;
-    s32 unk_34;
-    s32 unk_38;
-    s32 unk_3C;
-    s32 unk_40;
-    s32 unk_44;
-} FileLoader_3;
 typedef struct {
     u8 pad_00[0x08];
     s32 *dst;
@@ -104,7 +97,7 @@ s32 func_8003F7C8(u32 *dst);
 void func_8003F8E8(void);
 s32 func_8003FE08(void *arg0);
 void func_80040184(s16 *state);
-s32 func_800401FC(FileLoader_3 *arg0);
+s32 func_800401FC(FileLoader *arg0);
 s32 func_80040304(RomReader_4 *r);
 void func_800404B4(void);
 u8 *func_800406D4(void);
@@ -476,7 +469,7 @@ void func_80040184(s16 *state) {
     }
 }
 
-s32 func_800401FC(FileLoader_3 *arg0) {
+s32 func_800401FC(FileLoader *arg0) {
     s32 i;
     RomEntry *entry;
 
