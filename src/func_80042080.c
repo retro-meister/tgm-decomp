@@ -117,6 +117,7 @@ void func_80042080(PlayerTask *task) {
     case 4:
         func_80060C3C(p);
         func_80060CCC(p);
+        D_80185BC8 += 0;
         k = D_80179770;
         D_80185BC8->vz = 5;
         D_80185BC8->vy = w->top * 14;
