@@ -1,6 +1,6 @@
 # func_8002EC34
 
-Best: None%
+Best: 90.81%
 
 Best match: 84.13% (up from 76.66%).
 
@@ -15,3 +15,12 @@ Tried and ruled out:
 - `while (func_8006DA14(...) != 2)` (drops to 82.22%).
 - `u32`/`s16` return types for `func_8006DA14`.
 - Moving `buf = (char *)0x1F800100` before vs after the `if`.
+
+## Coordinator 2026-12-09: 86.28% -> 90.81%
+- Read loops 1-2 as `i = 0; while (func_8006DA14(buf, 4, a) != 4) { if (++i >= 3) { sprintf(..., D_8006EE28); func_8004AD28(...); return; } }`.
+  With the error block inside the loop, loop.c hoists %hi(D_8006EE28) into s3 like the target, and loop 1's error path
+  cross-jumps into loop 2's.
+- `(u16)D_801C1204` in the 0x600 xor test (target lhu).
+- Remaining: loops 3-6 hoist the compare constant 2 into s1 (12-insn loop, threshold allows it). The target keeps
+  `li v1,2` inside each loop. Putting their error code inside too (18 insns) still hoists it and scores lower
+  (85.56%). Plus s1/s3 register swaps for buf.

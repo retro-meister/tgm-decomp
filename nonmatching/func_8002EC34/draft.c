@@ -17,7 +17,7 @@ void func_8002EC34(void) {
     char *buf;
 
     D_801C0068.unk_12 = 1;
-    if ((D_801C1204 ^ D_801711D4->unk_5A) & 0x600) {
+    if (((u16)D_801C1204 ^ D_801711D4->unk_5A) & 0x600) {
         func_80044630(-1);
         func_80045088();
     }
@@ -26,24 +26,22 @@ void func_8002EC34(void) {
     buf = (char *)0x1F800100;
     strcpy((char *)0x1F800100, (char *)0x1FBFFFF8);
 
-    for (i = 0; i < 3; i++) {
-        if (func_8006DA14(buf, 4, 0) == 4) {
-            goto read1;
+    i = 0;
+    while (func_8006DA14(buf, 4, 0) != 4) {
+        if (++i >= 3) {
+            sprintf((char *)0x1F800000, D_8006EE28);
+            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            return;
         }
     }
-    sprintf((char *)0x1F800000, D_8006EE28);
-    func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
-    return;
-read1:
-    for (i = 0; i < 3; i++) {
-        if (func_8006DA14(buf, 4, 4) == 4) {
-            goto read2;
+    i = 0;
+    while (func_8006DA14(buf, 4, 4) != 4) {
+        if (++i >= 3) {
+            sprintf((char *)0x1F800000, D_8006EE28);
+            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            return;
         }
     }
-    sprintf((char *)0x1F800000, D_8006EE28);
-    func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
-    return;
-read2:
     for (i = 0; i < 3; i++) {
         if (func_8006DA14(&D_801859F0, 2, 8) == 2) {
             goto read3;
