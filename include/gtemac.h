@@ -21,17 +21,19 @@
     "lwc2 $5, 4($12)" \
     : : "r"(r0) : "$12")
 
-#define gte_ldv3(r0, r1, r2) __asm__ volatile( \
-    "move $12, %0\n\t" \
-    "move $13, %1\n\t" \
-    "move $14, %2\n\t" \
-    "lwc2 $0, 0($12)\n\t" \
-    "lwc2 $1, 4($12)\n\t" \
-    "lwc2 $2, 0($13)\n\t" \
-    "lwc2 $3, 4($13)\n\t" \
-    "lwc2 $4, 0($14)\n\t" \
-    "lwc2 $5, 4($14)" \
-    : : "r"(r0), "r"(r1), "r"(r2) : "$12", "$13", "$14")
+#define gte_ldv3(r0, r1, r2) { \
+    __asm__ volatile("move $12, %0" : : "r"(r0) : "$12"); \
+    __asm__ volatile("move $13, %0" : : "r"(r1) : "$13"); \
+    __asm__ volatile("move $14, %0" : : "r"(r2) : "$14"); \
+    __asm__ volatile( \
+        "lwc2 $0, 0($12)\n\t" \
+        "lwc2 $1, 4($12)\n\t" \
+        "lwc2 $2, 0($13)\n\t" \
+        "lwc2 $3, 4($13)\n\t" \
+        "lwc2 $4, 0($14)\n\t" \
+        "lwc2 $5, 4($14)" \
+        : : : "$12", "$13", "$14"); \
+}
 
 #define gte_ldrgb(r0) __asm__ volatile( \
     "move $12, %0\n\t" \

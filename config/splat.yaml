@@ -414,7 +414,7 @@ segments:
       - [0x3dbc4, c, func_8004DBC4]
       - [0x3dbfc, c, func_8004DBFC]
       - [0x3de74, c, func_8004DE74]
-      - [0x3e908, asm, game_03e908]
+      - [0x3e908, c, func_8004E908]
       - [0x3eac8, c, func_8004EAC8]
       - [0x3ebec, c, func_8004EBEC]
       - [0x3ec7c, c, func_8004EC7C]
