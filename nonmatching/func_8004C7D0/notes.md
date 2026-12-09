@@ -41,3 +41,8 @@ a few temp swaps near 0xa9c-0xb5c.
 `D_80185BC8->vy -= (i = task->timer * 0xE);` in case 3 scores 99.91% but clobbers the loop counter, so it's not valid C. Saved as `hack_i_reuse_99.91.c`.
 The same assignment into x scores 99.91% too, but x is read again after it. Assigning into z1, idx or a fresh `dy` local gives 99.77–99.86%.
 The remaining diffs in the hack are register swaps spread across the whole function (s6/s3, a2/v0, s1/s3 for D_80185BC8). The hit perturbs global-alloc order rather than fixing a real spelling.
+
+## 2026-12-09: address-sharing check (after the func_8001DE14 fix)
+- The s1→s3 diff at 0xb98 is the `gte_ldv0(D_80185BC8)` right after the case-3 `do { } while (0);`. The wrapper's NOTE_INSN_LOOP_END ends cse1's block, so after it we build a fresh `%hi(D_80185BC8)` (s1, plus `%lo`) instead of reusing the full-address register s3 as the target does. Without the wrapper (99.76%), 0xb98 uses s3 correctly, but the global registers reshuffle (buf s1→s6 and others; see regsim on that version).
+- Every start/end placement of the wrapper across the loop body (301 variants): best 99.89% (wrapping from the second `gte_ldv0` through `D_80185BC8->vx = x;`); 0xb98 still wrong. That version is in build/match/func_8004C7D0/variant_best.c.
+- So the target got the scheduling effect without a cse1 barrier at that point. Look for a different mechanism, for example a macro shape that doesn't end a cse block, or a different statement order.
