@@ -15,6 +15,14 @@ typedef struct {
 } Label;
 
 extern char D_801711F8[];
+typedef struct {
+    s32 count;
+    u8 pad[0x1C];
+    char text[16];
+} TextWork;
+
+extern TextWork D_801711D8;
+
 extern u16 D_801C1210[2];
 extern SVECTOR *D_80185BC8;
 extern u32 *D_80179768;
@@ -240,7 +248,7 @@ void func_8001DE14(s16 *done) {
         }
         x -= 0x1E;
         y = 0x90;
-        for (i = 0, buf = D_801711F8, hl = (mode != 0) * 2; i < 3; i++) {
+        for (i = 0, buf = D_801711D8.text, hl = (mode != 0) * 2; i < 3; i++) {
             switch (i) {
             case 0:
                 strcpy(D_801711F8, "KIND:");
