@@ -1,6 +1,6 @@
 # func_8004C7D0
 
-Best: 99.75%
+Best: 99.86%
 
 # func_8004C7D0
 
@@ -31,3 +31,8 @@ Try reading it into a local earlier or later, or splitting the expression, in ca
 Wrapping case 3's loop body from the first `gte_ldv0` through `D_80185BC8->vx = x;` in `do { ... } while (0);`
 (a scheduling barrier, like the SOUND_CLEAR macro in func_80011550) gives 99.75%. That is now draft.c.
 The original probably had a do-while(0) macro around that GTE sequence.
+
+## Permuter hit 2: 99.75% -> 99.86%
+In cases 3 and 4, `x = w->col * 0xE; x = x + D_8007499C[i] - 0x4D;` (two statements) instead of one expression.
+(`x += ...` 99.59%, split into `+=` and `-=` 99.77%.) Remaining: s3/s6 for the case-5? loop counter around 0x270 and
+a few temp swaps near 0xa9c-0xb5c.

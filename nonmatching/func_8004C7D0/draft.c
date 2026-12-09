@@ -228,7 +228,8 @@ void func_8004C7D0(PlayerTask *task) {
             idx += i;
             g = &w->poly[idx];
             D_80185BC8->vz = 5;
-            x = w->col * 0xE + D_8007499C[i] - 0x4D;
+            x = w->col * 0xE;
+            x = x + D_8007499C[i] - 0x4D;
             D_80185BC8->vy = 0x126;
             D_80185BC8->vx = x;
             do {
@@ -294,7 +295,8 @@ void func_8004C7D0(PlayerTask *task) {
                 func_8004DAEC(g, 0x10);
             }
             D_80185BC8->vz = 5;
-            x = w->col * 0xE + D_8007499C[i] - 0x4D;
+            x = w->col * 0xE;
+            x = x + D_8007499C[i] - 0x4D;
             D_80185BC8->vy = 0x126;
             D_80185BC8->vx = x;
             gte_ldv0(D_80185BC8);
