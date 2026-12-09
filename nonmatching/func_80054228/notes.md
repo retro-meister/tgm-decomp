@@ -1,6 +1,6 @@
 # func_80054228
 
-Best: 95.88%
+Best: 99.69%
 
 # func_80054228
 
@@ -25,3 +25,15 @@ Best: 83.96% (blocked on two inline `asm("break 1")` — unmatchable under no-as
   - The target builds erase_base in a temp (`lui v1; move s0,v1`) and does the 6 command stores through v1, with polling through s0. Ours stores through s0. Inline helpers for the wait or for the whole erase sequence made no difference.
   - The then/else layout of `next_bank == 0` (target: 0x1F00 arm falls through).
   - s2..s5 register rotation.
+
+## Update 2 (2026-12-09): 95.88% -> 99.69%
+- Second pointer `p` for the erase commands, assigned chained in each arm (`erase_base = p = 0x1F000000;` / `erase_base = p = 0x1F400000; SET_BANK(next_bank - 1);`). The 6 command stores go through p and polling goes through erase_base. This reproduces the target's `lui v1; move s0,v1` (+3.5%).
+- `SET_BANK(++bank);` instead of `bank++; SET_BANK(bank);` (+0.29%).
+- Remaining: only s4/s5 swapped between bank and i. Global-alloc priority: bank 3658 (refs 10, live 82) > i 3076 (refs 8, live 78). The target needs src > i > bank, so i must land in (3658, 3750).
+- Tried with no effect:
+  - every declaration order
+  - statement order in the init branches and in the bank-switch block
+  - loop forms: for/while, increment placement
+  - types for i and next_bank
+  - plain stores vs macro at each SET_BANK site (only the middle one needs the barrier)
+  - reusing i for the initial bank value (overshoots: i rises to 4814 and rotates base/src)
