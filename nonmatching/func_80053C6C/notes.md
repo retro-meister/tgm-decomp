@@ -1,6 +1,6 @@
 # func_80053C6C
 
-Best: 98.91%
+Best: 99.0%
 
 # func_80053C6C
 
@@ -36,11 +36,21 @@ ours:   `lh v0,14(s2); nop; addiu a0,v0,-2; lh v0,4(s2); lhu v1; slti; bnez; mov
 ## Plausibility
 The `y2 = y` copy is a little odd, but it's plain C. No asm, volatile or pragma.
 
-## 2026-12-09: 98.91% -> 99.00% (from permuter hit output-170-1)
-- In the i == 0 arm: `y2 = s->x; x = y2 - 2; y2 = y;`. Reusing y2 to hold s->x first puts the structure right: only 1 changed + 1 register-only diff remain.
-  The permuter used `idx` for this; that also works structurally but changes the prologue registers.
-- Remaining: target loads s->x into v1, so sched2 cannot move `lhu v1,4(s2)` (timer & 2) above `addiu a0,v1,-2` (anti-dependence).
-  Ours gets a1 for y2 (preference from `y2 = y` passed as arg 1), so the lhu moves up.
-  Wanted: a holder for s->x that local-alloc puts in v1 and that is not passed as a call arg.
-  - A fresh block-local temp gives v0 plus a load-delay nop (98.91).
-  - x/y/i as the holder are worse.
+## 2026-12-09 (session 2): root cause pinned down, still 99.00%
+GCC source read: global.c (prune_preferences, find_reg, expand_preferences, set_preference), sched.c (rank_for_schedule, birthing boost).
+
+**Why the natural `x = s->x - 2;` gives lhu a2 (97.96):**
+- The timer HI pseudo (lhu, refs 6, live 3, prio 40000) is allocated first.
+- prune_preferences: an allocno avoids, in pass 0, regs that are preferred by *lower-priority* conflicting allocnos. x (lower priority) prefers v1, because set_preference uses the first plus operand, the local s->x temp, which is in v1. So the lhu skips v1 and takes a2.
+- The target needs one of: (a) x outranks the lhu, (b) x has no v1 preference, or (c) the lhu has a v1 preference.
+
+**(a) x outranks lhu:** x also assigned in the else arm (`x = s->x - (strlen(D_8007A6D8[i]) * 4 - 40); func_8004AD28(x, ...)`) raises x to refs 10. That alone stays at 99.00/97.96 depending on the i==0 form. x is then 37500 at live 8. It needs live 7 or refs 12.
+- Live 7 happens when the timer slti comes before x's addiu in sched1. With a flag `c = s->timer < 181; x = s->x - 2; if (!c && (s->timer & 2))`, every register matches the target. The only diff left is the order of two loads (`lh timer` before `lh x`, then slti before addiu). Saved as alt_flag_regs_ok.c (99.00%).
+- That form can't reach 100%. sched2 breaks equal-priority ties by sched1's output order, so the target's sched2 order (lh x, lh t, addiu, slti) needs sched1 to output addiu before slti. That gives x live 8 again. So in the target, x's extra priority came from somewhere else: refs 12, or lhu live 4 (an insn between lhu and bnez in sched1, prio 30000).
+- I couldn't get lhu live 4. At T-2 in sched1, the lhu beats the y2 copy through the "potential hazard" tie-break, since it is a load.
+
+**(b) holder as a global pseudo:** if the s->x holder is used in another block too, x gets no v1 preference. But expand_preferences then merges x's a0 preference into the holder, so the holder takes a0 unless it conflicts with a0 elsewhere without conflicting with v1. No such site exists: I checked every block in the target (entry, case 0/1/3, %50, count, D_801C2120, strlen arm, final flags). Brute-forced about 40 reuse sites. The best was 98.91; some put the holder in v1 but then x merged the holder's v1 preference.
+
+**Brute-force runs (variants.py --combine, -j12):** holder reuse sites, else-arm x/y2/t forms, i==0 orderings, flag forms, declaration orders, long/s16/u32 types. Nothing beat 99.00.
+
+**Next ideas:** find what gives x 12 refs naturally (a 6th loop reference that combine later deletes), or what puts an insn between the lhu and bnez in sched1. The permuter on alt_flag_regs_ok.c may find the load order.
