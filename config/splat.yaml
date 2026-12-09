@@ -131,7 +131,7 @@ segments:
       - [0x60bb8, .rodata, tu_80052F18]
       - [0x60c14, rodata, rodata_060c14]
       - [0x61064, rodata, rodata_sdk]
-      - [0x62024, data, data_062024]
+      - [0x62024, .data, tu_8001026C]
       - [0x621f8, .data, tu_rng_step]
       - [0x62208, .data, tu_8001DB70]
       - [0x62228, .data, tu_80020DCC]
