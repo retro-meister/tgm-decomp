@@ -14,13 +14,6 @@ typedef struct {
 } CdlFILE;
 
 extern u16 D_801C1210[2];
-extern char D_8006EEFC[];
-extern char D_8006EF10[];
-extern char D_8006EF24[];
-extern char D_8006EF38[];
-extern char D_8006EF4C[];
-extern char D_8006EF58[];
-extern char D_8006EF68[];
 extern char D_80072A30[6][16];
 extern char D_80072A90[8][16];
 
@@ -116,11 +109,11 @@ void func_8002F850(void) {
         file.pos.minute = result[0];
         file.pos.second = result[1];
         file.pos.sector = result[2];
-        sprintf((char *)0x1F800000, D_8006EEFC, func_80069FB4(&file.pos));
+        sprintf((char *)0x1F800000, "PLAY SECTOR    :%d", func_80069FB4(&file.pos));
         func_8004AD28(0x10, 0x28, (char *)0x1F800000, 6);
-        sprintf((char *)0x1F800000, D_8006EF10, sector);
+        sprintf((char *)0x1F800000, "ABSOLUTE SECTOR:%d", sector);
         func_8004AD28(0x10, 0x30, (char *)0x1F800000, 6);
-        func_8004AD28(0x10, 0x38, D_8006EF24, 6);
+        func_8004AD28(0x10, 0x38, "SEARCH FILE    :", 6);
         func_8004AD28(0x90, 0x38, "\\", 2);
         ((char *)0x1F800000)[1] = 0;
         for (i = 0; name[i] != 0; i++) {
@@ -128,17 +121,17 @@ void func_8002F850(void) {
             func_8004AD28(0x98 + i * 8, 0x38, (char *)0x1F800000, 0);
         }
         func_8004AD28(0x98 + i * 8, 0x38, ";1", 2);
-        sprintf((char *)0x1F800000, D_8006EF38, filter[1]);
+        sprintf((char *)0x1F800000, "PLAY CHANNEL   :%d", filter[1]);
         func_8004AD28(0x10, 0x40, (char *)0x1F800000, 6);
         y = 0x50;
-        func_8004AD28(0x10, y, D_8006EF4C, 1);
+        func_8004AD28(0x10, y, "CD COMMAND", 1);
         for (i = 0, j = cur; i < 6; i++) {
             func_8004AD28(0x24, y + 8 + i * 8, D_80072A30[i], (j == i) * 2);
         }
-        sprintf((char *)0x1F800000, D_8006EF58, (u8)res);
+        sprintf((char *)0x1F800000, "RESULT   :%2.2X", (u8)res);
         func_8004AD28(0xA0, y, (char *)0x1F800000, 1);
         func_80069A50(1, 0, result);
-        sprintf((char *)0x1F800000, D_8006EF68, result[0]);
+        sprintf((char *)0x1F800000, "CD STATUS:%2.2X", result[0]);
         func_8004AD28(0xA0, y + 8, (char *)0x1F800000, 1);
         for (i = 0, j = y, x = 0x10; i < 8; i++) {
             if ((result[0] >> i) & 1) {

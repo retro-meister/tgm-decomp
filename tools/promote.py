@@ -213,6 +213,7 @@ def main():
     parser.add_argument("--note", help="Optional short note recorded in config/match-log.jsonl")
     parser.add_argument("--allow-volatile", action="store_true", help="Allow legitimate hardware/dev volatile usage")
     parser.add_argument("--allow-pragma", action="store_true", help="Allow legitimate dev #pragma usage")
+    parser.add_argument("--rodata-from", help="VRAM where this function's own .rodata starts (e.g. string literals right before its jump table); carved together with the jump tables")
     args = parser.parse_args()
 
     fn = find_function_meta(args.func)
@@ -261,6 +262,13 @@ def main():
     try:
         update_symbols_txt(sym_p, sym_name, fn["address"], fn["size"])
         jt = find_jump_tables(fn["name"])
+        if args.rodata_from:
+            ro_start = int(args.rodata_from, 0) - base_vram
+            if jt and ro_start > jt[0]:
+                raise ValueError("--rodata-from must not be after the function's jump tables")
+            if not jt:
+                raise ValueError("--rodata-from needs a jump table to end the carved range")
+            jt = (ro_start, jt[1])
         split_splat_yaml(yaml_p, rom_start, rom_end, sym_name)
         if jt:
             split_rodata_yaml(yaml_p, jt[0], jt[1], sym_name)
