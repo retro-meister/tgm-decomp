@@ -24,8 +24,8 @@ typedef struct {
     Unk3B740B b[8];
     DR_TPAGE tpage[2];
 } Work3B740;
-void func_800589AC(LINE_G2 *p);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
+void SetLineG2(LINE_G2 *p);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 typedef struct {
     u8 state;
     u8 angle;
@@ -74,16 +74,16 @@ void func_8003B740(Task *task) {
     for (i = 0; i < 27; i++) {
         a = &work->a[i];
         a->unk_00 = 0;
-        func_800589AC(&a->line[0]);
-        func_8005881C(&a->line[0], 1);
+        SetLineG2(&a->line[0]);
+        SetSemiTrans(&a->line[0], 1);
         a->line[1] = a->line[0];
     }
     for (i = 0; i < 8; i++) {
         b = &work->b[i];
         b->unk_00 = 0;
         b->unk_01 = 0;
-        func_800588D0(&b->poly[0]);
-        func_8005881C(&b->poly[0], 1);
+        SetPolyFT4(&b->poly[0]);
+        SetSemiTrans(&b->poly[0], 1);
         b->poly[0].r0 = 0xC0;
         b->poly[0].g0 = 0x20;
         b->poly[0].tpage = 0x25;
@@ -99,7 +99,7 @@ void func_8003B740(Task *task) {
         b->poly[0].v3 = 0x77;
         b->poly[1] = b->poly[0];
     }
-    func_80058A40(&work->tpage[0], 0, 1, 0x20);
+    SetDrawTPage(&work->tpage[0], 0, 1, 0x20);
     work->tpage[1] = work->tpage[0];
 }
 
@@ -116,8 +116,8 @@ void func_8003B900(Task *task) {
         switch (a->state) {
         case 0:
             a->state = 1;
-            a->angle = func_80055F1C() & 0x3F;
-            a->speed = ((func_80055F1C() & 0x1F) + 8) << 12;
+            a->angle = rand() & 0x3F;
+            a->speed = ((rand() & 0x1F) + 8) << 12;
             a->line[0].r0 = 0xFF;
             a->line[0].g0 = 0xEF;
             a->line[0].b0 = 0x10;
@@ -144,8 +144,8 @@ void func_8003B900(Task *task) {
                 }
                 ang = a->angle << 6;
                 spd = a->speed >> 12;
-                a->line[D_80179770].x0 += spd * func_8005FA5C(ang) / 4096;
-                a->line[D_80179770].y0 += spd * func_8005FB2C(ang) / 4096;
+                a->line[D_80179770].x0 += spd * rsin(ang) / 4096;
+                a->line[D_80179770].y0 += spd * rcos(ang) / 4096;
             } else {
                 a->line[D_80179770].r0 = a->line[D_80179770 - 1].r0;
                 a->line[D_80179770].g0 = a->line[D_80179770 - 1].g0;
@@ -169,8 +169,8 @@ void func_8003B900(Task *task) {
         switch (b->state) {
         case 0:
             b->state = 1;
-            b->angle = func_80055F1C() & 0x3F;
-            b->speed = ((func_80055F1C() & 0x3F) + 8) << 12;
+            b->angle = rand() & 0x3F;
+            b->speed = ((rand() & 0x3F) + 8) << 12;
             b->poly[0].r0 = 0xFF;
             b->poly[0].g0 = 0x50;
             b->poly[0].b0 = 0x20;
@@ -195,8 +195,8 @@ void func_8003B900(Task *task) {
                 }
                 ang = b->angle << 6;
                 spd = b->speed >> 12;
-                b->poly[D_80179770].x0 += spd * func_8005FA5C(ang) / 4096;
-                b->poly[D_80179770].y0 += spd * func_8005FB2C(ang) / 4096;
+                b->poly[D_80179770].x0 += spd * rsin(ang) / 4096;
+                b->poly[D_80179770].y0 += spd * rcos(ang) / 4096;
                 setXYWH(&b->poly[D_80179770], b->poly[D_80179770].x0, b->poly[D_80179770].y0, 8, 8);
             } else {
                 b->poly[D_80179770].r0 = b->poly[D_80179770 - 1].r0;

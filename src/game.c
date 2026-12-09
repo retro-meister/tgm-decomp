@@ -43,9 +43,9 @@ void func_8004FD6C(void);
 void func_8005018C(u8 *ot, void *prim);
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
-s32 func_80055F1C(void);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-s32 func_8005FE4C(s32 x);
+s32 rand(void);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+s32 SquareRoot0(s32 x);
 
 void func_8001AC1C(void) {
     PlayerState *p;
@@ -236,7 +236,7 @@ void func_8001B1B4(void) {
         }
         if (!(D_801C1208 & 0x600)) {
             D_80172300.state++;
-            func_80059000(0);
+            SetDispMask(0);
             D_801C0068.unk_06 = 1;
             func_8003EDF4(0);
         }
@@ -292,20 +292,20 @@ void func_8001B3B8(void) {
         }
         D_801C005C |= 0x8000;
         for (i = 0, val = 0x80; i < 5; i++) {
-            func_800588D0(&vs->ft4[i][0]);
-            func_8005881C(&vs->ft4[i][0], 0);
+            SetPolyFT4(&vs->ft4[i][0]);
+            SetSemiTrans(&vs->ft4[i][0], 0);
             setRGB0(&vs->ft4[i][0], val, val, val);
             vs->ft4[i][0].tpage = func_80051DCC(2);
             vs->ft4[i][0].clut = func_80051E10(0);
             vs->ft4[i][1] = vs->ft4[i][0];
         }
         f = &vs->f4[0];
-        func_800588BC(f);
-        func_8005881C(f, 1);
+        SetPolyF4(f);
+        SetSemiTrans(f, 1);
         setRGB0(&vs->f4[0], 0x50, 0x50, 0x50);
         setXY4(&vs->f4[0], 0, 0, 0x140, 0, 0, 0xF0, 0x140, 0xF0);
         vs->f4[1] = vs->f4[0];
-        func_80058A40(&vs->tpage[0], 1, 0, 0x40);
+        SetDrawTPage(&vs->tpage[0], 1, 0, 0x40);
         vs->tpage[1] = vs->tpage[0];
         vs->ft4[4][0].tpage = func_80051DCC(0);
         vs->ft4[4][0].clut = func_80051E10(0);
@@ -331,7 +331,7 @@ void func_8001B3B8(void) {
                 D_80172300.unk_18[1] += (i - D_80172300.unk_18[1]) >> 1;
             }
             i = (D_80172300.unk_18[0] - D_80172300.unk_18[1]) >> 8;
-            if (func_8005FE4C(i * i) < 0x700) {
+            if (SquareRoot0(i * i) < 0x700) {
                 D_80172300.sub++;
                 func_8003F028(0, 0x19, -1);
                 task = func_8004FDF4();
@@ -439,7 +439,7 @@ void func_8001B3B8(void) {
         func_800155B4();
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             D_80172300.state++;
-            func_80059000(1);
+            SetDispMask(1);
             func_8003A74C(D_80170370);
             func_8004EC7C();
             func_8004FD6C();
@@ -476,7 +476,7 @@ void func_8001B3B8(void) {
                 setRGB0(&vs->ft4[0][0], 0, 0, 0);
                 D_80172300.state++;
                 D_801C005C &= ~1;
-                func_8005881C(&vs->ft4[0][0], 1);
+                SetSemiTrans(&vs->ft4[0][0], 1);
                 vs->ft4[0][1] = vs->ft4[0][0];
                 vs->scale = 0x80000;
                 func_8003F028(0, 0x20, -1);
@@ -501,7 +501,7 @@ void func_8001B3B8(void) {
             setRGB0(&vs->ft4[0][0], 0, 0, 0);
             D_80172300.state++;
             D_801C005C &= ~1;
-            func_8005881C(&vs->ft4[0][0], 1);
+            SetSemiTrans(&vs->ft4[0][0], 1);
             vs->ft4[0][1] = vs->ft4[0][0];
             vs->scale = 0x80000;
             func_8003F028(0, 0x20, -1);
@@ -531,7 +531,7 @@ void func_8001B3B8(void) {
         }
         setRGB0(&vs->ft4[0][D_80179770], i, i, i);
         if (vs->scale == 0x10000) {
-            func_8005881C(&vs->ft4[0][D_80179770], 0);
+            SetSemiTrans(&vs->ft4[0][D_80179770], 0);
         }
         D_801C005C |= 1;
         func_800155B4();
@@ -542,7 +542,7 @@ void func_8001B3B8(void) {
             setXY4(&vs->ft4[1][0], 0x62, 0x60, 0xDE, 0x60, 0x62, 0x8F, 0xDE, 0x8F);
             D_80172300.state++;
             setRGB0(&vs->ft4[1][D_80179770], 0x84, 0x84, 0x84);
-            func_8005881C(&vs->ft4[1][0], 0);
+            SetSemiTrans(&vs->ft4[1][0], 0);
             vs->ft4[1][1] = vs->ft4[1][0];
             vs->scale = 0x10000;
             func_8003F028(0, 0x21, -1);
@@ -570,7 +570,7 @@ void func_8001B3B8(void) {
         }
         setRGB0(&vs->ft4[1][D_80179770], i, i, i);
         if (i < 0x80) {
-            func_8005881C(&vs->ft4[1][D_80179770], 1);
+            SetSemiTrans(&vs->ft4[1][D_80179770], 1);
         }
         func_800155B4();
         func_8003A8B0(D_80170370);
@@ -627,13 +627,13 @@ void func_8001B3B8(void) {
                 D_80172300.unk_06 = 0;
                 D_80172300.wins[0]++;
                 D_80172300.wins[1]++;
-                func_8005881C(&vs->ft4[0][0], 0);
+                SetSemiTrans(&vs->ft4[0][0], 0);
                 setUV4(&vs->ft4[0][0], 0xA0, 0x4A, 0xD0, 0x4A, 0xA0, 0x55, 0xD0, 0x55);
                 setRGB0(&vs->ft4[0][0], 0x80, 0x80, 0x80);
                 vs->ft4[0][0].tpage = func_80051DCC(2);
                 vs->ft4[0][0].clut = 0x43E;
                 vs->ft4[0][1] = vs->ft4[0][0];
-                func_8005881C(&vs->ft4[1][0], 0);
+                SetSemiTrans(&vs->ft4[1][0], 0);
                 setUV4(&vs->ft4[1][0], 0xA0, 0x4A, 0xD0, 0x4A, 0xA0, 0x55, 0xD0, 0x55);
                 setRGB0(&vs->ft4[1][0], 0x80, 0x80, 0x80);
                 vs->ft4[1][0].tpage = func_80051DCC(2);
@@ -648,13 +648,13 @@ void func_8001B3B8(void) {
                 D_80172300.unk_06 = 2;
                 D_80172300.wins[1]++;
             }
-            func_8005881C(&vs->ft4[0][0], 0);
+            SetSemiTrans(&vs->ft4[0][0], 0);
             setRGB0(&vs->ft4[0][0], 0x80, 0x80, 0x80);
             setUV4(&vs->ft4[0][0], 0x50, 0x24, 0x76, 0x24, 0x50, 0x30, 0x76, 0x30);
             vs->ft4[0][0].tpage = func_80051DCC(2);
             vs->ft4[0][0].clut = 0x43E;
             vs->ft4[0][1] = vs->ft4[0][0];
-            func_8005881C(&vs->ft4[1][0], 0);
+            SetSemiTrans(&vs->ft4[1][0], 0);
             setRGB0(&vs->ft4[1][0], 0x80, 0x80, 0x80);
             setUV4(&vs->ft4[1][0], 0xA0, 0x24, 0xCD, 0x24, 0xA0, 0x30, 0xCD, 0x30);
             vs->ft4[1][0].tpage = func_80051DCC(2);
@@ -718,11 +718,11 @@ void func_8001B3B8(void) {
                         obj->arg = D_80172300.sub;
                         obj->unk_0E = 0;
                         if (D_80172300.unk_06 == 1) {
-                            x = (func_80055F1C() & 0x7F) - 7;
+                            x = (rand() & 0x7F) - 7;
                         } else {
-                            x = (func_80055F1C() & 0x7F) + 0xC5;
+                            x = (rand() & 0x7F) + 0xC5;
                         }
-                        val = (func_80055F1C() & 0x7F) + 0x39;
+                        val = (rand() & 0x7F) + 0x39;
                         obj->unk_AA = x;
                         obj->unk_AE = val;
                     }
@@ -886,8 +886,8 @@ void func_8001B3B8(void) {
             func_80039728(1, 0, 20);
             func_8003A74C(D_80170370);
             for (i = 0, val = 0x80; i < 5; i++) {
-                func_800588D0(&vs->ft4[i][0]);
-                func_8005881C(&vs->ft4[i][0], 0);
+                SetPolyFT4(&vs->ft4[i][0]);
+                SetSemiTrans(&vs->ft4[i][0], 0);
                 vs->ft4[i][0].r0 = val;
                 vs->ft4[i][0].g0 = val;
                 vs->ft4[i][0].b0 = val;
@@ -896,8 +896,8 @@ void func_8001B3B8(void) {
                 vs->ft4[i][1] = vs->ft4[i][0];
             }
             f = vs->f4;
-            func_800588BC(f);
-            func_8005881C(f, 1);
+            SetPolyF4(f);
+            SetSemiTrans(f, 1);
             vs->f4[0].r0 = 0x50;
             vs->f4[0].g0 = 0x50;
             vs->f4[0].b0 = 0x50;
@@ -910,7 +910,7 @@ void func_8001B3B8(void) {
             vs->f4[0].x3 = 0x140;
             vs->f4[0].y3 = 0xF0;
             vs->f4[1] = vs->f4[0];
-            func_80058A40(&vs->tpage[0], 1, 0, 0x40);
+            SetDrawTPage(&vs->tpage[0], 1, 0, 0x40);
             vs->tpage[1] = vs->tpage[0];
         }
         func_800107CC(p1);

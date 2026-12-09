@@ -77,7 +77,7 @@ void func_8003E8F8(Task3E8F8 *task) {
     task->state++;
     for (i = 0; i < 2; i++) {
         p = &work->poly[i];
-        func_800588D0(p);
+        SetPolyFT4(p);
         p->r0 = 0x50;
         p->g0 = 0x50;
         p->b0 = 0x50;
@@ -97,7 +97,7 @@ void func_8003E8F8(Task3E8F8 *task) {
         p->v2 = 0xB8;
         p->u3 = 0x24;
         p->v3 = 0xB8;
-        func_8005881C(p, 1);
+        SetSemiTrans(p, 1);
         p->tpage = func_80051DCC(1);
         p->clut = func_80051E48(1, 0);
     }

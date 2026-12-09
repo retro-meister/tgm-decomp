@@ -18,16 +18,16 @@ typedef struct {
     u32 ot[0x41A];
 } DB;
 extern u16 D_801C5C10[4];
-void func_80059098(s32);
-void func_8005DC4C(s32, s32, s32, s32, s32);
-void func_80060D2C(s32, s32);
-void func_8005762C(DRAWENV *, s32, s32, s32, s32);
-void func_800576E0(void *, s32, s32, s32, s32);
+void DrawSync(s32);
+void GsInitGraph(s32, s32, s32, s32, s32);
+void SetGeomOffset(s32, s32);
+void SetDefDrawEnv(DRAWENV *, s32, s32, s32, s32);
+void SetDefDispEnv(void *, s32, s32, s32, s32);
 void func_800396E4(void);
 void func_8003EDF4(s32);
 void func_8003EECC(void);
 void func_8004F7AC(s32);
-void func_8006DD90(s32);
+void ZnCoinOutClear2(s32);
 s16 D_8012B548;
 typedef struct {
     s16 x;
@@ -83,7 +83,7 @@ void func_8002ACF4(void) {
     PlayerState *p1;
     PlayerState *p2;
 
-    sw = func_8006DCC8();
+    sw = ZnSystemRead();
     if ((D_801C5C10[3] & 1) || (sw & 0x10)) {
         D_801711D4->state[7]++;
         rect.w = 0x300;
@@ -95,17 +95,17 @@ void func_8002ACF4(void) {
         p1->flags &= ~0x80000;
         p2->flags &= ~0x80000;
         ClearImage(&rect, 0, 0, 0);
-        func_80059000(0);
-        func_80059098(0);
-        func_8005DC4C(0x200, 0xF0, 0, 0, 0);
-        func_80060D2C(0x100, 0x80);
-        func_8005762C(&((DB *)0x801E8000)[0].draw, 0, 0, 0x200, 0xF0);
-        func_800576E0(&((DB *)0x801E8000)[0].disp, 0, 0xF0, 0x200, 0xF0);
-        func_8005762C(&((DB *)0x801E8000)[1].draw, 0, 0xF0, 0x200, 0xF0);
-        func_800576E0(&((DB *)0x801E8000)[1].disp, 0, 0, 0x200, 0xF0);
+        SetDispMask(0);
+        DrawSync(0);
+        GsInitGraph(0x200, 0xF0, 0, 0, 0);
+        SetGeomOffset(0x100, 0x80);
+        SetDefDrawEnv(&((DB *)0x801E8000)[0].draw, 0, 0, 0x200, 0xF0);
+        SetDefDispEnv(&((DB *)0x801E8000)[0].disp, 0, 0xF0, 0x200, 0xF0);
+        SetDefDrawEnv(&((DB *)0x801E8000)[1].draw, 0, 0xF0, 0x200, 0xF0);
+        SetDefDispEnv(&((DB *)0x801E8000)[1].disp, 0, 0, 0x200, 0xF0);
         ((DB *)0x801E8000)[0].draw.isbg = ((DB *)0x801E8000)[1].draw.isbg = 1;
         ((DB *)0x801E8000)[0].draw.dtd = ((DB *)0x801E8000)[1].draw.dtd = 1;
-        func_80059000(1);
+        SetDispMask(1);
         func_800396E4();
         func_8003EDF4(0);
         func_8003EECC();
@@ -123,8 +123,8 @@ void func_8002ACF4(void) {
         D_80172378.state.both = 0;
         D_80172378.unk_01 = 0;
         D_80172378.flags = 3;
-        func_8006DD90(2);
-        func_8006DD90(0x20);
+        ZnCoinOutClear2(2);
+        ZnCoinOutClear2(0x20);
     }
 }
 
@@ -211,21 +211,21 @@ s32 func_8002AF98(Process *arg0) {
             rect.y = 0;
             rect.h = 0x1FF;
             ClearImage(&rect, 0, 0, 0);
-            func_80059000(0);
+            SetDispMask(0);
             func_8004F6C4(0, func_80042710);
             for (i = 7; i >= 0; i--) {
                 D_801711D4->state[i] = 0;
             }
-            func_80059098(0);
-            func_8005DC4C(0x140, 0xF0, 0, 0, 0);
-            func_80060D2C(0xA0, 0x80);
-            func_8005762C(&((DB *)0x801E8000)[0].draw, 0, 0, 0x140, 0xF0);
-            func_800576E0(&((DB *)0x801E8000)[0].disp, 0, 0xF0, 0x140, 0xF0);
-            func_8005762C(&((DB *)0x801E8000)[1].draw, 0, 0xF0, 0x140, 0xF0);
-            func_800576E0(&((DB *)0x801E8000)[1].disp, 0, 0, 0x140, 0xF0);
+            DrawSync(0);
+            GsInitGraph(0x140, 0xF0, 0, 0, 0);
+            SetGeomOffset(0xA0, 0x80);
+            SetDefDrawEnv(&((DB *)0x801E8000)[0].draw, 0, 0, 0x140, 0xF0);
+            SetDefDispEnv(&((DB *)0x801E8000)[0].disp, 0, 0xF0, 0x140, 0xF0);
+            SetDefDrawEnv(&((DB *)0x801E8000)[1].draw, 0, 0xF0, 0x140, 0xF0);
+            SetDefDispEnv(&((DB *)0x801E8000)[1].disp, 0, 0, 0x140, 0xF0);
             ((DB *)0x801E8000)[0].draw.isbg = ((DB *)0x801E8000)[1].draw.isbg = 1;
             ((DB *)0x801E8000)[0].draw.dtd = ((DB *)0x801E8000)[1].draw.dtd = 1;
-            func_80059000(1);
+            SetDispMask(1);
         } else {
             D_801711D4->state[0]++;
         }

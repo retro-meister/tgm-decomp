@@ -20,11 +20,11 @@ u16 D_801C1210[2];
 SVECTOR *D_80185BC8;
 extern u32 *D_80179768;
 void func_8004FBB8(char *buf, s32 x, s32 len);
-char *func_80055F5C(char *dst, char *src);
-void func_80060C3C(PlayerState *p);
-void func_80060CCC(PlayerState *p);
+char *strcat(char *dst, char *src);
+void SetRotMatrix(PlayerState *p);
+void SetTransMatrix(PlayerState *p);
 void func_80051890(s32 arg0);
-void func_80058984(TILE *p);
+void SetTile(TILE *p);
 
 void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);
 
@@ -56,7 +56,7 @@ void func_8001DB70(void) {
             continue;
         }
         pad = D_801C2120[0] | D_801C2120[1];
-        now = func_8006DCC8();
+        now = ZnSystemRead();
         if ((~prev & now & 1) && (D_801C2128[0].u.p[0] & 0x800)) {
             active ^= 1;
             if (active == 1) {
@@ -253,8 +253,8 @@ void func_8001DE14(s16 *done) {
         } else {
             held = p->field[row][col];
         }
-        func_80060C3C(p);
-        func_80060CCC(p);
+        SetRotMatrix(p);
+        SetTransMatrix(p);
         switch (mode) {
         case 1:
             x = 5;
@@ -329,9 +329,9 @@ void func_8001DE14(s16 *done) {
             case 2:
                 strcpy(D_801711F8, "ITEM:");
                 if (cur & 0x100) {
-                    func_80055F5C(buf, "ON");
+                    strcat(buf, "ON");
                 } else {
-                    func_80055F5C(buf, "OFF");
+                    strcat(buf, "OFF");
                 }
                 break;
             }
@@ -354,7 +354,7 @@ void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z) {
     s16 tw = w + 4;
     s16 th = h + 4;
 
-    func_80058984(p);
+    SetTile(p);
     p->b0 = 0x78;
     p->r0 = 0;
     p->g0 = 0;

@@ -4,23 +4,23 @@ MATRIX *D_801C1200;
 MatrixStack *D_80185848;
 MATRIX *D_80170298;
 
-void func_8006038C(MATRIX *, MATRIX *, MATRIX *);
-extern void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
-void func_80060AFC(MATRIX *m, VECTOR *v);
-extern void func_8006138C(void *a, MATRIX *b);
-extern void func_80060C3C(MATRIX *m);
-extern void func_8006161C(void *a, MATRIX *b);
-extern void func_800618AC(void *a, MATRIX *b);
-extern void func_80061B3C(s32 angle, MATRIX *m);
-extern void func_80061CDC(s32 angle, MATRIX *m);
-extern void func_80061E7C(s32 angle, MATRIX *m);
+void CompMatrix(MATRIX *, MATRIX *, MATRIX *);
+extern void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
+void ScaleMatrix(MATRIX *m, VECTOR *v);
+extern void RotMatrix(void *a, MATRIX *b);
+extern void SetRotMatrix(MATRIX *m);
+extern void RotMatrixYXZ(void *a, MATRIX *b);
+extern void RotMatrixZYX(void *a, MATRIX *b);
+extern void RotMatrixX(s32 angle, MATRIX *m);
+extern void RotMatrixY(s32 angle, MATRIX *m);
+extern void RotMatrixZ(s32 angle, MATRIX *m);
 s16 func_80051ABC(s32 x);
-s16 func_8006201C(s32 y, s32 x);
+s16 ratan2(s32 y, s32 x);
 
 void func_80031068(s32 *arg0);
 
 void func_80030FE4(MATRIX *arg0) {
-    func_8006038C(D_801C1218, arg0, D_801C1218);
+    CompMatrix(D_801C1218, arg0, D_801C1218);
 }
 
 void func_80031010(MATRIX *m)
@@ -123,7 +123,7 @@ void func_80031210(s32 x, s32 y, s32 z)
     m->t[0] = x;
     m->t[1] = y;
     m->t[2] = z;
-    func_8006038C(D_801C1218, m, D_801C1218);
+    CompMatrix(D_801C1218, m, D_801C1218);
 }
 
 void func_80031250(s32 x, s32 y, s32 z) {
@@ -132,28 +132,28 @@ void func_80031250(s32 x, s32 y, s32 z) {
     v.vx = (x << 12) / 100;
     v.vy = (y << 12) / 100;
     v.vz = (z << 12) / 100;
-    func_80060AFC(D_801C1218, &v);
+    ScaleMatrix(D_801C1218, &v);
 }
 
 void func_800312DC(void *arg)
 {
-    func_8006138C(arg, D_801C2148);
-    func_80060C3C(D_801C1218);
-    func_8006029C(D_801C2148, D_801C1218);
+    RotMatrix(arg, D_801C2148);
+    SetRotMatrix(D_801C1218);
+    MulRotMatrix0(D_801C2148, D_801C1218);
 }
 
 void func_80031330(void *arg)
 {
-    func_8006161C(arg, D_801C2148);
-    func_80060C3C(D_801C1218);
-    func_8006029C(D_801C2148, D_801C1218);
+    RotMatrixYXZ(arg, D_801C2148);
+    SetRotMatrix(D_801C1218);
+    MulRotMatrix0(D_801C2148, D_801C1218);
 }
 
 void func_80031384(void *arg)
 {
-    func_800618AC(arg, D_801C2148);
-    func_80060C3C(D_801C1218);
-    func_8006029C(D_801C2148, D_801C1218);
+    RotMatrixZYX(arg, D_801C2148);
+    SetRotMatrix(D_801C1218);
+    MulRotMatrix0(D_801C2148, D_801C1218);
 }
 
 void func_800313D8(s32 angle, u8 axis) {
@@ -166,19 +166,19 @@ void func_800313D8(s32 angle, u8 axis) {
     }
     switch (axis) {
     case 'x':
-        func_80061B3C(angle, D_801C2148);
-        func_80060C3C(D_801C1218);
-        func_8006029C(D_801C2148, D_801C1218);
+        RotMatrixX(angle, D_801C2148);
+        SetRotMatrix(D_801C1218);
+        MulRotMatrix0(D_801C2148, D_801C1218);
         break;
     case 'y':
-        func_80061CDC(angle, D_801C2148);
-        func_80060C3C(D_801C1218);
-        func_8006029C(D_801C2148, D_801C1218);
+        RotMatrixY(angle, D_801C2148);
+        SetRotMatrix(D_801C1218);
+        MulRotMatrix0(D_801C2148, D_801C1218);
         break;
     case 'z':
-        func_80061E7C(angle, D_801C2148);
-        func_80060C3C(D_801C1218);
-        func_8006029C(D_801C2148, D_801C1218);
+        RotMatrixZ(angle, D_801C2148);
+        SetRotMatrix(D_801C1218);
+        MulRotMatrix0(D_801C2148, D_801C1218);
         break;
     }
 }
@@ -193,7 +193,7 @@ void func_800314BC(SVECTOR *rot, MATRIX *m) {
         }
         rot->vz = 0;
     } else {
-        rot->vx = func_8006201C(-m->m[1][2], m->m[2][2]);
-        rot->vz = func_8006201C(-m->m[0][1], m->m[0][0]);
+        rot->vx = ratan2(-m->m[1][2], m->m[2][2]);
+        rot->vz = ratan2(-m->m[0][1], m->m[0][0]);
     }
 }

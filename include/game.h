@@ -318,7 +318,7 @@ extern u8 D_8017688C;
 extern u32 D_801859A0;
 extern u16 D_80179474;
 extern s32 D_80179770;
-extern void func_8006029C(MATRIX *a, MATRIX *b);
+extern void MulRotMatrix0(MATRIX *a, MATRIX *b);
 
 /* Game functions */
 void func_80020120(s32 arg0, s32 arg1);
@@ -327,37 +327,37 @@ void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
 s32 func_8003F4F4(void *dst, char *name);
 Object *func_8004FDF4(void);
 void func_8004FE30();
-void func_80055CAC(s32 arg0);
-void func_80055CBC(u32 arg0);
-void func_80055CCC(void);
-void func_80055CDC(void);
-void func_8005881C(void *p, s32 abe);
-s32 func_8005FA5C(s32 a);
-s32 func_8005FB2C(s32 a);
+void CloseTh(s32 arg0);
+void ChangeTh(u32 arg0);
+void EnterCriticalSection(void);
+void ExitCriticalSection(void);
+void SetSemiTrans(void *p, s32 abe);
+s32 rsin(s32 a);
+s32 rcos(s32 a);
 void func_8005186C(void);
-s32 func_8006DCC8(void);
+s32 ZnSystemRead(void);
 void func_80011550(PlayerState *p);
 void func_800209C0(s32 player, s32 id);
 void func_80020454(s32 both);
 void func_80020B34(void);
 void func_8002F5A0(void);
-void func_80059000(s32 arg0);
-void func_800588BC(POLY_F4 *p);
-void func_800588D0(POLY_FT4 *p);
-void func_800588E4(POLY_G4 *p);
-void func_80058934(SPRT *p);
-u16 func_8005863C(s32 tp, s32 abr, s32 x, s32 y);
+void SetDispMask(s32 arg0);
+void SetPolyF4(POLY_F4 *p);
+void SetPolyFT4(POLY_FT4 *p);
+void SetPolyG4(POLY_G4 *p);
+void SetSprt(SPRT *p);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void func_80041D6C(void);
-void func_8006289C(s32 arg0);
+void VSync(s32 arg0);
 void func_8003EFD8(s32 arg0);
-void func_800696B4(s32 arg0);
+void SsVabTransCompleted(s32 arg0);
 
 /* Matched game functions */
 s32 rng_step(s32 *seed, s32 advance);
 
-s32 func_80055F1C(void);
+s32 rand(void);
 
-void func_80058768(void *ot, void *p);
+void AddPrim(void *ot, void *p);
 
 void func_800265F8(s32 arg0, s32 arg1, s32 arg2);
 

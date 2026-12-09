@@ -1,12 +1,12 @@
 #include "game.h"
 
-void func_8006DD60(s32 arg0);
-void func_8006DD90(s32 arg0);
-s32 func_8006DA14(void *buf, s32 size, s32 offset);
+void ZnCoinOutSet2(s32 arg0);
+void ZnCoinOutClear2(s32 arg0);
+s32 ZnEepromRead(void *buf, s32 size, s32 offset);
 extern u16 D_8017976C;
 extern s32 D_801C42A8;
-void func_8006DCFC(u8 bits);
-void func_8006DD2C(u8 bits);
+void ZnCoinOutSet(u8 bits);
+void ZnCoinOutClear(u8 bits);
 
 void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -20,7 +20,7 @@ void func_800207BC(s32 arg0);
 void func_80020CD8(void);
 
 void func_8001E8DC(void) {
-    func_8006DCC8();
+    ZnSystemRead();
     func_80020CD8();
     if (D_801C0068.unk_02 == 1) {
         return;
@@ -75,7 +75,7 @@ void func_8001E8DC(void) {
 
 void func_8001EB00(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_80172378.flags ^= arg3;
-    func_8006DD60(arg1);
+    ZnCoinOutSet2(arg1);
 }
 
 void func_8001EB30(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -86,13 +86,13 @@ void func_8001EB30(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 1:
         if (D_80172378.credits[arg2] + (mode + 1) < 10) {
             D_80172378.flags ^= arg3;
-            func_8006DD60(arg1);
+            ZnCoinOutSet2(arg1);
         }
         break;
     case 2:
         if (D_80172378.credits[arg2] < 9) {
             D_80172378.flags ^= arg3;
-            func_8006DD60(arg1);
+            ZnCoinOutSet2(arg1);
         }
         break;
     }
@@ -108,13 +108,13 @@ void func_8001EC0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 2:
         if (D_80172378.credits[arg2] + (mode + 1) < 10) {
             D_80172378.flags ^= arg3;
-            func_8006DD60(arg1);
+            ZnCoinOutSet2(arg1);
         }
         break;
     case 3:
         if (D_80172378.credits[arg2] < 9) {
             D_80172378.flags ^= arg3;
-            func_8006DD60(arg1);
+            ZnCoinOutSet2(arg1);
         }
         break;
     }
@@ -134,7 +134,7 @@ void func_8001ECE8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 8:
         if (D_80172378.credits[arg2] + ((D_801859F0 & 0x1F) + 1) < 10) {
             D_80172378.flags ^= arg3;
-            func_8006DD60(arg1);
+            ZnCoinOutSet2(arg1);
         }
         break;
     case 9:
@@ -147,7 +147,7 @@ void func_8001ECE8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 16:
         if (D_80172378.credits[arg2] < 9) {
             D_80172378.flags ^= arg3;
-            func_8006DD60(arg1);
+            ZnCoinOutSet2(arg1);
         }
         break;
     case 17:
@@ -167,13 +167,13 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 1:
             if (D_80172378.credits[arg2] + (n + 1) < 10) {
                 D_80172378.flags ^= arg3;
-                func_8006DD60(arg1);
+                ZnCoinOutSet2(arg1);
             }
             break;
         case 2:
             if (D_80172378.credits[arg2] < 9) {
                 D_80172378.flags ^= arg3;
-                func_8006DD60(arg1);
+                ZnCoinOutSet2(arg1);
             }
             break;
         }
@@ -186,13 +186,13 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 2:
             if (D_80172378.credits[arg2] + (n + 1) < 10) {
                 D_80172378.flags ^= arg3;
-                func_8006DD60(arg1);
+                ZnCoinOutSet2(arg1);
             }
             break;
         case 3:
             if (D_80172378.credits[arg2] < 9) {
                 D_80172378.flags ^= arg3;
-                func_8006DD60(arg1);
+                ZnCoinOutSet2(arg1);
             }
             break;
         }
@@ -211,7 +211,7 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 8:
             if (D_80172378.credits[arg2] + ((D_801859F0 & 0x1F) + 1) < 10) {
                 D_80172378.flags ^= arg3;
-                func_8006DD60(arg1);
+                ZnCoinOutSet2(arg1);
             }
             break;
         case 9:
@@ -224,7 +224,7 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 16:
             if (D_80172378.credits[arg2] < 9) {
                 D_80172378.flags ^= arg3;
-                func_8006DD60(arg1);
+                ZnCoinOutSet2(arg1);
             }
             break;
         case 17:
@@ -237,8 +237,8 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 void func_8001EFCC(void) {
     D_80172378.flags ^= 3;
-    func_8006DD60(2);
-    func_8006DD60(0x20);
+    ZnCoinOutSet2(2);
+    ZnCoinOutSet2(0x20);
 }
 
 void func_8001F004(s32 arg0, s32 arg1, s32 arg2) {
@@ -251,15 +251,15 @@ void func_8001F004(s32 arg0, s32 arg1, s32 arg2) {
         n = D_80172378.credits[0] + 1;
         if (n + mode < 10) {
             D_80172378.flags ^= 3;
-            func_8006DD60(2);
-            func_8006DD60(0x20);
+            ZnCoinOutSet2(2);
+            ZnCoinOutSet2(0x20);
         }
         break;
     case 2:
         if (D_80172378.credits[0] < 9) {
             D_80172378.flags ^= 3;
-            func_8006DD60(2);
-            func_8006DD60(0x20);
+            ZnCoinOutSet2(2);
+            ZnCoinOutSet2(0x20);
         }
         break;
     }
@@ -277,15 +277,15 @@ void func_8001F0E0(s32 arg0, s32 arg1, s32 arg2) {
         n = D_80172378.credits[0] + 1;
         if (n + mode < 10) {
             D_80172378.flags ^= 3;
-            func_8006DD60(2);
-            func_8006DD60(0x20);
+            ZnCoinOutSet2(2);
+            ZnCoinOutSet2(0x20);
         }
         break;
     case 3:
         if (D_80172378.credits[0] < 9) {
             D_80172378.flags ^= 3;
-            func_8006DD60(2);
-            func_8006DD60(0x20);
+            ZnCoinOutSet2(2);
+            ZnCoinOutSet2(0x20);
         }
         break;
     }
@@ -305,8 +305,8 @@ void func_8001F1BC(s32 arg0, s32 arg1, s32 arg2) {
     case 8:
         if (D_80172378.credits[0] + ((D_801859F0 & 0x1F) + 1) < 10) {
             D_80172378.flags ^= 3;
-            func_8006DD60(2);
-            func_8006DD60(0x20);
+            ZnCoinOutSet2(2);
+            ZnCoinOutSet2(0x20);
         }
         break;
     case 9:
@@ -319,8 +319,8 @@ void func_8001F1BC(s32 arg0, s32 arg1, s32 arg2) {
     case 16:
         if (D_80172378.credits[0] < 9) {
             D_80172378.flags ^= 3;
-            func_8006DD60(2);
-            func_8006DD60(0x20);
+            ZnCoinOutSet2(2);
+            ZnCoinOutSet2(0x20);
         }
         break;
     case 17:
@@ -340,15 +340,15 @@ void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 1:
             if (D_80172378.credits[0] + (n + 1) < 10) {
                 D_80172378.flags ^= 3;
-                func_8006DD60(2);
-                func_8006DD60(0x20);
+                ZnCoinOutSet2(2);
+                ZnCoinOutSet2(0x20);
             }
             break;
         case 2:
             if (D_80172378.credits[0] < 9) {
                 D_80172378.flags ^= 3;
-                func_8006DD60(2);
-                func_8006DD60(0x20);
+                ZnCoinOutSet2(2);
+                ZnCoinOutSet2(0x20);
             }
             break;
         }
@@ -361,15 +361,15 @@ void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 2:
             if (D_80172378.credits[0] + (n + 1) < 10) {
                 D_80172378.flags ^= 3;
-                func_8006DD60(2);
-                func_8006DD60(0x20);
+                ZnCoinOutSet2(2);
+                ZnCoinOutSet2(0x20);
             }
             break;
         case 3:
             if (D_80172378.credits[0] < 9) {
                 D_80172378.flags ^= 3;
-                func_8006DD60(2);
-                func_8006DD60(0x20);
+                ZnCoinOutSet2(2);
+                ZnCoinOutSet2(0x20);
             }
             break;
         }
@@ -388,8 +388,8 @@ void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 8:
             if (D_80172378.credits[0] + ((D_801859F0 & 0x1F) + 1) < 10) {
                 D_80172378.flags ^= 3;
-                func_8006DD60(2);
-                func_8006DD60(0x20);
+                ZnCoinOutSet2(2);
+                ZnCoinOutSet2(0x20);
             }
             break;
         case 9:
@@ -402,8 +402,8 @@ void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 16:
             if (D_80172378.credits[0] < 9) {
                 D_80172378.flags ^= 3;
-                func_8006DD60(2);
-                func_8006DD60(0x20);
+                ZnCoinOutSet2(2);
+                ZnCoinOutSet2(0x20);
             }
             break;
         case 17:
@@ -658,7 +658,7 @@ void func_8001F8D0(s32 arg0) {
 
 void func_8001FAC4(s32 arg0, s32 arg1) {
     D_80172378.flags |= arg1;
-    func_8006DD90(arg0);
+    ZnCoinOutClear2(arg0);
 }
 
 void func_8001FAF0(s32 arg0, s32 arg1, s32 arg2) {
@@ -671,14 +671,14 @@ void func_8001FAF0(s32 arg0, s32 arg1, s32 arg2) {
         p = (CoinState *)((u8 *)&D_80172378 + arg0);
         if (p->credits[0] + (mode + 1) >= 10) {
             D_80172378.flags |= arg2;
-            func_8006DD90(arg1);
+            ZnCoinOutClear2(arg1);
         }
         break;
     case 2:
         p = (CoinState *)((u8 *)&D_80172378 + arg0);
         if (p->credits[0] >= 9) {
             D_80172378.flags |= arg2;
-            func_8006DD90(arg1);
+            ZnCoinOutClear2(arg1);
         }
         break;
     default:
@@ -700,14 +700,14 @@ void func_8001FBC4(s32 arg0, s32 arg1, s32 arg2) {
         p = (CoinState *)((u8 *)&D_80172378 + arg0);
         if (p->credits[0] + (mode + 1) >= 10) {
             D_80172378.flags |= arg2;
-            func_8006DD90(arg1);
+            ZnCoinOutClear2(arg1);
         }
         break;
     case 3:
         p = (CoinState *)((u8 *)&D_80172378 + arg0);
         if (p->credits[0] >= 9) {
             D_80172378.flags |= arg2;
-            func_8006DD90(arg1);
+            ZnCoinOutClear2(arg1);
         }
         break;
     default:
@@ -734,7 +734,7 @@ void func_8001FC98(s32 arg0, s32 arg1, s32 arg2) {
         p = (CoinState *)((u8 *)&D_80172378 + arg0);
         if (p->credits[0] + ((D_801859F0 & 0x1F) + 1) >= 10) {
             D_80172378.flags |= arg2;
-            func_8006DD90(arg1);
+            ZnCoinOutClear2(arg1);
         }
         break;
     case 9:
@@ -748,7 +748,7 @@ void func_8001FC98(s32 arg0, s32 arg1, s32 arg2) {
         p = (CoinState *)((u8 *)&D_80172378 + arg0);
         if (p->credits[0] >= 9) {
             D_80172378.flags |= arg2;
-            func_8006DD90(arg1);
+            ZnCoinOutClear2(arg1);
         }
         break;
     case 17:
@@ -778,8 +778,8 @@ void func_8001FD80(s32 arg0, s32 arg1, s32 arg2) {
 
 void func_8001FDEC(void) {
     D_80172378.flags |= 3;
-    func_8006DD90(2);
-    func_8006DD90(0x20);
+    ZnCoinOutClear2(2);
+    ZnCoinOutClear2(0x20);
 }
 
 void func_8001FE24(void) {
@@ -792,16 +792,16 @@ void func_8001FE24(void) {
         p = &D_80172378;
         if (p->credits[0] + (mode + 1) >= 10) {
             D_80172378.flags |= 3;
-            func_8006DD90(2);
-            func_8006DD90(0x20);
+            ZnCoinOutClear2(2);
+            ZnCoinOutClear2(0x20);
         }
         break;
     case 2:
         p = &D_80172378;
         if (p->credits[0] >= 9) {
             D_80172378.flags |= 3;
-            func_8006DD90(2);
-            func_8006DD90(0x20);
+            ZnCoinOutClear2(2);
+            ZnCoinOutClear2(0x20);
         }
         break;
     default:
@@ -823,16 +823,16 @@ void func_8001FEF8(void) {
         p = &D_80172378;
         if (p->credits[0] + (mode + 1) >= 10) {
             D_80172378.flags |= 3;
-            func_8006DD90(2);
-            func_8006DD90(0x20);
+            ZnCoinOutClear2(2);
+            ZnCoinOutClear2(0x20);
         }
         break;
     case 3:
         p = &D_80172378;
         if (p->credits[0] >= 9) {
             D_80172378.flags |= 3;
-            func_8006DD90(2);
-            func_8006DD90(0x20);
+            ZnCoinOutClear2(2);
+            ZnCoinOutClear2(0x20);
         }
         break;
     default:
@@ -859,8 +859,8 @@ void func_8001FFCC(void) {
         p = &D_80172378;
         if (p->credits[0] + ((D_801859F0 & 0x1F) + 1) >= 10) {
             D_80172378.flags |= 3;
-            func_8006DD90(2);
-            func_8006DD90(0x20);
+            ZnCoinOutClear2(2);
+            ZnCoinOutClear2(0x20);
         }
         break;
     case 9:
@@ -874,8 +874,8 @@ void func_8001FFCC(void) {
         p = &D_80172378;
         if (p->credits[0] >= 9) {
             D_80172378.flags |= 3;
-            func_8006DD90(2);
-            func_8006DD90(0x20);
+            ZnCoinOutClear2(2);
+            ZnCoinOutClear2(0x20);
         }
         break;
     case 17:
@@ -907,7 +907,7 @@ void func_80020120(s32 mask, s32 id) {
     s32 buttons;
     s32 other;
 
-    buttons = func_8006DCC8();
+    buttons = ZnSystemRead();
     other = mask != 1;
     if ((D_801859F0 & 0x1F) != 17) {
         switch (D_80172378.state.p[id]) {
@@ -957,7 +957,7 @@ void func_800202C4(s32 mask, s32 id) {
     s32 buttons;
     s32 other;
 
-    buttons = func_8006DCC8();
+    buttons = ZnSystemRead();
     other = mask != 1;
     if ((D_801859F0 & 0x1F) != 17) {
         switch (D_80172378.state.p[other]) {
@@ -1115,7 +1115,7 @@ void func_800206A4(s32 arg0) {
 }
 
 void func_800207BC(s32 arg0) {
-    s32 buttons = func_8006DCC8();
+    s32 buttons = ZnSystemRead();
     CoinState *cs = &D_80172378;
 
     switch (cs->unk_01) {
@@ -1261,19 +1261,19 @@ void func_80020B34(void) {
     buf = (s32 *)0x1F800200;
     buf[0] = buf[1] = D_80172378.unk_10;
     for (i = 0; i < 10; i++) {
-        if (func_8006DA14(buf, 8, 0x10) == 8) {
+        if (ZnEepromRead(buf, 8, 0x10) == 8) {
             break;
         }
     }
     buf[0] = buf[1] = D_80172378.unk_14;
     for (i = 0; i < 10; i++) {
-        if (func_8006DA14(buf, 8, 0x18) == 8) {
+        if (ZnEepromRead(buf, 8, 0x18) == 8) {
             break;
         }
     }
     buf[0] = buf[1] = D_80172378.unk_18;
     for (i = 0; i < 10; i++) {
-        if (func_8006DA14(buf, 8, 0x20) == 8) {
+        if (ZnEepromRead(buf, 8, 0x20) == 8) {
             break;
         }
     }
@@ -1291,7 +1291,7 @@ void func_80020C38(void) {
     buf[1] = v;
     buf[0] = v;
     for (i = 0; i < 10; i++) {
-        if (func_8006DA14(buf, 8, 0x30) == 8) {
+        if (ZnEepromRead(buf, 8, 0x30) == 8) {
             break;
         }
     }
@@ -1306,14 +1306,14 @@ void func_80020CD8(void) {
         if ((u16)cs->unk_0A != 0) {
             cs->unk_08 = 1;
             cs->unk_09 = 0x20;
-            func_8006DCFC(1);
+            ZnCoinOutSet(1);
         }
         break;
     case 1:
         if (--cs->unk_09 == 0) {
             cs->unk_09 = 0x20;
             cs->unk_08++;
-            func_8006DD2C(1);
+            ZnCoinOutClear(1);
             cs->unk_0A--;
         }
         break;

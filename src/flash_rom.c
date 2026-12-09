@@ -1,6 +1,6 @@
 #include "game.h"
 
-void func_8006289C(s32 arg0);
+void VSync(s32 arg0);
 
 s32 func_80054074(u8 bank) {
     volatile u16 *flash;
@@ -20,7 +20,7 @@ s32 func_80054074(u8 bank) {
     flash[0x555] = 0xAAAA;
     flash[0x2AA] = 0x5555;
     flash[0x555] = 0x1010;
-    func_8006289C(0);
+    VSync(0);
     while (*status != 0xFFFF) {
         if ((*status & 0x2020) == 0x2020) {
             if (*status == 0xFFFF) {
@@ -104,7 +104,7 @@ volatile u16 *func_80054228(u32 addr, u16 *src, u32 size) {
             p[0x555] = 0xAAAA;
             p[0x2AA] = 0x5555;
             p[0x555] = 0x1010;
-            func_8006289C(0);
+            VSync(0);
             while (*erase_base != 0xFFFF) {
                 if ((*erase_base & 0x2020) == 0x2020) {
                     if (*erase_base == 0xFFFF) {

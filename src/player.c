@@ -62,7 +62,7 @@ Unk594 *func_80051E80(s32 arg0);
 u8 func_80051EB4(PlayerState *p);
 s32 func_80051F98(Unk594 *s, PlayerState *p);
 void func_80053228(PlayerState *p);
-void func_80055EEC(void *dst, s32 c, s32 n);
+void memset(void *dst, s32 c, s32 n);
 #define SOUND_CLEAR_800() do { D_801C005C &= ~0x800; } while (0)
 typedef struct {
     u8 data[0x5DC8];
@@ -105,7 +105,7 @@ void func_80031010(s32);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
 void func_80031384(void *arg);
-void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
+void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
 #define SCRATCH_ROT ((SVECTOR *)0x1F800020)
 typedef struct {
     POLY_FT4 prim[2];
@@ -135,11 +135,11 @@ typedef struct {
 } PlayerGfx;
 PlayerGfx D_80117E10[2];
 DR_TPAGE D_8012B010[2][2];
-void func_800588D0(POLY_FT4 *p);
-void func_800588BC(POLY_F4 *p);
-void func_80058844(void *p, s32 tge);
-u16 func_8005863C(s32 tp, s32 abr, s32 x, s32 y);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetPolyFT4(POLY_FT4 *p);
+void SetPolyF4(POLY_F4 *p);
+void SetShadeTex(void *p, s32 tge);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     u32 tag;
     u32 color;
@@ -162,9 +162,9 @@ s32 *D_80176924;
 s32 *D_80176928;
 s32 *D_8017692C;
 u8 D_801859B8[2];
-void func_80060C3C();
-void func_80060CCC(PlayerState *);
-s32 func_80060F9C(s32 a, s32 b, s32 c);
+void SetRotMatrix();
+void SetTransMatrix(PlayerState *);
+s32 NormalClip(s32 a, s32 b, s32 c);
 void func_80050BD0(void *, void *, s32);
 typedef struct {
     POLY_G4 prim[2];
@@ -181,7 +181,7 @@ typedef struct {
     BarPrim bars[32];
 } PieceModel;
 extern u8 D_80079E88[][4][4][4];
-s32 func_80055F1C(void);
+s32 rand(void);
 typedef struct {
     s16 x;
     s16 y;
@@ -226,8 +226,8 @@ extern u8 D_8007A0C8[][3];
 void func_800313D8(s16 angle, s32 arg1);
 void func_80051854(void);
 void func_8005186C(void);
-s32 func_8005FA5C(s32 a);
-s32 func_8005FB2C(s32 a);
+s32 rsin(s32 a);
+s32 rcos(s32 a);
 typedef struct {
     u8 pad[0xBC];
     s16 board[22][12];
@@ -308,7 +308,7 @@ void func_800100C4(void) {
                 } else if ((i + j) & 1) {
                     p->field[i][j] = 0;
                 } else {
-                    p->field[i][j] = func_80055F1C() % 7 + 2;
+                    p->field[i][j] = rand() % 7 + 2;
                 }
             }
         }
@@ -636,7 +636,7 @@ void func_80010DBC(PlayerState *p) {
         if (D_801C1208 & 0x800) {
             if (D_801C1208 & mask) {
                 D_801C0068.unk_06 = 1;
-                D_80179474 = (u16)(D_80179474 + 1) + func_80055F1C();
+                D_80179474 = (u16)(D_80179474 + 1) + rand();
                 o->flags |= 0x10;
                 p->flags |= 4;
                 o->flags |= 4;
@@ -873,8 +873,8 @@ void func_80011550(PlayerState *p) {
             p->unk_24 = 2;
             break;
         }
-        func_800588D0(&w->poly[p->unk_34][D_80179770]);
-        func_8005881C(&w->poly[p->unk_34][D_80179770], 1);
+        SetPolyFT4(&w->poly[p->unk_34][D_80179770]);
+        SetSemiTrans(&w->poly[p->unk_34][D_80179770], 1);
         setUV4(&w->poly[p->unk_34][D_80179770], 0, 0xD3, 0x64, 0xD3, 0, 0xE6, 0x64, 0xE6);
         w->poly[p->unk_34][D_80179770].tpage = func_80051DCC(2);
         w->poly[p->unk_34][D_80179770].clut = 0x7A48;
@@ -910,13 +910,13 @@ void func_80011550(PlayerState *p) {
             p->unk_24 = 2;
             break;
         }
-        func_8005881C(&w->poly[p->unk_34][D_80179770], 0);
+        SetSemiTrans(&w->poly[p->unk_34][D_80179770], 0);
         setRGB0(&w->poly[p->unk_34][D_80179770], 0x80, 0x80, 0x80);
         if (!(D_801C1208 & 3)) {
             p->unk_28++;
         }
-        func_800588D0(&w->poly2[p->unk_34][D_80179770]);
-        func_8005881C(&w->poly2[p->unk_34][D_80179770], 0);
+        SetPolyFT4(&w->poly2[p->unk_34][D_80179770]);
+        SetSemiTrans(&w->poly2[p->unk_34][D_80179770], 0);
         setUV4(&w->poly2[p->unk_34][D_80179770], 0, 0xD3, 0x64, 0xD3, 0, 0xE6, 0x64, 0xE6);
         setRGB0(&w->poly2[p->unk_34][D_80179770], 0x80, 0x80, 0x80);
         if (D_801C1208 & 0x100) {
@@ -941,7 +941,7 @@ void func_80011550(PlayerState *p) {
             p->unk_24 = 2;
             break;
         }
-        func_8005881C(&w->poly[p->unk_34][D_80179770], 1);
+        SetSemiTrans(&w->poly[p->unk_34][D_80179770], 1);
         setRGB0(&w->poly[p->unk_34][D_80179770], 0x96 - p->unk_28 * 6, 0x7D - p->unk_28 * 5, 0x7D - p->unk_28 * 5);
         if (D_801C1208 & 0x100) {
             if (p->unk_34 != 0) {
@@ -969,8 +969,8 @@ void func_80011550(PlayerState *p) {
             p->unk_24 = 2;
             break;
         }
-        func_800588D0(&w->poly[p->unk_34][D_80179770]);
-        func_8005881C(&w->poly[p->unk_34][D_80179770], 1);
+        SetPolyFT4(&w->poly[p->unk_34][D_80179770]);
+        SetSemiTrans(&w->poly[p->unk_34][D_80179770], 1);
         setUV4(&w->poly[p->unk_34][D_80179770], 0x70, 0xD3, 0x9E, 0xD3, 0x70, 0xE3, 0x9E, 0xE3);
         w->poly[p->unk_34][D_80179770].tpage = func_80051DCC(2);
         w->poly[p->unk_34][D_80179770].clut = 0x7A48;
@@ -1006,7 +1006,7 @@ void func_80011550(PlayerState *p) {
             p->unk_24 = 2;
             break;
         }
-        func_8005881C(&w->poly[p->unk_34][D_80179770], 0);
+        SetSemiTrans(&w->poly[p->unk_34][D_80179770], 0);
         setRGB0(&w->poly[p->unk_34][D_80179770], 0x80, 0x80, 0x80);
         if (!(D_801C1208 & 3)) {
             p->unk_28++;
@@ -1022,7 +1022,7 @@ void func_80011550(PlayerState *p) {
             p->unk_24 = 2;
             break;
         }
-        func_8005881C(&w->poly[p->unk_34][D_80179770], 1);
+        SetSemiTrans(&w->poly[p->unk_34][D_80179770], 1);
         setRGB0(&w->poly[p->unk_34][D_80179770], 0x7D - p->unk_28 * 5, 0x7D - p->unk_28 * 5, 0x7D - p->unk_28 * 5);
         if (D_801C1208 & 0x100) {
             if (p->unk_34 != 0) {
@@ -1777,7 +1777,7 @@ void func_80011550(PlayerState *p) {
         if (!(p->flags & 0x100000)) {
             p->unk_25++;
             p->unk_594 = func_80051E80(p->unk_34);
-            func_80055EEC(p->unk_594, 0, 0x1A);
+            memset(p->unk_594, 0, 0x1A);
             if (func_8001A374(p) != 0) {
                 rank = func_80051EB4(p);
                 p->unk_594->unk_14 = rank;
@@ -1822,8 +1822,8 @@ void func_80011550(PlayerState *p) {
                 p->unk_28 = 0xF0;
                 i = p->unk_34;
                 p->unk_25++;
-                func_800588D0(&D_8012AF70[i][0]);
-                func_8005881C(&D_8012AF70[i][0], 0);
+                SetPolyFT4(&D_8012AF70[i][0]);
+                SetSemiTrans(&D_8012AF70[i][0], 0);
                 if (D_801C1208 & 0x100) {
                     j = 0xB;
                     if (p->unk_34 != 0) {
@@ -2057,7 +2057,7 @@ void func_80015BCC(PlayerState *p) {
     }
     func_80031384(rot);
     func_80031250(p->unk_5A4, p->unk_5A6, 100);
-    func_8006038C(D_801C2150, D_801C1218, (MATRIX *)p);
+    CompMatrix(D_801C2150, D_801C1218, (MATRIX *)p);
 }
 
 void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
@@ -2073,10 +2073,10 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
         for (j = 0; j < 2; j++) {
             POLY_FT4 *prim = &cell->prim[j];
 
-            func_800588D0(prim);
-            func_8005881C(prim, 0);
-            func_80058844(prim, 0);
-            prim->tpage = func_8005863C(0, 2, 0x140, 0);
+            SetPolyFT4(prim);
+            SetSemiTrans(prim, 0);
+            SetShadeTex(prim, 0);
+            prim->tpage = GetTPage(0, 2, 0x140, 0);
             prim->u0 = 8;
             prim->v0 = 8;
             prim->u1 = 16;
@@ -2092,15 +2092,15 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
     bar = bl->bars;
     for (i = 0; i < 800; i++, bar++) {
         for (j = 0; j < 2; j++) {
-            func_800588BC(&bar->prim[j]);
-            func_8005881C(&bar->prim[j], 0);
+            SetPolyF4(&bar->prim[j]);
+            SetSemiTrans(&bar->prim[j], 0);
         }
     }
     bar->prim[0].tag = -1;
     func_80017060(p, &D_80117E10[p->unk_34]);
     i = p->unk_34;
     tp = D_8012B010[i];
-    func_80058A40(tp, 1, 0, 0x40);
+    SetDrawTPage(tp, 1, 0, 0x40);
     tp[1] = tp[0];
 }
 
@@ -2149,8 +2149,8 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     u8 alpha;
 
     alpha = D_80179764[p->unk_34] * 255 / 100;
-    func_80060C3C(p);
-    func_80060CCC(p);
+    SetRotMatrix(p);
+    SetTransMatrix(p);
     sv = (SVECTOR *)0x1F800000;
     D_80185BC8->vx = 0;
     D_80185BC8->vy = 100;
@@ -2166,7 +2166,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     gte_ldv0(D_80185BC8);
     gte_rtps();
     gte_stsxy(D_8017692C);
-    front = func_80060F9C(*D_80176924, *D_80176928, *D_8017692C) >= 0;
+    front = NormalClip(*D_80176924, *D_80176928, *D_8017692C) >= 0;
     D_80185BC8->vx = 0;
     D_80185BC8->vy = 100;
     D_80185BC8->vz = 0;
@@ -2183,7 +2183,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     gte_stsxy(D_8017692C);
     y0 = 14;
     y1 = 28;
-    left = func_80060F9C(*D_80176924, *D_80176928, *D_8017692C) >= 0;
+    left = NormalClip(*D_80176924, *D_80176928, *D_8017692C) >= 0;
     cell = cellModel->cells;
     cellHdr = &cellModel->hdr;
     bar = barModel->bars;
@@ -2389,7 +2389,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         sv[1].vx = x1;
                         sv[1].vy = y1;
                         sv[1].vz = 5;
-                        func_8005881C(line, 0);
+                        SetSemiTrans(line, 0);
                         gte_ldv0((SVECTOR *)0x1F800000);
                         gte_rtps();
                         gte_ldv0((SVECTOR *)0x1F800008);
@@ -2411,7 +2411,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         sv[1].vx = x1;
                         sv[1].vy = y0;
                         sv[1].vz = 5;
-                        func_8005881C(line, 0);
+                        SetSemiTrans(line, 0);
                         gte_ldv0((SVECTOR *)0x1F800000);
                         gte_rtps();
                         gte_ldv0((SVECTOR *)0x1F800008);
@@ -2442,7 +2442,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                             sv[1].vy = y0;
                             sv[1].vz = 5;
                         }
-                        func_8005881C(line, 0);
+                        SetSemiTrans(line, 0);
                         gte_ldv0((SVECTOR *)0x1F800000);
                         gte_rtps();
                         gte_ldv0((SVECTOR *)0x1F800008);
@@ -2473,7 +2473,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                             sv[1].vy = y0;
                             sv[1].vz = 5;
                         }
-                        func_8005881C(line, 0);
+                        SetSemiTrans(line, 0);
                         gte_ldv0((SVECTOR *)0x1F800000);
                         gte_rtps();
                         gte_ldv0((SVECTOR *)0x1F800008);
@@ -2552,8 +2552,8 @@ void func_80017060(s32 arg0, PrimHeader *hdr) {
     hdr->type = 0x28;
     for (i = 8; i < 16; bar++, i++) {
         for (j = 0; j < 2; j++) {
-            func_800588BC(&bar->prim[j]);
-            func_8005881C(&bar->prim[j], 0);
+            SetPolyF4(&bar->prim[j]);
+            SetSemiTrans(&bar->prim[j], 0);
         }
         bar->v[0].vx = D_80072024[i][0][0];
         bar->v[0].vy = D_80072024[i][0][1];
@@ -2574,8 +2574,8 @@ void func_80017060(s32 arg0, PrimHeader *hdr) {
     hdr->type = 0x38;
     for (i = hdr->count; i != 0; i--, face++) {
         for (j = 0; j < 2; j++) {
-            func_800588E4(&face->prim[j]);
-            func_8005881C(&face->prim[j], 0);
+            SetPolyG4(&face->prim[j]);
+            SetSemiTrans(&face->prim[j], 0);
         }
     }
     face->prim[0].tag = -1;
@@ -2887,10 +2887,10 @@ void func_80017A24(Panel *panel) {
         for (j = 0; j < 2; j++) {
             POLY_FT4 *p = &cell->prim[j];
 
-            func_800588D0(p);
-            func_8005881C(p, 0);
-            func_80058844(p, 0);
-            p->tpage = func_8005863C(0, 2, 0x140, 0);
+            SetPolyFT4(p);
+            SetSemiTrans(p, 0);
+            SetShadeTex(p, 0);
+            p->tpage = GetTPage(0, 2, 0x140, 0);
             p->u0 = 8;
             p->v0 = 8;
             p->u1 = 16;
@@ -2906,8 +2906,8 @@ void func_80017A24(Panel *panel) {
     bar = panel->bars;
     for (i = 0; i < 16; i++, bar++) {
         for (j = 0; j < 2; j++) {
-            func_800588BC(&bar->prim[j]);
-            func_8005881C(&bar->prim[j], 0);
+            SetPolyF4(&bar->prim[j]);
+            SetSemiTrans(&bar->prim[j], 0);
         }
     }
     bar->prim[0].tag = -1;
@@ -2941,7 +2941,7 @@ void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
     type = pc->flags & 0xF;
     bar = model->bars;
     rot = pc->rot;
-    clut = func_80055F1C() % 7 + 0x7E02;
+    clut = rand() % 7 + 0x7E02;
     y0 = pc->y;
     if ((pc->flags & 0xF0) == 0x50) {
         y0 += 14;
@@ -3188,7 +3188,7 @@ void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p) {
     type = pc->flags & 0xF;
     bar = model->bars;
     rot = pc->rot;
-    clut = func_80055F1C() % 7 + 0x7E02;
+    clut = rand() % 7 + 0x7E02;
     y0 = pc->y;
     if ((pc->flags & 0xF0) == 0x50) {
         y0 += 14;
@@ -3420,7 +3420,7 @@ void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
     type = pc->flags & 0xF;
     bar = model->bars;
     rot = pc->rot;
-    clut = func_80055F1C() % 7 + 0x7E02;
+    clut = rand() % 7 + 0x7E02;
     y0 = pc->y;
     if ((pc->flags & 0xF0) == 0x50) {
         y0 += 14;
@@ -3613,8 +3613,8 @@ void func_80018DD8(PlayerState *p, Unk18DD8 *out) {
     out->y = row * 14;
     out->unk_4 = p->unk_9C;
     out->unk_6 = p->unk_9E;
-    func_80060C3C(p);
-    func_80060CCC(p);
+    SetRotMatrix(p);
+    SetTransMatrix(p);
 }
 
 void func_80018E4C(PlayerState *obj, Vec *v) {
@@ -3622,8 +3622,8 @@ void func_80018E4C(PlayerState *obj, Vec *v) {
     v->y = 336;
     v->z = obj->unk_9A;
     v->pad = 0;
-    func_80060C3C();
-    func_80060CCC(obj);
+    SetRotMatrix();
+    SetTransMatrix(obj);
 }
 
 void func_80018E98(PlayerState *p, RECT *r) {
@@ -3644,8 +3644,8 @@ void func_80018E98(PlayerState *p, RECT *r) {
     r->y = y;
     r->w = p->unk_9C;
     r->h = p->unk_9E;
-    func_80060C3C(p);
-    func_80060CCC(p);
+    SetRotMatrix(p);
+    SetTransMatrix(p);
 }
 
 s32 func_80018F7C(PlayerState *p, s16 x, s16 y, s16 rot) {
@@ -4005,8 +4005,8 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f = model.face;
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 2; j++) {
-            func_800588BC(&f->poly[j]);
-            func_8005881C(&f->poly[j], 0);
+            SetPolyF4(&f->poly[j]);
+            SetSemiTrans(&f->poly[j], 0);
         }
         f->poly[1].r0 = f->poly[0].r0;
         f->poly[1].g0 = f->poly[0].g0;
@@ -4020,9 +4020,9 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     y.w.lo = 0;
     y.w.hi = arg1 * 14 + 7;
     i = (arg2 - 6) * 160;
-    dx = func_8005FA5C(i) * 12;
-    i = func_8005FB2C(i) * 40;
-    t = func_80055F1C();
+    dx = rsin(i) * 12;
+    i = rcos(i) * 40;
+    t = rand();
     z = 0;
     dy = (22 - arg1) * 0x3800 + t % 0x1200;
     dx += (22 - arg1) * dx / 22;
@@ -4036,9 +4036,9 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
         x.l += dx;
         y.l += dy;
         z += i;
-        func_80060C3C(D_801C1218);
+        SetRotMatrix(D_801C1218);
         dy -= 0x6000;
-        func_80060CCC(D_801C1218);
+        SetTransMatrix(D_801C1218);
         func_80050BD0(&model, D_80179768 + 0x80, D_80179770);
         func_8005186C();
     }

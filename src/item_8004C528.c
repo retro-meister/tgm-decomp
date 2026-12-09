@@ -2,10 +2,10 @@
 #include "gtemac.h"
 
 s32 D_8013E188[2];
-void func_80057DC8(void);
-s32 func_80057ABC(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
-void func_800581A4(void *arg0, s32 arg1, s32 arg2);
-void func_80057DE4(s32 arg0);
+void KanjiFntClose(void);
+s32 KanjiFntOpen(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
+void KanjiFntPrint(void *arg0, s32 arg1, s32 arg2);
+void KanjiFntFlush(s32 arg0);
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
@@ -49,10 +49,10 @@ struct PlayerTask {
 };
 extern u32 *D_80179768;
 void func_8003F114(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
-void func_800589C0(LINE_F3 *p);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void func_80060C3C(PlayerState *);
-void func_80060CCC(PlayerState *);
+void SetLineF3(LINE_F3 *p);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetRotMatrix(PlayerState *);
+void SetTransMatrix(PlayerState *);
 typedef struct {
     u8 pad0[0x1C8];
     LINE_F3 line[4];
@@ -84,8 +84,8 @@ u8 D_800749A4[] = { 0x0A, 3, 2, 3 };
 
 void func_8004C528(void) {
     s32 r;
-    func_80057DC8();
-    r = func_80057ABC(0x78, 0x9C, 0x60, 0x40, 0x3C0, 0x100, 0x3C0, 0x200, 0, 0x40);
+    KanjiFntClose();
+    r = KanjiFntOpen(0x78, 0x9C, 0x60, 0x40, 0x3C0, 0x100, 0x3C0, 0x200, 0, 0x40);
     D_8013E188[1] = r;
     D_8013E188[0] = r;
 }
@@ -98,8 +98,8 @@ void func_8004C590(void) {
         sel[i] = D_80176938[i].grade;
         sel[i] = (sel[i] < 0) ? 0 : (sel[i] > 18) ? 18 : sel[i];
     }
-    func_800581A4("%s %s", D_80074914[sel[0]], D_80074914[sel[1]]);
-    func_80057DE4(-1);
+    KanjiFntPrint("%s %s", D_80074914[sel[0]], D_80074914[sel[1]]);
+    KanjiFntFlush(-1);
 }
 
 void func_8004C634(PlayerTask *task) {
@@ -173,13 +173,13 @@ void func_8004C7D0(PlayerTask *task) {
         if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
             p->unk_AB = 12;
             other->flags |= 0x2008;
-            func_80058A40(&w->tpage[0], 0, 1, func_8005863C(1, 1, 0, 0) & 0xFFFF);
-            func_80058A40(&w->tpage[1], 0, 1, func_8005863C(1, 1, 0, 0) & 0xFFFF);
+            SetDrawTPage(&w->tpage[0], 0, 1, GetTPage(1, 1, 0, 0) & 0xFFFF);
+            SetDrawTPage(&w->tpage[1], 0, 1, GetTPage(1, 1, 0, 0) & 0xFFFF);
             for (i = 0; i < 10; i++) {
                 u8 *c = D_80074960[i % 5];
                 g = &w->poly[i];
-                func_800588E4(g);
-                func_8005881C(g, 1);
+                SetPolyG4(g);
+                SetSemiTrans(g, 1);
                 g->r0 = c[0];
                 g->g0 = c[1];
                 g->b0 = c[2];
@@ -194,14 +194,14 @@ void func_8004C7D0(PlayerTask *task) {
                 g->b3 = c[11];
             }
             for (i = 0; i < 4; i++) {
-                func_800589C0(&w->line0[i]);
+                SetLineF3(&w->line0[i]);
                 setRGB0(&w->line0[i], 0x10, 0xFF, 0x10);
-                func_800589C0(&w->line1[i]);
+                SetLineF3(&w->line1[i]);
                 setRGB0(&w->line1[i], 0xFF, 0xFF, 0x10);
             }
             for (buf = 0; buf < 2; buf++) {
                 for (i = 0; i < 6; i++) {
-                    func_800589C0(&w->trail[buf][i]);
+                    SetLineF3(&w->trail[buf][i]);
                 }
             }
             w->col = func_8004DB70(other);
@@ -244,8 +244,8 @@ void func_8004C7D0(PlayerTask *task) {
         }
         func_8004D878(w, other);
         if (w->unk_35C > 0) {
-            func_80060C3C(other);
-            func_80060CCC(other);
+            SetRotMatrix(other);
+            SetTransMatrix(other);
             buf = D_80179770;
             D_80185BC8->vz = 5;
             D_80185BC8->vy = w->unk_35C + 0x134;
@@ -272,13 +272,13 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&l1->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            func_80058768(&D_80179768[z1 / 4 + 0x1C], l0);
-            func_80058768(&D_80179768[z1 / 4 + 0x1C], l1);
+            AddPrim(&D_80179768[z1 / 4 + 0x1C], l0);
+            AddPrim(&D_80179768[z1 / 4 + 0x1C], l1);
             for (i = 0; i < w->unk_35E; i++) {
                 setRGB0(&w->trail[buf][i * 2], 0x10, 0xA0, 0x10);
                 setRGB0(&w->trail[buf][i * 2 + 1], 0x10, 0xA0, 0x10);
-                func_80058768(&D_80179768[z1 / 4 + 0x1C], &w->trail[buf][i * 2]);
-                func_80058768(&D_80179768[z1 / 4 + 0x1C], &w->trail[buf][i * 2 + 1]);
+                AddPrim(&D_80179768[z1 / 4 + 0x1C], &w->trail[buf][i * 2]);
+                AddPrim(&D_80179768[z1 / 4 + 0x1C], &w->trail[buf][i * 2 + 1]);
             }
         }
         if (w->unk_35C <= 0) {
@@ -309,8 +309,8 @@ void func_8004C7D0(PlayerTask *task) {
         if (task->unk_02 == 0) {
             func_8003F114(0, 0xE, -1, 0x64, 0);
         }
-        func_80060C3C(other);
-        func_80060CCC(other);
+        SetRotMatrix(other);
+        SetTransMatrix(other);
         buf = D_80179770;
         for (i = 0; i < 5; i++) {
             g = &w->poly[buf * 5 + i];
@@ -337,9 +337,9 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&g->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            func_80058768(&D_80179768[z1 / 4 + 0x1C], g);
+            AddPrim(&D_80179768[z1 / 4 + 0x1C], g);
         }
-        func_80058768(&D_80179768[z1 / 4 + 0x1C], &w->tpage[buf]);
+        AddPrim(&D_80179768[z1 / 4 + 0x1C], &w->tpage[buf]);
         i = task->unk_04;
         if (i >= 2) {
             task->unk_04--;
@@ -369,8 +369,8 @@ void func_8004C7D0(PlayerTask *task) {
         if (task->unk_02 != 0) {
             task->unk_02--;
         }
-        func_80060C3C(other);
-        func_80060CCC(other);
+        SetRotMatrix(other);
+        SetTransMatrix(other);
         buf = D_80179770;
         for (i = 0; i < 5; i++) {
             g = &w->poly[buf * 5 + i];
@@ -400,9 +400,9 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&g->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            func_80058768(&D_80179768[z1 / 4 + 0x1C], g);
+            AddPrim(&D_80179768[z1 / 4 + 0x1C], g);
         }
-        func_80058768(&D_80179768[z1 / 4 + 0x1C], &w->tpage[buf]);
+        AddPrim(&D_80179768[z1 / 4 + 0x1C], &w->tpage[buf]);
         if (task->unk_02 <= 0) {
             task->unk_04--;
             if (task->unk_04 == 0) {
@@ -439,8 +439,8 @@ void func_8004D878(Work4D878 *w, MATRIX *m) {
     s32 z1;
     s32 buf;
 
-    func_80060C3C(m);
-    func_80060CCC(m);
+    SetRotMatrix(m);
+    SetTransMatrix(m);
     buf = D_80179770;
     l0 = &w->line[buf * 2];
     l1 = &w->line[buf * 2 + 1];
@@ -482,8 +482,8 @@ void func_8004D878(Work4D878 *w, MATRIX *m) {
         l1->g0 = 0xFF;
         l1->b0 = 0;
     }
-    func_80058768(&D_80179768[z1 / 4 + 0x1C], l0);
-    func_80058768(&D_80179768[z1 / 4 + 0x1C], l1);
+    AddPrim(&D_80179768[z1 / 4 + 0x1C], l0);
+    AddPrim(&D_80179768[z1 / 4 + 0x1C], l1);
 }
 
 void func_8004DAEC(POLY_G4 *poly, s16 amount) {

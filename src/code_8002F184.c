@@ -27,9 +27,9 @@ void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
 void func_800313D8(s32 angle, u8 axis);
-void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
-void func_80060C3C(MATRIX *m);
-void func_80060CCC(MATRIX *m);
+void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
+void SetRotMatrix(MATRIX *m);
+void SetTransMatrix(MATRIX *m);
 void func_80050BD0(s32 obj, void *ot, s32 idx);
 MATRIX D_80179788;
 #define SCRATCH_MTX ((MATRIX *)0x1F800200)
@@ -148,9 +148,9 @@ void func_8002F408(void) {
     func_80031210(0, -40, -400);
     func_80031250(200, 200, 200);
     func_800313D8(0x800, 'x');
-    func_8006038C(D_801C2150, D_801C1218, D_801C2148);
-    func_80060C3C(D_801C2148);
-    func_80060CCC(D_801C2148);
+    CompMatrix(D_801C2150, D_801C1218, D_801C2148);
+    SetRotMatrix(D_801C2148);
+    SetTransMatrix(D_801C2148);
     switch (D_80172300.unk_0C) {
     case 0:
         func_80050BD0(0x801CEEC4, D_80179768 + 0x170, D_80179770);
@@ -186,9 +186,9 @@ void func_8002F5A0(void) {
     for (i = 0; i < 4; i++) {
         D_8017947C[i] += 0x80;
         *m = D_80179788;
-        m->t[1] = func_8005FB2C((s16)D_8017947C[i]) * 7 >> 12;
-        func_8006038C(D_801C2148, m, m);
-        func_80060CCC(m);
+        m->t[1] = rcos((s16)D_8017947C[i]) * 7 >> 12;
+        CompMatrix(D_801C2148, m, m);
+        SetTransMatrix(m);
         func_80050BD0(D_80072A20[i], D_80179768 + 0x170, D_80179770);
     }
 }
@@ -198,9 +198,9 @@ void func_8002F6B8(s32 obj, s32 idx, u16 *angles) {
     if (!(D_801C1208 & 3)) {
         angles[idx] = (angles[idx] + 0x80) & 0xFFF;
     }
-    SCRATCH_MTX->t[1] = func_8005FB2C((s16)angles[idx]) * 8 >> 12;
-    func_8006038C(D_801C2148, SCRATCH_MTX, SCRATCH_MTX);
-    func_80060CCC(SCRATCH_MTX);
+    SCRATCH_MTX->t[1] = rcos((s16)angles[idx]) * 8 >> 12;
+    CompMatrix(D_801C2148, SCRATCH_MTX, SCRATCH_MTX);
+    SetTransMatrix(SCRATCH_MTX);
     func_80050BD0(obj, D_80179768 + 0x170, D_80179770);
 }
 

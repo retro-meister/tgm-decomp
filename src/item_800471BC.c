@@ -11,7 +11,7 @@ typedef struct {
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
-void func_80055EEC(void *dst, s32 val, s32 len);
+void memset(void *dst, s32 val, s32 len);
 typedef struct {
     SPRT sprt[2][3];
     DR_TPAGE tpage[2][3];
@@ -19,7 +19,7 @@ typedef struct {
 SprtSet2x3 D_80185850[2];
 u16 func_80051DCC(s32);
 u16 func_80051E10(s32 arg0);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     SPRT sprt[2];
     DR_TPAGE tpage[2];
@@ -74,11 +74,11 @@ typedef struct {
 } GaugePos;
 Gauge D_8013DC48[2];
 GaugeState D_8013E158[2];
-u16 func_8005863C(s32 tp, s32 abr, s32 x, s32 y);
-void func_800588E4(POLY_G4 *p);
-void func_8005881C(void *p, s32 abe);
-void func_800589C0(LINE_F3 *p);
-void func_80058934(SPRT *p);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+void SetPolyG4(POLY_G4 *p);
+void SetSemiTrans(void *p, s32 abe);
+void SetLineF3(LINE_F3 *p);
+void SetSprt(SPRT *p);
 u16 func_80051E48(s32 a, s32 b);
 typedef struct {
     POLY_G4 poly0[2];
@@ -164,8 +164,8 @@ typedef struct {
     u8 pad_0AC[0x388 - 0xAC];
     Vec3 unk388;
 } Obj;
-void func_80060C3C(MATRIX *m);
-void func_80060CCC(MATRIX *m);
+void SetRotMatrix(MATRIX *m);
+void SetTransMatrix(MATRIX *m);
 void func_800477D0(void);
 void func_800479A0(void);
 void func_80047EF0(void);
@@ -306,7 +306,7 @@ void func_800471BC(PlayerTask *task) {
             task->step = 10;
             break;
         }
-        func_80055EEC(other->field, 0, sizeof(Field));
+        memset(other->field, 0, sizeof(Field));
         for (i = 20; i > 0; i--) {
             for (j = 1; j < 11; j++) {
                 other->field[i][j] = s->field.cell[s->count][j];
@@ -386,9 +386,9 @@ void func_800477D0(void) {
         p = &D_80185850[i];
         for (j = 0; j < 2; j++) {
             for (k = 0; k < 3; k++) {
-                func_80058A40(&p->tpage[j][k], 1, 0, func_80051DCC(2) & 0xFFFF);
+                SetDrawTPage(&p->tpage[j][k], 1, 0, func_80051DCC(2) & 0xFFFF);
                 s = &p->sprt[j][k];
-                func_80058934(s);
+                SetSprt(s);
                 p->sprt[j][k].clut = func_80051E10(2);
                 y = k * 10 + 0x20;
                 s->x0 = D_80074804[j];
@@ -416,9 +416,9 @@ void func_800479A0(void) {
     for (i = 0; i < 2; i++) {
         p2 = &D_8013D9C8[i];
         for (j = 0; j < 2; j++) {
-            func_80058A40(&p2->tpage[j], 1, 0, func_80051DCC(2) & 0xFFFF);
+            SetDrawTPage(&p2->tpage[j], 1, 0, func_80051DCC(2) & 0xFFFF);
             s = &p2->sprt[j];
-            func_80058934(s);
+            SetSprt(s);
             s->clut = func_80051E10(2);
             s->x0 = D_8007481C[j];
             s->y0 = 0xD;
@@ -433,9 +433,9 @@ void func_800479A0(void) {
     for (i = 0; i < 2; i++) {
         p6 = &D_8013DA48[i];
         for (j = 0; j < 2; j++) {
-            func_80058A40(&p6->tpage[j], 1, 0, func_80051DCC(2) & 0xFFFF);
+            SetDrawTPage(&p6->tpage[j], 1, 0, func_80051DCC(2) & 0xFFFF);
             for (k = 0; k < 6; k++) {
-                func_80058934(&p6->sprt[j][k]);
+                SetSprt(&p6->sprt[j][k]);
                 s = &p6->sprt[j][k];
                 s->clut = func_80051E10(2);
                 s->x0 = 0;
@@ -518,17 +518,17 @@ void func_80047EF0(void) {
     SPRT *sp;
     s16 y, x;
 
-    func_80055EEC(D_8013DC48, 0, sizeof(D_8013DC48));
-    func_80055EEC(D_8013E158, 0, sizeof(D_8013E158));
+    memset(D_8013DC48, 0, sizeof(D_8013DC48));
+    memset(D_8013E158, 0, sizeof(D_8013E158));
     for (i = 0; i < 2; i++) {
         g = &D_8013DC48[i];
         D_8013E158[i].unk0C = D_8013E158[i].unk0E = D_8013E158[i].unk10 = -1;
         for (j = 0; j < 2; j++) {
-            func_80058A40(&g->tpage1[j], 0, 1, func_8005863C(1, 1, 0, 0));
-            func_80058A40(&g->tpage2[j], 0, 1, func_8005863C(0, 2, 0, 0));
+            SetDrawTPage(&g->tpage1[j], 0, 1, GetTPage(1, 1, 0, 0));
+            SetDrawTPage(&g->tpage2[j], 0, 1, GetTPage(0, 2, 0, 0));
 
             pg = &g->bg[j];
-            func_800588E4(pg);
+            SetPolyG4(pg);
             pg->r0 = 0;
             pg->g0 = 0xFF;
             pg->b0 = 0;
@@ -543,7 +543,7 @@ void func_80047EF0(void) {
             pg->b3 = 0;
 
             pg = &g->bar[j];
-            func_800588E4(pg);
+            SetPolyG4(pg);
             pg->r0 = 0xC8;
             pg->g0 = 0;
             pg->b0 = 0;
@@ -558,8 +558,8 @@ void func_80047EF0(void) {
             pg->b3 = 0;
 
             pg = &g->shade[j];
-            func_800588E4(pg);
-            func_8005881C(pg, 1);
+            SetPolyG4(pg);
+            SetSemiTrans(pg, 1);
             pg->r0 = 0x78;
             pg->g0 = 0x78;
             pg->b0 = 0x78;
@@ -573,12 +573,12 @@ void func_80047EF0(void) {
             pg->g3 = 0x78;
             pg->b3 = 0x78;
 
-            func_800588E4(&g->back[j]);
+            SetPolyG4(&g->back[j]);
 
             lf = g->frame[j];
             x = D_800748C0[j].x;
             y = D_800748C0[j].y;
-            func_800589C0(lf);
+            SetLineF3(lf);
             lf->r0 = 0xC8;
             lf->g0 = 0xC8;
             lf->b0 = 0xC8;
@@ -589,7 +589,7 @@ void func_80047EF0(void) {
             lf->x2 = x + 8;
             lf->y2 = y + 0x3D;
             lf++;
-            func_800589C0(lf);
+            SetLineF3(lf);
             lf->r0 = 0xC8;
             lf->g0 = 0xC8;
             lf->b0 = 0xC8;
@@ -636,10 +636,10 @@ void func_80047EF0(void) {
             ln->x1 = x + 3;
             ln->y1 = y;
 
-            func_80058A40(&g->tpage0[j], 1, 0, func_80051DCC(0));
+            SetDrawTPage(&g->tpage0[j], 1, 0, func_80051DCC(0));
 
             sp = &g->icon[j][0];
-            func_80058934(sp);
+            SetSprt(sp);
             sp->clut = func_80051E48(0, 0);
             sp->w = 0x14;
             sp->h = 0xE;
@@ -661,7 +661,7 @@ void func_80047EF0(void) {
             }
 
             sp = &g->icon[j][1];
-            func_80058934(sp);
+            SetSprt(sp);
             sp->clut = func_80051E48(0, 0);
             sp->u0 = 0x38;
             sp->v0 = 0xDF;
@@ -679,7 +679,7 @@ void func_80047EF0(void) {
             }
 
             sp = &g->icon[j][2];
-            func_80058934(sp);
+            SetSprt(sp);
             sp->clut = func_80051E48(0, 0);
             sp->u0 = 0x30;
             sp->v0 = 0xDF;
@@ -705,7 +705,7 @@ void func_800484E8(void) {
     POLY_G4 *p;
     Unk8013DC48 *s;
 
-    func_80055EEC(D_8013E158, 0, sizeof(D_8013E158));
+    memset(D_8013E158, 0, sizeof(D_8013E158));
 
     for (i = 0; i < 2; i++) {
         D_8013E158[i].unk10 = -1;
@@ -737,7 +737,7 @@ void func_800484E8(void) {
             p->y3 = 0;
 
             p = &s->poly1[j];
-            func_800588E4(p);
+            SetPolyG4(p);
             p->r0 = 200;
             p->g0 = 0;
             p->b0 = 0;
@@ -760,7 +760,7 @@ void func_800484E8(void) {
             p->y3 = 0;
 
             p = &s->poly2[j];
-            func_800588E4(p);
+            SetPolyG4(p);
             p->r0 = 255;
             p->g0 = 0;
             p->b0 = 0;
@@ -1082,8 +1082,8 @@ void func_800491F4(PlayerTask *task) {
         if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0 && func_80049F24(other) == 0) {
             p->unk_AB = 0x11;
             for (i = 0; i < 2; i++) {
-                func_800588E4(&w->g4[0][i]);
-                func_8005881C(&w->g4[0][i], 1);
+                SetPolyG4(&w->g4[0][i]);
+                SetSemiTrans(&w->g4[0][i], 1);
                 setRGB0(&w->g4[0][i], 0, 0, 0);
                 setRGB1(&w->g4[0][i], 0xF0, 0xF0, 0xF0);
                 setRGB2(&w->g4[0][i], 0, 0, 0);
@@ -1332,8 +1332,8 @@ void func_80049BD4(Obj *obj) {
 void func_80049BEC(MATRIX *m, POLY_G4 *p) {
     SVECTOR unused;
 
-    func_80060C3C(m);
-    func_80060CCC(m);
+    SetRotMatrix(m);
+    SetTransMatrix(m);
 
     gte_ldv0((SVECTOR *)0x1F800010);
     gte_rtps();

@@ -1,7 +1,7 @@
 #include "game.h"
 
-void func_80059098(s32 mode);
-char *func_80055F5C(char *dst, char *src);
+void DrawSync(s32 mode);
+char *strcat(char *dst, char *src);
 typedef struct {
     char name[0x18];
     u32 offset;
@@ -15,22 +15,22 @@ typedef struct {
     s32 saved2;
     s32 saved3;
 } RomReader;
-void func_8006D70C(s32 arg0, s32 arg1);
-s32 func_8006D7B0(s32 arg0);
+void ZnBusRegSet(s32 arg0, s32 arg1);
+s32 ZnBusRegGet(s32 arg0);
 RomReader D_8013C768;
 RomEntry D_80172820[0x200];
-void func_8005BCBC(u32 *);
-void func_8005BCCC(TIM_IMAGE *tim);
+void OpenTIM(u32 *);
+void ReadTIM(TIM_IMAGE *tim);
 typedef struct {
     s32 w[8];
 } Block32;
-s32 func_80055CEC(char *name, s32 mode);
-s32 func_80055CFC(s32 fd, void *buf, s32 size);
-s32 func_80055D0C(s32 fd);
+s32 open(char *name, s32 mode);
+s32 write(s32 fd, void *buf, s32 size);
+s32 close(s32 fd);
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
-s32 func_8006369C(char *name, s32 mode, s32 arg2);
-void func_800636BC(s32 fd);
-s32 func_800636CC(s32 fd, void *buf, s32 size);
+s32 PCopen(char *name, s32 mode, s32 arg2);
+void PCclose(s32 fd);
+s32 PCwrite(s32 fd, void *buf, s32 size);
 typedef struct {
     u8 pos[4];
     u32 size;
@@ -46,13 +46,13 @@ typedef struct {
     CdlFILE file;
     RomReader rom;
 } FileLoader;
-s32 func_80069A50(u8 com, u8 *param, u8 *result);
-CdlFILE *func_8006B794(CdlFILE *fp, char *name);
-s32 func_8006C6B4(s32 sectors, void *buf, s32 mode);
-s32 func_8006C7B4(s32 mode, u8 *result);
+s32 CdControl(u8 com, u8 *param, u8 *result);
+CdlFILE *CdSearchFile(CdlFILE *fp, char *name);
+s32 CdRead(s32 sectors, void *buf, s32 mode);
+s32 CdReadSync(s32 mode, u8 *result);
 u8 D_8013C758;
 SprtPair D_801857B8[2];
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     s16 unk_00;
     s16 unk_02;
@@ -88,9 +88,9 @@ extern s32 D_800741F8;
 s32 func_8003F4F4(void *dst, char *name) {
     s32 ret;
 
-    func_80059098(0);
+    DrawSync(0);
     strcpy((char *)0x1F800000, D_800741B4);
-    func_80055F5C((char *)0x1F800000, name);
+    strcat((char *)0x1F800000, name);
     if (func_8003F5AC(name) == -1) {
         func_8003F8E8();
         return -1;
@@ -107,12 +107,12 @@ s32 func_8003F5AC(char *arg0) {
     s32 i;
     RomEntry *entry;
 
-    D_8013C768.saved0 = func_8006D7B0(0);
-    func_8006D70C(0, (D_8013C768.saved0 & ~0xF0) | 0x20);
-    D_8013C768.saved2 = func_8006D7B0(2);
-    func_8006D70C(2, (D_8013C768.saved2 & ~0x2FF) | 0x267);
-    D_8013C768.saved3 = func_8006D7B0(3);
-    func_8006D70C(3, (D_8013C768.saved3 & ~0x2FF) | 0x267);
+    D_8013C768.saved0 = ZnBusRegGet(0);
+    ZnBusRegSet(0, (D_8013C768.saved0 & ~0xF0) | 0x20);
+    D_8013C768.saved2 = ZnBusRegGet(2);
+    ZnBusRegSet(2, (D_8013C768.saved2 & ~0x2FF) | 0x267);
+    D_8013C768.saved3 = ZnBusRegGet(3);
+    ZnBusRegSet(3, (D_8013C768.saved3 & ~0x2FF) | 0x267);
 
     entry = D_80172820;
     for (i = 0; i < 0x200; entry++, i++) {
@@ -188,9 +188,9 @@ void func_8003F8E8(void) {
 void func_8003F8F0(u32 *addr, s32 id) {
     TIM_IMAGE tim;
 
-    func_8005BCBC(addr);
-    func_8005BCCC(&tim);
-    func_80059098(0);
+    OpenTIM(addr);
+    ReadTIM(&tim);
+    DrawSync(0);
     switch (id) {
     case 1:
         tim.prect->x += 0x80;
@@ -242,7 +242,7 @@ void func_8003F8F0(u32 *addr, s32 id) {
     if ((id < 0x20 || id == 0x30) && (tim.mode & 8)) {
         LoadImage(tim.crect, tim.caddr);
     }
-    func_80059098(0);
+    DrawSync(0);
 }
 
 void func_8003FB3C(u32 *data, s32 count, s16 x, s16 y) {
@@ -328,25 +328,25 @@ s32 func_8003FE08(void *arg0) {
     sum16 = 0;
     sum8 = 0;
     out = (u16 *)0x1F800100;
-    fd = func_80055CEC((char *)0x1F800000, 0x200);
+    fd = open((char *)0x1F800000, 0x200);
     if (fd == -1) {
         return 1;
     }
-    func_80055CFC(fd, arg0, 0x80000);
-    func_80055D0C(fd);
+    write(fd, arg0, 0x80000);
+    close(fd);
     for (i = 0; i < 0x40000; i++) {
         sum16 += *p16++;
     }
     for (j = 0; j < 0x80000; j++) {
         sum8 += *p8++;
     }
-    fd = func_80055CEC((char *)0x1F800080, 0x200);
+    fd = open((char *)0x1F800080, 0x200);
     if (fd == -1) {
         return 1;
     }
     sprintf((char *)0x1F800100, "WORD= %04XH\nBYTE= %04XH\n", sum16, sum8);
-    func_80055CFC(fd, (void *)0x1F800100, 0x18);
-    func_80055D0C(fd);
+    write(fd, (void *)0x1F800100, 0x18);
+    close(fd);
     out[0] = sum16;
     out[1] = sum8;
     return 0;
@@ -364,11 +364,11 @@ void func_8003FF74(FileLoader *arg0) {
     switch (arg0->state) {
     case 1:
         if (arg0->fd != 0) {
-            func_800636BC(arg0->fd);
+            PCclose(arg0->fd);
             arg0->fd = 0;
         }
         strcpy((char *)0x1F800000, arg0->filename);
-        arg0->fd = func_8006369C((char *)0x1F800000, 0, 0);
+        arg0->fd = PCopen((char *)0x1F800000, 0, 0);
         if (arg0->fd == -1) {
             func_8004AD28(0x96, 0x1E, "OPEN ERROR", 2);
             return;
@@ -376,8 +376,8 @@ void func_8003FF74(FileLoader *arg0) {
         arg0->state = 2;
         return;
     case 2:
-        if ((len = func_800636CC(arg0->fd, (void *)0x807F0000, 0x8000)) == 0) {
-            func_800636BC(arg0->fd);
+        if ((len = PCwrite(arg0->fd, (void *)0x807F0000, 0x8000)) == 0) {
+            PCclose(arg0->fd);
             arg0->fd = 0;
             arg0->state = 3;
             return;
@@ -403,19 +403,19 @@ void func_80040080(FileLoader *arg0) {
         break;
     case 1:
         strcpy((char *)0x1F800000, D_800741B4);
-        func_80055F5C((char *)0x1F800000, arg0->filename);
-        if (func_8006B794(&arg0->file, (char *)0x1F800000) != 0) {
+        strcat((char *)0x1F800000, arg0->filename);
+        if (CdSearchFile(&arg0->file, (char *)0x1F800000) != 0) {
             D_8013C758 = 0x80;
-            func_80069A50(0xE, &D_8013C758, 0);
-            func_80069A50(2, arg0->file.pos, 0);
+            CdControl(0xE, &D_8013C758, 0);
+            CdControl(2, arg0->file.pos, 0);
             arg0->state = 2;
             break;
         }
         arg0->state = 3;
         break;
     case 2:
-        func_8006C6B4((arg0->file.size + 0x7FF) >> 11, arg0->dst, D_8013C758);
-        func_8006C7B4(0, 0);
+        CdRead((arg0->file.size + 0x7FF) >> 11, arg0->dst, D_8013C758);
+        CdReadSync(0, 0);
         arg0->state = 3;
         break;
     case 3:
@@ -447,12 +447,12 @@ s32 func_800401FC(FileLoader *arg0) {
     s32 i;
     RomEntry *entry;
 
-    arg0->rom.saved0 = func_8006D7B0(0);
-    func_8006D70C(0, (arg0->rom.saved0 & ~0xF0) | 0x20);
-    arg0->rom.saved2 = func_8006D7B0(2);
-    func_8006D70C(2, (arg0->rom.saved2 & ~0x2FF) | 0x267);
-    arg0->rom.saved3 = func_8006D7B0(3);
-    func_8006D70C(3, (arg0->rom.saved3 & ~0x2FF) | 0x267);
+    arg0->rom.saved0 = ZnBusRegGet(0);
+    ZnBusRegSet(0, (arg0->rom.saved0 & ~0xF0) | 0x20);
+    arg0->rom.saved2 = ZnBusRegGet(2);
+    ZnBusRegSet(2, (arg0->rom.saved2 & ~0x2FF) | 0x267);
+    arg0->rom.saved3 = ZnBusRegGet(3);
+    ZnBusRegSet(3, (arg0->rom.saved3 & ~0x2FF) | 0x267);
 
     entry = ((RomEntry *)&D_80172820);
     for (i = 0; i < 0x200; i++, entry++) {
@@ -544,9 +544,9 @@ void func_800404B4(void) {
         p = &D_801857B8[i];
         for (j = 0; j < 2; j++) {
             x = D_800741E0[j].x + D_800741F0 * 0xC0;
-            func_80058A40(&p->tpage[j], 1, 0, func_8005863C(1, 1, j != 0 ? x - 0x80 : x, D_800741E0[j].y) & 0xFFFF);
+            SetDrawTPage(&p->tpage[j], 1, 0, GetTPage(1, 1, j != 0 ? x - 0x80 : x, D_800741E0[j].y) & 0xFFFF);
             s = &p->sprt[j];
-            func_80058934(s);
+            SetSprt(s);
             s->clut = (D_800741F0 + 0x1E2) << 6;
             s->x0 = D_800741E0[j].x - 0x140;
             s->y0 = 0;
@@ -739,15 +739,15 @@ s32 func_80040788(void) {
 void func_80040BBC(u32 *arg0) {
     TIM_IMAGE tim;
 
-    func_8005BCBC(arg0);
-    func_8005BCCC(&tim);
+    OpenTIM(arg0);
+    ReadTIM(&tim);
     tim.prect->x = D_800741E0[0].x + D_800741F0 * 0xC0;
     tim.prect->y = D_800741E0[0].y;
     LoadImage(tim.prect, tim.paddr);
     tim.crect->x = 0;
     tim.crect->y = D_800741F0 + 0x1E2;
     LoadImage(tim.crect, tim.caddr);
-    func_80059098(0);
+    DrawSync(0);
 }
 
 char *D_800741B8[10] = {

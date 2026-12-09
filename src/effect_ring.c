@@ -24,9 +24,9 @@ typedef struct {
     u8 pad10[0xA8];
     RingPrims prims;
 } RingEffect;
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void func_80060C3C(void *m);
-void func_80060CCC(void *m);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetRotMatrix(void *m);
+void SetTransMatrix(void *m);
 extern u8 *D_80179768;
 void func_8005018C(void *ot, void *prim);
 
@@ -63,24 +63,24 @@ void func_8003C7F4(RingEffect *t) {
     t->outer = 0x2C;
     t->state++;
     for (i = 0; i < 1; i++) {
-        func_800588D0(&w->ring[i][0]);
-        func_8005881C(&w->ring[i][0], 1);
+        SetPolyFT4(&w->ring[i][0]);
+        SetSemiTrans(&w->ring[i][0], 1);
         setRGB0(&w->ring[i][0], 0x40, 0x40, 0x40);
         w->ring[i][1] = w->ring[i][0];
     }
     for (i = 0; i < 1; i++) {
-        func_800588D0(&w->disc[i][0]);
-        func_8005881C(&w->disc[i][0], 1);
+        SetPolyFT4(&w->disc[i][0]);
+        SetSemiTrans(&w->disc[i][0], 1);
         setRGB0(&w->disc[i][0], 0x2C, 0x2C, 0x2C);
         w->disc[i][1] = w->disc[i][0];
     }
-    func_80058A40(&w->tpage[0], 0, 1, 0x20);
+    SetDrawTPage(&w->tpage[0], 0, 1, 0x20);
     w->tpage[1] = w->tpage[0];
     sv->vx = 0;
     sv->vy = 0x142;
     sv->vz = 0;
-    func_80060C3C(&D_80176938[t->arg]);
-    func_80060CCC(&D_80176938[t->arg]);
+    SetRotMatrix(&D_80176938[t->arg]);
+    SetTransMatrix(&D_80176938[t->arg]);
     gte_ldv0(sv);
     gte_rtps();
     gte_stsxy((u32 *)sv);
@@ -114,31 +114,31 @@ void func_8003CA6C(RingEffect *e) {
     cy = p->cy;
     c = 0x84 - r;
     setRGB0(&p->disc[0][D_80179770], c, c, c);
-    p->disc[0][D_80179770].x0 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
-    p->disc[0][D_80179770].y0 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
+    p->disc[0][D_80179770].x0 = cx + (((r >> 1) * rsin(ang)) >> 12);
+    p->disc[0][D_80179770].y0 = cy + (((r >> 1) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->disc[0][D_80179770].x1 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
-    p->disc[0][D_80179770].y1 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
+    p->disc[0][D_80179770].x1 = cx + (((r >> 1) * rsin(ang)) >> 12);
+    p->disc[0][D_80179770].y1 = cy + (((r >> 1) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->disc[0][D_80179770].x3 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
-    p->disc[0][D_80179770].y3 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
+    p->disc[0][D_80179770].x3 = cx + (((r >> 1) * rsin(ang)) >> 12);
+    p->disc[0][D_80179770].y3 = cy + (((r >> 1) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->disc[0][D_80179770].x2 = cx + (((r >> 1) * func_8005FA5C(ang)) >> 12);
-    p->disc[0][D_80179770].y2 = cy + (((r >> 1) * func_8005FB2C(ang)) >> 12);
+    p->disc[0][D_80179770].x2 = cx + (((r >> 1) * rsin(ang)) >> 12);
+    p->disc[0][D_80179770].y2 = cy + (((r >> 1) * rcos(ang)) >> 12);
 
     ang = e->angA;
     r = e->inner;
-    p->ring[0][D_80179770].x0 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
-    p->ring[0][D_80179770].y0 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
+    p->ring[0][D_80179770].x0 = cx + (((r / 2) * rsin(ang)) >> 12);
+    p->ring[0][D_80179770].y0 = cy + (((r / 2) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->ring[0][D_80179770].x1 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
-    p->ring[0][D_80179770].y1 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
+    p->ring[0][D_80179770].x1 = cx + (((r / 2) * rsin(ang)) >> 12);
+    p->ring[0][D_80179770].y1 = cy + (((r / 2) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->ring[0][D_80179770].x3 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
-    p->ring[0][D_80179770].y3 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
+    p->ring[0][D_80179770].x3 = cx + (((r / 2) * rsin(ang)) >> 12);
+    p->ring[0][D_80179770].y3 = cy + (((r / 2) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->ring[0][D_80179770].x2 = cx + (((r / 2) * func_8005FA5C(ang)) >> 12);
-    p->ring[0][D_80179770].y2 = cy + (((r / 2) * func_8005FB2C(ang)) >> 12);
+    p->ring[0][D_80179770].x2 = cx + (((r / 2) * rsin(ang)) >> 12);
+    p->ring[0][D_80179770].y2 = cy + (((r / 2) * rcos(ang)) >> 12);
 
     func_8005018C(D_80179768 + 0x84, &p->disc[0][D_80179770]);
     func_8005018C(D_80179768 + 0x84, &p->tpage[D_80179770]);

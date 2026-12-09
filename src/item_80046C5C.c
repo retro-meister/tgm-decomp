@@ -96,8 +96,8 @@ void func_80046C5C(PlayerTask *task) {
             break;
         }
         g = &w->g4[0];
-        func_800588E4(g);
-        func_8005881C(g, 1);
+        SetPolyG4(g);
+        SetSemiTrans(g, 1);
         setRGB0(g, 0xF0, 0xF0, 0xF0);
         setRGB1(g, 0xF0, 0xF0, 0xF0);
         setRGB2(g, 0, 0, 0);

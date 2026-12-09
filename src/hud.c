@@ -4,7 +4,7 @@ HudPrims D_80172394;
 
 u16 func_80051E10(s32 arg0);
 s32 func_80051DCC(s32 arg0);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_8004F724(s32 arg0);
 extern u8 *D_80179768;
 extern s32 D_80179770;
@@ -47,8 +47,8 @@ void func_80020DCC(void) {
         for (j = 0; j < 14; j++) {
             SPRT *s = h->hud[i].spr[j];
 
-            func_80058934(s);
-            func_8005881C(s, 0);
+            SetSprt(s);
+            SetSemiTrans(s, 0);
             s->r0 = 0x80;
             s->g0 = 0x80;
             s->b0 = 0x80;
@@ -56,7 +56,7 @@ void func_80020DCC(void) {
             h->hud[i].spr[j][1] = h->hud[i].spr[j][0];
         }
     }
-    func_80058A40(&h->tpage[0], 1, 0, func_80051DCC(0));
+    SetDrawTPage(&h->tpage[0], 1, 0, func_80051DCC(0));
     h->tpage[1] = h->tpage[0];
     while (1) {
         func_80020F30();

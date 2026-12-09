@@ -12,16 +12,16 @@ typedef struct {
     char name[16];
 } CdlFILE;
 extern u16 D_801C1210[2];
-void func_800697A4(void);
-void func_800638E4(s32 a, s32 b, s32 c);
-void func_800651D4(s32 a, s32 b, s32 c);
-s32 func_80069A50(u8 com, u8 *param, u8 *result);
-CdlLOC *func_80069EB0(s32 i, CdlLOC *p);
-s32 func_80069FB4(CdlLOC *p);
-s32 func_8006C8B4(s32 mode);
+void CdInit(void);
+void SsSetSerialAttr(s32 a, s32 b, s32 c);
+void SsSetSerialVol(s32 a, s32 b, s32 c);
+s32 CdControl(u8 com, u8 *param, u8 *result);
+CdlLOC *CdIntToPos(s32 i, CdlLOC *p);
+s32 CdPosToInt(CdlLOC *p);
+s32 CdRead2(s32 mode);
 void func_8004F724(s32 arg0);
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
-char *func_80055F5C(char *dst, char *src);
+char *strcat(char *dst, char *src);
 extern u16 D_80172248;
 
 s32 func_8002FD60(s32 bits);
@@ -104,14 +104,14 @@ void func_8002F850(void) {
     s16 y;
     s32 j;
 
-    func_800697A4();
-    func_800638E4(0, 0, 1);
-    func_800651D4(0, 0x7F, 0x7F);
+    CdInit();
+    SsSetSerialAttr(0, 0, 1);
+    SsSetSerialVol(0, 0x7F, 0x7F);
     strcpy(name, "TETBGM.BIN");
     res = 0;
     sector = 0;
     mode = 0x48;
-    func_80069A50(0xE, &mode, result);
+    CdControl(0xE, &mode, result);
     cur = 0;
     filter[0] = 1;
     filter[1] = 0;
@@ -135,40 +135,40 @@ void func_8002F850(void) {
         }
         cur %= 6;
         if (D_801C2120[0] & 0x20) {
-            func_80069EB0(sector, &file.pos);
-            func_80069A50(2, (u8 *)&file.pos, result);
+            CdIntToPos(sector, &file.pos);
+            CdControl(2, (u8 *)&file.pos, result);
             switch (cur) {
             case 0:
-                res = func_8006C8B4(mode);
+                res = CdRead2(mode);
                 break;
             case 1:
-                func_80069A50(3, 0, result);
+                CdControl(3, 0, result);
                 break;
             case 2:
-                func_80069A50(0x1B, 0, result);
+                CdControl(0x1B, 0, result);
                 break;
             case 3:
                 mode = func_8002FD60(mode);
-                func_80069A50(0xE, &mode, result);
+                CdControl(0xE, &mode, result);
                 break;
             case 4:
                 filter[1] = func_8002FED4(filter[1]);
-                func_80069A50(0xD, filter, result);
+                CdControl(0xD, filter, result);
                 break;
             case 5:
                 func_8002FFBC(name, 20);
                 strcpy((char *)0x1F800000, "\\");
-                func_80055F5C((char *)0x1F800000, name);
-                func_80055F5C((char *)0x1F800000, ";1");
+                strcat((char *)0x1F800000, name);
+                strcat((char *)0x1F800000, ";1");
                 break;
             }
             func_8004F724(10);
         }
-        func_80069A50(0x10, 0, result);
+        CdControl(0x10, 0, result);
         file.pos.minute = result[0];
         file.pos.second = result[1];
         file.pos.sector = result[2];
-        sprintf((char *)0x1F800000, "PLAY SECTOR    :%d", func_80069FB4(&file.pos));
+        sprintf((char *)0x1F800000, "PLAY SECTOR    :%d", CdPosToInt(&file.pos));
         func_8004AD28(0x10, 0x28, (char *)0x1F800000, 6);
         sprintf((char *)0x1F800000, "ABSOLUTE SECTOR:%d", sector);
         func_8004AD28(0x10, 0x30, (char *)0x1F800000, 6);
@@ -189,7 +189,7 @@ void func_8002F850(void) {
         }
         sprintf((char *)0x1F800000, "RESULT   :%2.2X", (u8)res);
         func_8004AD28(0xA0, y, (char *)0x1F800000, 1);
-        func_80069A50(1, 0, result);
+        CdControl(1, 0, result);
         sprintf((char *)0x1F800000, "CD STATUS:%2.2X", result[0]);
         func_8004AD28(0xA0, y + 8, (char *)0x1F800000, 1);
         for (i = 0, j = y, x = 0x10; i < 8; i++) {

@@ -23,9 +23,9 @@ s32 func_80049E64(Task8004387C *);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
 void func_8004EDBC(Task8004387C *);
-void func_800589C0(POLY_F4 *p);
-void func_80060C3C(PlayerState *p);
-void func_80060CCC(PlayerState *p);
+void SetLineF3(POLY_F4 *p);
+void SetRotMatrix(PlayerState *p);
+void SetTransMatrix(PlayerState *p);
 typedef struct {
     u8 active;
     u8 type;
@@ -103,7 +103,7 @@ void func_8004387C(Task8004387C *task) {
             break;
         }
         for (i = 0; i < 4; i++) {
-            func_800589C0(&w->f4[0][i]);
+            SetLineF3(&w->f4[0][i]);
             if (i & 1) {
                 setRGB0(&w->f4[0][i], 250, 250, 250);
             } else {
@@ -121,8 +121,8 @@ void func_8004387C(Task8004387C *task) {
             task->step++;
             break;
         }
-        func_80060C3C(p);
-        func_80060CCC(p);
+        SetRotMatrix(p);
+        SetTransMatrix(p);
         D_80185BC8->vz = 5;
         D_80185BC8->vy = 14;
         D_80185BC8->vx = -70;
@@ -149,8 +149,8 @@ void func_8004387C(Task8004387C *task) {
         gte_rtps();
         gte_stsxy(&pb->x1);
         z1 = (z1 + z0) / 2;
-        func_80058768(D_80179768 + 0x70 + z1 / 4 * 4, pa);
-        func_80058768(D_80179768 + 0x70 + z1 / 4 * 4, pb);
+        AddPrim(D_80179768 + 0x70 + z1 / 4 * 4, pa);
+        AddPrim(D_80179768 + 0x70 + z1 / 4 * 4, pb);
         if (task->timer[0] < 40 && (task->timer[0] & 1)) {
             if (task->timer[1] == 1) {
                 func_8003F028(0, 16, -1);
@@ -332,7 +332,7 @@ void func_80043FA8(PlayerTask *task) {
             }
             i--;
             n = 0;
-            hole = func_80055F1C() % 10 + 1;
+            hole = rand() % 10 + 1;
             for (j = i; j != 0; j--) {
                 for (k = 1; k < 11; k++) {
                     if (other->unk_AA + n < 8) {

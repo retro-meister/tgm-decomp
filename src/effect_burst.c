@@ -25,9 +25,9 @@ typedef struct {
     s16 cy;
     POLY_G3 poly[8][2];
 } Work3D17C;
-void func_800589AC(LINE_G2 *p);
-void func_80058894(POLY_G3 *p);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
+void SetLineG2(LINE_G2 *p);
+void SetPolyG3(POLY_G3 *p);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 typedef struct {
     s32 x;
     s32 y;
@@ -95,11 +95,11 @@ void func_8003D17C(Task *task) {
     task->unk_0A = 0x2000;
     task->unk_0C = 0;
     task->state++;
-    task->arg = func_80055F1C() & 7;
+    task->arg = rand() & 7;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
-            func_800589AC(&work->line[i][j][0]);
-            func_8005881C(&work->line[i][j][0], 1);
+            SetLineG2(&work->line[i][j][0]);
+            SetSemiTrans(&work->line[i][j][0], 1);
             work->line[i][j]->r0 = 0x90 - j * 48;
             work->line[i][j]->g0 = 0x48 - j * 24;
             work->line[i][j]->b0 = 0x30 - j * 16;
@@ -109,22 +109,22 @@ void func_8003D17C(Task *task) {
             work->line[i][j][1] = work->line[i][j][0];
         }
     }
-    func_80058A40(&work->tpage[0], 0, 1, 0x20);
+    SetDrawTPage(&work->tpage[0], 0, 1, 0x20);
     work->tpage[1] = work->tpage[0];
     work->cx = task->unk_AA;
     work->cy = task->unk_AE;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            work->pos[i][j][0] = func_8005FA5C((i << 12) / 10) * 10 + (work->cx << 12);
-            work->pos[i][j][1] = func_8005FB2C((i << 12) / 10) * 10 + (work->cy << 12);
+            work->pos[i][j][0] = rsin((i << 12) / 10) * 10 + (work->cx << 12);
+            work->pos[i][j][1] = rcos((i << 12) / 10) * 10 + (work->cy << 12);
         }
     }
     for (i = 0; i < 8; i++) {
-        func_80058894(&work->poly[i][0]);
-        func_8005881C(&work->poly[i][0], 1);
+        SetPolyG3(&work->poly[i][0]);
+        SetSemiTrans(&work->poly[i][0], 1);
         work->poly[i][1] = work->poly[i][0];
     }
-    switch (func_80055F1C() & 7) {
+    switch (rand() & 7) {
     case 0:
     case 1:
     case 2:
@@ -164,7 +164,7 @@ void func_8003D4B0(BurstTask *t) {
         t->timer = 0x3C;
         t->phase = 1;
         t->radius = 0x2C0;
-        mode = func_80055F1C() & 3;
+        mode = rand() & 3;
         val = t->angle;
         for (i = 0; i < 8; i++) {
             setRGB0(&w->tri[i][0], t->timer * 3, t->timer * 3, t->timer * 3);
@@ -174,8 +174,8 @@ void func_8003D4B0(BurstTask *t) {
         }
         for (i = 0; i < 10; i++) {
             for (j = 0; j < 4; j++) {
-                w->pt[i][j].x = func_8005FA5C((i << 12) / 10 + val) * 10 + (w->cx << 12);
-                w->pt[i][j].y = func_8005FB2C((i << 12) / 10 + val) * 10 + (w->cy << 12);
+                w->pt[i][j].x = rsin((i << 12) / 10 + val) * 10 + (w->cx << 12);
+                w->pt[i][j].y = rcos((i << 12) / 10 + val) * 10 + (w->cy << 12);
             }
         }
         for (i = 0; i < 10; i++) {
@@ -220,13 +220,13 @@ void func_8003D4B0(BurstTask *t) {
             t->radius += -t->radius >> 6;
             r = t->radius >> 8;
             for (i = 0; i < 10; i++) {
-                w->pt[i][0].x += r * func_8005FA5C((i << 12) / 10 + val);
-                w->pt[i][0].y += 0x400 + r * func_8005FB2C((i << 12) / 10 + val);
+                w->pt[i][0].x += r * rsin((i << 12) / 10 + val);
+                w->pt[i][0].y += 0x400 + r * rcos((i << 12) / 10 + val);
             }
             r = t->timer;
             for (i = 0; i < 8; i++) {
-                sp->pt[i].x = (r * func_8005FA5C(i << 9)) >> 12;
-                sp->pt[i].y = (r * func_8005FB2C(i << 9)) >> 12;
+                sp->pt[i].x = (r * rsin(i << 9)) >> 12;
+                sp->pt[i].y = (r * rcos(i << 9)) >> 12;
             }
         }
         for (i = 0; i < 10; i++) {

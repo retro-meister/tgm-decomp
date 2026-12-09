@@ -1,7 +1,7 @@
 #include "game.h"
 
 void func_8004AD28(s32 x, s32 y, char *str, s32 arg3);
-s32 func_8006DA14(void *buf, s32 size, s32 addr);
+s32 ZnEepromRead(void *buf, s32 size, s32 addr);
 void func_80044630(s32 arg0);
 void func_80045088(void);
 extern s32 D_801711D8;
@@ -30,7 +30,7 @@ void func_8002EC34(void) {
     strcpy((char *)0x1F800100, (char *)0x1FBFFFF8);
 
     i = 0;
-    while (func_8006DA14(buf, 4, 0) != 4) {
+    while (ZnEepromRead(buf, 4, 0) != 4) {
         if (++i >= 3) {
             sprintf((char *)0x1F800000, "NG:Write Code Data");
             func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
@@ -38,7 +38,7 @@ void func_8002EC34(void) {
         }
     }
     i = 0;
-    while (func_8006DA14(buf, 4, 4) != 4) {
+    while (ZnEepromRead(buf, 4, 4) != 4) {
         if (++i >= 3) {
             sprintf((char *)0x1F800000, "NG:Write Code Data");
             func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
@@ -46,42 +46,42 @@ void func_8002EC34(void) {
         }
     }
     i = 0;
-    while (func_8006DA14(&D_801859F0, 2, 8) != 2) {
+    while (ZnEepromRead(&D_801859F0, 2, 8) != 2) {
         if (++i >= 3) {
             sprintf((char *)0x1F800000, "NG:Write System DataA");
             func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
             memcpy(buf, "NGNG", 5);
-            func_8006DA14(buf, 4, 0);
+            ZnEepromRead(buf, 4, 0);
             return;
         }
     }
     i = 0;
-    while (func_8006DA14(&D_801859F0, 2, 10) != 2) {
+    while (ZnEepromRead(&D_801859F0, 2, 10) != 2) {
         if (++i >= 3) {
             sprintf((char *)0x1F800000, "NG:Write System DataB");
             func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
             memcpy(buf, "NGNG", 5);
-            func_8006DA14(buf, 4, 0);
+            ZnEepromRead(buf, 4, 0);
             return;
         }
     }
     i = 0;
-    while (func_8006DA14(&D_801C1204, 2, 12) != 2) {
+    while (ZnEepromRead(&D_801C1204, 2, 12) != 2) {
         if (++i >= 3) {
             sprintf((char *)0x1F800000, "NG:Write Game DataA");
             func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
             memcpy(buf, "NGNG", 5);
-            func_8006DA14(buf, 4, 0);
+            ZnEepromRead(buf, 4, 0);
             return;
         }
     }
     i = 0;
-    while (func_8006DA14(&D_801C1204, 2, 14) != 2) {
+    while (ZnEepromRead(&D_801C1204, 2, 14) != 2) {
         if (++i >= 3) {
             sprintf((char *)0x1F800000, "NG:Write Game DataB");
             func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
             memcpy(buf, "NGNG", 5);
-            func_8006DA14(buf, 4, 0);
+            ZnEepromRead(buf, 4, 0);
             return;
         }
     }
@@ -108,22 +108,22 @@ void func_8002EF7C(void) {
 
     D_801C0068.unk_12 = 1;
     for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801711D8, 4, 0x40) == 4) {
+        if (ZnEepromRead(&D_801711D8, 4, 0x40) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801711D8, 4, 0x44) == 4) {
+        if (ZnEepromRead(&D_801711D8, 4, 0x44) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801C42A8, 4, 0x38) == 4) {
+        if (ZnEepromRead(&D_801C42A8, 4, 0x38) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801C42A8, 4, 0x3C) == 4) {
+        if (ZnEepromRead(&D_801C42A8, 4, 0x3C) == 4) {
             break;
         }
     }
@@ -134,22 +134,22 @@ void func_8002F078(void) {
 
     D_801C0068.unk_12 = 1;
     for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801C0150, 4, 0x50) == 4) {
+        if (ZnEepromRead(&D_801C0150, 4, 0x50) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_801C0150, 4, 0x54) == 4) {
+        if (ZnEepromRead(&D_801C0150, 4, 0x54) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_80179778, 4, 0x48) == 4) {
+        if (ZnEepromRead(&D_80179778, 4, 0x48) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_8006DA14(&D_80179778, 4, 0x4C) == 4) {
+        if (ZnEepromRead(&D_80179778, 4, 0x4C) == 4) {
             break;
         }
     }

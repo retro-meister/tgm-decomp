@@ -3,8 +3,8 @@
 #include "gtemac.h"
 ClutFade D_801774D0[32];
 
-MATRIX *func_8006138C(SVECTOR *r, MATRIX *m);
-void func_80060C3C(MATRIX *);
+MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
+void SetRotMatrix(MATRIX *);
 typedef struct {
     s16 x;
     s16 y;
@@ -51,7 +51,7 @@ extern u8 D_801859B8[];
 extern u8 D_8007A0C8[][3];
 extern u16 D_8017976C;
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
-void func_80058984(TILE *p);
+void SetTile(TILE *p);
 typedef struct {
     s16 unk_00;
     s16 x;
@@ -72,7 +72,7 @@ typedef struct {
 extern u32 *D_80179768;
 void func_80015BCC(PlayerState *p);
 void func_8005018C(u32 *, void *);
-void func_80060CCC(PlayerState *p);
+void SetTransMatrix(PlayerState *p);
 typedef struct {
     u8 pad_00[0x180];
     TILE tile[2];
@@ -104,7 +104,7 @@ s16 D_801C42C4;
 s32 D_801722F8;
 s32 D_801C0060;
 Channel D_801C42D0[6];
-void func_80055EEC(void *dst, s32 c, s32 n);
+void memset(void *dst, s32 c, s32 n);
 typedef void (*ChannelFunc)(Channel *);
 void func_80048F08(Channel *node);
 typedef struct {
@@ -121,13 +121,13 @@ typedef struct {
     u32 sr;
     u8 pad_98[0x28];
 } ThreadCB;
-s32 func_80055C9C(s32, u32, s32);
-void func_80055CBC(u32 arg0);
-void func_80055CCC(void);
-void func_80055CDC(void);
+s32 OpenTh(s32, u32, s32);
+void ChangeTh(u32 arg0);
+void EnterCriticalSection(void);
+void ExitCriticalSection(void);
 void func_80029D44(u32 *addr, TimPos *pos);
 SprtPair D_801793F8[2];
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_80040BBC(void *dst);
 void func_800404B4(void);
 void func_800406E0(void);
@@ -156,8 +156,8 @@ typedef struct {
     s16 h;
     u16 data[1];
 } TimPixel;
-u16 func_8005747C(void *, s32, s32, s32, s32, s32, s32);
-void func_80059098(s32 mode);
+u16 LoadTPage(void *, s32, s32, s32, s32, s32, s32);
+void DrawSync(s32 mode);
 typedef struct {
     u16 unk_00;
     u16 unk_02;
@@ -240,8 +240,8 @@ void func_8004DBC4(s16 x, s16 y, s16 z) {
     r.vx = x;
     r.vy = y;
     r.vz = z;
-    func_8006138C(&r, &m);
-    func_80060C3C(&m);
+    RotMatrix(&r, &m);
+    SetRotMatrix(&m);
 }
 
 void func_8004DBFC(PlayerTask *task) {
@@ -338,8 +338,8 @@ void func_8004DE74(DropTask *task) {
             p->unk_AB = 0x13;
             other->flags |= 0x2008;
             for (i = 0; i < 4; i++) {
-                func_800588D0(&w->prim[i][0]);
-                func_8005881C(&w->prim[i][0], 1);
+                SetPolyFT4(&w->prim[i][0]);
+                SetSemiTrans(&w->prim[i][0], 1);
                 setRGB0(&w->prim[i][0], 0x80 - i * 24, 0x60 - i * 24, 0x60 - i * 24);
                 setUV4(&w->prim[i][0], 0, 100, 19, 100, 0, 119, 19, 119);
                 w->prim[i][0].tpage = 0x25;
@@ -351,10 +351,10 @@ void func_8004DE74(DropTask *task) {
                 w->trail[i].y.l = 0x15FFFF;
             }
             task->timer = 50;
-            task->color = func_80055F1C() % 7 + 2;
+            task->color = rand() % 7 + 2;
             task->count = 0;
             D_801859B8[other->unk_34] = task->color;
-            func_80058984(&w->tile[0]);
+            SetTile(&w->tile[0]);
             w->tile[0].w = 0x38;
             w->tile[0].h = 0x38;
             w->tile[1] = w->tile[0];
@@ -392,7 +392,7 @@ void func_8004DE74(DropTask *task) {
         }
         func_8004AD28(x - 40, 100, "ROULETTE!!", 1);
         if (!(D_8017976C & 7)) {
-            c = func_80055F1C() % 7 + 2;
+            c = rand() % 7 + 2;
             w->tile[0].r0 = D_8007A0C8[c][0];
             w->tile[0].g0 = D_8007A0C8[c][1];
             w->tile[0].b0 = D_8007A0C8[c][2];
@@ -564,8 +564,8 @@ void func_8004E908(Unk8004E908Task *task) {
     other = task->player->other;
     work = &task->work;
     func_80015BCC(other);
-    func_80060C3C(other);
-    func_80060CCC(other);
+    SetRotMatrix(other);
+    SetTransMatrix(other);
 
     v = (SVECTOR *)0x1F800000;
     for (i = 0; i < 4; i++) {
@@ -603,8 +603,8 @@ void func_8004EAC8(Unk8004EAC8Task *task) {
     other = task->player->other;
     work = &task->work;
     func_80015BCC(other);
-    func_80060C3C(other);
-    func_80060CCC(other);
+    SetRotMatrix(other);
+    SetTransMatrix(other);
 
     v = (SVECTOR *)0x1F800000;
     v[0].vx = -28;
@@ -649,7 +649,7 @@ void func_8004EC7C(void) {
     for (i = 0; i < 6; i++) {
         D_801C42D0[i].hdr.raw = 0;
         *D_801C42D0[i].unk_08 = 0;
-        func_80055EEC(D_801C42D0[i].work, 0, 0x100);
+        memset(D_801C42D0[i].work, 0, 0x100);
     }
 }
 
@@ -716,7 +716,7 @@ void func_8004EDC8(void) {
             }
             node->hdr.raw = 0;
             node->unk_08[0] = 0;
-            func_80055EEC(node->work, 0, 0x400);
+            memset(node->work, 0, 0x400);
             D_801C42C4++;
         }
         node = node->next;
@@ -876,12 +876,12 @@ void func_8004F60C(void) {
     for (D_801711D4 = (Process *)0x801F2000; D_801711D4 < (Process *)0x801F2180; D_801711D4++) {
         switch ((u16)D_801711D4->unk_00) {
         case 3:
-            func_80055CCC();
-            D_801711D4->unk_04 = func_80055C9C(D_801711D4->unk_0C, D_801711D4->unk_08, D_801711D4->unk_10);
-            func_80055CDC();
+            EnterCriticalSection();
+            D_801711D4->unk_04 = OpenTh(D_801711D4->unk_0C, D_801711D4->unk_08, D_801711D4->unk_10);
+            ExitCriticalSection();
         case 2:
             D_801711D4->unk_00 = 4;
-            func_80055CBC(D_801711D4->unk_04);
+            ChangeTh(D_801711D4->unk_04);
             break;
         }
     }
@@ -890,43 +890,43 @@ void func_8004F60C(void) {
 void func_8004F6C4(s32 i, void *func) {
     Thread *t = &THREADS[i];
     t->flags = 2;
-    func_80055CCC();
-    t->id = func_80055C9C(func, t->stack, t->stack_size);
-    func_80055CDC();
+    EnterCriticalSection();
+    t->id = OpenTh(func, t->stack, t->stack_size);
+    ExitCriticalSection();
 }
 
 void func_8004F724(s16 arg0) {
     Process *p = D_801711D4;
     p->unk_02 = arg0;
     p->unk_00 = 1;
-    func_80055CBC(0xFF000000);
+    ChangeTh(0xFF000000);
 }
 
 void func_8004F758(void) {
     D_801711D4->unk_00 = 0;
-    func_80055CCC();
-    func_80055CAC(D_801711D4->unk_04);
-    func_80055CDC();
-    func_80055CBC(0xFF000000);
+    EnterCriticalSection();
+    CloseTh(D_801711D4->unk_04);
+    ExitCriticalSection();
+    ChangeTh(0xFF000000);
 }
 
 void func_8004F7AC(s32 i) {
     Thread *t = &THREADS[i];
     if (t->flags != 0) {
         t->flags = 0;
-        func_80055CCC();
-        func_80055CAC(t->id);
-        func_80055CDC();
+        EnterCriticalSection();
+        CloseTh(t->id);
+        ExitCriticalSection();
     }
 }
 
 void func_8004F808(s32 arg0) {
     D_801711D4->unk_00 = 3;
     D_801711D4->unk_0C = arg0;
-    func_80055CCC();
-    func_80055CAC(D_801711D4->unk_04);
-    func_80055CDC();
-    func_80055CBC(0xFF000000);
+    EnterCriticalSection();
+    CloseTh(D_801711D4->unk_04);
+    ExitCriticalSection();
+    ChangeTh(0xFF000000);
 }
 
 void func_8004F864(s32 i) {
@@ -959,9 +959,9 @@ void func_8004F90C(void) {
     for (i = 0; i < 2; i++) {
         pair = &D_801793F8[i];
         for (j = 0; j < 2; j++) {
-            func_80058A40(&pair->tpage[j], 1, 0, func_8005863C(1, 1, 0x2C0, 0x100));
+            SetDrawTPage(&pair->tpage[j], 1, 0, GetTPage(1, 1, 0x2C0, 0x100));
             sp = &pair->sprt[j];
-            func_80058934(sp);
+            SetSprt(sp);
             sp->clut = 0x7900;
             h = 0x40;
             if (j != 0) {
@@ -1146,25 +1146,25 @@ u16 func_8004FF24(TimHeader *tim, s16 x, s16 y, u16 clut) {
         switch (mode) {
         case 0:
             func_8004F2E4(clut, 0, tim->clut_data, (clut_size - 12) / 2);
-            tpage = func_8005747C(pix->data, 0, 0, x, y, pix->w * 4, pix->h);
+            tpage = LoadTPage(pix->data, 0, 0, x, y, pix->w * 4, pix->h);
             break;
         case 1:
             func_8004F2E4(clut, 0, tim->clut_data, (clut_size - 12) / 2);
-            tpage = func_8005747C(pix->data, 1, 0, x, y, pix->w * 2, pix->h);
+            tpage = LoadTPage(pix->data, 1, 0, x, y, pix->w * 2, pix->h);
             break;
         case 2:
         case 3:
-            tpage = func_8005747C(pix->data, mode, 0, x, y, pix->w, pix->h);
+            tpage = LoadTPage(pix->data, mode, 0, x, y, pix->w, pix->h);
             break;
         }
     }
-    func_80059098(0);
+    DrawSync(0);
     return tpage;
 }
 
 u16 func_80050090(Unk80050090 *arg0, s16 x, s16 y) {
-    u16 ret = func_8005747C(arg0->data, arg0->unk_02, 0, x, y, arg0->unk_04, arg0->unk_06);
-    func_80059098(0);
+    u16 ret = LoadTPage(arg0->data, arg0->unk_02, 0, x, y, arg0->unk_04, arg0->unk_06);
+    DrawSync(0);
     return ret;
 }
 

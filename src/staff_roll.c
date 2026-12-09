@@ -18,10 +18,10 @@ typedef struct {
 } Unk8007A508;
 Unk801606E0 D_801606E0[2];
 void func_80029D44(void *buf, TimPos *pos);
-u16 func_80058678(s32 x, s32 y);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void func_80059098(s32 mode);
-void func_80055EEC(void *dst, s32 c, s32 n);
+u16 GetClut(s32 x, s32 y);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void DrawSync(s32 mode);
+void memset(void *dst, s32 c, s32 n);
 typedef struct {
     u8 state;
     u8 pad_01[3];
@@ -39,8 +39,8 @@ typedef struct {
 Unk801606D0 *D_801606D0[2];
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
-void func_8005881C(void *p, s32 abe);
-void func_80058844(void *p, s32 tge);
+void SetSemiTrans(void *p, s32 abe);
+void SetShadeTex(void *p, s32 tge);
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
 #define SET_SPEED(s, p) if (D_801C2128[0].u.p[p->unk_34] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
 extern char *D_8007A6D8[6];
@@ -111,19 +111,19 @@ void func_80052F18(void) {
         }
     }
     func_80029D44((void *)0x801C9000, &D_8007A500);
-    func_80059098(0);
+    DrawSync(0);
 
     for (i = 0; i < 2; i++) {
         p = &D_801606E0[i];
         for (j = 0; j < 38; j++) {
-            func_80058A40(&p->tpage[0], 0, 1, func_8005863C(0, 1, D_8007A500.px, D_8007A500.py));
-            func_80058A40(&p->tpage[1], 0, 1, func_8005863C(0, 1, D_8007A500.px, D_8007A500.py));
+            SetDrawTPage(&p->tpage[0], 0, 1, GetTPage(0, 1, D_8007A500.px, D_8007A500.py));
+            SetDrawTPage(&p->tpage[1], 0, 1, GetTPage(0, 1, D_8007A500.px, D_8007A500.py));
             sp0 = &p->sprt[0][j];
             sp1 = &p->sprt[1][j];
-            func_80058934(sp0);
-            func_80058934(sp1);
-            sp0->clut = func_80058678(D_8007A500.cx, D_8007A500.cy);
-            sp1->clut = func_80058678(D_8007A500.cx, D_8007A500.cy);
+            SetSprt(sp0);
+            SetSprt(sp1);
+            sp0->clut = GetClut(D_8007A500.cx, D_8007A500.cy);
+            sp1->clut = GetClut(D_8007A500.cx, D_8007A500.cy);
             sp0->r0 = D_8007A508[j].r;
             sp0->g0 = D_8007A508[j].g;
             sp0->b0 = D_8007A508[j].b;
@@ -164,7 +164,7 @@ void func_80053178(PlayerState *p) {
     D_801606D0[0] = (Unk801606D0 *)0x801DEFD0;
     D_801606D0[1] = (Unk801606D0 *)0x801E7400;
     s = D_801606D0[idx];
-    func_80055EEC(s, 0, 0xB4);
+    memset(s, 0, 0xB4);
     n = 0;
     if (D_801C1208 & 0x100) {
         n = p->unk_34 + 1;
@@ -222,9 +222,9 @@ s32 func_8005326C(PlayerState *p) {
         }
         for (i = 0; i < 4; i++) {
             y = (s32)&s->g4[i];
-            func_800588E4((POLY_G4 *)y);
-            func_8005881C((POLY_G4 *)y, 1);
-            func_80058844((POLY_G4 *)y, 0);
+            SetPolyG4((POLY_G4 *)y);
+            SetSemiTrans((POLY_G4 *)y, 1);
+            SetShadeTex((POLY_G4 *)y, 0);
             if (i & 1) {
                 setRGB0((POLY_G4 *)y, 0, 0, 0);
                 setRGB1((POLY_G4 *)y, 0, 0, 0);
@@ -239,8 +239,8 @@ s32 func_8005326C(PlayerState *p) {
                 setXY4((POLY_G4 *)y, s->x, 35, s->x + 80, 35, s->x, 55, s->x + 80, 55);
             }
         }
-        func_80058A40(&s->tpage[0], 0, 1, func_8005863C(0, 2, 0, 0));
-        func_80058A40(&s->tpage[1], 0, 1, func_8005863C(0, 2, 0, 0));
+        SetDrawTPage(&s->tpage[0], 0, 1, GetTPage(0, 2, 0, 0));
+        SetDrawTPage(&s->tpage[1], 0, 1, GetTPage(0, 2, 0, 0));
         s->state++;
         break;
     case 1:

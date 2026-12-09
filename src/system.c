@@ -9,7 +9,7 @@ u16 D_801859A4[2];
 extern u16 D_801C1210[2];
 extern u16 D_80172248;
 extern volatile u16 D_80172358;
-void func_8006DDC4(void);
+void ZnBiosB60(void);
 void func_8001E8DC(void);
 typedef struct {
     RECT clip;
@@ -28,15 +28,15 @@ typedef struct {
     u32 ot[0x41A];
 } DB;
 extern DB *D_80179768;
-void func_800598C8(void *disp);
-void func_800596FC(void *draw);
-void func_8005968C(u32 *ot);
-void func_80059584(u32 *ot, s32 n);
-void func_80059098(s32 arg0);
+void PutDispEnv(void *disp);
+void PutDrawEnv(void *draw);
+void DrawOTag(u32 *ot);
+void ClearOTagR(u32 *ot, s32 n);
+void DrawSync(s32 arg0);
 s32 D_80176920;
 s32 D_80176934;
 extern u16 D_801C5C10[4];
-u32 func_8006DB64(s32 port);
+u32 ZnPadRead(s32 port);
 typedef struct {
     POLY_F4 f4[4];
     s16 count;
@@ -60,25 +60,25 @@ s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
-void func_800589C0(POLY_F4 *p);
-void func_80060C3C(PlayerState *p);
-void func_80060CCC(PlayerState *p);
+void SetLineF3(POLY_F4 *p);
+void SetRotMatrix(PlayerState *p);
+void SetTransMatrix(PlayerState *p);
 u8 D_80172376;
 u8 D_801C5BB0;
-void func_80059000(s32);
+void SetDispMask(s32);
 void func_800419F0(void);
 void func_8003FD40(void);
 void func_8003FD88(void);
-void func_8006DD60(s32);
-void func_8006DD90(s32);
+void ZnCoinOutSet2(s32);
+void ZnCoinOutClear2(s32);
 void func_8003EDF4(s32);
 void func_800513CC(void);
 void func_80051370(void);
 void func_800396E4(void);
-void func_8005DC4C(s32, s32, s32, s32, s32);
-void func_80060D2C(s32, s32);
-void func_8005762C(DRAWENV *, s32, s32, s32, s32);
-void func_800576E0(void *, s32, s32, s32, s32);
+void GsInitGraph(s32, s32, s32, s32, s32);
+void SetGeomOffset(s32, s32);
+void SetDefDrawEnv(DRAWENV *, s32, s32, s32, s32);
+void SetDefDispEnv(void *, s32, s32, s32, s32);
 void func_80051D44(void);
 void func_80044630(s32);
 void func_80020DCC(void);
@@ -88,13 +88,13 @@ void func_8004F808(void (*)(void));
 void func_8004F724(s32);
 #define COIN_FLAGS (*(volatile u8 *)&D_80172378.flags)
 #define SET_SCREEN(w, cx)                                                  \
-    func_80059098(0);                                                      \
-    func_8005DC4C(w, 0xF0, 0, 0, 0);                                       \
-    func_80060D2C(cx, 0x80);                                               \
-    func_8005762C(&((DB *)0x801E8000)[0].draw, 0, 0, w, 0xF0);             \
-    func_800576E0(&((DB *)0x801E8000)[0].disp, 0, 0xF0, w, 0xF0);          \
-    func_8005762C(&((DB *)0x801E8000)[1].draw, 0, 0xF0, w, 0xF0);          \
-    func_800576E0(&((DB *)0x801E8000)[1].disp, 0, 0, w, 0xF0);             \
+    DrawSync(0);                                                      \
+    GsInitGraph(w, 0xF0, 0, 0, 0);                                       \
+    SetGeomOffset(cx, 0x80);                                               \
+    SetDefDrawEnv(&((DB *)0x801E8000)[0].draw, 0, 0, w, 0xF0);             \
+    SetDefDispEnv(&((DB *)0x801E8000)[0].disp, 0, 0xF0, w, 0xF0);          \
+    SetDefDrawEnv(&((DB *)0x801E8000)[1].draw, 0, 0xF0, w, 0xF0);          \
+    SetDefDispEnv(&((DB *)0x801E8000)[1].disp, 0, 0, w, 0xF0);             \
     ((DB *)0x801E8000)[0].draw.isbg = ((DB *)0x801E8000)[1].draw.isbg = 1; \
     ((DB *)0x801E8000)[0].draw.dtd = ((DB *)0x801E8000)[1].draw.dtd = 1
 typedef struct {
@@ -110,8 +110,8 @@ typedef struct {
     u8 unk_03;
     s32 unk_04;
 } SpawnEntry;
-s32 func_8006DAD0(u32 *, s32, s32);
-s32 func_8005610C(const char *a, const char *b, s32 n);
+s32 ZnEepromWrite(u32 *, s32, s32);
+s32 strncmp(const char *a, const char *b, s32 n);
 extern s32 D_801711D8;
 extern s32 D_80179778;
 extern s32 D_801C0150;
@@ -119,7 +119,7 @@ extern s32 D_801C42A8;
 typedef struct {
     char s[5];
 } Str5;
-s32 func_8006DA14(void *buf, s32 size, s32 addr);
+s32 ZnEepromRead(void *buf, s32 size, s32 addr);
 void func_80045088(void);
 
 void func_80041C20(void);
@@ -181,7 +181,7 @@ void func_80041A68(void) {
 
     D_80172248++;
     if (D_80172248 == 0) {
-        func_8006DDC4();
+        ZnBiosB60();
     }
     func_8001E8DC();
     D_80172358++;
@@ -217,10 +217,10 @@ void func_80041C88(void) {
     prev = D_80179768;
     D_80179770 ^= 1;
     D_80179768 = &((DB *)0x801E8000)[D_80179770];
-    func_800598C8(D_80179768->disp);
-    func_800596FC(&D_80179768->draw);
-    func_8005968C(&prev->ot[0x419]);
-    func_80059584(D_80179768->ot, 0x41A);
+    PutDispEnv(D_80179768->disp);
+    PutDrawEnv(&D_80179768->draw);
+    DrawOTag(&prev->ot[0x419]);
+    ClearOTagR(D_80179768->ot, 0x41A);
 }
 
 void func_80041D6C(void) {
@@ -240,12 +240,12 @@ void func_80041D6C(void) {
         if (!(D_801859A0 & 4)) {
             D_8017688C = 0;
         }
-        func_800598C8(D_80179768->disp);
-        func_800596FC(&D_80179768->draw);
-        func_8005968C(&prev->ot[0x419]);
-        func_80059584(D_80179768->ot, 0x41A);
-        func_80059098(0);
-        func_8006289C(0);
+        PutDispEnv(D_80179768->disp);
+        PutDrawEnv(&D_80179768->draw);
+        DrawOTag(&prev->ot[0x419]);
+        ClearOTagR(D_80179768->ot, 0x41A);
+        DrawSync(0);
+        VSync(0);
     }
 }
 
@@ -261,11 +261,11 @@ u32 func_80041EAC(void) {
     u32 res;
     s32 sw;
 
-    p1 = func_8006DB64(1);
-    p2 = func_8006DB64(2);
-    b1 = (func_8006DB64(3) >> 4) & 7;
-    b2 = (func_8006DB64(4) >> 4) & 7;
-    test = func_8006DCC8();
+    p1 = ZnPadRead(1);
+    p2 = ZnPadRead(2);
+    b1 = (ZnPadRead(3) >> 4) & 7;
+    b2 = (ZnPadRead(4) >> 4) & 7;
+    test = ZnSystemRead();
     jamma = (~*(u16 *)0x1FB40010 & 0x37) | ((s32)(~*(s16 *)0x1FB40020 & 0x4000) >> 8);
     j1 = jamma & 7;
     j2 = jamma >> 4;
@@ -277,7 +277,7 @@ u32 func_80041EAC(void) {
     D_801C5C10[1] = 0;
     D_801C5C10[0] = 0;
     if (D_801859A0 & 0xA) {
-        sw = func_8006DCC8();
+        sw = ZnSystemRead();
         D_80176934 = sw;
         if (~D_80176920 & sw & 0x20) {
             D_801859A0 ^= 4;
@@ -356,7 +356,7 @@ void func_80042080(PlayerTask *task) {
             break;
         }
         for (i = 0; i < 4; i++) {
-            func_800589C0(&w->f4[i]);
+            SetLineF3(&w->f4[i]);
             if (i & 1) {
                 w->f4[i].r0 = 250;
                 w->f4[i].g0 = 250;
@@ -370,8 +370,8 @@ void func_80042080(PlayerTask *task) {
         task->step++;
         break;
     case 4:
-        func_80060C3C(p);
-        func_80060CCC(p);
+        SetRotMatrix(p);
+        SetTransMatrix(p);
         D_80185BC8 += 0;
         k = D_80179770;
         D_80185BC8->vz = 5;
@@ -399,8 +399,8 @@ void func_80042080(PlayerTask *task) {
         gte_rtps();
         gte_stsxy(&f2->x1);
         z1 = (z1 + z0) / 2;
-        func_80058768(&((u32 *)D_80179768)[z1 / 4 + 0x1C], f);
-        func_80058768(&((u32 *)D_80179768)[z1 / 4 + 0x1C], f2);
+        AddPrim(&((u32 *)D_80179768)[z1 / 4 + 0x1C], f);
+        AddPrim(&((u32 *)D_80179768)[z1 / 4 + 0x1C], f2);
         if (task->count < 40 && (task->count & 1)) {
             if (task->col == 1) {
                 func_8003F028(0, 16, -1);
@@ -618,7 +618,7 @@ void func_80042710(void) {
     s32 i;
     u32 sel;
 
-    func_80059000(0);
+    SetDispMask(0);
     D_801711D4->state[0] = 0;
     while (1) {
         func_800419F0();
@@ -647,15 +647,15 @@ void func_80042710(void) {
             D_801C0068.unk_0E[1] = D_8007425C[1][(sel >> 8) & 3];
             if ((sel & 0x1F) == 0x11) {
                 D_80172378.flags = COIN_FLAGS | 3;
-                func_8006DD90(2);
-                func_8006DD90(0x20);
+                ZnCoinOutClear2(2);
+                ZnCoinOutClear2(0x20);
             } else if (((sel >> 8) & 3) == 2) {
                 D_80172378.flags = COIN_FLAGS | 2;
-                func_8006DD60(2);
-                func_8006DD90(0x20);
+                ZnCoinOutSet2(2);
+                ZnCoinOutClear2(0x20);
             } else {
-                func_8006DD60(2);
-                func_8006DD60(0x20);
+                ZnCoinOutSet2(2);
+                ZnCoinOutSet2(0x20);
             }
             func_8003EDF4(((D_801859F0 & 0x80) >> 7) ? 0x3001 : 0x3000);
             D_801C0068.unk_02 = 0;
@@ -708,7 +708,7 @@ void func_80042710(void) {
                 break;
             case 4:
                 D_801711D4->state[1] = 10;
-                func_80059000(1);
+                SetDispMask(1);
                 break;
             case 10:
                 func_80042D98();
@@ -793,7 +793,7 @@ void func_80042F24(void) {
     s32 i;
     D_801C0068.unk_12 = 1;
     for (i = 0; i < 0x200; i++) {
-        func_8006DAD0(buf, 4, i * 4);
+        ZnEepromWrite(buf, 4, i * 4);
     }
     D_801C0068.unk_12 = 0;
 }
@@ -818,9 +818,9 @@ void func_80042F88(void) {
     D_801C0068.unk_12 = 1;
     while (1) {
         id = (char *)&buf[14];
-        func_8006DAD0(id, 8, 0);
-        if (func_8005610C(id, (char *)&buf[15], 4) == 0) {
-            if (func_8005610C(id, (char *)0x1FBFFFF8, 4) != 0) {
+        ZnEepromWrite(id, 8, 0);
+        if (strncmp(id, (char *)&buf[15], 4) == 0) {
+            if (strncmp(id, (char *)0x1FBFFFF8, 4) != 0) {
                 reset_nv();
             }
             break;
@@ -833,7 +833,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&((s16 *)buf)[0], 4, 8);
+        ZnEepromWrite(&((s16 *)buf)[0], 4, 8);
         if (((s16 *)buf)[0] == ((s16 *)buf)[1]) {
             D_801859F0 = ((s16 *)buf)[0];
             break;
@@ -846,7 +846,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&((s16 *)buf)[2], 4, 0xC);
+        ZnEepromWrite(&((s16 *)buf)[2], 4, 0xC);
         if ((u16)((s16 *)buf)[2] == (u16)((s16 *)buf)[3]) {
             D_801C1204 = ((s16 *)buf)[2];
             break;
@@ -859,20 +859,20 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[8], 8, 0x30);
+        ZnEepromWrite(&buf[8], 8, 0x30);
         if (buf[8] == buf[9]) {
             D_80179474 = buf[8];
             break;
         }
         if (++i >= 100) {
-            D_80179474 = func_80055F1C();
+            D_80179474 = rand();
             break;
         }
     }
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[10], 8, 0x40);
+        ZnEepromWrite(&buf[10], 8, 0x40);
         if (buf[10] == buf[11]) {
             D_801711D8 = buf[10];
             break;
@@ -885,7 +885,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[12], 8, 0x38);
+        ZnEepromWrite(&buf[12], 8, 0x38);
         if (buf[12] == buf[13]) {
             D_801C42A8 = buf[12];
             break;
@@ -898,7 +898,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[10], 8, 0x50);
+        ZnEepromWrite(&buf[10], 8, 0x50);
         if (buf[10] == buf[11]) {
             D_801C0150 = buf[10];
             break;
@@ -911,7 +911,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[12], 8, 0x48);
+        ZnEepromWrite(&buf[12], 8, 0x48);
         if (buf[12] == buf[13]) {
             D_80179778 = buf[12];
             break;
@@ -932,13 +932,13 @@ void func_800432BC(void) {
 
     D_801C0068.unk_12 = 1;
     for (;;) {
-        func_8006DAD0(buf, 8, 0x30);
+        ZnEepromWrite(buf, 8, 0x30);
         if (buf[0] == buf[1]) {
             D_80179474 = buf[0];
             break;
         }
         if (++retry >= 100) {
-            D_80179474 = func_80055F1C();
+            D_80179474 = rand();
             break;
         }
     }
@@ -953,7 +953,7 @@ void func_80043358(void) {
     buf = (s32 *)0x1F800000;
     D_801C0068.unk_12 = 1;
     while (1) {
-        func_8006DAD0(&buf[0], 8, 0x40);
+        ZnEepromWrite(&buf[0], 8, 0x40);
         if (buf[0] == buf[1]) {
             D_801711D8 = buf[0];
             break;
@@ -966,7 +966,7 @@ void func_80043358(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[2], 8, 0x38);
+        ZnEepromWrite(&buf[2], 8, 0x38);
         if (buf[2] == buf[3]) {
             D_801C42A8 = buf[2];
             break;
@@ -979,7 +979,7 @@ void func_80043358(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[0], 8, 0x50);
+        ZnEepromWrite(&buf[0], 8, 0x50);
         if (buf[0] == buf[1]) {
             D_801C0150 = buf[0];
             break;
@@ -992,7 +992,7 @@ void func_80043358(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[2], 8, 0x48);
+        ZnEepromWrite(&buf[2], 8, 0x48);
         if (buf[2] == buf[3]) {
             D_80179778 = buf[2];
             break;
@@ -1015,7 +1015,7 @@ void func_800434BC(void) {
     buf = (s32 *)0x1F800000;
     D_801C0068.unk_12 = 1;
     while (1) {
-        func_8006DAD0(&buf[0], 8, 0x10);
+        ZnEepromWrite(&buf[0], 8, 0x10);
         if (buf[0] == buf[1]) {
             D_80172378.unk_10 = buf[0];
             break;
@@ -1028,7 +1028,7 @@ void func_800434BC(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[2], 8, 0x18);
+        ZnEepromWrite(&buf[2], 8, 0x18);
         if (buf[2] == buf[3]) {
             D_80172378.unk_14 = buf[2];
             break;
@@ -1041,7 +1041,7 @@ void func_800434BC(void) {
 
     i = 0;
     while (1) {
-        func_8006DAD0(&buf[4], 8, 0x20);
+        ZnEepromWrite(&buf[4], 8, 0x20);
         if (buf[4] == buf[5]) {
             D_80172378.unk_18 = buf[4];
             break;
@@ -1073,7 +1073,7 @@ void func_80043618(void) {
     for (i = 0; i < 0x200; i++) {
         retry = 0;
         while (1) {
-            if (func_8006DA14(&zero, 4, i * 4) == 4) {
+            if (ZnEepromRead(&zero, 4, i * 4) == 4) {
                 break;
             }
             if (++retry >= 10) {
@@ -1084,7 +1084,7 @@ void func_80043618(void) {
     strcpy(buf, (char *)0x1FBFFFF8);
     retry = 0;
     while (1) {
-        if (func_8006DA14(buf, 4, 0) == 4) {
+        if (ZnEepromRead(buf, 4, 0) == 4) {
             break;
         }
         if (++retry >= 10) {
@@ -1093,7 +1093,7 @@ void func_80043618(void) {
     }
     retry = 0;
     while (1) {
-        if (func_8006DA14(buf, 4, 4) == 4) {
+        if (ZnEepromRead(buf, 4, 4) == 4) {
             break;
         }
         if (++retry >= 10) {
@@ -1102,45 +1102,45 @@ void func_80043618(void) {
     }
     retry = 0;
     while (1) {
-        if (func_8006DA14(&D_801859F0, 2, 8) == 2) {
+        if (ZnEepromRead(&D_801859F0, 2, 8) == 2) {
             break;
         }
         if (++retry >= 10) {
             *(Str5 *)buf = *(Str5 *)"NGNG";
-            func_8006DA14(buf, 4, 0);
+            ZnEepromRead(buf, 4, 0);
             return;
         }
     }
     retry = 0;
     while (1) {
-        if (func_8006DA14(&D_801859F0, 2, 0xA) == 2) {
+        if (ZnEepromRead(&D_801859F0, 2, 0xA) == 2) {
             break;
         }
         if (++retry >= 10) {
             *(Str5 *)buf = *(Str5 *)"NGNG";
-            func_8006DA14(buf, 4, 0);
+            ZnEepromRead(buf, 4, 0);
             return;
         }
     }
     retry = 0;
     while (1) {
-        if (func_8006DA14(&D_801C1204, 2, 0xC) == 2) {
+        if (ZnEepromRead(&D_801C1204, 2, 0xC) == 2) {
             break;
         }
         if (++retry >= 10) {
             *(Str5 *)buf = *(Str5 *)"NGNG";
-            func_8006DA14(buf, 4, 0);
+            ZnEepromRead(buf, 4, 0);
             return;
         }
     }
     retry = 0;
     while (1) {
-        if (func_8006DA14(&D_801C1204, 2, 0xE) == 2) {
+        if (ZnEepromRead(&D_801C1204, 2, 0xE) == 2) {
             break;
         }
         if (++retry >= 10) {
             *(Str5 *)buf = *(Str5 *)"NGNG";
-            func_8006DA14(buf, 4, 0);
+            ZnEepromRead(buf, 4, 0);
             return;
         }
     }

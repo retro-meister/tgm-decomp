@@ -1,7 +1,7 @@
 #include "game.h"
 
 void func_8003EEA8(s16 arg0);
-void func_80065B80(s32 arg0, s16 arg1, s16 arg2);
+void SsUtSetVVol(s32 arg0, s16 arg1, s16 arg2);
 void func_8004AD28(s32 x, s32 y, char *str, s32 arg3);
 void func_80048ECC(u8 arg0);
 typedef struct {
@@ -26,7 +26,7 @@ s32 func_8001A23C(PlayerState *p) {
         level = p->unk_54 / 1800;
     }
     sum = 0;
-    r = func_80055F1C() % 180;
+    r = rand() % 180;
     i = 0;
     while (1) {
         sum += D_80073D38[level][i];
@@ -97,7 +97,7 @@ void func_8001A3E0(PlayerState *p) {
     } else if (count != p->unk_A8) {
         p->unk_A8 = count;
         func_8003F028(0, 8, p->unk_34 + 6);
-        func_80065B80(p->unk_34 + 6, count * 2, count * 2);
+        SsUtSetVVol(p->unk_34 + 6, count * 2, count * 2);
     }
 }
 
@@ -234,7 +234,7 @@ void func_8001A834(Player *p) {
             level = p->unk_54 / 1800;
         }
         sum = 0;
-        r = func_80055F1C() % 180;
+        r = rand() % 180;
         i = 0;
         while (1) {
             sum += D_80073D38[level][i];

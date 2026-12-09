@@ -26,11 +26,11 @@ typedef struct {
 } SprDef;
 u16 func_80051DCC(s32 a);
 u16 func_80051E48(s32 a, s32 b);
-void func_80055EEC(void *p, s32 c, s32 n);
-void func_80058844(SPRT *p, s32 abe);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
-void func_8005BCBC(u32 *addr);
-TIM_IMAGE *func_8005BCCC(TIM_IMAGE *tim);
+void memset(void *p, s32 c, s32 n);
+void SetShadeTex(SPRT *p, s32 abe);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
+void OpenTIM(u32 *addr);
+TIM_IMAGE *ReadTIM(TIM_IMAGE *tim);
 typedef struct {
     u16 active;
     s16 x;
@@ -38,8 +38,8 @@ typedef struct {
 } PanelPos;
 s16 D_8012B04C;
 char D_8012B038[16];
-u16 func_80058678(s32 x, s32 y);
-s32 func_80059098(s32 mode);
+u16 GetClut(s32 x, s32 y);
+s32 DrawSync(s32 mode);
 extern u8 D_80073D28;
 extern u8 D_80073D29;
 extern u32 D_80073D2C;
@@ -363,15 +363,15 @@ void func_8002882C(void) {
 
     D_8012B048 = func_80051DCC(0);
     D_8012B04A = func_80051E48(0, 0);
-    func_80055EEC(D_801C1220, 0, 0xF00);
+    memset(D_801C1220, 0, 0xF00);
 
     a = D_801C1220[0].small;
     b = D_801C1220[1].small;
     for (i = 0; i < 32; i++, a++, b++) {
-        func_80058934(a);
-        func_80058934(b);
-        func_80058844(a, 1);
-        func_80058844(b, 1);
+        SetSprt(a);
+        SetSprt(b);
+        SetShadeTex(a, 1);
+        SetShadeTex(b, 1);
         a->w = b->w = 8;
         a->h = b->h = 9;
         b->r0 = b->g0 = b->b0 = 0x80;
@@ -382,10 +382,10 @@ void func_8002882C(void) {
     a = D_801C1220[0].big;
     b = D_801C1220[1].big;
     for (i = 0; i < 32; i++, a++, b++) {
-        func_80058934(a);
-        func_80058934(b);
-        func_80058844(a, 1);
-        func_80058844(b, 1);
+        SetSprt(a);
+        SetSprt(b);
+        SetShadeTex(a, 1);
+        SetShadeTex(b, 1);
         a->w = b->w = 10;
         a->h = b->h = 13;
         b->r0 = b->g0 = b->b0 = 0x80;
@@ -399,10 +399,10 @@ void func_8002882C(void) {
         a = D_8012B058[j].a;
         b = D_8012B058[j].b;
         for (i = 0; i < 10; i++, a++, b++) {
-            func_80058934(a);
-            func_80058934(b);
-            func_80058844(a, 1);
-            func_80058844(b, 1);
+            SetSprt(a);
+            SetSprt(b);
+            SetShadeTex(a, 1);
+            SetShadeTex(b, 1);
             a->w = b->w = D_80072244[i].w;
             a->h = b->h = D_80072244[i].h;
             a->u0 = D_80072244[i].u;
@@ -417,8 +417,8 @@ void func_8002882C(void) {
 
     for (j = 0; j < 2; j++) {
         a = &D_8012B058[j].c;
-        func_80058934(a);
-        func_80058844(a, 1);
+        SetSprt(a);
+        SetShadeTex(a, 1);
         a->w = 0x14;
         a->u0 = 0x28;
         a->v0 = 0x44;
@@ -430,10 +430,10 @@ void func_8002882C(void) {
     for (j = 0; j < 2; j++) {
         a = &D_8012B058[j].d[0];
         b = &D_8012B058[j].d[1];
-        func_80058934(a);
-        func_80058934(b);
-        func_80058844(a, 1);
-        func_80058844(b, 1);
+        SetSprt(a);
+        SetSprt(b);
+        SetShadeTex(a, 1);
+        SetShadeTex(b, 1);
         b->w = b->h = a->w = a->h = 0x10;
         a->u0 = 0;
         a->v0 = 0xCF;
@@ -447,20 +447,20 @@ void func_8002882C(void) {
 
     func_80028D50(0);
     func_8002A63C();
-    func_80058A40(&D_8012B058[0].tpage0, 0, 1, D_8012B048);
-    func_80058A40(&D_8012B058[1].tpage0, 0, 1, D_8012B048);
-    func_80058A40(&D_8012B058[0].tpage1, 0, 1, D_8012B048);
-    func_80058A40(&D_8012B058[1].tpage1, 0, 1, D_8012B048);
-    func_80058A40(&D_8012B058[0].tpage2, 0, 1, D_8012B048);
-    func_80058A40(&D_8012B058[1].tpage2, 0, 1, D_8012B048);
+    SetDrawTPage(&D_8012B058[0].tpage0, 0, 1, D_8012B048);
+    SetDrawTPage(&D_8012B058[1].tpage0, 0, 1, D_8012B048);
+    SetDrawTPage(&D_8012B058[0].tpage1, 0, 1, D_8012B048);
+    SetDrawTPage(&D_8012B058[1].tpage1, 0, 1, D_8012B048);
+    SetDrawTPage(&D_8012B058[0].tpage2, 0, 1, D_8012B048);
+    SetDrawTPage(&D_8012B058[1].tpage2, 0, 1, D_8012B048);
 
     for (i = 0; i < 10; i++) {
         if (func_8003F4F4((u32 *)0x801C9000, "TIM/COL.TIM") >= 0) {
             break;
         }
     }
-    func_8005BCBC((u32 *)0x801C9000);
-    func_8005BCCC(&tim);
+    OpenTIM((u32 *)0x801C9000);
+    ReadTIM(&tim);
     tim.crect->x = 0xC0;
     tim.crect->y = 0x1E7;
     LoadImage(tim.crect, tim.caddr);
@@ -720,7 +720,7 @@ void func_800296A4(u8 arg0) {
                 a->u0 = u;
                 a->v0 = v;
             } else if (D_80072C84[p->unk_62] / 0x10000 >= 20 || (p->flags & 0x800000)) {
-                a->clut = func_80058678(0x3E0, 0x10);
+                a->clut = GetClut(0x3E0, 0x10);
             } else {
                 a->clut = D_8012B04A;
             }
@@ -753,7 +753,7 @@ void func_800296A4(u8 arg0) {
                 b->u0 = u;
                 b->v0 = v;
             } else if (D_80072C84[p2->unk_62] / 0x10000 >= 20 || (p2->flags & 0x800000)) {
-                b->clut = func_80058678(0x3E0, 0x10);
+                b->clut = GetClut(0x3E0, 0x10);
             } else {
                 b->clut = D_8012B04A;
             }
@@ -802,15 +802,15 @@ void func_80029BD4(u8 mode, s32 alt) {
 void func_80029D44(u32 *addr, TimPos *pos) {
     TIM_IMAGE img;
 
-    func_8005BCBC(addr);
-    func_8005BCCC(&img);
+    OpenTIM(addr);
+    ReadTIM(&img);
     img.prect->x = pos->px;
     img.prect->y = pos->py;
     LoadImage(img.prect, img.paddr);
     img.crect->x = pos->cx;
     img.crect->y = pos->cy;
     LoadImage(img.crect, img.caddr);
-    func_80059098(0);
+    DrawSync(0);
 }
 
 s32 func_80029DDC(void) {
@@ -1047,7 +1047,7 @@ void func_8002A63C(void) {
         row = D_8012B428[j];
         for (i = 0; i < 2; i++) {
             p = &row[i];
-            func_800588E4(p);
+            SetPolyG4(p);
             p->r0 = 0xC8;
             p->g0 = 0xC8;
             p->b0 = 0xC8;
@@ -1069,7 +1069,7 @@ void func_8002A63C(void) {
             p->x3 = 0;
             p->y3 = 0;
             p = &row[i + 2];
-            func_800588E4(p);
+            SetPolyG4(p);
             p->r0 = 0x60;
             p->g0 = 0xC0;
             p->b0 = 0x60;

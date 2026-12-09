@@ -17,10 +17,10 @@ void func_8005018C(u32 *ot, void *prim);
 u16 D_801C3994;
 u16 D_801859F8[16];
 u16 D_801C3960[16];
-u16 func_80058678(s32 x, s32 y);
-void func_8005890C(SPRT_8 *p);
-void func_80058844(void *p, s32 abe);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
+u16 GetClut(s32 x, s32 y);
+void SetSprt8(SPRT_8 *p);
+void SetShadeTex(void *p, s32 abe);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
@@ -48,7 +48,7 @@ struct PlayerTask {
     } u;
     PlayerState *player;
 };
-void func_80055EEC(void *dst, s32 val, s32 len);
+void memset(void *dst, s32 val, s32 len);
 #define SP_COL (*(s32 *)0x1F800004)
 
 void func_8004A710(void) {
@@ -98,49 +98,49 @@ void func_8004A8E0(void) {
     D_801C3958[0] = D_801C3958[1] = 0;
     D_801C3994 = 15;
     for (i = 0; i < 16; i++) {
-        D_801859F8[i] = func_80058678(0x3E0, i);
+        D_801859F8[i] = GetClut(0x3E0, i);
     }
     for (i = 0; i < 16; i++) {
         if (i == 8 || i == 15) {
-            D_801C3960[i] = func_80058678(0x3E0, i == 8 ? 16 : 17);
+            D_801C3960[i] = GetClut(0x3E0, i == 8 ? 16 : 17);
         } else {
-            D_801C3960[i] = func_80058678(0x3E0, i);
+            D_801C3960[i] = GetClut(0x3E0, i);
         }
     }
     p0 = D_801797B0[0].unk_0000;
     p1 = D_801797B0[1].unk_0000;
     for (i = 0; i < 128; i++, p0++, p1++) {
-        func_8005890C(p0);
-        func_8005890C(p1);
-        func_80058844(p0, 1);
-        func_80058844(p1, 1);
+        SetSprt8(p0);
+        SetSprt8(p1);
+        SetShadeTex(p0, 1);
+        SetShadeTex(p1, 1);
         p0->r0 = p0->g0 = p0->b0 = p1->r0 = p1->g0 = p1->b0 = 0x80;
     }
-    func_80058A40(&D_80172808[0], 0, 1, D_801C3994);
-    func_80058A40(&D_80172808[1], 0, 1, D_801C3994);
+    SetDrawTPage(&D_80172808[0], 0, 1, D_801C3994);
+    SetDrawTPage(&D_80172808[1], 0, 1, D_801C3994);
     p0 = D_801797B0[0].unk_0800;
     p1 = D_801797B0[1].unk_0800;
     for (i = 0; i < 768; i++, p0++, p1++) {
-        func_8005890C(p0);
-        func_8005890C(p1);
-        func_80058844(p0, 1);
-        func_80058844(p1, 1);
+        SetSprt8(p0);
+        SetSprt8(p1);
+        SetShadeTex(p0, 1);
+        SetShadeTex(p1, 1);
         p0->r0 = p0->g0 = p0->b0 = p1->r0 = p1->g0 = p1->b0 = 0x80;
     }
-    func_80058A40(&D_80177488[0], 0, 1, D_801C3994);
-    func_80058A40(&D_80177488[1], 0, 1, D_801C3994);
+    SetDrawTPage(&D_80177488[0], 0, 1, D_801C3994);
+    SetDrawTPage(&D_80177488[1], 0, 1, D_801C3994);
     s0 = D_801797B0[0].unk_3800;
     s1 = D_801797B0[1].unk_3800;
     for (i = 0; i < 512; i++, s0++, s1++) {
-        func_80058934(s0);
-        func_80058934(s1);
-        func_80058844(s0, 1);
-        func_80058844(s1, 1);
+        SetSprt(s0);
+        SetSprt(s1);
+        SetShadeTex(s0, 1);
+        SetShadeTex(s1, 1);
         s0->w = s0->h = s1->w = s1->h = 12;
         s0->r0 = s0->g0 = s0->b0 = s1->r0 = s1->g0 = s1->b0 = 0x80;
     }
-    func_80058A40(&D_80179370[0], 0, 1, D_801C3994);
-    func_80058A40(&D_80179370[1], 0, 1, D_801C3994);
+    SetDrawTPage(&D_80179370[0], 0, 1, D_801C3994);
+    SetDrawTPage(&D_80179370[1], 0, 1, D_801C3994);
 }
 
 void func_8004AC00(s16 x, s16 y, u8 *str, s32 color) {
@@ -419,10 +419,10 @@ void func_8004B43C(PlayerTask *task) {
         break;
     case 2:
         *(FieldCopy *)w = *(FieldCopy *)other->field;
-        func_80055EEC(w->list, 0, sizeof(w->list));
+        memset(w->list, 0, sizeof(w->list));
         for (i = 1; i < 21; i++) {
             do {
-                SP_COL = (func_80055F1C() & 0xF) + 1;
+                SP_COL = (rand() & 0xF) + 1;
             } while (SP_COL > 10);
             if (other->field[i][SP_COL] != 0) {
                 w->list[i] = SP_COL;

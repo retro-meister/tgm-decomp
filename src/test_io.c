@@ -43,16 +43,16 @@ extern u32 D_80179778;
 extern u32 D_801C0150;
 extern u32 D_801C42A8;
 void func_8004AC00(s32 x, s32 y, char *str, s32 color);
-void func_80060C3C(MATRIX *m);
-void func_80060CCC(MATRIX *m);
-void func_80060F6C(SVECTOR *v0, VECTOR *v1, s32 *flag);
-void func_8006138C(SVECTOR *r, MATRIX *m);
+void SetRotMatrix(MATRIX *m);
+void SetTransMatrix(MATRIX *m);
+void RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
+void RotMatrix(SVECTOR *r, MATRIX *m);
 typedef struct {
     s16 x;
     s16 y;
 } LeverPos;
-void func_8006DD60(s32);
-void func_8006DD90(s32);
+void ZnCoinOutSet2(s32);
+void ZnCoinOutClear2(s32);
 
 u16 D_8007256C[] = {
     0x0010, 0x0010, 0x0020, 0x0040, 8, 0x0010, 8, 0x0010, 8, 8, 0x0080, 0x0010, 0x0080, 0x0020,
@@ -74,7 +74,7 @@ LeverPos D_80072600[8] = { { 0, 0 }, { 0, 2 }, { -1, 1 }, { 1, 1 }, { -1, 0 }, {
 void func_8002B380(void) {
     s32 i;
 
-    func_80059000(1);
+    SetDispMask(1);
     func_8004AD28(0xBC, 0x18, "**** I/O TEST ****", 0);
     func_8004AD28(0x94, 0xE0, "Exit .. Push Start & Select", 6);
     sprintf((char *)0x1F800000, "LEVER");
@@ -273,7 +273,7 @@ void func_8002BE24(void) {
         ((DRAWENV *)0x801E90EC)->b0 = 0;
         for (i = 0; i < 32; i++) {
             q = &p[i].poly[0];
-            func_800588BC(q);
+            SetPolyF4(q);
             q->x0 = 0x60 + i * 10;
             q->y0 = 0x3B;
             q->x1 = 0x6A + i * 10;
@@ -295,7 +295,7 @@ void func_8002BE24(void) {
         }
         for (i = 0; i < 32; i++) {
             q = &(p + i)[32].poly[0];
-            func_800588BC(q);
+            SetPolyF4(q);
             q->x0 = 0x60 + i * 10;
             q->y0 = 0x57;
             q->x1 = 0x6A + i * 10;
@@ -317,7 +317,7 @@ void func_8002BE24(void) {
         }
         for (i = 0; i < 32; i++) {
             q = &(p + i)[64].poly[0];
-            func_800588BC(q);
+            SetPolyF4(q);
             q->x0 = 0x60 + i * 10;
             q->y0 = 0x73;
             q->x1 = 0x6A + i * 10;
@@ -339,7 +339,7 @@ void func_8002BE24(void) {
         }
         for (i = 0; i < 32; i++) {
             q = &(p + i)[96].poly[0];
-            func_800588BC(q);
+            SetPolyF4(q);
             q->x0 = 0x60 + i * 10;
             q->y0 = 0x8F;
             q->x1 = 0x6A + i * 10;
@@ -519,10 +519,10 @@ void func_8002CA34(void) {
         pos.vz = -0x38;
         for (i = 0; i < 8; i++) {
             rot.vz = i * 0x200;
-            func_8006138C(&rot, &mat);
-            func_80060C3C(&mat);
-            func_80060CCC(&mat);
-            func_80060F6C(&pos, &out, &flag);
+            RotMatrix(&rot, &mat);
+            SetRotMatrix(&mat);
+            SetTransMatrix(&mat);
+            RotTrans(&pos, &out, &flag);
             sprintf((char *)0x1F800000, "%04X, %04X, %04X", (u16)out.vx, (u16)out.vy, (u16)out.vz);
             func_8004AD28(0x20, 0x40 + i * 8, (char *)0x1F800000, 0);
         }
@@ -531,10 +531,10 @@ void func_8002CA34(void) {
         pos.vz = -0x18;
         for (i = 0; i < 8; i++) {
             rot.vz = i * 0x200;
-            func_8006138C(&rot, &mat);
-            func_80060C3C(&mat);
-            func_80060CCC(&mat);
-            func_80060F6C(&pos, &out, &flag);
+            RotMatrix(&rot, &mat);
+            SetRotMatrix(&mat);
+            SetTransMatrix(&mat);
+            RotTrans(&pos, &out, &flag);
             sprintf((char *)0x1F800000, "%04X, %04X, %04X", (u16)out.vx, (u16)out.vy, (u16)out.vz);
             func_8004AD28(0xB8, 0x40 + i * 8, (char *)0x1F800000, 0);
         }
@@ -543,10 +543,10 @@ void func_8002CA34(void) {
         pos.vz = 0x9C;
         for (i = 0; i < 8; i++) {
             rot.vz = i * 0x200;
-            func_8006138C(&rot, &mat);
-            func_80060C3C(&mat);
-            func_80060CCC(&mat);
-            func_80060F6C(&pos, &out, &flag);
+            RotMatrix(&rot, &mat);
+            SetRotMatrix(&mat);
+            SetTransMatrix(&mat);
+            RotTrans(&pos, &out, &flag);
             sprintf((char *)0x1F800000, "%04X, %04X, %04X", (u16)out.vx, (u16)out.vy, (u16)out.vz);
             func_8004AD28(0x150, 0x40 + i * 8, (char *)0x1F800000, 0);
         }
@@ -570,7 +570,7 @@ void func_8002CD10(void) {
     u8 up, down, left, right;
     u8 up2, down2, left2, right2;
 
-    func_80059000(1);
+    SetDispMask(1);
     func_8004AD28(0xA0, 0x18, "1 . I N P U T   T E S T", 0);
     func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
     func_8004AD28(0x40, 0x28, "SERVICE", 6);
@@ -581,7 +581,7 @@ void func_8002CD10(void) {
     func_8004AD28(0x40, 0x50, "START", 6);
     func_8004AD28(0x40, 0x60, "LEVER", 6);
     func_8004AD28(0x40, 0x80, "SHOT", 6);
-    dip = func_8006DCC8();
+    dip = ZnSystemRead();
     sprintf((char *)0x1F800000, "%d", (dip & 0x20) != 0);
     func_8004AD28(0xC8, 0x28, (char *)0x1F800000, ((dip & 0x20) != 0) * 2);
     sprintf((char *)0x1F800000, "%d", (dip & 0x10) != 0);
@@ -692,18 +692,18 @@ void func_8002D2C0(void) {
     switch (D_801711D4->state[2]) {
     case 0:
         D_801711D4->state[2]++;
-        func_8006DD60(2);
-        func_8006DD60(0x20);
+        ZnCoinOutSet2(2);
+        ZnCoinOutSet2(0x20);
     case 1:
         if (D_801C2128[0].u.p[0] & 0x80) {
-            func_8006DD90(2);
+            ZnCoinOutClear2(2);
         } else {
-            func_8006DD60(2);
+            ZnCoinOutSet2(2);
         }
         if (D_801C2128[0].u.p[1] & 0x80) {
-            func_8006DD90(0x20);
+            ZnCoinOutClear2(0x20);
         } else {
-            func_8006DD60(0x20);
+            ZnCoinOutSet2(0x20);
         }
         switch (D_80172378.state.p[0]) {
         case 0:
@@ -734,8 +734,8 @@ void func_8002D2C0(void) {
     }
 
     if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
-        func_8006DD90(2);
-        func_8006DD90(0x20);
+        ZnCoinOutClear2(2);
+        ZnCoinOutClear2(0x20);
         D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
             D_801711D4->state[i] = 0;

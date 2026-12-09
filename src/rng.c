@@ -10,7 +10,7 @@ void func_8001A0FC(void);
 void func_80051738(void (*fn)(void), s32 arg1);
 void func_8001DB70(void);
 void func_8001DA04(void);
-void func_80060D2C(s32 x, s32 y);
+void SetGeomOffset(s32 x, s32 y);
 void func_8001E7E4(void);
 
 void func_8001AAE8(void);
@@ -40,10 +40,10 @@ void func_8001A9E4(void) {
 
     func_8001AAE8();
     func_8004F724(1);
-    func_80059000(1);
+    SetDispMask(1);
     while (1) {
         func_8004F724(1);
-        D_80179474 = (u16)(D_80179474 + 1) + func_80055F1C();
+        D_80179474 = (u16)(D_80179474 + 1) + rand();
         D_801C1208 = D_801C005C;
         p1 = &D_80176938[0];
         p2 = &D_80176938[1];
@@ -68,7 +68,7 @@ void func_8001AAE8(void) {
     D_80172300.unk_14 = 0;
     D_80172300.unk_22 = 0;
     D_80172300.unk_20 = 0;
-    func_80060D2C(160, 120);
+    SetGeomOffset(160, 120);
     func_8001E7E4();
     if ((D_801C1204 >> 2) & 1) {
         D_801C005C |= 0x100;

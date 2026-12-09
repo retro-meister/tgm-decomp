@@ -5,8 +5,8 @@ typedef struct {
     DR_TPAGE tpage[2];
     SPRT spr[2][16];
 } SprtSet;
-void func_80058934(SPRT *p);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetSprt(SPRT *p);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 extern s32 D_80179768;
 void func_8005018C(s32 a, s32 *b);
 void func_8002A378(PlayerState *p);
@@ -27,7 +27,7 @@ void func_8003A74C(SprtSet *h) {
 
     h->unk0 = 0;
     for (i = 0; i < 16; i++) {
-        func_80058934(&h->spr[0][i]);
+        SetSprt(&h->spr[0][i]);
         setRGB0(&h->spr[0][i], 0xC0, 0xC0, 0xC0);
         h->spr[1][i] = h->spr[0][i];
     }
@@ -47,8 +47,8 @@ void func_8003A74C(SprtSet *h) {
     s->v0 = 0;
     s->clut = 0x7940;
     s[16] = s[0];
-    func_80058A40(&h->tpage[0], 1, 1, 0x58);
-    func_80058A40(&h->tpage[1], 1, 1, 0x58);
+    SetDrawTPage(&h->tpage[0], 1, 1, 0x58);
+    SetDrawTPage(&h->tpage[1], 1, 1, 0x58);
 }
 
 void func_8003A8B0(s32 *arg0) {

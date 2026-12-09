@@ -37,10 +37,10 @@ typedef struct {
     CubeWork work;
 } CubeObj;
 extern u8 D_8007A0C8[][3];
-s32 func_80055F1C(void);
-void func_800588BC(POLY_F4 *p);
-s32 func_8005FA5C(s32 a);
-s32 func_8005FB2C(s32 a);
+s32 rand(void);
+void SetPolyF4(POLY_F4 *p);
+s32 rsin(s32 a);
+s32 rcos(s32 a);
 typedef struct {
     u8 pad_00[4];
     MATRIX mtx;
@@ -61,8 +61,8 @@ extern u8 *D_80179768;
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_800313D8(s32 angle, u8 axis);
-void func_80060C3C(MATRIX *m);
-void func_80060CCC(MATRIX *m);
+void SetRotMatrix(MATRIX *m);
+void SetTransMatrix(MATRIX *m);
 void func_80050BD0(void *obj, void *ot, s32 idx);
 
 void func_80031CCC(CubeObj *o);
@@ -224,8 +224,8 @@ void func_80031CCC(CubeObj *o) {
     f = w->model.face;
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 2; j++) {
-            func_800588BC(&f->poly[j]);
-            func_8005881C(&f->poly[j], 0);
+            SetPolyF4(&f->poly[j]);
+            SetSemiTrans(&f->poly[j], 0);
         }
         f->poly[1].r0 = f->poly[0].r0;
         f->poly[1].g0 = f->poly[0].g0;
@@ -239,9 +239,9 @@ void func_80031CCC(CubeObj *o) {
     w->x.w.hi = (col - 6) * 14 + 7;
     w->y.w.hi = row * 14 + 7;
     w->z.l = 0;
-    w->vx = func_8005FA5C(i) * 12;
-    w->vz = func_8005FB2C(i) * 40;
-    w->vy = (22 - row) * 0x3800 + func_80055F1C() % 0x1200;
+    w->vx = rsin(i) * 12;
+    w->vz = rcos(i) * 40;
+    w->vy = (22 - row) * 0x3800 + rand() % 0x1200;
     w->vx += (22 - row) * w->vx / 22;
     w->m = *src;
     w->rot = 0;
@@ -261,8 +261,8 @@ void func_80032328(DebrisTask *t) {
     func_80031010(&d->mtx);
     func_80031210((s16)(d->pos[0] >> 16), (s16)(d->pos[1] >> 16), (s16)(d->pos[2] >> 16));
     func_800313D8(d->angle, 'x');
-    func_80060C3C(D_801C1218);
-    func_80060CCC(D_801C1218);
+    SetRotMatrix(D_801C1218);
+    SetTransMatrix(D_801C1218);
     func_80050BD0(t->obj, D_80179768 + 0x70, D_80179770);
     if (!(D_801C1208 & 3)) {
         d->angle -= 500;

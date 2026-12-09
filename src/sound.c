@@ -1,9 +1,9 @@
 #include "game.h"
 
-void func_800637A4(void);
-void func_800639A4(s32 l, s32 r);
-void func_80063C24(void);
-void func_800652E4(s32 arg0);
+void SsInitHot(void);
+void SsSetMVol(s32 l, s32 r);
+void SpuInitHot(void);
+void SsSetTickMode(s32 arg0);
 s16 D_8012B588;
 u8 D_8013C744;
 u8 D_8013C745;
@@ -21,11 +21,11 @@ typedef struct {
     s16 pad[12];
 } Unk800558DC;
 void func_800558DC(Unk800558DC *arg);
-void func_800659B4(s16 arg0);
+void SsUtKeyOffV(s16 arg0);
 s32 D_8013C708[8];
-s16 func_80068DD4(char *name, s32 mode);
-s16 func_80069504(void *buf, s32 fd);
-void func_800689D4(s16 id);
+s16 SsVabOpenHead(char *name, s32 mode);
+s16 SsVabTransBody(void *buf, s32 fd);
+void SsVabClose(s16 id);
 typedef struct {
     u8 unk_00;
     u8 unk_01;
@@ -33,7 +33,7 @@ typedef struct {
     u8 unk_03;
     u8 unk_04;
 } SfxEntry;
-void func_80065654(s16 ch, s16 vab, s16 prog, s16 tone, s16 note, s16 fine, s16 voll, s16 volr);
+void SsUtKeyOnV(s16 ch, s16 vab, s16 prog, s16 tone, s16 note, s16 fine, s16 voll, s16 volr);
 typedef struct {
     s16 unk_0;
     s16 pad[6];
@@ -74,16 +74,16 @@ void func_8003EC28(void) {
         D_8013C748[i] = 0xFFFF;
     }
     for (i = 0; i < 16; i++) {
-        func_8006289C(0);
+        VSync(0);
     }
     *D_800741AC = 0x4000;
     for (i = 0; i < 16; i++) {
-        func_8006289C(0);
+        VSync(0);
     }
-    func_800637A4();
-    func_800652E4(1);
-    func_80063C24();
-    func_800639A4(0x7F, 0x7F);
+    SsInitHot();
+    SsSetTickMode(1);
+    SpuInitHot();
+    SsSetMVol(0x7F, 0x7F);
     D_8012B588 = 8;
     for (i = 7; i >= 0; i--) {
         D_801C5C00[i] = -1;
@@ -133,7 +133,7 @@ void func_8003EE68(s16 arg0) {
 }
 
 void func_8003EEA8(s16 arg0) {
-    func_800659B4(arg0);
+    SsUtKeyOffV(arg0);
 }
 
 void func_8003EECC(void) {
@@ -149,12 +149,12 @@ s32 func_8003EEF4(s32 i, char *name, void *buf, s32 arg3) {
     retry = 3;
     do {
         func_8003EFD8(i);
-        fd = func_80068DD4(name, -1);
+        fd = SsVabOpenHead(name, -1);
         if (fd >= 0) {
-            if (func_80069504(buf, fd) != fd) {
+            if (SsVabTransBody(buf, fd) != fd) {
                 fd = -1;
             }
-            func_800696B4(1);
+            SsVabTransCompleted(1);
         }
         D_801C5C00[i] = fd;
         ret = fd;
@@ -164,7 +164,7 @@ s32 func_8003EEF4(s32 i, char *name, void *buf, s32 arg3) {
 
 void func_8003EFD8(s32 i) {
     if (D_801C5C00[i] >= 0) {
-        func_800689D4(D_801C5C00[i]);
+        SsVabClose(D_801C5C00[i]);
     }
     D_801C5C00[i] = -1;
 }
@@ -186,7 +186,7 @@ void func_8003F028(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
     vol = entry->unk_04;
-    func_80065654(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, entry->unk_03, vol, vol);
+    SsUtKeyOnV(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, entry->unk_03, vol, vol);
 }
 
 void func_8003F114(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -206,7 +206,7 @@ void func_8003F114(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     vol = (entry->unk_04 * arg3) / 100;
-    func_80065654(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
+    SsUtKeyOnV(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
 }
 
 void func_8003F23C(void) {
@@ -235,7 +235,7 @@ static inline void play_sfx_ex(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
         }
     }
     vol = (entry->unk_04 * arg3) / 100;
-    func_80065654(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
+    SsUtKeyOnV(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
 }
 
 void func_8003F268(void) {

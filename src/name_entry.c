@@ -11,7 +11,7 @@ typedef struct {
     s16 unk_04;
     s16 unk_06;
 } Unk8007A0F0;
-u16 func_80058678(s32 a, s32 b);
+u16 GetClut(s32 a, s32 b);
 u32 D_80160290[4];
 typedef struct {
     u8 grade;
@@ -44,7 +44,7 @@ typedef struct {
 } NameEntry;
 s32 func_800469F0(s32 value);
 void func_80045088(void);
-s32 func_8005610C(const char *a, const char *b, s32 n);
+s32 strncmp(const char *a, const char *b, s32 n);
 typedef struct {
     u16 w;
 } Str2;
@@ -61,8 +61,8 @@ typedef struct {
     DR_TPAGE tpage[2];
 } Unk801602A0;
 Unk801602A0 D_801602A0[2];
-void func_80058844(SPRT *p, s32 abe);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetShadeTex(SPRT *p, s32 abe);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     u8 pad_00[0x14];
     u8 unk_14;
@@ -100,11 +100,11 @@ u16 func_80051DCC(s32 arg0) {
 }
 
 u16 func_80051E10(s32 arg0) {
-    return func_80058678(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06);
+    return GetClut(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06);
 }
 
 u16 func_80051E48(s32 arg0, s32 arg1) {
-    return func_80058678(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06 + arg1);
+    return GetClut(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06 + arg1);
 }
 
 u32 func_80051E80(s32 arg0) {
@@ -374,8 +374,8 @@ void func_800526CC(NameEntry *e, PlayerState *arg1) {
             e->name[i] = ' ';
         }
     }
-    for (i = 0; func_8005610C(D_8007A2AC[i], "end", 3) != 0; i++) {
-        if (func_8005610C(D_8007A2AC[i], e->name, 3) == 0) {
+    for (i = 0; strncmp(D_8007A2AC[i], "end", 3) != 0; i++) {
+        if (strncmp(D_8007A2AC[i], e->name, 3) == 0) {
             strcpy(e->name, D_8007A2A8);
             break;
         }
@@ -476,12 +476,12 @@ void func_80052BF8(s32 arg0) {
 
     for (i = 0; i < 2; i++) {
         p = &D_801602A0[i];
-        func_80058A40(&p->tpage[arg0], 0, 1, func_80051DCC(1));
+        SetDrawTPage(&p->tpage[arg0], 0, 1, func_80051DCC(1));
         for (j = 0; j < 13; j++) {
             spec = &D_8007A110[j];
             sp = &p->sprt[arg0][j];
-            func_80058934(sp);
-            func_80058844(sp, 1);
+            SetSprt(sp);
+            SetShadeTex(sp, 1);
             sp->w = spec->w;
             sp->h = spec->h;
             sp->u0 = spec->u;

@@ -48,7 +48,7 @@ void func_8004B97C(PlayerTask *task) {
         if (task->wait == 0) {
             other->unk_9A = (other->unk_9A & 0xFF0F) | 0x40;
             k = (other->unk_9C & 0xF) - 2;
-            other->unk_AC = func_80055F1C() % 6;
+            other->unk_AC = rand() % 6;
             if (other->unk_AC == k) {
                 k = 6;
             }
@@ -63,7 +63,7 @@ void func_8004B97C(PlayerTask *task) {
             task->step++;
         }
         k = (other->unk_9C & 0xF) - 2;
-        other->unk_AC = func_80055F1C() % 6;
+        other->unk_AC = rand() % 6;
         if (other->unk_AC == k) {
             other->unk_AC = 6;
         }
@@ -78,7 +78,7 @@ void func_8004B97C(PlayerTask *task) {
             task->step++;
         } else {
             k = (other->unk_9C & 0xF) - 2;
-            other->unk_AC = func_80055F1C() % 6;
+            other->unk_AC = rand() % 6;
             if (other->unk_AC == k) {
                 other->unk_AC = 6;
             }

@@ -22,8 +22,8 @@ typedef struct {
     u8 pad_10[0xA8];
     Work8003E3BC work;
 } Task8003E3BC;
-void func_80058844(void *p, s32 tge);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetShadeTex(void *p, s32 tge);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     u8 pad_00[0x50];
     u32 unk_50;
@@ -95,9 +95,9 @@ void func_8003E3BC(Task8003E3BC *t) {
     y = 0xC9 - t->unk_08 * 8;
     for (i = 0; i < 2; i++) {
         p = &w->poly[i];
-        func_800588E4(p);
-        func_8005881C(p, 1);
-        func_80058844(p, 0);
+        SetPolyG4(p);
+        SetSemiTrans(p, 1);
+        SetShadeTex(p, 0);
         p->r0 = 0;
         p->g0 = 0;
         p->b0 = 0;
@@ -119,8 +119,8 @@ void func_8003E3BC(Task8003E3BC *t) {
         p->x3 = 0;
         p->y3 = 0;
     }
-    func_80058A40(&w->tpage[0], 0, 1, func_8005863C(0, 2, 0, 0) & 0xFFFF);
-    func_80058A40(&w->tpage[1], 0, 1, func_8005863C(0, 2, 0, 0) & 0xFFFF);
+    SetDrawTPage(&w->tpage[0], 0, 1, GetTPage(0, 2, 0, 0) & 0xFFFF);
+    SetDrawTPage(&w->tpage[1], 0, 1, GetTPage(0, 2, 0, 0) & 0xFFFF);
     w->unk_5C = 0;
     w->unk_5E = -0x10;
     t->unk_0C = x;

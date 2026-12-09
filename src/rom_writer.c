@@ -5,8 +5,8 @@
 Process *D_801711D4;
 
 s32 func_8003F4F4(void *dst, char *name);
-void func_80059000(s32 arg0);
-void func_8006289C(s32 arg0);
+void SetDispMask(s32 arg0);
+void VSync(s32 arg0);
 
 typedef struct {
     char name[0x18];
@@ -25,8 +25,8 @@ extern char *g_rom_file_table[];
 
 
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
-s32 func_8006D70C(s32 arg0, s32 arg1);
-s32 func_8006D7B0(s32 arg0);
+s32 ZnBusRegSet(s32 arg0, s32 arg1);
+s32 ZnBusRegGet(s32 arg0);
 s32 func_80054074(u8 arg0);
 s32 func_80054228(u32 dst, u32 src, u32 size);
 s16 func_8003FD9C(s32 arg0, s16 arg1);
@@ -47,20 +47,20 @@ void func_800303F0(void) {
         D_8012B55C = 0x1F000000;
         D_801711D4->state[2] = 0;
         D_801711D4->state[1]++;
-        func_80059000(1);
+        SetDispMask(1);
         for (i = 0x804F8000; i < 0x80500000; i += 4) {
             *(u32 *)i = 0;
         }
-        func_8006289C(0);
-        if (func_8006D70C(0, (func_8006D7B0(0) & ~0xF0) | 0x20) == -1) {
+        VSync(0);
+        if (ZnBusRegSet(0, (ZnBusRegGet(0) & ~0xF0) | 0x20) == -1) {
             D_801711D4->state[1] = 0x5A;
         }
-        func_8006289C(0);
-        if (func_8006D70C(2, (func_8006D7B0(2) & ~0x2FF) | 0x267) == -1) {
+        VSync(0);
+        if (ZnBusRegSet(2, (ZnBusRegGet(2) & ~0x2FF) | 0x267) == -1) {
             D_801711D4->state[1] = 0x5A;
         }
-        func_8006289C(0);
-        if (func_8006D70C(3, (func_8006D7B0(3) & ~0x2FF) | 0x267) == -1) {
+        VSync(0);
+        if (ZnBusRegSet(3, (ZnBusRegGet(3) & ~0x2FF) | 0x267) == -1) {
             D_801711D4->state[1] = 0x5A;
         }
         if (D_801C2128[0].u.p[0] & 0x10) {

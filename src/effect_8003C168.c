@@ -29,11 +29,11 @@ typedef struct {
     u8 pad_0C[0xAC];
     Work8003C1F4 work;
 } Task8003C1F4;
-s32 func_80055F1C(void);
-void func_80058894(POLY_G3 *p);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void func_80060C3C(void *m);
-void func_80060CCC(void *m);
+s32 rand(void);
+void SetPolyG3(POLY_G3 *p);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetRotMatrix(void *m);
+void SetTransMatrix(void *m);
 typedef struct {
     PlayerState *owner;
     POLY_G3 poly[32][2];
@@ -82,23 +82,23 @@ void func_8003C1F4(Task8003C1F4 *t) {
     t->unk_0A = 0x14;
     t->state++;
     for (i = 0; i < 32; i++) {
-        w->angles[i] = func_80055F1C() & 0x7FF;
+        w->angles[i] = rand() & 0x7FF;
     }
     for (i = 0; i < 32; i++) {
-        func_80058894(&w->poly[i][0]);
-        func_8005881C(&w->poly[i][0], 1);
+        SetPolyG3(&w->poly[i][0]);
+        SetSemiTrans(&w->poly[i][0], 1);
         setRGB0(&w->poly[i][0], 0xC0, 0x20, 0x20);
         setRGB1(&w->poly[i][0], 0x10, 0x10, 0x10);
         setRGB2(&w->poly[i][0], 0x10, 0x10, 0x10);
         w->poly[i][1] = w->poly[i][0];
     }
-    func_80058A40(&w->tpage[0], 0, 1, 0x20);
+    SetDrawTPage(&w->tpage[0], 0, 1, 0x20);
     w->tpage[1] = w->tpage[0];
     sv->vx = 0;
     sv->vy = 0x134;
     sv->vz = 0;
-    func_80060C3C(&D_80176938[t->arg]);
-    func_80060CCC(&D_80176938[t->arg]);
+    SetRotMatrix(&D_80176938[t->arg]);
+    SetTransMatrix(&D_80176938[t->arg]);
     gte_ldv0(sv);
     gte_rtps();
     gte_stsxy((u32 *)sv);
@@ -135,9 +135,9 @@ void func_8003C40C(Task *task) {
     r = task->unk_0A;
     amp = r >> 2;
     for (; i < 32; i++) {
-        len = r + (amp * func_8005FA5C(work->ang[i])) / 4096;
-        pt->p[i].x = cx + (len * func_8005FA5C(ang)) / 4096;
-        pt->p[i].y = cy + (len * func_8005FB2C(ang)) / 4096;
+        len = r + (amp * rsin(work->ang[i])) / 4096;
+        pt->p[i].x = cx + (len * rsin(ang)) / 4096;
+        pt->p[i].y = cy + (len * rcos(ang)) / 4096;
         ang += 0x80;
         work->ang[i] += 0x80;
     }

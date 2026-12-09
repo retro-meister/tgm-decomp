@@ -16,9 +16,9 @@ typedef struct {
     Unk3B104 item[16];
     DR_TPAGE tpage[2];
 } Work3B104;
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
-void func_80060C3C(void *m);
-void func_80060CCC(void *m);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
+void SetRotMatrix(void *m);
+void SetTransMatrix(void *m);
 typedef struct {
     u8 active;
     u8 unk_01;
@@ -35,8 +35,8 @@ typedef struct {
 } Task3B328;
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
-s32 func_80055F1C(void);
-s32 func_8005FE4C(s32 x);
+s32 rand(void);
+s32 SquareRoot0(s32 x);
 void func_8003B104(Task *task);
 void func_8003B328(Task3B328 *task);
 
@@ -68,8 +68,8 @@ void func_8003B104(Task *task) {
         item = &work->item[i];
         item->unk_00 = 0;
         item->unk_01 = 0;
-        func_800588D0(&item->poly[0]);
-        func_8005881C(&item->poly[0], 1);
+        SetPolyFT4(&item->poly[0]);
+        SetSemiTrans(&item->poly[0], 1);
         item->poly[0].r0 = 0x80;
         item->poly[0].g0 = 0x20;
         item->poly[0].tpage = 0x25;
@@ -85,13 +85,13 @@ void func_8003B104(Task *task) {
         item->poly[0].v3 = 0x77;
         item->poly[1] = item->poly[0];
     }
-    func_80058A40(&work->tpage[0], 0, 1, 0x20);
+    SetDrawTPage(&work->tpage[0], 0, 1, 0x20);
     work->tpage[1] = work->tpage[0];
     sv->vx = 0;
     sv->vy = 0x134;
     sv->vz = 0;
-    func_80060C3C(&D_80176938[task->arg]);
-    func_80060CCC(&D_80176938[task->arg]);
+    SetRotMatrix(&D_80176938[task->arg]);
+    SetTransMatrix(&D_80176938[task->arg]);
     gte_ldv0(sv);
     gte_rtps();
     gte_stsxy((u32 *)sv);
@@ -121,8 +121,8 @@ void func_8003B328(Task3B328 *task) {
             if (task->unk_08 != 0) {
                 item->unk_00 = 1;
                 item->unk_01 = 0x10;
-                item->x = (cx + func_80055F1C() % 120 - 0x3C) << 12;
-                item->y = (cy + func_80055F1C() % 120 - 0x3C) << 12;
+                item->x = (cx + rand() % 120 - 0x3C) << 12;
+                item->y = (cy + rand() % 120 - 0x3C) << 12;
                 item->poly[0].r0 = 0;
                 item->poly[0].g0 = 0;
                 item->poly[0].b0 = 0;
@@ -146,7 +146,7 @@ void func_8003B328(Task3B328 *task) {
             setXYWH(&item->poly[D_80179770], r, y, size, size);
             r = cx - r - 8;
             y = cy - y - 8;
-            if (func_8005FE4C(r * r + y * y) < 8) {
+            if (SquareRoot0(r * r + y * y) < 8) {
                 item->unk_00 = 2;
             }
             func_8005018C(D_80179768 + 0x80, &item->poly[D_80179770]);
