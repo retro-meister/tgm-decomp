@@ -13,90 +13,7 @@ s32 D_80172328[6][2];
 SceneState D_80172300;
 u8 D_80124B60[16];
 
-typedef struct {
-    u8 pad_00[0x20];
-    void *other;
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x02];
-    s16 unk_28;
-    s16 unk_2A;
-    u8 pad_2C[0x04];
-    u32 flags;
-    u8 unk_34;
-    u8 unk_35;
-    u8 unk_36;
-    u8 unk_37;
-    s16 unk_38;
-    u8 pad_3A[0x04];
-    s16 unk_3E;
-    s32 seed;
-    u8 unk_44[4];
-    u8 unk_48[4];
-    s32 unk_4C;
-    s32 unk_50;
-    u32 unk_54;
-    u32 unk_58;
-    u32 score;
-    s16 unk_60;
-    u16 unk_62;
-    u16 grade;
-    u16 unk_66;
-    u8 unk_68;
-    u8 pad_69[0x03];
-    s32 unk_6C;
-    u32 unk_70;
-    s16 unk_74;
-    s16 unk_76;
-    s16 unk_78[4];
-    s16 unk_80[4];
-    s16 unk_88[4];
-    s16 unk_90[4];
-    s16 unk_98;
-    s16 unk_9A;
-    s16 unk_9C;
-    u16 unk_9E;
-    u8 pad_A0[0x02];
-    s16 unk_A2;
-    u8 pad_A4[0x02];
-    s16 unk_A6;
-    u16 unk_A8;
-    u8 unk_AA;
-    u8 unk_AB;
-    u8 pad_AC[0x10];
-    s16 field[22][12];
-    s16 unk_2CC[8][10];
-    u8 pad_36C[0x14];
-    u32 bag_mask;
-    s32 bag_count;
-    s32 unk_388;
-    s32 unk_38C;
-    s32 unk_390;
-    u8 pad_394[0x200];
-    Unk594 *unk_594;
-    s32 unk_598;
-    s32 unk_59C;
-    s32 unk_5A0;
-    s16 unk_5A4;
-    s16 unk_5A6;
-} Player;
-typedef struct Player_4 {
-    u8 pad_00[0x20];
-    struct Player_4 *other;
-    s32 unk_24;
-    u8 pad_28[0x08];
-    u32 flags;
-    u8 unk_34;
-    u8 pad_35[0x43];
-    s16 unk_78[4];
-    s16 unk_80[4];
-    s16 unk_88[4];
-    s16 unk_90[4];
-    u8 pad_98[0x24];
-    s16 field[22][12];
-    u8 pad_2CC[0x2DC];
-} Player_4;
-void func_8001026C(Player *p);
+void func_8001026C(PlayerState *p);
 u8 D_8012B030[8];
 s32 func_8002A544(s16 grade);
 void func_80048ECC(u8 arg0);
@@ -317,7 +234,7 @@ typedef struct {
     s16 board[22][12];
 } BoardState;
 
-void func_80011248(Player *p);
+void func_80011248(PlayerState *p);
 void func_800113D8(PlayerState *p);
 void func_80011478(PlayerState *obj);
 void func_800114E0(PlayerState *p);
@@ -369,7 +286,7 @@ u8 D_800721CC[] = { 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 4, 1, 4, 1, 1 };
 u8 D_800721E0[] = { 0x18, 0x15, 0x16, 0x13, 0x14, 0x12, 0x17, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0x74, 0x44, 0x72 };
 
 void func_800100C4(void) {
-    Player_4 *p;
+    PlayerState *p;
     s32 i;
     s32 j;
     s32 n;
@@ -379,8 +296,8 @@ void func_800100C4(void) {
         p = &D_80176938[n];
         p->other = &D_80176938[1 - n];
         p->unk_34 = n;
-        p->unk_24 = 0;
-        func_8001026C((Player *)p);
+        *(s32 *)&p->unk_24 = 0;
+        func_8001026C(p);
         p->unk_78[0] = p->unk_78[1] = p->unk_78[2] = 0;
         p->unk_80[0] = p->unk_80[1] = p->unk_80[2] = 0;
         p->unk_88[0] = p->unk_88[1] = p->unk_88[2] = 0;
@@ -401,7 +318,7 @@ void func_800100C4(void) {
     }
 }
 
-void func_8001026C(Player *p) {
+void func_8001026C(PlayerState *p) {
     s32 i;
     s32 j;
 
@@ -444,17 +361,17 @@ void func_8001026C(Player *p) {
         } while (j);
     }
     p->unk_9A = i + 2;
-    p->unk_44[3] = 1;
-    p->unk_44[2] = 1;
-    p->unk_44[1] = 1;
-    p->unk_44[0] = 1;
-    p->unk_48[3] = 2;
-    p->unk_48[2] = 2;
-    p->unk_48[1] = 2;
-    p->unk_48[0] = 2;
-    p->unk_44[0] = p->unk_9A - 2;
+    p->history[3] = 1;
+    p->history[2] = 1;
+    p->history[1] = 1;
+    p->history[0] = 1;
+    p->history[7] = 2;
+    p->history[6] = 2;
+    p->history[5] = 2;
+    p->history[4] = 2;
+    p->history[0] = p->unk_9A - 2;
     p->unk_388 = 0;
-    p->unk_38C = 0;
+    *(s32 *)&p->state = 0;
     p->unk_390 = 0;
     p->unk_35 = 0;
     D_8012B030[p->unk_34] = 0;
@@ -512,7 +429,7 @@ void func_8001026C(Player *p) {
     D_801C005C &= ~0x80;
 }
 
-void func_80010630(Player *p) {
+void func_80010630(PlayerState *p) {
     s32 i;
     s32 j;
 
@@ -543,7 +460,7 @@ void func_80010630(Player *p) {
     p->unk_9C &= ~0x100;
     p->unk_594->unk_13 = 0;
     p->unk_388 = 0;
-    p->unk_38C = 0;
+    *(s32 *)&p->state = 0;
     p->unk_390 = 0;
     p->unk_35 = 0;
     p->unk_598 = p->unk_59C = p->unk_5A0 = 0;
@@ -808,7 +725,7 @@ void func_80010DBC(PlayerState *p) {
     }
 }
 
-void func_80011248(Player *p) {
+void func_80011248(PlayerState *p) {
     s32 i;
     s32 id;
     s32 r;
