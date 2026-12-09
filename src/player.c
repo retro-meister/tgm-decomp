@@ -154,7 +154,21 @@ typedef struct {
     u8 data[0x11F88];
 } PlayerBufB;
 typedef struct {
-    u8 data[0x98C];
+    POLY_FT4 prim[2];
+    u8 pad_50[0x28];
+} PanelCell;
+typedef struct {
+    POLY_F4 prim[2];
+    u8 pad_30[0x2C];
+} PanelBar;
+typedef struct {
+    s16 cell_w;
+    s16 cell_h;
+    PanelCell cells[8];
+    s16 bar_w;
+    s16 bar_h;
+    PanelBar bars[16];
+    u32 end;
 } Panel;
 typedef struct {
     u16 x;
@@ -171,12 +185,6 @@ Panel D_80120FF0[2];
 Panel D_80122310[2];
 Panel D_80123630[2];
 extern PlayerState D_80176EE0;
-extern PlayerBufA D_800EE138;
-extern PlayerBufB D_80105E88;
-extern SPRT_16 D_80127D70[2][400];
-extern Panel D_8012197C;
-extern Panel D_80122C9C;
-extern Panel D_80123FBC;
 void func_80031010(s32);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
@@ -250,23 +258,6 @@ typedef struct {
 } FacePrim;
 s32 func_80049EE4(void);
 s32 func_80049F24(PlayerState *p);
-typedef struct {
-    POLY_FT4 prim[2];
-    u8 pad_50[0x28];
-} PanelCell;
-typedef struct {
-    POLY_F4 prim[2];
-    u8 pad_30[0x2C];
-} PanelBar;
-typedef struct {
-    s16 cell_w;
-    s16 cell_h;
-    PanelCell cells[8];
-    s16 bar_w;
-    s16 bar_h;
-    PanelBar bars[16];
-    u32 end;
-} Panel_2;
 typedef struct {
     PrimHeader hdr;
     CellPrim cells[8];
@@ -2077,15 +2068,15 @@ void func_800155B4(void) {
         func_80015BCC(p);
         if (p->flags & 1) {
             func_80018DD8(p, &pc);
-            func_80017B74(&pc, &D_8012197C, p);
+            func_80017B74(&pc, &D_80120FF0[1], p);
             func_80018E4C(p, &pc);
-            func_800181F4(&pc, &D_80122C9C, p);
+            func_800181F4(&pc, &D_80122310[1], p);
             if ((p->flags & 0x410000) == 0x400000) {
                 func_80018E98(p, &pc);
-                func_80018808(&pc, &D_80123FBC, p);
+                func_80018808(&pc, &D_80123630[1], p);
             }
         }
-        func_80016084(p, &D_800EE138, &D_80105E88, D_80127D70[D_80179770]);
+        func_80016084(p, &D_800E8370[1], &D_800F3F00[1], D_80124B70[1][D_80179770]);
     } else {
         p = &D_80176938[0];
         func_80015BCC(p);
@@ -2967,7 +2958,7 @@ void func_800174B8(PlayerState *p, PrimHeader *model) {
     func_80050BD0(model, D_80179768 + 0x80, D_80179770);
 }
 
-void func_80017A24(Panel_2 *panel) {
+void func_80017A24(Panel *panel) {
     s32 i;
     s32 j;
     PanelCell *cell;
