@@ -76,14 +76,12 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     s32 x1;
     s32 y0;
     s32 y1;
-    s32 zn;
-    s32 zp;
-    s32 base;
     s32 c;
     u8 item;
     u8 u;
     u8 v;
     u16 clut;
+    u8 pal;
     u8 alpha;
 
     alpha = D_80179764[p->unk_34] * 255 / 100;
@@ -121,14 +119,12 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     gte_stsxy(D_8017692C);
     y0 = 14;
     y1 = 28;
-    zp = 5;
-    zn = -5;
     left = func_80060F9C(*D_80176924, *D_80176928, *D_8017692C) >= 0;
-    cellHdr = &cellModel->hdr;
     cell = cellModel->cells;
-    barHdr = &barModel->hdr;
+    cellHdr = &cellModel->hdr;
     bar = barModel->bars;
-    base = (u8)(p->unk_34 * 3) + 0x1F8;
+    barHdr = &barModel->hdr;
+    pal = p->unk_34 * 3;
     for (i = 1; i < 21; i++) {
         x0 = -70;
         x1 = -56;
@@ -144,99 +140,122 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                 if (front) {
                     cell->v[0].vx = x0;
                     cell->v[0].vy = y1;
-                    cell->v[0].vz = zp;
+                    cell->v[0].vz = 5;
                     cell->v[1].vx = x1;
                     cell->v[1].vy = y1;
-                    cell->v[1].vz = zp;
+                    cell->v[1].vz = 5;
                     cell->v[2].vx = x0;
                     cell->v[2].vy = y0;
-                    cell->v[2].vz = zp;
+                    cell->v[2].vz = 5;
                     cell->v[3].vx = x1;
                     cell->v[3].vy = y0;
-                    cell->v[3].vz = zp;
+                    cell->v[3].vz = 5;
                     ft->r0 = ft->g0 = ft->b0 = 0x46;
                 } else {
                     cell->v[0].vx = x1;
                     cell->v[0].vy = y1;
-                    cell->v[0].vz = zn;
+                    cell->v[0].vz = -5;
                     cell->v[1].vx = x0;
                     cell->v[1].vy = y1;
-                    cell->v[1].vz = zn;
+                    cell->v[1].vz = -5;
                     cell->v[2].vx = x1;
                     cell->v[2].vy = y0;
-                    cell->v[2].vz = zn;
+                    cell->v[2].vz = -5;
                     cell->v[3].vx = x0;
                     cell->v[3].vy = y0;
-                    cell->v[3].vz = zn;
+                    cell->v[3].vz = -5;
                     ft->r0 = ft->g0 = ft->b0 = 0x60;
                 }
                 v = 10;
                 switch (c & 0xF0) {
                 case 0x10:
                     u = 10;
-                    clut = (((item >> 1) + base) << 6) | 1;
+                    clut = (((item >> 1) + (pal + 0x1F8)) << 6) | 1;
                     break;
                 case 0x20:
                     u = 50;
-                    clut = (((item >> 1) + base) << 6) | 9;
+                    clut = (((item >> 1) + (pal + 0x1F8)) << 6) | 9;
                     break;
                 case 0x30:
                     u = 70;
-                    clut = (((item >> 1) + base) << 6) | 10;
+                    clut = (((item >> 1) + (pal + 0x1F8)) << 6) | 10;
                     break;
                 default:
                     u = 10;
                     if (p->flags & 0x20000000) {
-                        clut = (((item >> 1) + base) << 6) | 1;
+                        clut = (((item >> 1) + (pal + 0x1F8)) << 6) | 1;
                     } else {
-                        clut = (((item >> 1) + base) << 6) | (c & 0xF);
+                        clut = (((item >> 1) + (pal + 0x1F8)) << 6) | (c & 0xF);
                     }
                     break;
                 }
                 if (item != 0) {
-                    c = ((c >> 11) & 0x1F) - 1;
+                    c = (c >> 11) & 0x1F;
+                    c--;
                     u = D_800721A4[c][0] + 10;
                     v = D_800721A4[c][1] + 10;
                 }
                 if ((p->flags & 0x1000) && (c & 0xF) == D_801859B8[p->unk_34]) {
                     u = 10;
                     v = 50;
-                    clut = (base << 6) + 1;
+                    clut = ((pal + 0x1F8) << 6) + 1;
                 }
                 ft->clut = clut;
-                if (p->flags & 0x10000000 ? p->unk_88[2] != 0x800 : p->unk_88[2] == -0x800) {
-                    ft->u0 = u - 1;
-                    ft->v0 = v - 1;
-                    ft->u1 = u + 7;
-                    ft->v1 = v - 1;
-                    ft->u2 = u - 1;
-                    ft->v2 = v + 7;
-                    ft->u3 = u + 7;
-                    ft->v3 = v + 7;
+                if (p->flags & 0x10000000) {
+                    if (p->unk_88[2] != 0x800) {
+                        ft->u0 = u - 1;
+                        ft->v0 = v - 1;
+                        ft->u1 = u + 7;
+                        ft->v1 = v - 1;
+                        ft->u2 = u - 1;
+                        ft->v2 = v + 7;
+                        ft->u3 = u + 7;
+                        ft->v3 = v + 7;
+                    } else {
+                        ft->u0 = u;
+                        ft->v0 = v;
+                        ft->u1 = u + 8;
+                        ft->v1 = v;
+                        ft->u2 = u;
+                        ft->v2 = v + 8;
+                        ft->u3 = u + 8;
+                        ft->v3 = v + 8;
+                    }
                 } else {
-                    ft->u0 = u;
-                    ft->v0 = v;
-                    ft->u1 = u + 8;
-                    ft->v1 = v;
-                    ft->u2 = u;
-                    ft->v2 = v + 8;
-                    ft->u3 = u + 8;
-                    ft->v3 = v + 8;
+                    if (p->unk_88[2] == -0x800) {
+                        ft->u0 = u - 1;
+                        ft->v0 = v - 1;
+                        ft->u1 = u + 7;
+                        ft->v1 = v - 1;
+                        ft->u2 = u - 1;
+                        ft->v2 = v + 7;
+                        ft->u3 = u + 7;
+                        ft->v3 = v + 7;
+                    } else {
+                        ft->u0 = u;
+                        ft->v0 = v;
+                        ft->u1 = u + 8;
+                        ft->v1 = v;
+                        ft->u2 = u;
+                        ft->v2 = v + 8;
+                        ft->u3 = u + 8;
+                        ft->v3 = v + 8;
+                    }
                 }
                 cell++;
                 if (p->field[i + 1][j] == 0) {
                     bar->v[0].vx = x1;
                     bar->v[0].vy = y1;
-                    bar->v[0].vz = zp;
+                    bar->v[0].vz = 5;
                     bar->v[1].vx = x0;
                     bar->v[1].vy = y1;
-                    bar->v[1].vz = zp;
+                    bar->v[1].vz = 5;
                     bar->v[2].vx = x1;
                     bar->v[2].vy = y1;
-                    bar->v[2].vz = zn;
+                    bar->v[2].vz = -5;
                     bar->v[3].vx = x0;
                     bar->v[3].vy = y1;
-                    bar->v[3].vz = zn;
+                    bar->v[3].vz = -5;
                     f = &bar->prim[D_80179770];
                     bar++;
                     f->r0 = f->g0 = f->b0 = 0x40;
@@ -245,16 +264,16 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                 if (p->field[i - 1][j] == 0) {
                     bar->v[0].vx = x1;
                     bar->v[0].vy = y0;
-                    bar->v[0].vz = zn;
+                    bar->v[0].vz = -5;
                     bar->v[1].vx = x0;
                     bar->v[1].vy = y0;
-                    bar->v[1].vz = zn;
+                    bar->v[1].vz = -5;
                     bar->v[2].vx = x1;
                     bar->v[2].vy = y0;
-                    bar->v[2].vz = zp;
+                    bar->v[2].vz = 5;
                     bar->v[3].vx = x0;
                     bar->v[3].vy = y0;
-                    bar->v[3].vz = zp;
+                    bar->v[3].vz = 5;
                     f = &bar->prim[D_80179770];
                     bar++;
                     f->r0 = f->g0 = f->b0 = 8;
@@ -264,16 +283,16 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                     if (p->field[i][j - 1] == 0) {
                         bar->v[0].vx = x0;
                         bar->v[0].vy = y1;
-                        bar->v[0].vz = zn;
+                        bar->v[0].vz = -5;
                         bar->v[1].vx = x0;
                         bar->v[1].vy = y1;
-                        bar->v[1].vz = zp;
+                        bar->v[1].vz = 5;
                         bar->v[2].vx = x0;
                         bar->v[2].vy = y0;
-                        bar->v[2].vz = zn;
+                        bar->v[2].vz = -5;
                         bar->v[3].vx = x0;
                         bar->v[3].vy = y0;
-                        bar->v[3].vz = zp;
+                        bar->v[3].vz = 5;
                         f = &bar->prim[D_80179770];
                         bar++;
                         f->r0 = f->g0 = f->b0 = 0x10;
@@ -282,16 +301,16 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                 } else if (p->field[i][j + 1] == 0) {
                     bar->v[0].vx = x1;
                     bar->v[0].vy = y1;
-                    bar->v[0].vz = zp;
+                    bar->v[0].vz = 5;
                     bar->v[1].vx = x1;
                     bar->v[1].vy = y1;
-                    bar->v[1].vz = zn;
+                    bar->v[1].vz = -5;
                     bar->v[2].vx = x1;
                     bar->v[2].vy = y0;
-                    bar->v[2].vz = zp;
+                    bar->v[2].vz = 5;
                     bar->v[3].vx = x1;
                     bar->v[3].vy = y0;
-                    bar->v[3].vz = zn;
+                    bar->v[3].vz = -5;
                     f = &bar->prim[D_80179770];
                     bar++;
                     f->r0 = f->g0 = f->b0 = 0x20;
@@ -302,10 +321,10 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                     if (p->field[i + 1][j] != 0 && i - 1 < 21) {
                         sv[0].vx = x0;
                         sv[0].vy = y1;
-                        sv[0].vz = zp;
+                        sv[0].vz = 5;
                         sv[1].vx = x1;
                         sv[1].vy = y1;
-                        sv[1].vz = zp;
+                        sv[1].vz = 5;
                         func_8005881C(line, 0);
                         gte_ldv0((SVECTOR *)0x1F800000);
                         gte_rtps();
@@ -324,10 +343,10 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                     if (p->field[i - 1][j] != 0 && i - 1 > 0) {
                         sv[0].vx = x0;
                         sv[0].vy = y0;
-                        sv[0].vz = zp;
+                        sv[0].vz = 5;
                         sv[1].vx = x1;
                         sv[1].vy = y0;
-                        sv[1].vz = zp;
+                        sv[1].vz = 5;
                         func_8005881C(line, 0);
                         gte_ldv0((SVECTOR *)0x1F800000);
                         gte_rtps();
@@ -347,17 +366,18 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         if (i == 1) {
                             sv[0].vx = x0;
                             sv[0].vy = y1;
-                            sv[0].vz = zp;
+                            sv[0].vz = 5;
                             sv[1].vx = x0;
                             sv[1].vy = y0 + 2;
+                            sv[1].vz = 5;
                         } else {
                             sv[0].vx = x0;
                             sv[0].vy = y1;
-                            sv[0].vz = zp;
+                            sv[0].vz = 5;
                             sv[1].vx = x0;
                             sv[1].vy = y0;
+                            sv[1].vz = 5;
                         }
-                        sv[1].vz = zp;
                         func_8005881C(line, 0);
                         gte_ldv0((SVECTOR *)0x1F800000);
                         gte_rtps();
@@ -377,17 +397,18 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         if (i == 1) {
                             sv[0].vx = x1;
                             sv[0].vy = y1;
-                            sv[0].vz = zp;
+                            sv[0].vz = 5;
                             sv[1].vx = x1;
                             sv[1].vy = y0 + 2;
+                            sv[1].vz = 5;
                         } else {
                             sv[0].vx = x1;
                             sv[0].vy = y1;
-                            sv[0].vz = zp;
+                            sv[0].vz = 5;
                             sv[1].vx = x1;
                             sv[1].vy = y0;
+                            sv[1].vz = 5;
                         }
-                        sv[1].vz = zp;
                         func_8005881C(line, 0);
                         gte_ldv0((SVECTOR *)0x1F800000);
                         gte_rtps();
@@ -412,24 +433,32 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
         y1 += 14;
     }
     if (front) {
-        x0 = -70;
-        x1 = 70;
+        bar->v[0].vx = -70;
+        bar->v[0].vy = 294;
+        bar->v[0].vz = 0;
+        bar->v[1].vx = 70;
+        bar->v[1].vy = 294;
+        bar->v[1].vz = 0;
+        bar->v[2].vx = -70;
+        bar->v[2].vy = 14;
+        bar->v[2].vz = 0;
+        bar->v[3].vx = 70;
+        bar->v[3].vy = 14;
+        bar->v[3].vz = 0;
     } else {
-        x0 = 70;
-        x1 = -70;
+        bar->v[0].vx = 70;
+        bar->v[0].vy = 294;
+        bar->v[0].vz = 0;
+        bar->v[1].vx = -70;
+        bar->v[1].vy = 294;
+        bar->v[1].vz = 0;
+        bar->v[2].vx = 70;
+        bar->v[2].vy = 14;
+        bar->v[2].vz = 0;
+        bar->v[3].vx = -70;
+        bar->v[3].vy = 14;
+        bar->v[3].vz = 0;
     }
-    bar->v[0].vy = 294;
-    bar->v[1].vy = 294;
-    bar->v[0].vx = x0;
-    bar->v[0].vz = 0;
-    bar->v[1].vx = x1;
-    bar->v[1].vz = 0;
-    bar->v[2].vx = x0;
-    bar->v[2].vy = 14;
-    bar->v[2].vz = 0;
-    bar->v[3].vx = x1;
-    bar->v[3].vy = 14;
-    bar->v[3].vz = 0;
     i = cell - cellModel->cells;
     f = &bar->prim[D_80179770];
     f->r0 = f->g0 = f->b0 = alpha;

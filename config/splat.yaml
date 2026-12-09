@@ -49,7 +49,7 @@ segments:
       - [0x5bcc, c, func_80015BCC]
       - [0x5df8, c, func_80015DF8]
       - [0x5fc0, c, func_80015FC0]
-      - [0x6084, asm, game_006084]
+      - [0x6084, c, func_80016084]
       - [0x7060, c, func_80017060]
       - [0x74b8, c, func_800174B8]
       - [0x7a24, c, func_80017A24]
