@@ -1,0 +1,21 @@
+# func_8004C7D0
+
+Best: 99.65%
+
+# func_8004C7D0
+
+- Best match: **99.65%** (`ours=1042 insns, target=1042 insns, aligned=1042, structural hunks=0`).
+- Every instruction in the 4264-byte function is structurally matched; only two register-allocation differences remain:
+  1. `buf` (in cases 2, 3, 4) gets `s1` instead of `s6`, which shifts the hoisted loop constants in cases 3 and 4 (`s1/s3/s5` -> `s3/s5/s6`), and the case-0 outer loop counter `j` gets `s3` instead of `s6`. Reusing `buf` as `j` in case 0 raises `buf`'s priority to 3310 (above `s3`/`s5`'s 3111/2812), causing `buf` to take `s4` and `w` to drop to `s3` (99.26%).
+  2. In cases 3 and 4, the local temps around `x = w->col * 0xE + D_8007499C[i] - 0x4D` allocate as `a0/v1/a1` instead of `a1/a0/v1/a2`.
+- Key findings that resolved structural diffs:
+  - `Work4C7D0` has `POLY_G4 poly[10]` (1D), `LINE_F3 line0[4]`, `LINE_F3 line1[4]`, `LINE_F3 trail[2][6]`, `DR_TPAGE tpage[2]`, `s16 col, cursorX, unk_35C`, `u8 unk_35E, unk_35F, unk_360, unk_361`.
+  - Using `setRGB0` macro matches the `addiu` + `sb` store sequences for `line0`/`line1`/`trail`.
+  - Clamping `w->col` uses a ternary expression; case 2's `if (w->unk_35C <= 0)` comes before `else`.
+  - In cases 3 and 4, `s32 idx = buf * 5; idx += i;` prevents `loop.c` from hoisting `buf * 5` out of the 5-iteration loop (`n_times_set == 2` blocks hoisting `idx`, dropping `buf << 2` below the hoist threshold).
+  - `(&w->trail[0][w->unk_35F])[1] = *l1;` matches the `addu v0, v0, s4` operand order at `0x8d8`/`0x96c`.
+- What was tried and ruled out:
+  - `POLY_G4 poly[2][5]` (emits `buf * 180` instead of `(buf * 5 + i) * 36`).
+  - `s16`/`u16`/`u32` for `buf` and `x` (`s32` for both is best).
+  - Separate block-scoped `vx` in case 3 (regressed slightly to 99.60%).
+  - Putting `D_80185BC8->vy = 0x126` before `x = ...` (caused `D_8007499C` to schedule before `vz = 5`, dropping to 98.96%).
