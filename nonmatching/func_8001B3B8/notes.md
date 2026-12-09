@@ -1,5 +1,9 @@
 # func_8001B3B8
 
+Best: 99.9%
+
+# func_8001B3B8
+
 Best: 99.87%
 
 # func_8001B3B8: versus-mode round state machine
@@ -53,3 +57,8 @@ Ours follows source order. Spellings tried:
 
 ## Permuter hit (2026-12-09)
 - `do { obj->arg = D_80172300.sub++; obj->unk_0E = 0xCC; obj->unk_AA = x; } while (0); obj->unk_AE = val;` (loop-note scheduling barrier) gives 99.92 (score 60). Probably a spawn macro in the original; not applied yet.
+
+## 2026-12-09 BFM sched.md S2 pass (subagent): still 99.90%
+- Residual: in case 7's 2nd spawn, the target schedules `lui/addiu &D_80172300` above `sb 6,2(s0)` (obj->type); ours keeps the sb first.
+- S2 "create the boost" with a fresh single-set block local (`u8/s32 n = sub; sub = n + 1; obj->arg = n;`, `n = sub++`, `n = sub + 1` and others): 99.90–99.91%. No real fix (a5/a6, which store arg before updating sub, are +0.01).
+- All 24 orders of the active/type/arg/unk_0E stores: best is the current order.

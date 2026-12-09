@@ -20,29 +20,8 @@ Best: 99.86%
   - Separate block-scoped `vx` in case 3 (regressed slightly to 99.60%).
   - Putting `D_80185BC8->vy = 0x126` before `x = ...` (caused `D_8007499C` to schedule before `vz = 5`, dropping to 98.96%).
 
-## Permuter hit (score 225 vs 375, 99.79%), NOT plausible
-The only effective change: `extern u8 D_8007499C[]` -> `extern volatile u8 D_8007499C[]` (the permuter wrote `volatile char`).
-Plain `char` scores 99.65%, `s8` 99.55%, `volatile s8` 99.38%. Only volatile helps, and D_8007499C is a constant
-offset table, so this is a forbidden hack. Clue: volatile forces the `D_8007499C[i]` load to stay where it is written
-(no CSE/motion). The target likely loads it at a different point than our `x = w->col * 0xE + D_8007499C[i] - 0x4D;`.
-Try reading it into a local earlier or later, or splitting the expression, in cases 3/4.
-
-## Permuter hit 2026-12-09: 99.65% -> 99.75%
-Wrapping case 3's loop body from the first `gte_ldv0` through `D_80185BC8->vx = x;` in `do { ... } while (0);`
-(a scheduling barrier, like the SOUND_CLEAR macro in func_80011550) gives 99.75%. That is now draft.c.
-The original probably had a do-while(0) macro around that GTE sequence.
-
-## Permuter hit 2: 99.75% -> 99.86%
-In cases 3 and 4, `x = w->col * 0xE; x = x + D_8007499C[i] - 0x4D;` (two statements) instead of one expression.
-(`x += ...` 99.59%, split into `+=` and `-=` 99.77%.) Remaining: s3/s6 for the case-5? loop counter around 0x270 and
-a few temp swaps near 0xa9c-0xb5c.
-
-## Permuter hit output-95-1 (99.91%)
-`D_80185BC8->vy -= (i = task->timer * 0xE);` in case 3 scores 99.91% but clobbers the loop counter, so it's not valid C. Saved as `hack_i_reuse_99.91.c`.
-The same assignment into x scores 99.91% too, but x is read again after it. Assigning into z1, idx or a fresh `dy` local gives 99.77–99.86%.
-The remaining diffs in the hack are register swaps spread across the whole function (s6/s3, a2/v0, s1/s3 for D_80185BC8). The hit perturbs global-alloc order rather than fixing a real spelling.
-
-## 2026-12-09: address-sharing check (after the func_8001DE14 fix)
-- The s1→s3 diff at 0xb98 is the `gte_ldv0(D_80185BC8)` right after the case-3 `do { } while (0);`. The wrapper's NOTE_INSN_LOOP_END ends cse1's block, so after it we build a fresh `%hi(D_80185BC8)` (s1, plus `%lo`) instead of reusing the full-address register s3 as the target does. Without the wrapper (99.76%), 0xb98 uses s3 correctly, but the global registers reshuffle (buf s1→s6 and others; see regsim on that version).
-- Every start/end placement of the wrapper across the loop body (301 variants): best 99.89% (wrapping from the second `gte_ldv0` through `D_80185BC8->vx = x;`); 0xb98 still wrong. That version is in build/match/func_8004C7D0/variant_best.c.
-- So the target got the scheduling effect without a cse1 barrier at that point. Look for a different mechanism, for example a macro shape that doesn't end a cse block, or a different statement order.
+## 2026-12-09 BFM-lever pass (subagent)
+- Key finding: `nobar.c` (no do-while, 99.76%) has the right *scheduling* at 0xb40–0xb5c and the right s3 use at 0xb98. All its remaining diffs are a callee-saved rotation: buf s1 (target s6), %hi(D_80185BC8) s3 (s1), &D_80185BC8 s5 (s3), 709/878 s6 (s5), and case-0 j s3 (s6), plus the a9c/dfc a2 temp. So the do-while barrier is a regalloc perturbation, not the real structure; the no-barrier form is closer to the original.
+- regsim on nobar (`nb.c`): `refs 85(buf) 17->15` or `live 85(buf) 276->414` gives exactly the target registers for the case-3/4 pseudos (buf=s6, 636/813=s1, 635/812=s3, 709/878=s5). The refs are 5 in case 2 (set, buf*3 sll+addu, preheader buf*9 sll+addu) and 6 in each of cases 3/4 (set, buf*5 in the loop at weight 2, tpage[buf]). Two fewer refs or 1.5× the live length is needed. j=s6 still needs a separate fix (only `pref j:s6` gives it).
+- Tried: a separate variable per case for buf: case 2 99.22% (changes case-2 scheduling), case 3 99.81%, case 4 99.81% (rotation persists); `l1 = l0 + 1` 94.7%. Merging buf+j makes it worse (regsim). The address-CSE spelling levers (C0366, §H diamond) don't apply once nobar is the base: 0xb98 is already right there.
+- Next idea: find a spelling of the case-2/3/4 buf uses that drops two flow refs without changing code, or that sets buf earlier so it lives longer.
