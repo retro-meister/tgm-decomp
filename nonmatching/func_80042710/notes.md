@@ -124,3 +124,47 @@ For the target's nop, a label (CODE_LABEL) must exist between `bne a1,v0` and B'
 with no jump to it left in the final code. Neither reorg.c nor jump.c offers a way to get that from plausible C
 that I could find. The remaining realistic option is the user-run permuter on this function, or accepting it as
 the one non-matching delay slot.
+
+## 2026-12-09 (session 4): fresh reorg.c / jump.c pass; still 99.03%
+Draft unchanged. `match.py --sbs`: the only real diff is the 0x1b8 slot (the 7 `lw 4564(s3)` lines are relocation-only).
+
+### Harness
+`shapes/run.py <cands.txt>` swaps the whole config if-chain (from `if ((sel & 0x1F) == 0x11) {` up to
+`func_8003EDF4(`) for each `====`-separated candidate, runs `match.py --sbs` 8 at a time and prints % and summary.
+`shapes/c1.txt` and `shapes/c2.txt` are the 19 shapes tried this session.
+
+### Shapes tried this session (none changes the 0x1b8 slot)
+Identical RTL (99.03%): `goto tail` into B's DD90(0x20) (the exact target block layout written as source),
+`if (x==2) B; if (x!=2) C;` inside else, `else if (x!=2) C` as a third arm, switch on x inside else, nested
+switch(sel&0x1F){case 0x11 / default: switch(x)}, `flags = flags | 2`, trailing `do{}while(0)` / `if (0) {}` /
+`for(;;){break;}` / `goto skip; skip:` after the chain.
+Worse: C arm first (`x != 2`, 98.08%), three independent ifs (97.79%), split call pairs (96.9%), `i = (sel>>8)&3`
+mode local (98.91%, regs), re-reading `sel` after the chain (98.64%).
+jump1 and jump2 reduce every control-flow spelling of this chain to the same insn stream, so source shape alone
+cannot reach reorg differently.
+
+### Reorg mechanisms checked against the source (reorg.c / jump.c in .tools/gcc-src/cdk-gcc-b18)
+For the slot to stay empty, the bne must be unfillable at the *pass-2* fill_eager, or emptied in *pass-2* relax.
+Each route needs something the target does not show:
+1. **a0 live at C**: impossible. `mark_referenced_resources` skips a call's arg USE when the call's own delay
+   slot sets that reg, so `SEQ(jal DD60; li a0,2)` kills a0 in `find_dead_or_set_registers`. The tinfo cache cannot
+   help either: a0 is set before use at C whether or not the call slot is filled.
+2. **Label in B (own_fallthrough=0, or a label right after the lbu stops the scan)**: every label that reorg or
+   jump2 can leave in B has a user that stays in the final code: a copy-and-redirect `j L'` (fill_simple
+   "insn at branch target", `fill_slots_from_thread` copy, relax's redundant-first-insn redirect, or a cross-jump
+   label). The one zero-use-label route is relax's "unconditional jump around a single insn identical to its slot"
+   (`delete_insn` on the SEQ insn does not decrement LABEL_NUSES). It needs `j L` placed between the bne and B,
+   which jump2 always deletes as a jump-to-next unless some code S sits between them, and S's label then keeps a
+   visible jump.
+3. **Relax's swap (uncond jump after a mostly-true condjump: invert + swap targets)** followed by pass-2 "filled
+   jump to next" deletion: gives exactly `bne C; nop; lbu; li a0,2`. It needs jump2 output
+   `beq a1,v0,L_x; j C; ...S...; L_x: B` with a non-empty S that disappears during reorg. No source gives that.
+4. **Slot filled with an extra insn X, removed in pass-2 relax as redundant (`delete_from_delay_slot` re-queues
+   the jump, but no fill pass follows)**: `redundant_insn` scans back from the bne and stops at the label L_C4,
+   which is directly before it (A's bne steals `li v0,2` from there), so X can never be redundant. Ruled out.
+5. `__builtin_expect` (Cygnus branch-prediction reorg in jump.c) exists in this cc1, but it needs a MIPS
+   `expect_optab` pattern and is not plausible source for this game. Not pursued.
+
+### Conclusion (unchanged)
+No plausible C found. The slot needs reorg state that none of the shapes tried here can produce. Leave it for the
+user's permuter run, or accept the one non-matching delay slot.
