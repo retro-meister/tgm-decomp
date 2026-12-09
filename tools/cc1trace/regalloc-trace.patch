@@ -1,0 +1,87 @@
+--- a/global.c
++++ b/global.c
+@@ -264,6 +264,8 @@
+ static void mark_reg_death	PROTO((rtx));
+ static void mark_reg_live_nc	PROTO((int, enum machine_mode));
+ static void set_preference	PROTO((rtx, rtx));
++static void ra_trace_dump	PROTO((FILE *));
++static void ra_trace_set	PROTO((FILE *, char *, HARD_REG_SET));
+ static void dump_conflicts	PROTO((FILE *));
+ 
+ /* Perform allocation of pseudo-registers not allocated by local_alloc.
+@@ -1699,8 +1701,75 @@
+       fprintf (file, "\n");
+     }
+   fprintf (file, "\n");
++  ra_trace_dump (file);
++}
++
++static void
++ra_trace_set (file, tag, set)
++     FILE *file;
++     char *tag;
++     HARD_REG_SET set;
++{
++  int j, first = 1;
++  fprintf (file, " %s:", tag);
++  for (j = 0; j < FIRST_PSEUDO_REGISTER; j++)
++    if (TEST_HARD_REG_BIT (set, j))
++      {
++	fprintf (file, "%s%d", first ? "" : ",", j);
++	first = 0;
++      }
+ }
+ 
++static void
++ra_trace_dump (file)
++     FILE *file;
++{
++  int i, j;
++  fprintf (file, ";; RA-GLOBAL");
++  ra_trace_set (file, "used_so_far", regs_used_so_far);
++  ra_trace_set (file, "fixed", fixed_reg_set);
++  ra_trace_set (file, "call_used", call_used_reg_set);
++  ra_trace_set (file, "call_fixed", call_fixed_reg_set);
++  ra_trace_set (file, "no_global", no_global_alloc_regs);
++  fprintf (file, " caller_saves:%d\n", flag_caller_saves);
++  for (i = 0; i < FIRST_PSEUDO_REGISTER; i++)
++    if (local_reg_n_refs[i])
++      fprintf (file, ";; RA-LOCAL %d refs:%d live:%d\n", i,
++	       local_reg_n_refs[i], local_reg_live_length[i]);
++  for (i = 0; i < max_allocno; i++)
++    {
++      int a = allocno_order[i];
++      int r = allocno_reg[a];
++      fprintf (file, ";; RA %d rank:%d refs:%d live:%d size:%d calls:%d skip:%d", r, i,
++	       allocno_n_refs[a], allocno_live_length[a], allocno_size[a],
++	       allocno_calls_crossed[a], reg_live_length[r] < 0);
++      fprintf (file, " regs:");
++      for (j = 0; j < max_regno; j++)
++	if (reg_allocno[j] == a)
++	  fprintf (file, "%s%d", j == r ? "" : "+", j);
++      fprintf (file, " conf:");
++      {
++	int first = 1;
++	for (j = 0; j < max_allocno; j++)
++	  if (j != a && (CONFLICTP (a, j) || CONFLICTP (j, a)))
++	    {
++	      fprintf (file, "%s%d", first ? "" : ",", allocno_reg[j]);
++	      first = 0;
++	    }
++      }
++      ra_trace_set (file, "hard", hard_reg_conflicts[a]);
++      ra_trace_set (file, "pref", hard_reg_preferences[a]);
++      ra_trace_set (file, "copy", hard_reg_copy_preferences[a]);
++      ra_trace_set (file, "full", hard_reg_full_preferences[a]);
++      ra_trace_set (file, "someone", regs_someone_prefers[a]);
++      ra_trace_set (file, "class",
++		    reg_class_contents[(int) reg_preferred_class (r)]);
++      ra_trace_set (file, "alt",
++		    reg_class_contents[(int) reg_alternate_class (r)]);
++      fprintf (file, "\n");
++    }
++}
++
+ void
+ dump_global_regs (file)
+      FILE *file;

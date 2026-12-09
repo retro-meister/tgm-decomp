@@ -24,3 +24,6 @@ Best plausible draft: `draft.c`.
 ## 2026-12-09 retry (coordinator): still 99.93%
 - greg dump: y2 (pseudo 89) is allocated after y (87) and doesn't conflict with it. s3 is free over y2's whole range: the only s3 users are block-local temps (148/149 in block 2, and 272 = j*8 shared by CSE between `D_800748C0[j]` and `&g->tpage0[j]`, which dies at the tpage0 call before y2 is set). For the target to give y2 s7, something live together with y2 must hold s3 (and s5/s6). Find what that is.
 - Ruled out: one `y` everywhere with ternary/if spellings, load order and decl order (best 99.62%); y2 in the tick section (99.37%); y2 in the frame section (92.5%); a `GaugePos *pos` local for the icon section (99.93%, no change) or everywhere (90.8%); loading y2 before x (no change).
+
+## regsim (2026-12-09)
+`uv run tools/regsim.py 0x80047EF0 --c draft.c --want y2=s7`: the only single change that gives y2 s7 is a preference for s7 (no local value uses s7, so a copy can't give it). With one variable (`--merge 87+89 --want 87=s7 --want 88=s8`), y needs at least 45 refs (it has 42), or a live length of at most 107 (it has 119), or x's live length has to grow from 143 to at least 157. Load-placement variants of the single-y version didn't get there (best 99.60%).

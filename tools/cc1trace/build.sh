@@ -1,7 +1,8 @@
 #!/bin/bash
 # Build an instrumented gcc-2.7.2-cdk cc1 into .tools/cc1trace/cc1.
 # Same source and patches as decompals/old-gcc's macOS build, plus sched-trace.patch,
-# which adds ";; TRACE sorted" lines (priority, tie-break class, luid) to -dS dumps.
+# which adds ";; TRACE sorted" lines (priority, tie-break class, luid) to -dS dumps,
+# and regalloc-trace.patch, which adds ";; RA" lines (global-alloc inputs per allocno) to -dg dumps.
 # Output is byte-identical to the normal cc1. Requires: brew install byacc
 set -e
 
@@ -30,6 +31,8 @@ patch -u -p1 obstack.h -i "$PATCHES/obstack-2.7.2-cdk.h.patch"
 patch -u -p1 config/mips/mips.h -i "$PATCHES/mipsel-2.7-cdk.patch"
 patch -su -p1 < "$PATCHES/psx-2.7.2-cdk.patch"
 patch -u -p1 < "$HERE/sched-trace.patch"
+patch -u -p1 < "$HERE/regalloc-trace.patch"
+patch -u -p1 < "$HERE/lalloc-trace.patch"
 
 chmod +w config.guess config.sub
 curl -fsL "https://raw.githubusercontent.com/gcc-mirror/gcc/74af13c174714dd3b9f1ded4b39955f003c16361/config.guess" -o config.guess

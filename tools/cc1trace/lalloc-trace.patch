@@ -1,0 +1,28 @@
+--- a/local-alloc.c
++++ b/local-alloc.c
+@@ -1647,6 +1647,25 @@
+ 	}
+     }
+ 
++  if (getenv ("LATRACE") && next_qty > 0)
++    {
++      fprintf (stderr, ";; LATRACE block %d nqty=%d order:", b, next_qty);
++      for (i = 0; i < next_qty; i++)
++	fprintf (stderr, " q%d", qty_order[i]);
++      fprintf (stderr, "\n");
++      for (q = 0; q < next_qty; q++)
++	{
++	  fprintf (stderr, ";;   q%d regs:", q);
++	  for (i = qty_first_reg[q]; i >= 0; i = reg_next_in_qty[i])
++	    fprintf (stderr, " %d", i);
++	  fprintf (stderr, " birth=%d death=%d refs=%d pri=%d sugg=%d phys=%d\n",
++		   qty_birth[q], qty_death[q], qty_n_refs[q],
++		   (int) (((double) (floor_log2 (qty_n_refs[q]) * qty_n_refs[q] * qty_size[q])
++			   / (qty_death[q] - qty_birth[q])) * 10000),
++		   qty_phys_num_sugg[q] + qty_phys_num_copy_sugg[q], qty_phys_reg[q]);
++	}
++    }
++
+   /* Now propagate the register assignments
+      to the pseudo regs belonging to the qtys.  */
+ 
