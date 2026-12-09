@@ -118,13 +118,6 @@ u8 D_801C3A20;
 u8 D_80185BD8;
 void func_80059000(s32 mask);
 typedef struct {
-    union {
-        u32 raw;
-        u16 p[2];
-    } u;
-    u32 pad;
-} PadSlot;
-typedef struct {
     s32 v[5];
 } WidthTable;
 u16 D_801C5C10[4];
@@ -359,18 +352,18 @@ void func_800417C8(void) {
     s32 h_tbl[2] = { 480, 240 };
 
     func_8006289C(0);
-    (*(PadSlot (*)[4])&D_801C2128)[0].u.p[0] = (*(PadSlot (*)[4])&D_801C2128)[1].u.p[0];
+    D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
     do {
-        if ((*(PadSlot (*)[4])&D_801C2128)[0].u.p[0] & 0x1000) {
+        if (D_801C2128[0].u.p[0] & 0x1000) {
             y -= 8;
         }
-        if ((*(PadSlot (*)[4])&D_801C2128)[0].u.p[0] & 0x4000) {
+        if (D_801C2128[0].u.p[0] & 0x4000) {
             y += 8;
         }
-        if ((*(PadSlot (*)[4])&D_801C2128)[0].u.p[0] & 0x8000) {
+        if (D_801C2128[0].u.p[0] & 0x8000) {
             x -= 8;
         }
-        if ((*(PadSlot (*)[4])&D_801C2128)[0].u.p[0] & 0x2000) {
+        if (D_801C2128[0].u.p[0] & 0x2000) {
             x += 8;
         }
         if (D_801C2120[0] & 0x10) {

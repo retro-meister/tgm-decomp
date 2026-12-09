@@ -241,7 +241,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
         e->state++;
         break;
     case 1:
-        if (!(D_801C2128[p->unk_34] & 0x10)) {
+        if (!(D_801C2128[0].u.p[p->unk_34] & 0x10)) {
             if (D_801C2120[p->unk_34] & 0x80) {
                 if (e->name[e->cursor] == 'y') {
                     e->state++;
@@ -267,7 +267,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                 e->name[e->cursor + 1] = 0;
             }
         }
-        if (!(D_801C2128[p->unk_34] & 0x80)) {
+        if (!(D_801C2128[0].u.p[p->unk_34] & 0x80)) {
             if (D_801C2120[p->unk_34] & 0x10) {
                 if (e->cursor > 0 && e->cursor < 4) {
                     e->name[e->cursor] = 0;
@@ -275,21 +275,21 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                 }
             }
         }
-        if (D_801C2128[p->unk_34] & 0x2000) {
+        if (D_801C2128[0].u.p[p->unk_34] & 0x2000) {
             if (e->holdL < 30) {
                 e->holdL++;
             }
         } else {
             e->holdL = 0;
         }
-        if ((D_801C2128[p->unk_34] & 0x2000) && e->holdL >= 30) {
+        if ((D_801C2128[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30) {
             if (e->rptL < 5) {
                 e->rptL++;
             }
         }
         if ((D_801C2120[p->unk_34] & 0x2000) ||
-            ((D_801C2128[p->unk_34] & 0x2000) && e->holdL >= 30)) {
-            if ((D_801C2128[p->unk_34] & 0x2000) && e->holdL >= 30) {
+            ((D_801C2128[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30)) {
+            if ((D_801C2128[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30) {
                 if (e->rptL < 5) {
                     break;
                 }
@@ -308,21 +308,21 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
             e->name[e->cursor] = *D_8007A1E8[e->idx];
             e->name[e->cursor + 1] = 0;
         }
-        if (D_801C2128[p->unk_34] & 0x8000) {
+        if (D_801C2128[0].u.p[p->unk_34] & 0x8000) {
             if (e->holdR < 30) {
                 e->holdR++;
             }
         } else {
             e->holdR = 0;
         }
-        if ((D_801C2128[p->unk_34] & 0x8000) && e->holdR >= 30) {
+        if ((D_801C2128[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30) {
             if (e->rptR < 5) {
                 e->rptR++;
             }
         }
         if ((D_801C2120[p->unk_34] & 0x8000) ||
-            ((D_801C2128[p->unk_34] & 0x8000) && e->holdR >= 30)) {
-            if ((D_801C2128[p->unk_34] & 0x8000) && e->holdR >= 30) {
+            ((D_801C2128[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30)) {
+            if ((D_801C2128[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30) {
                 if (e->rptR < 5) {
                     break;
                 }

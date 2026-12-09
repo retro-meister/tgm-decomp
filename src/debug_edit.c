@@ -57,7 +57,7 @@ void func_8001DB70(void) {
         }
         pad = D_801C2120[0] | D_801C2120[1];
         now = func_8006DCC8();
-        if ((~prev & now & 1) && (D_801C2128[0] & 0x800)) {
+        if ((~prev & now & 1) && (D_801C2128[0].u.p[0] & 0x800)) {
             active ^= 1;
             if (active == 1) {
                 D_801C005C |= 2;
@@ -145,7 +145,7 @@ void func_8001DE14(s16 *done) {
             who = 1 - who;
             held = ((PlayerState *)p->other)->field[row][col];
         }
-        trg = D_801C2128[0] | D_801C2128[1];
+        trg = D_801C2128[0].u.p[0] | D_801C2128[0].u.p[1];
         mode = (trg >> 3) & 1;
         p = &D_80176938[who];
         if (trg & 2) {
@@ -241,10 +241,10 @@ void func_8001DE14(s16 *done) {
             if ((rep & 0x2000) && col < 10) {
                 col++;
             }
-            if ((D_801C2128[0] | D_801C2128[1]) & 0x20) {
+            if ((D_801C2128[0].u.p[0] | D_801C2128[0].u.p[1]) & 0x20) {
                 p->field[row][col] = edit;
             }
-            if ((D_801C2128[0] | D_801C2128[1]) & 0x80) {
+            if ((D_801C2128[0].u.p[0] | D_801C2128[0].u.p[1]) & 0x80) {
                 p->field[row][col] = 0;
             }
         }

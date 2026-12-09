@@ -273,7 +273,14 @@ extern MATRIX *D_801C1214;
 extern s16 D_8012B568[][3];
 extern s32 D_80072C78[];
 extern u16 D_801C2120[2];
-extern u16 D_801C2128[2];
+typedef struct {
+    union {
+        u32 raw;
+        u16 p[2];
+    } u;
+    u32 pad;
+} PadSlot;
+extern PadSlot D_801C2128[4];
 extern MATRIX *D_801C1218;
 extern MATRIX *D_80170298;
 extern MATRIX *D_801C1200;

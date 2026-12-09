@@ -79,70 +79,70 @@ void func_8002B380(void) {
     func_8004AD28(0x94, 0xE0, "Exit .. Push Start & Select", 6);
     sprintf((char *)0x1F800000, "LEVER");
     func_8004AD28(0x78, 0x28, (char *)0x1F800000, 6);
-    sprintf((char *)0x1F800000, "%d", (D_801C2128[0] >> 12) & 1);
+    sprintf((char *)0x1F800000, "%d", (D_801C2128[0].u.p[0] >> 12) & 1);
     func_8004AD28(0x78, 0x30, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "%d", (D_801C2128[0] >> 14) & 1);
+    sprintf((char *)0x1F800000, "%d", (D_801C2128[0].u.p[0] >> 14) & 1);
     func_8004AD28(0x78, 0x40, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "%d", (D_801C2128[0] >> 13) & 1);
+    sprintf((char *)0x1F800000, "%d", (D_801C2128[0].u.p[0] >> 13) & 1);
     func_8004AD28(0x80, 0x38, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "%d", D_801C2128[0] >> 15);
+    sprintf((char *)0x1F800000, "%d", D_801C2128[0].u.p[0] >> 15);
     func_8004AD28(0x70, 0x38, (char *)0x1F800000, 0);
     sprintf((char *)0x1F800000, "SHOT");
     func_8004AD28(0x78, 0x58, (char *)0x1F800000, 6);
-    sprintf((char *)0x1F800000, "UP     %d", (D_801C2128[0] >> 4) & 1);
+    sprintf((char *)0x1F800000, "UP     %d", (D_801C2128[0].u.p[0] >> 4) & 1);
     func_8004AD28(0x78, 0x60, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "DOWN   %d", (D_801C2128[0] >> 6) & 1);
+    sprintf((char *)0x1F800000, "DOWN   %d", (D_801C2128[0].u.p[0] >> 6) & 1);
     func_8004AD28(0x78, 0x68, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "RIGHT  %d", (D_801C2128[0] >> 5) & 1);
+    sprintf((char *)0x1F800000, "RIGHT  %d", (D_801C2128[0].u.p[0] >> 5) & 1);
     func_8004AD28(0x78, 0x70, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "LEFT   %d", (D_801C2128[0] >> 7) & 1);
+    sprintf((char *)0x1F800000, "LEFT   %d", (D_801C2128[0].u.p[0] >> 7) & 1);
     func_8004AD28(0x78, 0x78, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "R1     %d", (D_801C2128[0] >> 3) & 1);
+    sprintf((char *)0x1F800000, "R1     %d", (D_801C2128[0].u.p[0] >> 3) & 1);
     func_8004AD28(0x78, 0x80, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "R2     %d", (D_801C2128[0] >> 1) & 1);
+    sprintf((char *)0x1F800000, "R2     %d", (D_801C2128[0].u.p[0] >> 1) & 1);
     func_8004AD28(0x78, 0x88, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "L1     %d", (D_801C2128[0] >> 2) & 1);
+    sprintf((char *)0x1F800000, "L1     %d", (D_801C2128[0].u.p[0] >> 2) & 1);
     func_8004AD28(0x78, 0x90, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "L2     %d", D_801C2128[0] & 1);
+    sprintf((char *)0x1F800000, "L2     %d", D_801C2128[0].u.p[0] & 1);
     func_8004AD28(0x78, 0x98, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "SELECT %d", (D_801C2128[0] >> 8) & 1);
+    sprintf((char *)0x1F800000, "SELECT %d", (D_801C2128[0].u.p[0] >> 8) & 1);
     func_8004AD28(0x78, 0xA0, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "START  %d", (D_801C2128[0] >> 11) & 1);
+    sprintf((char *)0x1F800000, "START  %d", (D_801C2128[0].u.p[0] >> 11) & 1);
     func_8004AD28(0x78, 0xA8, (char *)0x1F800000, 0);
     sprintf((char *)0x1F800000, "LEVER");
     func_8004AD28(0xC8, 0x28, (char *)0x1F800000, 6);
-    sprintf((char *)0x1F800000, "UP     %d", (D_801C2128[1] >> 12) & 1);
+    sprintf((char *)0x1F800000, "UP     %d", (D_801C2128[0].u.p[1] >> 12) & 1);
     func_8004AD28(0xC8, 0x30, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "DOWN   %d", (D_801C2128[1] >> 14) & 1);
+    sprintf((char *)0x1F800000, "DOWN   %d", (D_801C2128[0].u.p[1] >> 14) & 1);
     func_8004AD28(0xC8, 0x38, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "RIGHT  %d", (D_801C2128[1] >> 13) & 1);
+    sprintf((char *)0x1F800000, "RIGHT  %d", (D_801C2128[0].u.p[1] >> 13) & 1);
     func_8004AD28(0xC8, 0x40, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "LEFT   %d", D_801C2128[1] >> 15);
+    sprintf((char *)0x1F800000, "LEFT   %d", D_801C2128[0].u.p[1] >> 15);
     func_8004AD28(0xC8, 0x48, (char *)0x1F800000, 0);
     sprintf((char *)0x1F800000, "SHOT");
     func_8004AD28(0xC8, 0x58, (char *)0x1F800000, 6);
-    sprintf((char *)0x1F800000, "UP     %d", (D_801C2128[1] >> 4) & 1);
+    sprintf((char *)0x1F800000, "UP     %d", (D_801C2128[0].u.p[1] >> 4) & 1);
     func_8004AD28(0xC8, 0x60, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "DOWN   %d", (D_801C2128[1] >> 6) & 1);
+    sprintf((char *)0x1F800000, "DOWN   %d", (D_801C2128[0].u.p[1] >> 6) & 1);
     func_8004AD28(0xC8, 0x68, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "RIGHT  %d", (D_801C2128[1] >> 5) & 1);
+    sprintf((char *)0x1F800000, "RIGHT  %d", (D_801C2128[0].u.p[1] >> 5) & 1);
     func_8004AD28(0xC8, 0x70, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "LEFT   %d", (D_801C2128[1] >> 7) & 1);
+    sprintf((char *)0x1F800000, "LEFT   %d", (D_801C2128[0].u.p[1] >> 7) & 1);
     func_8004AD28(0xC8, 0x78, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "R1     %d", (D_801C2128[1] >> 3) & 1);
+    sprintf((char *)0x1F800000, "R1     %d", (D_801C2128[0].u.p[1] >> 3) & 1);
     func_8004AD28(0xC8, 0x80, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "R2     %d", (D_801C2128[1] >> 1) & 1);
+    sprintf((char *)0x1F800000, "R2     %d", (D_801C2128[0].u.p[1] >> 1) & 1);
     func_8004AD28(0xC8, 0x88, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "L1     %d", (D_801C2128[1] >> 2) & 1);
+    sprintf((char *)0x1F800000, "L1     %d", (D_801C2128[0].u.p[1] >> 2) & 1);
     func_8004AD28(0xC8, 0x90, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "L2     %d", D_801C2128[1] & 1);
+    sprintf((char *)0x1F800000, "L2     %d", D_801C2128[0].u.p[1] & 1);
     func_8004AD28(0xC8, 0x98, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "SELECT %d", (D_801C2128[1] >> 8) & 1);
+    sprintf((char *)0x1F800000, "SELECT %d", (D_801C2128[0].u.p[1] >> 8) & 1);
     func_8004AD28(0xC8, 0xA0, (char *)0x1F800000, 0);
-    sprintf((char *)0x1F800000, "START  %d", (D_801C2128[1] >> 11) & 1);
+    sprintf((char *)0x1F800000, "START  %d", (D_801C2128[0].u.p[1] >> 11) & 1);
     func_8004AD28(0xC8, 0xA8, (char *)0x1F800000, 0);
 
-    if ((D_801C2128[0] & 0x900) == 0x900 || (D_801C2128[1] & 0x900) == 0x900) {
+    if ((D_801C2128[0].u.p[0] & 0x900) == 0x900 || (D_801C2128[0].u.p[1] & 0x900) == 0x900) {
         D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
             D_801711D4->state[i] = 0;
@@ -246,7 +246,7 @@ void func_8002BA1C(void) {
     if (D_801859A0 & 2) {
         func_8004AD28(0x14, 0xBD, "PUB ON", 6);
     }
-    if ((D_801C2128[0] & 0x880) == 0x880) {
+    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
         D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
             D_801711D4->state[i] = 0;
@@ -379,7 +379,7 @@ void func_8002BE24(void) {
     func_8004AD28(0x30, 0x5F, "GREEN", 6);
     func_8004AD28(0x30, 0x7B, "BLUE", 4);
     func_8004AD28(0x30, 0x97, "WHITE", 0);
-    if ((D_801C2128[0] & 0x880) == 0x880) {
+    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
         D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
             D_801711D4->state[i] = 0;
@@ -405,25 +405,25 @@ void func_8002C374(void) {
         D_801711D4->unk_5A = 0;
         func_8003EEF4(0, D_8007A820, D_8007B844, D_80079DB8);
     case 1:
-        if ((D_801C2120[0] & 0x1000) && !(D_801C2128[0] & 0xE000)) {
+        if ((D_801C2120[0] & 0x1000) && !(D_801C2128[0].u.p[0] & 0xE000)) {
             D_801711D4->unk_58++;
             if (D_801711D4->unk_58 >= 9) {
                 D_801711D4->unk_58 = 0;
             }
         }
-        if ((D_801C2120[0] & 0x4000) && !(D_801C2128[0] & 0xB000)) {
+        if ((D_801C2120[0] & 0x4000) && !(D_801C2128[0].u.p[0] & 0xB000)) {
             D_801711D4->unk_58--;
             if (D_801711D4->unk_58 < 0) {
                 D_801711D4->unk_58 = 8;
             }
         }
-        if ((D_801C2120[0] & 0x2000) && !(D_801C2128[0] & 0xD000)) {
+        if ((D_801C2120[0] & 0x2000) && !(D_801C2128[0].u.p[0] & 0xD000)) {
             D_801711D4->unk_58 += 10;
             if (D_801711D4->unk_58 >= 9) {
                 D_801711D4->unk_58 = 8;
             }
         }
-        if ((D_801C2120[0] & 0x8000) && !(D_801C2128[0] & 0x7000)) {
+        if ((D_801C2120[0] & 0x8000) && !(D_801C2128[0].u.p[0] & 0x7000)) {
             D_801711D4->unk_58 -= 10;
             if (D_801711D4->unk_58 < 0) {
                 D_801711D4->unk_58 = 0;
@@ -439,7 +439,7 @@ void func_8002C374(void) {
         func_8004AD28(0xA8, 0x40, (char *)0x1F800000, 0);
         break;
     }
-    if ((D_801C2128[0] & 0x880) == 0x880) {
+    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
         D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
             D_801711D4->state[i] = 0;
@@ -482,7 +482,7 @@ void func_8002C6F8(void) {
         sprintf((char *)0x1F800000, "FREEPLAY COUNTER    %06d", D_80172378.unk_18);
         func_8004AD28(0x98, 0x70, (char *)0x1F800000, 0);
     }
-    if ((D_801C2128[0] & 0x880) == 0x880) {
+    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
         D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
             D_801711D4->state[i] = 0;
@@ -552,7 +552,7 @@ void func_8002CA34(void) {
         }
         break;
     }
-    if (((D_801C2128[0] & 0x900) == 0x900) || ((D_801C2128[1] & 0x900) == 0x900)) {
+    if (((D_801C2128[0].u.p[0] & 0x900) == 0x900) || ((D_801C2128[0].u.p[1] & 0x900) == 0x900)) {
         D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
             D_801711D4->state[i] = 0;
@@ -592,7 +592,7 @@ void func_8002CD10(void) {
     sprintf((char *)0x1F800000, "%d", (dip >> 1) & 1);
     func_8004AD28(0x168, 0x48, (char *)0x1F800000, dip & 2);
 
-    pad = D_801C2128[0];
+    pad = D_801C2128[0].u.p[0];
     up = (pad & 0x1000) != 0;
     down = (pad & 0x4000) != 0;
     left = (pad & 0x8000) != 0;
@@ -622,7 +622,7 @@ void func_8002CD10(void) {
         func_8004AD28((D_80072600[i].x + 0x18) * 8, (D_80072600[i].y + 0xC) * 8, (char *)0x1F800000, (lever[i] != 0) * 2);
     }
 
-    pad = D_801C2128[1];
+    pad = D_801C2128[0].u.p[1];
     up2 = (pad & 0x1000) != 0;
     down2 = (pad & 0x4000) != 0;
     left2 = (pad & 0x8000) != 0;
@@ -652,27 +652,27 @@ void func_8002CD10(void) {
         func_8004AD28((D_80072600[i].x + 0x2C) * 8, (D_80072600[i].y + 0xC) * 8, (char *)0x1F800000, (lever[i] != 0) * 2);
     }
 
-    pad = D_801C2128[0] & 0xFA;
+    pad = D_801C2128[0].u.p[0] & 0xFA;
     for (i = 0; i < 3; i++) {
         on = (pad & D_800725E8[i]) > 0;
         sprintf((char *)0x1F800000, "%d", on);
         func_8004AD28((i % 3 + 0x17) * 8, (i / 3 + 0x10) * 8, (char *)0x1F800000, on * 2);
     }
-    on = (D_801C2128[0] >> 11) & 1;
+    on = (D_801C2128[0].u.p[0] >> 11) & 1;
     sprintf((char *)0x1F800000, "%d", on);
     func_8004AD28(0xC8, 0x50, (char *)0x1F800000, on * 2);
 
-    pad = D_801C2128[1] & 0xFA;
+    pad = D_801C2128[0].u.p[1] & 0xFA;
     for (i = 0; i < 3; i++) {
         on = (pad & D_800725E8[i]) > 0;
         sprintf((char *)0x1F800000, "%d", on);
         func_8004AD28((i % 3 + 0x2B) * 8, (i / 3 + 0x10) * 8, (char *)0x1F800000, on * 2);
     }
-    on = (D_801C2128[1] >> 11) & 1;
+    on = (D_801C2128[0].u.p[1] >> 11) & 1;
     sprintf((char *)0x1F800000, "%d", on);
     func_8004AD28(0x168, 0x50, (char *)0x1F800000, on * 2);
 
-    if ((D_801C2128[0] & 0x880) == 0x880) {
+    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
         D_801711D4->state[0]--;
         for (pad = 1; pad < 7; pad++) {
             D_801711D4->state[pad] = 0;
@@ -695,25 +695,25 @@ void func_8002D2C0(void) {
         func_8006DD60(2);
         func_8006DD60(0x20);
     case 1:
-        if (D_801C2128[0] & 0x80) {
+        if (D_801C2128[0].u.p[0] & 0x80) {
             func_8006DD90(2);
         } else {
             func_8006DD60(2);
         }
-        if (D_801C2128[1] & 0x80) {
+        if (D_801C2128[0].u.p[1] & 0x80) {
             func_8006DD90(0x20);
         } else {
             func_8006DD60(0x20);
         }
         switch (D_80172378.state.p[0]) {
         case 0:
-            if (D_801C2128[0] & 0x10) {
+            if (D_801C2128[0].u.p[0] & 0x10) {
                 D_80172378.state.p[0] = 1;
                 D_80172378.timer.p[0] = 50;
             }
             break;
         case 1:
-            if (!(D_801C2128[0] & 0x10)) {
+            if (!(D_801C2128[0].u.p[0] & 0x10)) {
                 D_80172378.state.p[0] = 0;
                 D_80172378.unk_0A++;
                 if (D_80172378.coins[0] < 0xFF) {
@@ -725,7 +725,7 @@ void func_8002D2C0(void) {
             }
             break;
         case 2:
-            if (!(D_801C2128[0] & 0x10)) {
+            if (!(D_801C2128[0].u.p[0] & 0x10)) {
                 D_80172378.state.p[0] = 0;
             }
             break;
@@ -733,7 +733,7 @@ void func_8002D2C0(void) {
         break;
     }
 
-    if ((D_801C2128[0] & 0x880) == 0x880) {
+    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
         func_8006DD90(2);
         func_8006DD90(0x20);
         D_801711D4->state[0]--;

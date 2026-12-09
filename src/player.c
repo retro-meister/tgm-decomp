@@ -1109,8 +1109,8 @@ void func_80011550(PlayerState *p) {
         p->x.l = 0x40000;
         p->y.l = 0x15FFFF;
         p->unk_9E = 0;
-        if (D_801C2128[p->unk_34] & 0x98) {
-            if (D_801C2128[p->unk_34] & 0x88) {
+        if (D_801C2128[0].u.p[p->unk_34] & 0x98) {
+            if (D_801C2128[0].u.p[p->unk_34] & 0x88) {
                 p->flags &= ~0x400;
                 rot = (p->unk_9E + 1) % 4;
             } else {
@@ -1192,7 +1192,7 @@ void func_80011550(PlayerState *p) {
                     p->unk_9A = (p->unk_9A | 0x100) & 0x7FF;
                     p->unk_9A |= (D_80176930 + 1) << 11;
                 }
-                if (D_801C2128[p->unk_34] & 0x20) {
+                if (D_801C2128[0].u.p[p->unk_34] & 0x20) {
                     p->flags |= 0x2000;
                     break;
                 }
@@ -1250,14 +1250,14 @@ void func_80011550(PlayerState *p) {
                 }
             }
             j = D_80072C84[p->unk_62];
-            if ((D_801859A0 & 2) && (D_801C2128[0] & 0x40)) {
+            if ((D_801859A0 & 2) && (D_801C2128[0].u.p[0] & 0x40)) {
                 j = 0x400;
             }
             key = 0x4000;
             if (p->flags & 0x10000000) {
                 key = 0x1000;
             }
-            if ((D_801C2128[pad] & 0xF000) == key) {
+            if ((D_801C2128[0].u.p[pad] & 0xF000) == key) {
                 D_8012B030[p->unk_34]++;
                 if (j < 0x10000) {
                     j = 0x10000;
@@ -1299,7 +1299,7 @@ void func_80011550(PlayerState *p) {
                 if (p->flags & 0x10000000) {
                     i = 0x1000;
                 }
-                if ((D_801C2128[pad] & 0xF000) == i) {
+                if ((D_801C2128[0].u.p[pad] & 0xF000) == i) {
                     p->unk_3C = 0;
                 }
             }
@@ -1334,7 +1334,7 @@ void func_80011550(PlayerState *p) {
         }
         func_80019470(p);
         if (D_801859A0 & 2) {
-            if (D_801C2128[p->unk_34] & 2) {
+            if (D_801C2128[0].u.p[p->unk_34] & 2) {
                 for (i = 1; i < 21; i++) {
                     for (j = 1; j < 11; j++) {
                         p->field[i][j] = 0;
@@ -1467,7 +1467,7 @@ void func_80011550(PlayerState *p) {
                 }
             }
         }
-        if ((!(D_801859A0 & 2) || !(D_801C2128[p->unk_34] & 2)) && !(p->flags & 0x100000)) {
+        if ((!(D_801859A0 & 2) || !(D_801C2128[0].u.p[p->unk_34] & 2)) && !(p->flags & 0x100000)) {
             if (D_801C0068.unk_03 == 0) {
                 if (func_8001A040(p) != 0) {
                     if (D_801C1208 & 8) {
@@ -1630,7 +1630,7 @@ void func_80011550(PlayerState *p) {
                 break;
             }
             p->unk_28--;
-            if (D_801C2128[p->unk_34] & 0xA000) {
+            if (D_801C2128[0].u.p[p->unk_34] & 0xA000) {
                 p->unk_3A++;
             } else {
                 p->unk_3A = 0;
@@ -1756,7 +1756,7 @@ void func_80011550(PlayerState *p) {
             if (!(D_801C1208 & 0x100)) {
                 SOUND_CLEAR_800();
             }
-            if (D_801C2128[p->unk_34] & 0x800) {
+            if (D_801C2128[0].u.p[p->unk_34] & 0x800) {
                 p->unk_2A = 1;
             }
             if (--p->unk_2A == 0) {
@@ -1860,7 +1860,7 @@ void func_80011550(PlayerState *p) {
             SOUND_CLEAR_800();
         }
         func_8001A664(p);
-        if (D_801C2128[p->unk_34] & 0x800) {
+        if (D_801C2128[0].u.p[p->unk_34] & 0x800) {
             p->unk_28 = 1;
         }
         if (!(D_801C1208 & 8)) {
@@ -3797,7 +3797,7 @@ void func_80019470(PlayerState *p) {
 s32 func_8001965C(RepeatState *s, s32 pad) {
     s32 result = 0;
 
-    if (D_801C2128[pad] & 0x2000) {
+    if (D_801C2128[0].u.p[pad] & 0x2000) {
         if (D_801C2120[pad] & 0x2000) {
             s->repeat = 0;
             result = 0x2000;
@@ -3807,7 +3807,7 @@ s32 func_8001965C(RepeatState *s, s32 pad) {
             result = 0x2000;
         }
     }
-    if (D_801C2128[pad] & 0x8000) {
+    if (D_801C2128[0].u.p[pad] & 0x8000) {
         if (D_801C2120[pad] & 0x8000) {
             s->repeat = 0;
             result = 0x8000;

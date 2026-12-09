@@ -106,7 +106,7 @@ void func_8002D5DC(Process *arg0) {
     }
     switch (D_801711D4->state[2]) {
     case 2:
-        if (D_801C2128[0] == 0x90) {
+        if (D_801C2128[0].u.p[0] == 0x90) {
             s32 val;
             if (D_801C0068.region == 1 || D_801C0068.region == 3) {
                 val = 0xE9;
@@ -118,7 +118,7 @@ void func_8002D5DC(Process *arg0) {
             func_80044630(-1);
             func_80045088();
         }
-        if (D_801C2128[0] == 0x880 && (D_801C2128[1] & 0x800)) {
+        if (D_801C2128[0].u.p[0] == 0x880 && (*(D_801C2128[0].u.p + 1) & 0x800)) {
             s32 val;
             if (D_801C0068.region == 1 || D_801C0068.region == 3) {
                 val = 0xE9;

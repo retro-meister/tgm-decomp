@@ -16,7 +16,14 @@ typedef struct {
 } Process;
 
 Process *D_801711D4;
-u16 D_801C2128[2];
+typedef struct {
+    union {
+        u32 raw;
+        u16 p[2];
+    } u;
+    u32 pad;
+} PadSlot;
+extern PadSlot D_801C2128[4];
 
 s32 func_8003F4F4(void *dst, char *name);
 void func_80059000(s32 arg0);
@@ -77,10 +84,10 @@ void func_800303F0(void) {
         if (func_8006D70C(3, (func_8006D7B0(3) & ~0x2FF) | 0x267) == -1) {
             D_801711D4->state[1] = 0x5A;
         }
-        if (D_801C2128[0] & 0x10) {
+        if (D_801C2128[0].u.p[0] & 0x10) {
             D_801711D4->state[1] = 0x64;
         }
-        if (D_801C2128[0] & 0x40) {
+        if (D_801C2128[0].u.p[0] & 0x40) {
             D_801711D4->state[1] = 0x65;
         }
         break;
@@ -332,7 +339,7 @@ void func_800303F0(void) {
         sprintf((char *)0x1F800000, "ROM ADDRESS  %x", D_8012B55C);
         func_8004AD28(0xC8, 0xB8, (char *)0x1F800000, 0);
     }
-    if ((D_801C2128[0] & 0x880) == 0x880) {
+    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
         D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
             D_801711D4->state[i] = 0;

@@ -42,7 +42,7 @@ void func_8005018C(u8 *ot, void *prim);
 void func_8005881C(void *p, s32 abe);
 void func_80058844(void *p, s32 tge);
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
-#define SET_SPEED(s, p) if (D_801C2128[p->unk_34] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
+#define SET_SPEED(s, p) if (D_801C2128[0].u.p[p->unk_34] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
 extern char *D_8007A6D8[6];
 extern u8 D_8007A6F0[6];
 void func_8004AE68(s32 x, s32 y, char *str, s32 color);
