@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern char *D_8007A2A0[];
 
 extern char *D_8007A0E4[3];
 extern TimPos D_8007A0F0[3];
@@ -49,12 +48,6 @@ s32 func_8005610C(const char *a, const char *b, s32 n);
 typedef struct {
     u16 w;
 } Str2;
-typedef struct {
-    s16 x;
-    s16 y;
-    u8 pad[0x18];
-} Unk8007A188;
-extern Unk8007A188 D_8007A188[4];
 void func_80046524(u16 x, u16 y, char *str, s32 color);
 s32 sprintf(char *buf, const char *fmt, ...);
 typedef struct {
@@ -267,7 +260,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                 }
                 if (e->cursor == 3) {
                     e->idx = 46;
-                    e->name[e->cursor] = *D_8007A2A0[0];
+                    e->name[e->cursor] = *D_8007A1E8[46];
                 } else {
                     e->name[e->cursor] = *D_8007A1E8[e->idx];
                 }
@@ -440,7 +433,7 @@ void func_80052A88(NameEntry *entry, u8 player) {
     s32 y;
     s32 i;
     s32 mode;
-    Unk8007A188 *pos;
+    Pos2D *pos;
 
     if (entry->state != 1 && entry->state != 4) {
         return;
@@ -452,7 +445,7 @@ void func_80052A88(NameEntry *entry, u8 player) {
     }
 
     mode = ((D_801C1208 & 0x100) != 0) ? 2 : 0;
-    pos = &D_8007A188[mode + player];
+    pos = &D_8007A178[mode + player][4];
     x = pos->x + 25;
     y = pos->y - 3;
 

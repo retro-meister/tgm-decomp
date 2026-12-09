@@ -116,7 +116,6 @@ typedef struct {
     u8 unk_03;
     s32 unk_04;
 } SpawnEntry;
-extern SpawnEntry *D_800746B4[];
 s32 func_8006DAD0(u32 *, s32, s32);
 s32 func_8005610C(const char *a, const char *b, s32 n);
 extern s32 D_801711D8;
@@ -784,7 +783,7 @@ void func_80042D98(void) {
 void func_80042E40(void) {
     SpawnEntry *e;
 
-    for (e = D_800746B4[D_801C0068.region]; e->id != 0xFFFF; e++) {
+    for (e = (SpawnEntry *)(D_8007468C[1] + 2)[D_801C0068.region]; e->id != 0xFFFF; e++) {
         func_8004AD28((u16)e->id, (u8)e->unk_02, e->unk_04, e->unk_03 & 0xF);
     }
 }
