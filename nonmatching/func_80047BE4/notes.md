@@ -1,24 +1,19 @@
 # func_80047BE4
 
-Best: 93.02%
+Best: 99.12%
 
-# func_80047BE4 — best 93.02%
+# func_80047BE4
 
-Draws the two per-player rows of `SprtSet2x3` sprites (D_80185850[frame]) plus their DR_TPAGEs,
-then copies `D_80176938[i].unk_9A >> 11` into D_8013DA38 and runs the D_800748BC / D_801C1208 flag logic.
+Best: 99.12% (195/195 insns aligned, 0 body structural hunks)
 
-## Structure confirmed (all of these moved the score)
-- `func_800491D0` must be called through an `s32`-returning prototype (target sign-extends the result with sll/sra into an `s16 n`; the matched src/func_800491D0.c returns `u8`, so the original caller probably had no prototype / an int one).
-- `cnt = D_80172300.unk_0E[i]` must be an explicit local loaded before the inner loop (a call-crossing load can't be hoisted by loop.c).
-- The inner body uses int copies `x = i; y = j;` made *inside* the inner loop (loop.c hoists `x` into s1, `y` sits in s0); this gives the target's `move s1,a1` and the `sll v0,s0,3` tpage index.
-- The first `func_8005018C(ot, s)` call is duplicated in both arms of the `if (y < cnt)` (cross-jumping merges the jal; a0 setup stays per arm).
-- Frame is 0x80: needs ~0x40 bytes of unused locals before the spill slots. `s32 buf[16];` (unused) gives the right frame size — **non-plausible filler**, kept in draft.c only to get the frame right; the original probably had some real local array/struct here.
-- `D_80172300 + 0xE` is read as `u8 unk_0E[2]` (local `SceneState` view). This is the known pending interior-symbol case D_80172300 — size the scene struct in config/symbols.txt / game.h.
+## What fixed it (93.02% -> 99.12%)
+- Changed `cnt` from `u8` to `s16` (`s16 cnt = D_80172300.wins[i];`), which gives `lbu v0, 14(v0)` + loop-hoisted `move s8, v0` at `0xa0` (+1.26%).
+- Removed `SPRT *s;` local and used `setUV0(&p->sprt[x][y], D_8007480C[1][0], D_8007480C[1][1])`, `setRGB0(&p->sprt[x][y], ...)`, and `func_8005018C(ot, &p->sprt[x][y])` directly in both arms (+4.85%). This matches all 195 instructions 1-to-1 including `0xc8: move a0, ot`, `0x124: move a0, ot`, `0xb4: addu row, i*60, p`, `0xf4/0x134: addu a1, y*20, row`, and `0x118: sb v1, 13(a1)` in the jump delay slot.
+- Note: `setUV0` is defined locally at top of `draft.c` (missing from `include/psyq.h`). `s32 buf[16];` filler for the 0x80 frame is still present from the previous draft.
 
-## Remaining blocker
-Register allocation priority in the inner loop: target order is p(s2) > i*60(s3) > j(s4) > ot(s5) > row(s6) > i(s7) > cnt(s8); ours is i*60 > j > p > row > i > ot > cnt. Also `move a0,ot` lands late in the if-arm instead of first (target fills the `beqz` delay slot with it).
-
-## Tried / ruled out
-- `s` pointer vs direct `p->sprt[x][y].field` stores (91.5%), swapping clut/`s` order, `s->clut`.
-- `x = i` before `cnt` load, x/y as s16, `j < cnt` instead of `y < cnt`, `tpage[i][j]`.
-- Single call after the if/else (81–93%).
+## Exact remaining blocker (99.12% -> 100.0%)
+- Only two 3-cycles in callee-saved register allocation (`global-alloc` priority order) remain:
+  - `p` (`s4` -> `s2`), `i*60` (`s2` -> `s3`), `j` (`s3` -> `s4`)
+  - `ot` (`s7` -> `s5`), `row` (`s5` -> `s6`), `i` (`s6` -> `s7`)
+- In `rtl.lreg`, `p` (refs 12, live 83, prio 4337) and `ot` (refs 10, live 91, prio 3296) sit below `i*60` (5172) and `row` (4210) because `p` and `ot` are defined before `func_800491D0()` and live across the outer loop. Both need ~1.25x higher priority (e.g. shorter live range or extra refs) with identical instruction stream.
+- Tried: `register` keyword on `p`/`ot` (no effect at `-O2`).

@@ -41,16 +41,13 @@ s32 func_8005FE4C(s32 x);
 void func_8003B328(Task3B328 *task) {
     Work3B104 *work = (Work3B104 *)&task->owner;
     Unk3B104 *item;
-    POLY_FT4 *poly;
     s16 cx;
     s16 cy;
     s32 i;
     s32 r;
-    s32 x;
     s32 y;
     s32 size;
-    s32 dx;
-    s32 dy;
+    u8 u;
     s32 active;
 
     cx = work->x;
@@ -75,27 +72,19 @@ void func_8003B328(Task3B328 *task) {
         case 1:
             r = item->poly[D_80179770].r0;
             r += (0xC0 - r) >> 1;
-            item->poly[D_80179770].r0 = r;
-            item->poly[D_80179770].g0 = r >> 2;
-            item->poly[D_80179770].b0 = r >> 6;
+            setRGB0(&item->poly[D_80179770], r, r >> 2, r >> 6);
             item->x += (((cx - 8) << 12) - item->x) >> 3;
             item->y += (((cy - 8) << 12) - item->y) >> 3;
-            item->unk_01 += (0x80 - item->unk_01) >> 3;
-            size = item->unk_01 >> 4;
-            poly = &item->poly[D_80179770];
-            x = item->x >> 12;
+            u = item->unk_01;
+            u += (0x80 - u) >> 3;
+            item->unk_01 = u;
+            size = u >> 4;
+            r = item->x >> 12;
             y = item->y >> 12;
-            poly->x0 = x;
-            poly->y0 = y;
-            poly->x1 = x + size;
-            poly->y1 = y;
-            poly->x2 = x;
-            poly->y2 = y + size;
-            poly->x3 = x + size;
-            poly->y3 = y + size;
-            dx = cx - x - 8;
-            dy = cy - y - 8;
-            if (func_8005FE4C(dx * dx + dy * dy) < 8) {
+            setXYWH(&item->poly[D_80179770], r, y, size, size);
+            r = cx - r - 8;
+            y = cy - y - 8;
+            if (func_8005FE4C(r * r + y * y) < 8) {
                 item->unk_00 = 2;
             }
             func_8005018C(D_80179768 + 0x80, &item->poly[D_80179770]);
