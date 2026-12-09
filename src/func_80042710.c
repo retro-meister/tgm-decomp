@@ -105,6 +105,8 @@ void func_8004F6C4(s32, void (*)(void));
 void func_8004F808(void (*)(void));
 void func_8004F724(s32);
 
+#define COIN_FLAGS (*(volatile u8 *)&D_80172378.flags)
+
 #define SET_SCREEN(w, cx)                                                  \
     func_80059098(0);                                                      \
     func_8005DC4C(w, 0xF0, 0, 0, 0);                                       \
@@ -148,11 +150,11 @@ void func_80042710(void) {
             D_801C0068.unk_0E[0] = D_8007425C[0][(sel >> 8) & 3];
             D_801C0068.unk_0E[1] = D_8007425C[1][(sel >> 8) & 3];
             if ((sel & 0x1F) == 0x11) {
-                D_80172378.flags |= 3;
+                D_80172378.flags = COIN_FLAGS | 3;
                 func_8006DD90(2);
                 func_8006DD90(0x20);
             } else if (((sel >> 8) & 3) == 2) {
-                D_80172378.flags |= 2;
+                D_80172378.flags = COIN_FLAGS | 2;
                 func_8006DD60(2);
                 func_8006DD90(0x20);
             } else {
