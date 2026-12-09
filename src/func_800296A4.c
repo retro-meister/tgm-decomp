@@ -45,6 +45,7 @@ void func_800296A4(u8 arg0) {
     s32 i;
     u16 u;
     u16 v;
+    PlayerState *p2;
     s32 m;
     s32 off;
 
@@ -53,6 +54,7 @@ void func_800296A4(u8 arg0) {
     pos1 = D_80072294[arg0 << 1];
     pos2 = D_80072294[(arg0 << 1) + 1];
     a = D_8012B058[D_80179770].a;
+    p2 = &D_80176EE0;
     p = &D_80176938[0];
     b = D_8012B058[D_80179770].b;
     if (arg0 == 0 && (D_801C1208 & 0x400)) {
@@ -101,31 +103,31 @@ void func_800296A4(u8 arg0) {
         }
         if (arg0 != 0 && pos2->active != 0) {
             if (i == 2) {
-                if (D_80176EE0.grade >= 18) {
+                if (p2->grade >= 18) {
                     u = 0xBE;
                     v = 0x41;
                     b->clut = 0x7C0C;
                 } else {
                     off = 0;
-                    if (D_80176EE0.grade != 0) {
-                        off = (u16)(D_80176EE0.grade % 9) * 28;
+                    if (p2->grade != 0) {
+                        off = (u16)(p2->grade % 9) * 28;
                     }
                     v = D_80072244[2].v;
                     u = D_80072244[2].u + off;
-                    m = D_80176EE0.grade % 9;
-                    if (D_80176EE0.grade >= 9) {
+                    m = p2->grade % 9;
+                    if (p2->grade >= 9) {
                         v += 0x1A;
                         b->clut = ((m + 0x1E7) << 6) | 0xC;
                     } else {
                         b->clut = func_80051E48(0, m);
                     }
-                    if (D_80176EE0.flags & 0x800000) {
+                    if (p2->flags & 0x800000) {
                         b->clut = ((m + 0x1E7) << 6) | 0xC;
                     }
                 }
                 b->u0 = u;
                 b->v0 = v;
-            } else if (D_80072C84[D_80176EE0.unk_62] / 0x10000 >= 20 || (D_80176EE0.flags & 0x800000)) {
+            } else if (D_80072C84[p2->unk_62] / 0x10000 >= 20 || (p2->flags & 0x800000)) {
                 b->clut = func_80058678(0x3E0, 0x10);
             } else {
                 b->clut = D_8012B04A;
