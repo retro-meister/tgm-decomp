@@ -19,3 +19,10 @@ Best: 99.65%
   - `s16`/`u16`/`u32` for `buf` and `x` (`s32` for both is best).
   - Separate block-scoped `vx` in case 3 (regressed slightly to 99.60%).
   - Putting `D_80185BC8->vy = 0x126` before `x = ...` (caused `D_8007499C` to schedule before `vz = 5`, dropping to 98.96%).
+
+## Permuter hit (score 225 vs 375, 99.79%), NOT plausible
+The only effective change: `extern u8 D_8007499C[]` -> `extern volatile u8 D_8007499C[]` (the permuter wrote `volatile char`).
+Plain `char` scores 99.65%, `s8` 99.55%, `volatile s8` 99.38%. Only volatile helps, and D_8007499C is a constant
+offset table, so this is a forbidden hack. Clue: volatile forces the `D_8007499C[i]` load to stay where it is written
+(no CSE/motion). The target likely loads it at a different point than our `x = w->col * 0xE + D_8007499C[i] - 0x4D;`.
+Try reading it into a local earlier or later, or splitting the expression, in cases 3/4.
