@@ -370,7 +370,7 @@ void func_8001026C(PlayerState *p) {
     p->history[4] = 2;
     p->history[0] = p->unk_9A - 2;
     p->unk_388 = 0;
-    *(s32 *)&p->state = 0;
+    p->state = 0;
     p->unk_390 = 0;
     p->unk_35 = 0;
     D_8012B030[p->unk_34] = 0;
@@ -459,7 +459,7 @@ void func_80010630(PlayerState *p) {
     p->unk_9C &= ~0x100;
     p->unk_594->unk_13 = 0;
     p->unk_388 = 0;
-    *(s32 *)&p->state = 0;
+    p->state = 0;
     p->unk_390 = 0;
     p->unk_35 = 0;
     p->unk_598 = p->unk_59C = p->unk_5A0 = 0;

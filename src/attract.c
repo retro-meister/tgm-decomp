@@ -97,7 +97,7 @@ void SetGeomOffset(s32 x, s32 y);
         D_801C2120[0] = pad & ~D_801C2128[1].u.p[0];                           \
         D_801C42C8[0] = D_801C2128[1].u.p[0] ^ pad;                            \
         w->demo++;                                                      \
-        D_801711D4->unk_60++;                                           \
+        D_801711D4->work[4]++;                                           \
     } else {                                                            \
         D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];                                  \
     }                                                                   \
@@ -112,12 +112,12 @@ void SetGeomOffset(s32 x, s32 y);
     func_8005018C(D_80179768 + 0x280, &w->bgL[D_80179770]);             \
     func_8005018C(D_80179768 + 0x280, &w->bgR[D_80179770])
 #define DEMO_TIMER()                                                    \
-    if (--D_801711D4->unk_62 == 0) {                                    \
+    if (--D_801711D4->work[5] == 0) {                                    \
         D_801C005C &= ~1;                                               \
         D_80176938[0].flags &= ~8;                                      \
     }
 #define DEMO_NEXT(t)                                                    \
-    D_801711D4->unk_62 = (t);                                           \
+    D_801711D4->work[5] = (t);                                           \
     D_801711D4->state[3]++;                                             \
     D_801C005C |= 1;                                                    \
     D_80176938[0].flags |= 8
@@ -541,7 +541,7 @@ s32 func_80033070(void) {
             break;
         case 1:
             D_801711D4->state[2] = 0;
-            D_801711D4->unk_5A = 0xF0;
+            D_801711D4->work[1] = 0xF0;
             D_801711D4->state[1]++;
             SetDispMask(1);
             break;
@@ -600,21 +600,21 @@ void func_80033284(void) {
     case 1:
         D_801711D4->state[2]++;
         if (D_80073E7C == 2) {
-            D_801711D4->unk_5C = 300;
+            D_801711D4->work[2] = 300;
         } else {
-            D_801711D4->unk_5C = 240;
+            D_801711D4->work[2] = 240;
         }
-        D_801711D4->unk_5E = 0;
+        D_801711D4->work[3] = 0;
         func_800396E4();
         func_80039728(1, 0, 60);
         SetDispMask(1);
         break;
     case 2:
-        if (D_80073E7C == 2 && D_801711D4->unk_5C == 270) {
+        if (D_80073E7C == 2 && D_801711D4->work[2] == 270) {
             func_8003EDF4((s16)0x409);
         }
-        if (--D_801711D4->unk_5C == 0) {
-            D_801711D4->unk_5C = 60;
+        if (--D_801711D4->work[2] == 0) {
+            D_801711D4->work[2] = 60;
             D_801711D4->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
@@ -626,7 +626,7 @@ void func_80033284(void) {
         }
         break;
     case 3:
-        if (--D_801711D4->unk_5C != 0) {
+        if (--D_801711D4->work[2] != 0) {
             if (D_80073E7C < 2) {
                 func_8004FA5C(D_80073E7C);
             } else {
@@ -638,8 +638,8 @@ void func_80033284(void) {
                 D_801711D4->state[2] = 1;
             } else {
                 D_801711D4->state[2] = 0;
-                D_801711D4->unk_5E = 0;
-                D_801711D4->unk_5C = 0;
+                D_801711D4->work[3] = 0;
+                D_801711D4->work[2] = 0;
                 D_801711D4->state[1]++;
                 func_800396E4();
             }
@@ -653,23 +653,23 @@ void func_800334A4(void) {
     switch (D_801711D4->state[2]) {
     case 0:
         func_80033630();
-        D_801711D4->unk_5C = 180;
-        D_801711D4->unk_5E = 0;
+        D_801711D4->work[2] = 180;
+        D_801711D4->work[3] = 0;
         D_801711D4->state[2]++;
         func_800396E4();
         func_80039728(1, 0, 60);
         SetDispMask(1);
     case 1:
-        if (--D_801711D4->unk_5C == 0) {
-            D_801711D4->unk_5C = 60;
+        if (--D_801711D4->work[2] == 0) {
+            D_801711D4->work[2] = 60;
             D_801711D4->state[2]++;
             func_800396E4();
         }
         func_800406E0();
         break;
     case 2:
-        if (--D_801711D4->unk_5C == 0) {
-            D_801711D4->unk_5C = 60;
+        if (--D_801711D4->work[2] == 0) {
+            D_801711D4->work[2] = 60;
             D_801711D4->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
@@ -677,12 +677,12 @@ void func_800334A4(void) {
         func_800406E0();
         break;
     case 3:
-        if (--D_801711D4->unk_5C != 0) {
+        if (--D_801711D4->work[2] != 0) {
             func_800406E0();
         } else {
             D_801711D4->state[2] = 0;
-            D_801711D4->unk_5E = 0;
-            D_801711D4->unk_5C = 0;
+            D_801711D4->work[3] = 0;
+            D_801711D4->work[2] = 0;
             D_801711D4->state[1]++;
             func_800396E4();
             SetDispMask(0);
@@ -707,26 +707,26 @@ void func_8003369C(void) {
     switch (D_801711D4->state[2]) {
     case 0:
         D_801711D4->state[2] = 1;
-        D_801711D4->unk_5C = 360;
-        D_801711D4->unk_5E = 0;
+        D_801711D4->work[2] = 360;
+        D_801711D4->work[3] = 0;
         SetDispMask(1);
     case 1:
-        if (--D_801711D4->unk_5C != 0) {
-            if ((++D_801711D4->unk_5E & 0x3F) < 0x30) {
+        if (--D_801711D4->work[2] != 0) {
+            if ((++D_801711D4->work[3] & 0x3F) < 0x30) {
                 func_8004AD28(0x50, 0x50, "ADVERTISE DEMO", 0);
             }
         } else {
-            D_801711D4->unk_5C = 60;
+            D_801711D4->work[2] = 60;
             D_801711D4->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
         }
         break;
     case 2:
-        if (--D_801711D4->unk_5C == 0) {
+        if (--D_801711D4->work[2] == 0) {
             D_801711D4->state[2] = 0;
-            D_801711D4->unk_5E = 0;
-            D_801711D4->unk_5C = 0;
+            D_801711D4->work[3] = 0;
+            D_801711D4->work[2] = 0;
             D_801711D4->state[1]++;
             func_800396E4();
             SetDispMask(0);
@@ -740,8 +740,8 @@ void func_800337DC(void) {
 
     switch (D_801711D4->state[2]) {
     case 0:
-        D_801711D4->unk_5C = 360;
-        D_801711D4->unk_5E = 0;
+        D_801711D4->work[2] = 360;
+        D_801711D4->work[3] = 0;
         D_801711D4->state[2]++;
         SetDispMask(1);
         func_800396E4();
@@ -782,10 +782,10 @@ void func_800337DC(void) {
         SetDrawTPage(&w->tpage2[0], 1, 0, 0xB7);
         w->tpage2[1] = w->tpage2[0];
     case 1:
-        if (--D_801711D4->unk_5C == 0) {
+        if (--D_801711D4->work[2] == 0) {
             func_800396E4();
             func_80039728(0, 0, 30);
-            D_801711D4->unk_5C = 30;
+            D_801711D4->work[2] = 30;
             D_801711D4->state[2]++;
             D_801C0068.unk_06 = 1;
         }
@@ -796,7 +796,7 @@ void func_800337DC(void) {
         func_8005018C(D_80179768 + 0x84, &w->tpage2[D_80179770]);
         break;
     case 2:
-        if (--D_801711D4->unk_5C == 0) {
+        if (--D_801711D4->work[2] == 0) {
             D_801711D4->state[2]++;
             SetDispMask(0);
             break;
@@ -808,7 +808,7 @@ void func_800337DC(void) {
         func_8005018C(D_80179768 + 0x84, &w->tpage2[D_80179770]);
         break;
     case 3:
-        D_801711D4->unk_5C = 360;
+        D_801711D4->work[2] = 360;
         D_801711D4->state[2]++;
         func_800396E4();
         func_80039728(1, 0, 30);
@@ -823,10 +823,10 @@ void func_800337DC(void) {
         w->logo2[1].clut = 0x7C34;
         break;
     case 4:
-        if (--D_801711D4->unk_5C == 0) {
+        if (--D_801711D4->work[2] == 0) {
             func_800396E4();
             func_80039728(0, 0, 30);
-            D_801711D4->unk_5C = 30;
+            D_801711D4->work[2] = 30;
             D_801711D4->state[2]++;
         }
         func_8005018C(D_80179768 + 0x80, &w->logo[D_80179770]);
@@ -835,7 +835,7 @@ void func_800337DC(void) {
         func_8005018C(D_80179768 + 0x84, &w->tpage2[D_80179770]);
         break;
     case 5:
-        if (--D_801711D4->unk_5C == 0) {
+        if (--D_801711D4->work[2] == 0) {
             D_801711D4->state[2]++;
         }
         func_8005018C(D_80179768 + 0x80, &w->logo[D_80179770]);
@@ -845,8 +845,8 @@ void func_800337DC(void) {
         break;
     case 6:
         D_801711D4->state[2] = 0;
-        D_801711D4->unk_5E = 0;
-        D_801711D4->unk_5C = 0;
+        D_801711D4->work[3] = 0;
+        D_801711D4->work[2] = 0;
         D_801711D4->state[1]++;
         SetDispMask(0);
         break;
@@ -1024,9 +1024,9 @@ s32 func_80034508(void) {
         break;
     case 1:
         D_801711D4->state[3] = 0;
-        D_801711D4->unk_5C = 2000;
-        D_801711D4->unk_5E = 0;
-        D_801711D4->unk_60 = 0;
+        D_801711D4->work[2] = 2000;
+        D_801711D4->work[3] = 0;
+        D_801711D4->work[4] = 0;
         D_801711D4->state[2]++;
         SetDispMask(1);
         p1 = &D_80176938[0];
@@ -1174,13 +1174,13 @@ s32 func_80034508(void) {
         case 4:
             p1->unk_6C = 1;
             demo_text(3);
-            if (D_801711D4->unk_62 == 0) {
+            if (D_801711D4->work[5] == 0) {
                 D_801711D4->state[3]++;
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
                 p1->unk_6C = 0;
             } else {
-                D_801711D4->unk_62--;
+                D_801711D4->work[5]--;
             }
             break;
         case 5:
@@ -1191,15 +1191,15 @@ s32 func_80034508(void) {
             break;
         case 6:
             demo_text(4);
-            if (--D_801711D4->unk_62 == 0) {
-                D_801711D4->unk_62 = 20;
+            if (--D_801711D4->work[5] == 0) {
+                D_801711D4->work[5] = 20;
                 D_801711D4->state[3]++;
                 func_800396E4();
                 func_80039728(0, 0, 20);
             }
             break;
         case 7:
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801711D4->state[2]++;
                 SetDispMask(0);
             }
@@ -1260,7 +1260,7 @@ s32 func_80034508(void) {
             }
             break;
         case 2:
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801711D4->state[2]++;
                 SetDispMask(0);
             }
@@ -1310,7 +1310,7 @@ s32 func_80034508(void) {
             break;
         case 1:
             D_801711D4->state[3] = 10;
-            D_801711D4->unk_62 = 120;
+            D_801711D4->work[5] = 120;
             D_801C005C |= 1;
             D_80176938[0].flags |= 8;
             break;
@@ -1337,10 +1337,10 @@ s32 func_80034508(void) {
             }
             break;
         case 13:
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801711D4->state[2] = 0;
-                D_801711D4->unk_5E = 0;
-                D_801711D4->unk_5C = 0;
+                D_801711D4->work[3] = 0;
+                D_801711D4->work[2] = 0;
                 D_801711D4->state[1]++;
                 SetDispMask(0);
             }
@@ -1391,9 +1391,9 @@ s32 func_80036304(void) {
         break;
     case 1:
         D_801711D4->state[3] = 0;
-        D_801711D4->unk_5C = 2000;
-        D_801711D4->unk_5E = 0;
-        D_801711D4->unk_60 = 0;
+        D_801711D4->work[2] = 2000;
+        D_801711D4->work[3] = 0;
+        D_801711D4->work[4] = 0;
         D_801711D4->state[2]++;
         SetDispMask(1);
         p = &D_80176938[0];
@@ -1509,8 +1509,8 @@ s32 func_80036304(void) {
         func_8003F4F4(&D_80176938[0].field, "MAP00.DAT");
         p->unk_9A = *(u8 *)0x80200000;
     case 2:
-        if (D_801711D4->unk_5C == 0) {
-            D_801711D4->unk_5C = 60;
+        if (D_801711D4->work[2] == 0) {
+            D_801711D4->work[2] = 60;
             D_801711D4->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
@@ -1521,7 +1521,7 @@ s32 func_80036304(void) {
             D_801C2120[0] = pad & ~D_801C2128[1].u.p[0];
             D_801C42C8[0] = D_801C2128[1].u.p[0] ^ pad;
             w->replayPtr++;
-            D_801711D4->unk_60++;
+            D_801711D4->work[4]++;
         } else {
             D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
         }
@@ -1538,7 +1538,7 @@ s32 func_80036304(void) {
         switch (D_801711D4->state[3]) {
         case 0:
             if (D_801C2128[0].u.p[0] & 0xA000) {
-                D_801711D4->unk_62 = 90;
+                D_801711D4->work[5] = 90;
                 D_801711D4->state[3]++;
                 D_801C005C |= 1;
                 D_80176938[0].flags |= 8;
@@ -1546,12 +1546,12 @@ s32 func_80036304(void) {
             break;
         case 1:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[0] : D_8007A4D8[0]);
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
             }
             if (D_801C2128[0].u.p[0] & 0x80) {
-                D_801711D4->unk_62 = 90;
+                D_801711D4->work[5] = 90;
                 D_801711D4->state[3]++;
                 D_801C005C |= 1;
                 D_80176938[0].flags |= 8;
@@ -1559,12 +1559,12 @@ s32 func_80036304(void) {
             break;
         case 2:
             draw_text(D_801C0068.region == 0 ? D_8007A4B4 : D_8007A4DC);
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
             }
             if (D_801C2128[0].u.p[0] & 0x4000) {
-                D_801711D4->unk_62 = 90;
+                D_801711D4->work[5] = 90;
                 D_801711D4->state[3]++;
                 D_801C005C |= 1;
                 D_80176938[0].flags |= 8;
@@ -1572,12 +1572,12 @@ s32 func_80036304(void) {
             break;
         case 3:
             draw_text(D_801C0068.region == 0 ? D_8007A4B8 : D_8007A4E0);
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
             }
             if (p->unk_25 == 30) {
-                D_801711D4->unk_62 = 90;
+                D_801711D4->work[5] = 90;
                 D_801711D4->state[3]++;
                 D_801C005C |= 1;
                 D_80176938[0].flags |= 8;
@@ -1586,19 +1586,19 @@ s32 func_80036304(void) {
         case 4:
             p->unk_6C = 1;
             draw_text(D_801C0068.region == 0 ? D_8007A4BC : D_8007A4E4);
-            if (D_801711D4->unk_62 == 0) {
+            if (D_801711D4->work[5] == 0) {
                 D_801711D4->state[3]++;
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
                 p->unk_6C = 0;
             } else {
-                D_801711D4->unk_62--;
+                D_801711D4->work[5]--;
             }
             break;
         case 5:
             draw_text(D_801C0068.region == 0 ? D_8007A4C0 : D_8007A4E8);
             if (p->unk_25 == 113) {
-                D_801711D4->unk_62 = 30;
+                D_801711D4->work[5] = 30;
                 D_801711D4->state[3]++;
                 D_801C005C |= 1;
                 D_80176938[0].flags |= 8;
@@ -1606,15 +1606,15 @@ s32 func_80036304(void) {
             break;
         case 6:
             draw_text(D_801C0068.region == 0 ? D_8007A4C0 : D_8007A4E8);
-            if (--D_801711D4->unk_62 == 0) {
-                D_801711D4->unk_62 = 20;
+            if (--D_801711D4->work[5] == 0) {
+                D_801711D4->work[5] = 20;
                 D_801711D4->state[3]++;
                 func_800396E4();
                 func_80039728(0, 0, 20);
             }
             break;
         case 7:
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801711D4->state[2]++;
                 SetDispMask(0);
             }
@@ -1669,7 +1669,7 @@ s32 func_80036304(void) {
             D_801C2120[0] = pad & ~D_801C2128[1].u.p[0];
             D_801C42C8[0] = D_801C2128[1].u.p[0] ^ pad;
             w->replayPtr++;
-            D_801711D4->unk_60++;
+            D_801711D4->work[4]++;
         } else {
             D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
         }
@@ -1687,7 +1687,7 @@ s32 func_80036304(void) {
         switch (D_801711D4->state[3]) {
         case 0:
             if (p->unk_76 >= 2) {
-                D_801711D4->unk_62 = 90;
+                D_801711D4->work[5] = 90;
                 D_801711D4->state[3] = 1;
                 D_801C005C |= 1;
                 D_80176938[0].flags |= 8;
@@ -1695,12 +1695,12 @@ s32 func_80036304(void) {
             break;
         case 1:
             draw_text(D_801C0068.region == 0 ? D_8007A4CC : D_8007A4F4);
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
             }
             if (p->unk_76 >= 4) {
-                D_801711D4->unk_62 = 60;
+                D_801711D4->work[5] = 60;
                 D_801711D4->state[3]++;
                 D_801C005C |= 1;
                 D_80176938[0].flags |= 8;
@@ -1709,10 +1709,10 @@ s32 func_80036304(void) {
             }
             break;
         case 2:
-            if (--D_801711D4->unk_62 == 0) {
+            if (--D_801711D4->work[5] == 0) {
                 D_801711D4->state[2] = 0;
-                D_801711D4->unk_5E = 0;
-                D_801711D4->unk_5C = 0;
+                D_801711D4->work[3] = 0;
+                D_801711D4->work[2] = 0;
                 D_801711D4->state[1]++;
                 SetDispMask(0);
             }
@@ -1751,9 +1751,9 @@ void func_80037AAC(void) {
     case 1:
         D_801711D4->state[2] = 2;
         D_801711D4->state[3] = 0;
-        D_801711D4->unk_5C = 0;
-        D_801711D4->unk_5E = 0;
-        D_801711D4->unk_60 = 0;
+        D_801711D4->work[2] = 0;
+        D_801711D4->work[3] = 0;
+        D_801711D4->work[4] = 0;
         SetDispMask(1);
         w->dirCnt = 0;
         w->btnCnt = 0;
@@ -1879,26 +1879,26 @@ void func_80037AAC(void) {
         func_8005018C(D_80179768 + 0x280, &w->frame[D_80179770]);
         func_8005018C(D_80179768 + 0x280, &w->bgL[D_80179770]);
         func_8005018C(D_80179768 + 0x280, &w->bgR[D_80179770]);
-        if (D_801711D4->unk_5C > 80) {
-            D_801711D4->unk_5C = 0;
+        if (D_801711D4->work[2] > 80) {
+            D_801711D4->work[2] = 0;
             D_801711D4->state[2]++;
             D_801C005C &= ~1;
         } else {
-            D_801711D4->unk_5C++;
+            D_801711D4->work[2]++;
         }
         break;
     case 3:
-        if (++D_801711D4->unk_5C == 5000) {
+        if (++D_801711D4->work[2] == 5000) {
             p->flags |= 8;
             D_801C005C |= 1;
             D_801711D4->state[2] = 0;
-            D_801711D4->unk_5E = 0;
-            D_801711D4->unk_5C = 0;
+            D_801711D4->work[3] = 0;
+            D_801711D4->work[2] = 0;
             D_801711D4->state[1]++;
             SetDispMask(0);
             break;
         }
-        if (D_801711D4->unk_5C == 4940) {
+        if (D_801711D4->work[2] == 4940) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
@@ -1906,8 +1906,8 @@ void func_80037AAC(void) {
             p->flags |= 8;
             D_801C005C |= 1;
             D_801711D4->state[2] = 0;
-            D_801711D4->unk_5E = 0;
-            D_801711D4->unk_5C = 0;
+            D_801711D4->work[3] = 0;
+            D_801711D4->work[2] = 0;
             D_801711D4->state[1]++;
             SetDispMask(0);
             break;
@@ -1918,7 +1918,7 @@ void func_80037AAC(void) {
             D_801C2128[0].u.p[0] = key;
             D_801C2120[0] = key & ~D_801C2128[1].u.p[0];
             D_801C42C8[0] = D_801C2128[1].u.p[0] ^ key;
-            D_801711D4->unk_60++;
+            D_801711D4->work[4]++;
         } else {
             D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
         }
@@ -1970,9 +1970,9 @@ void func_80038704(void) {
     case 1:
         D_801711D4->state[2] = 2;
         D_801711D4->state[3] = 0;
-        D_801711D4->unk_5C = 0;
-        D_801711D4->unk_5E = 0;
-        D_801711D4->unk_60 = 0;
+        D_801711D4->work[2] = 0;
+        D_801711D4->work[3] = 0;
+        D_801711D4->work[4] = 0;
         SetDispMask(1);
         w->dirCnt = 0;
         w->btnCnt = 0;
@@ -2098,27 +2098,27 @@ void func_80038704(void) {
         func_8005018C(D_80179768 + 0x280, &w->frame[D_80179770]);
         func_8005018C(D_80179768 + 0x280, &w->bgL[D_80179770]);
         func_8005018C(D_80179768 + 0x280, &w->bgR[D_80179770]);
-        if (D_801711D4->unk_5C > 0x50) {
+        if (D_801711D4->work[2] > 0x50) {
             D_801711D4->state[2]++;
             D_801C005C &= ~1;
             D_801C2128[0].u.p[0] |= 0x80;
-            D_801711D4->unk_5C = 0;
+            D_801711D4->work[2] = 0;
         } else {
-            D_801711D4->unk_5C++;
+            D_801711D4->work[2]++;
         }
         break;
     case 3:
-        if (++D_801711D4->unk_5C == 0x116C) {
+        if (++D_801711D4->work[2] == 0x116C) {
             p->flags |= 8;
             D_801711D4->state[2] = 0;
-            D_801711D4->unk_5E = 0;
-            D_801711D4->unk_5C = 0;
+            D_801711D4->work[3] = 0;
+            D_801711D4->work[2] = 0;
             D_801C005C |= 1;
             D_801711D4->state[1]++;
             SetDispMask(0);
             break;
         }
-        if (D_801711D4->unk_5C == 0x1130) {
+        if (D_801711D4->work[2] == 0x1130) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
@@ -2126,8 +2126,8 @@ void func_80038704(void) {
             p->flags |= 8;
             D_801C005C |= 1;
             D_801711D4->state[2] = 0;
-            D_801711D4->unk_5E = 0;
-            D_801711D4->unk_5C = 0;
+            D_801711D4->work[3] = 0;
+            D_801711D4->work[2] = 0;
             D_801711D4->state[1]++;
             SetDispMask(0);
             break;
@@ -2138,7 +2138,7 @@ void func_80038704(void) {
             D_801C2128[0].u.p[0] = key;
             D_801C2120[0] = key & ~D_801C2128[1].u.p[0];
             D_801C42C8[0] = D_801C2128[1].u.p[0] ^ key;
-            D_801711D4->unk_60++;
+            D_801711D4->work[4]++;
         } else {
             D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
         }
@@ -2164,15 +2164,15 @@ s32 func_8003936C(void) {
         func_80044630(1);
         func_80044630(2);
         func_80045294();
-        D_801711D4->unk_5C = 60;
-        D_801711D4->unk_5E = 0;
+        D_801711D4->work[2] = 60;
+        D_801711D4->work[3] = 0;
         D_801711D4->state[2]++;
         func_800396E4();
         func_80039728(1, 0, 60);
         SetDispMask(1);
     case 1:
-        if (--D_801711D4->unk_5C == 0) {
-            D_801711D4->unk_5C = 60;
+        if (--D_801711D4->work[2] == 0) {
+            D_801711D4->work[2] = 60;
             D_801711D4->state[2]++;
             func_800396E4();
         }
@@ -2181,13 +2181,13 @@ s32 func_8003936C(void) {
         break;
     case 2:
         if (func_800453F8() == 0) {
-            D_801711D4->unk_5C = 300;
+            D_801711D4->work[2] = 300;
             D_801711D4->state[2]++;
         }
         break;
     case 3:
-        if (--D_801711D4->unk_5C == 0) {
-            D_801711D4->unk_5C = 60;
+        if (--D_801711D4->work[2] == 0) {
+            D_801711D4->work[2] = 60;
             D_801711D4->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
@@ -2195,12 +2195,12 @@ s32 func_8003936C(void) {
         func_8004626C();
         break;
     case 4:
-        if (--D_801711D4->unk_5C != 0) {
+        if (--D_801711D4->work[2] != 0) {
             func_8004626C();
         } else {
             D_801711D4->state[2] = 0;
-            D_801711D4->unk_5E = 0;
-            D_801711D4->unk_5C = 0;
+            D_801711D4->work[3] = 0;
+            D_801711D4->work[2] = 0;
             D_801711D4->state[1]++;
             func_800396E4();
             SetDispMask(0);

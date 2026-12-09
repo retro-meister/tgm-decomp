@@ -35,8 +35,8 @@ void func_8002D534(void) {
         p->state[1] = 1;
         p->state[3] = 0;
         p->state[2] = 0;
-        p->unk_58 = D_801859F0;
-        p->unk_5A = D_801C1204;
+        p->work[0] = D_801859F0;
+        p->work[1] = D_801C1204;
     case 1:
         func_8002D5DC(p);
         break;
@@ -76,7 +76,7 @@ void func_8002D5DC(Process *arg0) {
         } else {
             val = 0xE0;
         }
-        if ((s16)D_801711D4->unk_58 != val || (s16)D_801711D4->unk_5A != 0) {
+        if ((s16)D_801711D4->work[0] != val || (s16)D_801711D4->work[1] != 0) {
             func_8004AD28(0xE8, 0x58, "DEFAULT", 2);
         } else if (D_801711D4->state[2] == 2) {
             func_8004AD28(0xE8, 0x58, "DEFAULT", 1);
@@ -113,8 +113,8 @@ void func_8002D5DC(Process *arg0) {
             } else {
                 val = 0xE0;
             }
-            D_801711D4->unk_58 = val;
-            D_801711D4->unk_5A = 0;
+            D_801711D4->work[0] = val;
+            D_801711D4->work[1] = 0;
             func_80044630(-1);
             func_80045088();
         }
@@ -129,8 +129,8 @@ void func_8002D5DC(Process *arg0) {
             D_801C0150 = 0;
             D_801C42A8 = 0;
             D_80179778 = 0;
-            D_801711D4->unk_58 = val;
-            D_801711D4->unk_5A = 0;
+            D_801711D4->work[0] = val;
+            D_801711D4->work[1] = 0;
             func_8002EF7C();
             D_80172378.unk_18 = 0;
             D_80172378.unk_14 = 0;
@@ -199,7 +199,7 @@ void func_8002D9B8(void) {
     if (D_801C2120[0] & 0x8080) {
         switch (D_801711D4->state[3]) {
         case 0:
-            cur = D_801711D4->unk_58 & 0x1F;
+            cur = D_801711D4->work[0] & 0x1F;
             if (--cur < 0) {
                 switch (D_801C0068.region) {
                 case 4:
@@ -214,21 +214,21 @@ void func_8002D9B8(void) {
                     break;
                 }
             }
-            D_801711D4->unk_58 = (D_801711D4->unk_58 & ~0x1F) | cur;
+            D_801711D4->work[0] = (D_801711D4->work[0] & ~0x1F) | cur;
             break;
         case 1:
-            cur = (D_801711D4->unk_58 >> 8) & 3;
+            cur = (D_801711D4->work[0] >> 8) & 3;
             if (--cur < 0) {
                 cur = 2;
             }
-            D_801711D4->unk_58 = (D_801711D4->unk_58 & ~0x300) | (cur << 8);
+            D_801711D4->work[0] = (D_801711D4->work[0] & ~0x300) | (cur << 8);
             break;
         case 2:
-            D_801711D4->unk_58 ^= 0x40;
+            D_801711D4->work[0] ^= 0x40;
             break;
         case 3:
-            D_801711D4->unk_58 ^= 0x80;
-            if ((D_801711D4->unk_58 >> 7) & 1) {
+            D_801711D4->work[0] ^= 0x80;
+            if ((D_801711D4->work[0] >> 7) & 1) {
                 func_8003EDF4(0x3001);
             } else {
                 func_8003EDF4(0x3000);
@@ -239,7 +239,7 @@ void func_8002D9B8(void) {
     if (D_801C2120[0] & 0x2010) {
         switch (D_801711D4->state[3]) {
         case 0:
-            cur = D_801711D4->unk_58 & 0x1F;
+            cur = D_801711D4->work[0] & 0x1F;
             switch (D_801C0068.region) {
             case 4:
                 if (++cur >= 3) {
@@ -258,21 +258,21 @@ void func_8002D9B8(void) {
                 }
                 break;
             }
-            D_801711D4->unk_58 = (D_801711D4->unk_58 & ~0x1F) | cur;
+            D_801711D4->work[0] = (D_801711D4->work[0] & ~0x1F) | cur;
             break;
         case 1:
-            cur = (D_801711D4->unk_58 >> 8) & 3;
+            cur = (D_801711D4->work[0] >> 8) & 3;
             if (++cur >= 3) {
                 cur = 0;
             }
-            D_801711D4->unk_58 = (D_801711D4->unk_58 & ~0x300) | (cur << 8);
+            D_801711D4->work[0] = (D_801711D4->work[0] & ~0x300) | (cur << 8);
             break;
         case 2:
-            D_801711D4->unk_58 ^= 0x40;
+            D_801711D4->work[0] ^= 0x40;
             break;
         case 3:
-            D_801711D4->unk_58 ^= 0x80;
-            if ((D_801711D4->unk_58 >> 7) & 1) {
+            D_801711D4->work[0] ^= 0x80;
+            if ((D_801711D4->work[0] >> 7) & 1) {
                 func_8003EDF4(0x3001);
             } else {
                 func_8003EDF4(0x3000);
@@ -299,7 +299,7 @@ void func_8002D9B8(void) {
             func_8004AD28(D_80072650[i].x, D_80072650[i].y, D_80072650[i].str, 0);
         }
     }
-    cur = D_801711D4->unk_58 & 0x1F;
+    cur = D_801711D4->work[0] & 0x1F;
     switch (D_801C0068.region) {
     case 4:
         func_8004AD28(0xD0, 0x30, D_800726C0[cur], (cur != (D_801859F0 & 0x1F)) * 2);
@@ -312,11 +312,11 @@ void func_8002D9B8(void) {
         func_8004AD28(0xD0, 0x30, D_80072678[cur], (cur != (D_801859F0 & 0x1F)) * 2);
         break;
     }
-    cur = (D_801711D4->unk_58 >> 8) & 3;
+    cur = (D_801711D4->work[0] >> 8) & 3;
     func_8004AD28(0xD0, 0x40, D_800726F4[cur], (cur != ((D_801859F0 >> 8) & 3)) * 2);
-    cur = (D_801711D4->unk_58 >> 6) & 1;
+    cur = (D_801711D4->work[0] >> 6) & 1;
     func_8004AD28(0xD0, 0x50, D_800726DC[cur], (cur != ((D_801859F0 >> 6) & 1)) * 2);
-    cur = (D_801711D4->unk_58 & 0x80) >> 7;
+    cur = (D_801711D4->work[0] & 0x80) >> 7;
     func_8004AD28(0xD0, 0x60, D_800726EC[cur], (cur != ((D_801859F0 & 0x80) >> 7)) * 2);
     func_8004AD28(0x48, D_801711D4->state[3] * 0x10 + 0x30, ">", 1);
 }
@@ -367,32 +367,32 @@ void func_8002DFCC(void) {
     if (D_801C2120[0] & 0x8080) {
         switch (D_801711D4->state[3]) {
         case 0:
-            cur = (D_801711D4->unk_5A >> 2) & 1;
+            cur = (D_801711D4->work[1] >> 2) & 1;
             cur = !cur;
-            D_801711D4->unk_5A = (D_801711D4->unk_5A & ~4) | (cur << 2);
+            D_801711D4->work[1] = (D_801711D4->work[1] & ~4) | (cur << 2);
             break;
         case 1:
-            cur = D_801711D4->unk_5A & 3;
+            cur = D_801711D4->work[1] & 3;
             if (--cur < 0) {
                 cur = 2;
             }
-            D_801711D4->unk_5A = (D_801711D4->unk_5A & ~3) | cur;
+            D_801711D4->work[1] = (D_801711D4->work[1] & ~3) | cur;
             break;
         }
     }
     if (D_801C2120[0] & 0x2010) {
         switch (D_801711D4->state[3]) {
         case 0:
-            cur = (D_801711D4->unk_5A >> 2) & 1;
+            cur = (D_801711D4->work[1] >> 2) & 1;
             cur = !cur;
-            D_801711D4->unk_5A = (D_801711D4->unk_5A & ~4) | (cur << 2);
+            D_801711D4->work[1] = (D_801711D4->work[1] & ~4) | (cur << 2);
             break;
         case 1:
-            cur = D_801711D4->unk_5A & 3;
+            cur = D_801711D4->work[1] & 3;
             if (++cur >= 3) {
                 cur = 0;
             }
-            D_801711D4->unk_5A = (D_801711D4->unk_5A & ~3) | cur;
+            D_801711D4->work[1] = (D_801711D4->work[1] & ~3) | cur;
             break;
         }
     }
@@ -408,11 +408,11 @@ void func_8002DFCC(void) {
         func_8004AD28(0x78, 0xD8, "MODIFY SETTING = 1P LEFT or RIGHT", 0);
         func_8004AD28(0xF0, 0xE0, "= 1P SHOT1 or SHOT2", 0);
     }
-    cur = (D_801711D4->unk_5A >> 2) & 1;
+    cur = (D_801711D4->work[1] >> 2) & 1;
     sys = (D_801C1204 >> 2) & 1;
     sprintf((char *)0x1F800000, "%s", D_80072724[cur]);
     func_8004AD28(0xF8, 0x30, (char *)0x1F800000, (cur ^ sys) * 2);
-    cur = D_801711D4->unk_5A & 3;
+    cur = D_801711D4->work[1] & 3;
     sys = D_801C1204 & 3;
     sprintf((char *)0x1F800000, "%s", D_80072718[cur]);
     func_8004AD28(0xF8, 0x40, (char *)0x1F800000, (cur != sys) * 2);
@@ -482,14 +482,14 @@ void func_8002E3D0(void) {
     case 3:
         if (D_801711D4->state[2] == 0) {
             D_801711D4->state[1] = 0x80;
-            D_801711D4->unk_58 = 0x78;
+            D_801711D4->work[0] = 0x78;
         } else {
             D_801711D4->state[1] = 0xFF;
         }
         break;
     case 0x80:
-        D_801711D4->unk_58--;
-        if (D_801711D4->unk_58 == 0) {
+        D_801711D4->work[0]--;
+        if (D_801711D4->work[0] == 0) {
             D_801711D4->state[0]--;
             for (i = 1; i < 7; i++) {
                 D_801711D4->state[i] = 0;

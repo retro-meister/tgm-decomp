@@ -76,8 +76,7 @@ typedef struct {
     u32 bag_mask;
     s32 bag_count;
     s32 unk_388;
-    s16 state;
-    u8 pad_38E[0x02];
+    s32 state;
     s32 unk_390;
     u8 pad_394[0x200];
     struct Unk594 *unk_594;
@@ -127,13 +126,7 @@ typedef struct {
     s32 unk_10;
     u8 pad_14[0x34];
     u16 state[8];
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-    u16 unk_60;
-    s16 unk_62;
-    u8 pad_64[0x04];
+    s16 work[8];
     u8 unk_68;
     u8 pad_69[0x17];
 } Process;
