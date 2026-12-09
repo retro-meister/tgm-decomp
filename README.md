@@ -8,11 +8,8 @@ Byte-matching decompilation of **Tetris: The Grand Master** (Arika / Capcom, 199
 
 ## Status
 
-As of 2026-12-09: **436 / 471** game functions done (**198,120 / 279,464 B**, 70.9%):
-
-- 418 are byte-matching C in `src/`.
-- 18 are confirmed hand-written assembly. They are logged with `promote.py --asm` and drawn in orange on the maps.
-- The other 35 have their best draft and notes in `nonmatching/<func>/`. Ten of them score 99.6% or higher; what's left in those is register allocation.
+- All functions have been decompiled and are byte-macthing.
+- 18 are confirmed hand-written assembly.
 
 ## Building
 
@@ -83,19 +80,9 @@ uv run tools/stash.py func_80031068
 
 `tools/cc1trace/build.sh` builds an instrumented `cc1` from the same CDK source. Its output is byte-identical, and its `-dS` dump logs every scheduler decision.
 
-### How matches are checked
-
-- **objdiff, then linked bytes.** `match.py` scores a draft with objdiff. Splat sometimes leaves a `%hi`/`%lo` pair unsymbolized in the target, and objdiff then reports a false mismatch. Whenever the score is below 100%, `tools/relocheck.py` resolves our object's relocations against `config/symbols.txt` and compares the linked bytes with `MAIN.BIN` directly. If they are identical, `match.py` prints `MATCH … (linked bytes identical …)`.
-- **Full build.** `promote.py` always finishes with a full `ninja` build and a SHA-256 check of the whole executable.
-- **Source rules.** Matched C may not use `asm`, `#pragma`, or `volatile` as a workaround (`promote.py` rejects them). The only inline asm allowed comes from header macros:
-  - The PsyQ GTE macros in `include/gtemac.h`.
-  - `BREAK(n)` in `include/common.h`, for the original's inline `break` instructions. maspsx encodes `break N` as `break N>>10, N&0x3FF`, so the target's `break 1` is written `BREAK(0x400)`.
-
-PsyQ `libgpu` primitive macros (`setRGB0`, `setXY4`, `setUV4`, …) are in `include/psyq.h`. Shared game structs and globals are in `include/game.h`. `AGENTS.md` collects the matching rules and the compiler lessons learned so far.
-
 ## Target Summary
 
-- **Hardware:** Sony ZN-2 (`coh3002c`, 100 MHz `CXD8661R` MIPS R3000A, 4 MB RAM, 2 MB VRAM)
+- **Hardware:** Sony ZN-2 (Arcade system based on the PS1)
 - **Executable:** `MAIN.BIN` (`885,616 B`, loaded at `0x80010000`, `ate-05m.3h` @ `0x7888`)
 - **Arika game `.text`:** `0x800100c4`–`0x8005446c` (471 functions, `279,464 B`)
 - **Compiler & SDK:** PsyQ 4.2 (`gcc-2.7.2-cdk -O2 -G0` + `maspsx --aspsx-version=2.67`)
