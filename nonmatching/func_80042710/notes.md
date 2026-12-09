@@ -2,6 +2,10 @@
 
 Best: 99.03%
 
+# func_80042710
+
+Best: 99.03%
+
 # func_80042710: best 99.03% (draft.c)
 
 Main loop / boot state machine (state[0] 0..3, with a nested jump-table switch on state[1] in state 2).
@@ -52,3 +56,18 @@ time. That makes `own_thread_p` false, so the scan stops after the `lbu` and the
 ## Barrier scan (2026-12-09)
 An empty `do { } while (0);` after `D_801C0068.unk_08 = 0;` raises objdiff to 99.22%, but that is false. It moves `sw zero,8(s5)` before the D_80172300 lui, which is wrong; objdiff only scores it higher because of the unsymbolized %lo(D_801711D4) relocations. Not used.
 The only real difference is the 0x1b8 delay slot. The `lw 4564(s3)` lines are relocation-only.
+
+## 2026-12-09 coordinator: the reorg mechanism, read from the cdk cc1 source
+- **Pass order (toplev.c):** reload → sched2 → jump2 (`jump_optimize(insns,1,1,0)`, with cross-jumping) → dbr.
+- **own_thread_p(NEXT_INSN(bne), NULL, 1):** returns 0 if any CODE_LABEL sits between the branch and the first active insn of the fall-through. That holds even for a label with zero uses, because `label` is NULL. If the fall-through isn't owned, fill_eager_delay_slots only tries the target thread. The else arm's `li a0,2` is already in its jal's slot from fill_simple, so the slot stays nop. This matches the target exactly.
+- **When unused labels go away:** they're deleted at the start of every jump pass, and redirect_jump deletes a label when its use count hits 0. So the label had to be live at dbr, with its user removed by reorg's own relax_delay_slots. relax does two things that would do it:
+  - (a) delete an unfilled jump whose target is the next active insn;
+  - (b) for an unfilled conditional jump around an unconditional jump, invert it, delete the unconditional jump and drop the label.
+  Either one gives `bne; nop; L: lbu; li a0,2`, which is the target. Such a jump could survive jump2 only if jump2's own cross-jumping created it.
+- **Confirmed by experiment:** `x == 2 || x == 6` (v4.c) keeps a label at the arm start, and the slot becomes nop with `lbu; li a0,2` in the arm. The extra compare costs 8 bytes, so it's not the answer.
+- **Tried, all identical to the draft (99.03%, `li a0,2` still in the slot):**
+  - conditions `!(x-2)`, `(x==2)!=0`, `x==2 && x!=3`, `x>=2 && x<3`, `x==2?1:0`, `!(x!=2)`, `x!=2?0:1`
+  - `x==2 || (sel&0x1F)==0x11`, `(sel&0x1F)==0x11 || x==2`, `x==2 || x==2`
+  - `while (x==2) {...; goto done;}`, `for (; x==2;) {...; break;}`, `else if (x==2) {...} else if (x!=2) {...}`, a nested redundant `if (x==2)` around the flag
+- **Worse:** `(x^2)==0` (xori, 98.74%); `x==2 || x>3`, `x==2 || D_801859F0-form`, `x==2 || (sel&0x300)==0x200` (each keeps an extra compare); `do {...} while (x != 2)` (97.35%); flag/call split into two tests (97.51%).
+- **Next idea:** find a source shape where jump2's cross-jumping leaves either a jump-to-next or a conditional jump around an unconditional jump just before the ==2 arm, for relax_delay_slots to delete. That probably means the else-body (DD60(2); DD60(0x20)) or part of the A arm was written twice in the original.
