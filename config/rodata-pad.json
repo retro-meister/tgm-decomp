@@ -27,5 +27,8 @@
   },
   "src/tu_80052F18.c": {
     "EXCELLENT": "7753"
+  },
+  "src/data_8007A6F8.c": {
+    "MAIN.BIN": "202047"
   }
 }
