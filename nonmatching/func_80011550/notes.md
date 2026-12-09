@@ -168,3 +168,7 @@ What the compiler source says (each claim checked in .tools/gcc-src/cdk-gcc-b18)
   Only div/mult/ffs/block-move patterns have GPR scratches, so they can't plausibly be what adds a qty in arm 1.
 
 Remaining unexplained: what made HIGH(D_801C005C) non-local in arm 1 (or a vanishing 4th qty) while c is a global constant in a0.
+
+## do-while(0) around the constant's use (2026-12-09, coordinator)
+- 107 variants: `do { p->unk_28 = 1; } while (0);` in arm 1, arm 2 or both, and a variable (key/n/count/j/i/y/rot/col/bonus/row/first/speed/piece) set to 1 before the if or inside it, used plain or wrapped.
+- Literal wrapped in one or both arms: byte-identical to draft.c (same 3 diffs). Every variable form is worse (99.82–99.96, or ~99.0).
