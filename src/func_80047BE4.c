@@ -1,4 +1,3 @@
-#define setUV0(p, _u0, _v0) (p)->u0 = (_u0), (p)->v0 = (_v0)
 #include "game.h"
 
 typedef struct {
@@ -28,7 +27,6 @@ void func_80047BE4(void) {
     s32 y;
     u16 v;
     s16 cnt;
-    SPRT *s;
     s32 buf[16];
     u8 *ot;
     SprtSet2x3 *p;
@@ -46,12 +44,13 @@ void func_80047BE4(void) {
                 setUV0(&p->sprt[x][y], D_8007480C[1][0], D_8007480C[1][1]);
                 setRGB0(&p->sprt[x][y], 0xA0, 0x80, 0x80);
                 func_8005018C(ot, &p->sprt[x][y]);
+                func_8005018C(ot, &p->tpage[x][y]);
             } else {
                 p->sprt[x][y].clut = func_80051E10(2);
                 setRGB0(&p->sprt[x][y], 0x80, 0x80, 0x80);
                 func_8005018C(ot, &p->sprt[x][y]);
+                func_8005018C(ot, &p->tpage[x][y]);
             }
-            func_8005018C(ot, &p->tpage[x][y]);
         }
     }
     if (!(D_801C1208 & 0x20000)) {
@@ -60,11 +59,7 @@ void func_80047BE4(void) {
             if (v & 0x100) {
                 v >>= 11;
                 if (v != 0) {
-                    if (y) {
-                        D_8013DA38[i] = v;
-                    } else {
-                        D_8013DA38[i] = v;
-                    }
+                    D_8013DA38[i] = v;
                 }
             }
         }
