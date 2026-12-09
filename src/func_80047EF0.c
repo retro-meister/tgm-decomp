@@ -66,7 +66,6 @@ void func_80047EF0(void) {
     LINE_F2 *ln;
     SPRT *sp;
     s16 y, x;
-    s16 y2;
 
     func_80055EEC(D_8013DC48, 0, sizeof(D_8013DC48));
     func_80055EEC(D_8013E158, 0, sizeof(D_8013E158));
@@ -197,15 +196,15 @@ void func_80047EF0(void) {
             sp->g0 = 0x80;
             sp->b0 = 0x80;
             x = D_800748C0[j].x;
-            y2 = D_800748C0[j].y;
+            y = D_800748C0[j].y;
             if (j == 0) {
                 sp->x0 = x;
-                sp->y0 = y2 - 0x12;
+                sp->y0 = y - 0x12;
                 sp->u0 = 0;
                 sp->v0 = 0xDF;
             } else {
                 sp->x0 = x - 10;
-                sp->y0 = y2 - 0x12;
+                sp->y0 = y - 0x12;
                 sp->u0 = 0x18;
                 sp->v0 = 0xDF;
             }
@@ -220,8 +219,13 @@ void func_80047EF0(void) {
             sp->r0 = 0x80;
             sp->g0 = 0x80;
             sp->b0 = 0x80;
-            sp->x0 = (j == 0) ? x + 0x10 : x - 0xB;
-            sp->y0 = y2;
+            if (j == 0) {
+                sp->x0 = x + 0x10;
+                sp->y0 = y;
+            } else {
+                sp->x0 = x - 0xB;
+                sp->y0 = y;
+            }
 
             sp = &g->icon[j][2];
             func_80058934(sp);
@@ -233,8 +237,13 @@ void func_80047EF0(void) {
             sp->r0 = 0x80;
             sp->g0 = 0x80;
             sp->b0 = 0x80;
-            sp->x0 = (j == 0) ? x + 0x10 : x - 0xB;
-            sp->y0 = y2 + 0x38;
+            if (j == 0) {
+                sp->x0 = x + 0x10;
+                sp->y0 = y + 0x38;
+            } else {
+                sp->x0 = x - 0xB;
+                sp->y0 = y + 0x38;
+            }
         }
     }
 }

@@ -375,7 +375,7 @@ segments:
       - [0x377d0, c, func_800477D0]
       - [0x379a0, c, func_800479A0]
       - [0x37be4, c, func_80047BE4]
-      - [0x37ef0, asm, game_037ef0]
+      - [0x37ef0, c, func_80047EF0]
       - [0x384e8, c, func_800484E8]
       - [0x386f4, c, func_800486F4]
       - [0x38ba8, c, func_80048BA8]
