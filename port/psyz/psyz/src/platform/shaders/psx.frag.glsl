@@ -51,15 +51,16 @@ void main() {
     if (textureMode == 0u) { // untextured
         texColor = vec4(1, 1, 1, 2);
     } else if (textureMode == 1u) { // 16-bit bitmap
-        texColor = texelFetch(texVram, pageBase + ivec2(resolveTexel()), 0);
+        texColor = texelFetch(texVram, (pageBase + ivec2(resolveTexel())) & ivec2(1023, 511), 0);
     } else { // indexed
         ivec2 texel = ivec2(resolveTexel());
         uint subPixel = uint(texel.x) & subPixelMask;
         ivec2 texelPos = ivec2(texel.x >> texelShift, texel.y);
-        uint word16 = rgb5551ToU16(texelFetch(texVram, pageBase + texelPos, 0));
+        uint word16 = rgb5551ToU16(texelFetch(texVram, (pageBase + texelPos) & ivec2(1023, 511), 0));
         uint colorIdx = (word16 >> (subPixel * indexShift)) & indexMask;
+        // VRAM addresses wrap: a 256-colour palette may start past x = 768
         ivec2 clutBase = ivec2((clut % 64u) * 16u, clut / 64u);
-        texColor = texelFetch(texVram, clutBase + ivec2(colorIdx, 0), 0);
+        texColor = texelFetch(texVram, (clutBase + ivec2(colorIdx, 0)) & ivec2(1023, 511), 0);
     }
     // check for full transparency
     if (texColor == vec4(0, 0, 0, 0)) {

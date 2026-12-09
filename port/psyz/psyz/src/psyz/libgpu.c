@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <string.h>
 #include <psyz.h>
 #include <libgpu.h>
 #include "../../../decomp/src/libgpu/libgpu_private.h"
@@ -264,10 +266,51 @@ static int GPU_EnqueueTrampoline(u_long p1, u_long p2) {
     return 0;
 }
 
+// VRAM addresses wrap at the right and bottom edges, so an upload that runs
+// past them continues at x = 0 or y = 0 (a 256-colour palette at x = 832 is
+// the usual case). Split it into the pieces on each side of the edges.
+static void LoadImageWrapped(RECT* rect, u_long* data) {
+    const u16* src = (const u16*)data;
+    int x = rect->x & (VRAM_W - 1);
+    int y = rect->y & (VRAM_H - 1);
+    int w = rect->w > VRAM_W ? VRAM_W : rect->w;
+    int h = rect->h > VRAM_H ? VRAM_H : rect->h;
+    int wa = x + w > VRAM_W ? VRAM_W - x : w;
+    int ha = y + h > VRAM_H ? VRAM_H - y : h;
+    int cols[2][2] = {{0, wa}, {wa, w - wa}};
+    int rows[2][2] = {{0, ha}, {ha, h - ha}};
+    for (int r = 0; r < 2; r++) {
+        for (int c = 0; c < 2; c++) {
+            int pw = cols[c][1], ph = rows[r][1];
+            if (pw <= 0 || ph <= 0) {
+                continue;
+            }
+            u16* part = malloc((size_t)pw * ph * sizeof(u16));
+            if (!part) {
+                return;
+            }
+            for (int j = 0; j < ph; j++) {
+                memcpy(part + j * pw,
+                       src + (rows[r][0] + j) * rect->w + cols[c][0],
+                       pw * sizeof(u16));
+            }
+            RECT piece = {(x + cols[c][0]) & (VRAM_W - 1),
+                          (y + rows[r][0]) & (VRAM_H - 1), pw, ph};
+            Draw_LoadImage(&piece, (u_long*)part);
+            free(part);
+        }
+    }
+}
+
 static int GPU_DataWrite(RECT* rect, u_long* data) {
     GPU_Flush();
     if (IsPendingStoreDst(rect, data)) {
         GPU_Sync();
+    }
+    if (rect->x < 0 || rect->y < 0 || rect->x + rect->w > VRAM_W ||
+        rect->y + rect->h > VRAM_H) {
+        LoadImageWrapped(rect, data);
+        return 0;
     }
     Draw_LoadImage(rect, data);
     return 0;

@@ -198,6 +198,12 @@ static Uint64 last_frame_time = 0;
 static Uint64 finish_time = 0;
 static Uint64 frame_deadline = 0; // when the frame limiter releases the frame
 static PsyzVsyncMode vsync_mode = PSYZ_VSYNC_AUTO;
+// Without the frame limiter the game can run far faster than the window can
+// take frames, and waiting for the window would cap it at the display rate.
+// Such frames are drawn but only shown about 60 times a second.
+static bool present_to_window = true;
+static Uint64 last_window_present_ns = 0;
+#define LIMITLESS_PRESENT_NS (SDL_NS_PER_SECOND / 60)
 static PsyzDitherMode dither_mode = PSYZ_DITHER_AUTO;
 static bool use_driver_vsync = false;
 static PsyzVideoStats gpu_stats = {0};
@@ -689,6 +695,15 @@ int Psyz_VideoVSync(int mode) {
     now_us = (Uint32)(SDL_GetTicksNS() / 1000);
     ret = (unsigned short)((now_us - last_vsync_us) >> 6);
     if (mode == 0 || mode > 1) {
+        present_to_window = true;
+        if (vsync_mode == PSYZ_VSYNC_LIMITLESS) {
+            Uint64 now_ns = SDL_GetTicksNS();
+            present_to_window =
+                now_ns - last_window_present_ns >= LIMITLESS_PRESENT_NS;
+            if (present_to_window) {
+                last_window_present_ns = now_ns;
+            }
+        }
         PlatformBackend_Present();
         PollEvents();
         WaitForNextFrame(mode > 1 ? mode : 1);

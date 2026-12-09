@@ -160,17 +160,19 @@ static const char fragment_shader_body[] = {
     "        texColor = vec4(1, 1, 1, 2);\n"
     "    } else if (textureMode == 1u) {\n" // 16-bit bitmap
     "        texColor =\n"
-    "            texelFetch(texVram, pageBase + ivec2(resolveTexel()), 0);\n"
+    "            texelFetch(texVram, (pageBase + ivec2(resolveTexel())) &\n"
+    "                                    ivec2(1023, 511), 0);\n"
     "    } else {\n" // indexed
     "        ivec2 texel = ivec2(resolveTexel());\n"
     "        uint subPixel = uint(texel.x) & subPixelMask;\n"
     "        ivec2 texelPos =\n"
     "            pageBase + ivec2(texel.x >> texelShift, texel.y);\n"
-    "        uint word16 = rgb5551ToU16(texelFetch(texVram, texelPos, 0));\n"
+    "        uint word16 = rgb5551ToU16(\n"
+    "            texelFetch(texVram, texelPos & ivec2(1023, 511), 0));\n"
     "        uint colorIdx = (word16 >> (subPixel * indexShift)) & indexMask;\n"
     "        ivec2 clutBase = ivec2((clut % 64u) * 16u, clut / 64u);\n"
-    "        texColor = texelFetch(texVram, clutBase + ivec2(colorIdx, 0), "
-    "0);\n"
+    "        texColor = texelFetch(\n"
+    "            texVram, (clutBase + ivec2(colorIdx, 0)) & ivec2(1023, 511), 0);\n"
     "    }\n"
     // check for full transparency
     "    if (texColor == vec4(0, 0, 0, 0)) {\n"
@@ -952,7 +954,9 @@ static void PlatformBackend_Present(void) {
     }
     glFinish(); // fix: black screen on Windows+Nvidia
     finish_time = SDL_GetPerformanceCounter();
-    SDL_GL_SwapWindow(sdl3_window);
+    if (present_to_window) {
+        SDL_GL_SwapWindow(sdl3_window);
+    }
 
     BindDrawFbo();
     glBindTexture(GL_TEXTURE_2D, vram_texture);

@@ -1052,7 +1052,7 @@ static void PlatformBackend_Present(void) {
     if (!cmd) {
         return;
     }
-    if (swapchain_ok) {
+    if (swapchain_ok && present_to_window) {
         SDL_GPUTexture* swapchain = NULL;
         Uint32 sc_w = 0, sc_h = 0;
         if (!SDL_WaitAndAcquireGPUSwapchainTexture(
