@@ -156,7 +156,7 @@ segments:
       - [0x64914, .data, tu_8004C528]
       - [0x649a8, .data, tu_8004DBC4]
       - [0x64ac4, .data, tu_80051370]
-      - [0x69db8, data, data_069db8]
+      - [0x69db8, .data, data_80079DB8]
       - [0x6a0e4, .data, tu_80051D44]
       - [0x6a500, .data, tu_80052F18]
       - [0x6a6f8, data, data_06a6f8]
