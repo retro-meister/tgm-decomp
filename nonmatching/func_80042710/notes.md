@@ -50,4 +50,5 @@ time. That makes `own_thread_p` false, so the scan stops after the `lbu` and the
 - `timer` must be s16.
 
 ## Barrier scan (2026-12-09)
-An empty `do { } while (0);` after `D_801C0068.unk_08 = 0;` scores 99.03% -> 99.22%. Any of 4 adjacent placements works, so there is probably a do-while macro in that block of clears.
+An empty `do { } while (0);` after `D_801C0068.unk_08 = 0;` raises objdiff to 99.22%, but that is false. It moves `sw zero,8(s5)` before the D_80172300 lui, which is wrong; objdiff only scores it higher because of the unsymbolized %lo(D_801711D4) relocations. Not used.
+The only real difference is the 0x1b8 delay slot. The `lw 4564(s3)` lines are relocation-only.
