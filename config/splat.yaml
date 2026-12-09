@@ -179,7 +179,7 @@ segments:
       - [0x1d5dc, c, func_8002D5DC]
       - [0x1d9b8, c, func_8002D9B8]
       - [0x1dfcc, c, func_8002DFCC]
-      - [0x1e3d0, asm, game_01e3d0]
+      - [0x1e3d0, c, func_8002E3D0]
       - [0x1e7b0, c, func_8002E7B0]
       - [0x1eba4, c, func_8002EBA4]
       - [0x1ec34, asm, game_01ec34]

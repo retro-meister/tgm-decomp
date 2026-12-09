@@ -39,6 +39,7 @@ void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 void func_8002E3D0(void) {
     char (*results)[3] = (char (*)[3])0x1F800000;
     s32 i;
+    s32 c;
 
     func_8004AD28(0xA8, 0x18, D_8006EDF4, 0);
     if (D_800727D8 != 0x69) {
@@ -56,7 +57,8 @@ void func_8002E3D0(void) {
         }
     case 1:
         for (i = 0; i < 4; i++) {
-            if (*(u8 *)(0x1F000000 + D_8007272C[i]) != D_8007276C[i]) {
+            c = *(u8 *)(0x1F000000 + D_8007272C[i]);
+            if (D_8007276C[i] != c) {
                 D_801711D4->state[2] = 0xFF;
                 memcpy(results[0], D_8006EE14, 3);
                 D_801711D4->state[1]++;
@@ -69,7 +71,8 @@ void func_8002E3D0(void) {
     case 2:
         *(s16 *)0x1FB00000 = 0;
         for (i = 0; i < 4; i++) {
-            if (*(u8 *)(0x1F400000 + D_8007272C[i]) != D_80072768[D_801711D4->state[1]][i]) {
+            c = *(u8 *)(0x1F400000 + D_8007272C[i]);
+            if (D_80072768[D_801711D4->state[1]][i] != c) {
                 D_801711D4->state[2] = 0xFF;
                 memcpy(results[D_801711D4->state[1] - 1], D_8006EE14, 3);
                 D_801711D4->state[1]++;
