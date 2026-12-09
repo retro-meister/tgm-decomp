@@ -84,12 +84,12 @@ void func_8002ACF4(void) {
         DrawSync(0);
         GsInitGraph(0x200, 0xF0, 0, 0, 0);
         SetGeomOffset(0x100, 0x80);
-        SetDefDrawEnv(&((DB *)0x801E8000)[0].draw, 0, 0, 0x200, 0xF0);
-        SetDefDispEnv(&((DB *)0x801E8000)[0].disp, 0, 0xF0, 0x200, 0xF0);
-        SetDefDrawEnv(&((DB *)0x801E8000)[1].draw, 0, 0xF0, 0x200, 0xF0);
-        SetDefDispEnv(&((DB *)0x801E8000)[1].disp, 0, 0, 0x200, 0xF0);
-        ((DB *)0x801E8000)[0].draw.isbg = ((DB *)0x801E8000)[1].draw.isbg = 1;
-        ((DB *)0x801E8000)[0].draw.dtd = ((DB *)0x801E8000)[1].draw.dtd = 1;
+        SetDefDrawEnv(&((DB *)RAM_PTR(0x801E8000))[0].draw, 0, 0, 0x200, 0xF0);
+        SetDefDispEnv(&((DB *)RAM_PTR(0x801E8000))[0].disp, 0, 0xF0, 0x200, 0xF0);
+        SetDefDrawEnv(&((DB *)RAM_PTR(0x801E8000))[1].draw, 0, 0xF0, 0x200, 0xF0);
+        SetDefDispEnv(&((DB *)RAM_PTR(0x801E8000))[1].disp, 0, 0, 0x200, 0xF0);
+        ((DB *)RAM_PTR(0x801E8000))[0].draw.isbg = ((DB *)RAM_PTR(0x801E8000))[1].draw.isbg = 1;
+        ((DB *)RAM_PTR(0x801E8000))[0].draw.dtd = ((DB *)RAM_PTR(0x801E8000))[1].draw.dtd = 1;
         SetDispMask(1);
         func_800396E4();
         func_8003EDF4(0);
@@ -156,12 +156,12 @@ s32 func_8002AF98(Process *arg0) {
     } else {
         mode = 0xE0;
     }
-    ((DRAWENV *)0x801E8014)->r0 = 0;
-    ((DRAWENV *)0x801E8014)->g0 = 0;
-    ((DRAWENV *)0x801E8014)->b0 = 0;
-    ((DRAWENV *)0x801E90EC)->r0 = 0;
-    ((DRAWENV *)0x801E90EC)->g0 = 0;
-    ((DRAWENV *)0x801E90EC)->b0 = 0;
+    ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
+    ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
+    ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
+    ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
+    ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
+    ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
     if (D_801C2120[0] & 0x1000) {
         if (--D_8012B548 < 0) {
             D_8012B548 = 8;
@@ -204,12 +204,12 @@ s32 func_8002AF98(Process *arg0) {
             DrawSync(0);
             GsInitGraph(0x140, 0xF0, 0, 0, 0);
             SetGeomOffset(0xA0, 0x80);
-            SetDefDrawEnv(&((DB *)0x801E8000)[0].draw, 0, 0, 0x140, 0xF0);
-            SetDefDispEnv(&((DB *)0x801E8000)[0].disp, 0, 0xF0, 0x140, 0xF0);
-            SetDefDrawEnv(&((DB *)0x801E8000)[1].draw, 0, 0xF0, 0x140, 0xF0);
-            SetDefDispEnv(&((DB *)0x801E8000)[1].disp, 0, 0, 0x140, 0xF0);
-            ((DB *)0x801E8000)[0].draw.isbg = ((DB *)0x801E8000)[1].draw.isbg = 1;
-            ((DB *)0x801E8000)[0].draw.dtd = ((DB *)0x801E8000)[1].draw.dtd = 1;
+            SetDefDrawEnv(&((DB *)RAM_PTR(0x801E8000))[0].draw, 0, 0, 0x140, 0xF0);
+            SetDefDispEnv(&((DB *)RAM_PTR(0x801E8000))[0].disp, 0, 0xF0, 0x140, 0xF0);
+            SetDefDrawEnv(&((DB *)RAM_PTR(0x801E8000))[1].draw, 0, 0xF0, 0x140, 0xF0);
+            SetDefDispEnv(&((DB *)RAM_PTR(0x801E8000))[1].disp, 0, 0, 0x140, 0xF0);
+            ((DB *)RAM_PTR(0x801E8000))[0].draw.isbg = ((DB *)RAM_PTR(0x801E8000))[1].draw.isbg = 1;
+            ((DB *)RAM_PTR(0x801E8000))[0].draw.dtd = ((DB *)RAM_PTR(0x801E8000))[1].draw.dtd = 1;
             SetDispMask(1);
         } else {
             D_801711D4->state[0]++;

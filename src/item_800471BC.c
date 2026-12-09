@@ -104,9 +104,9 @@ typedef struct {
     SPRT sprt[2][6];
     DR_TPAGE tpage[2];
 } ItemQueuePrims;
-#define SP_I (*(s32 *)0x1F800000)
-#define SP_T (*(s32 *)0x1F800008)
-#define SP_RECT ((RECT *)0x1F800010)
+#define SP_I (*(s32 *)HW_PTR(0x1F800000))
+#define SP_T (*(s32 *)HW_PTR(0x1F800008))
+#define SP_RECT ((RECT *)HW_PTR(0x1F800010))
 typedef struct {
     POLY_G4 g4[2][2];
     s32 frame;
@@ -1309,27 +1309,27 @@ void func_80049BEC(MATRIX *m, POLY_G4 *p) {
     SetRotMatrix(m);
     SetTransMatrix(m);
 
-    gte_ldv0((SVECTOR *)0x1F800010);
+    gte_ldv0((SVECTOR *)HW_PTR(0x1F800010));
     gte_rtps();
-    gte_ldv0((SVECTOR *)0x1F800018);
+    gte_ldv0((SVECTOR *)HW_PTR(0x1F800018));
     gte_stsxy(&p->x0);
-    gte_stszotz((s32 *)0x1F800030);
+    gte_stszotz((s32 *)HW_PTR(0x1F800030));
     gte_rtps();
-    gte_ldv0((SVECTOR *)0x1F800020);
+    gte_ldv0((SVECTOR *)HW_PTR(0x1F800020));
     gte_stsxy(&p->x1);
     gte_rtps();
-    gte_ldv0((SVECTOR *)0x1F800028);
+    gte_ldv0((SVECTOR *)HW_PTR(0x1F800028));
     gte_stsxy(&p->x2);
     gte_rtps();
     gte_stsxy(&p->x3);
-    gte_stszotz((s32 *)0x1F800030);
+    gte_stszotz((s32 *)HW_PTR(0x1F800030));
 
-    *(s32 *)0x1F800030 = (*(s32 *)0x1F800030 << 1) >> 1;
-    func_8005018C(&((u32 *)D_80179768)[(*(s32 *)0x1F800030 / 4) + 0x1C], p);
+    *(s32 *)HW_PTR(0x1F800030) = (*(s32 *)HW_PTR(0x1F800030) << 1) >> 1;
+    func_8005018C(&((u32 *)D_80179768)[(*(s32 *)HW_PTR(0x1F800030) / 4) + 0x1C], p);
 }
 
 s32 func_80049D54(PlayerState *p) {
-    s32 *sp = (s32 *)0x1F800000;
+    s32 *sp = (s32 *)HW_PTR(0x1F800000);
     s32 moved = 0;
 
     for (sp[0] = 1; sp[0] < 22; sp[0]++) {

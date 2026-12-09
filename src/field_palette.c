@@ -46,7 +46,7 @@ void func_8001DA04(void) {
     s32 x;
     s32 y;
 
-    rect = (RECT *)0x1F800000;
+    rect = (RECT *)HW_PTR(0x1F800000);
     level = 0x1F00;
     while (1) {
         i = 0;

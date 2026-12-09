@@ -410,12 +410,12 @@ void func_8002DFCC(void) {
     }
     cur = (D_801711D4->work[1] >> 2) & 1;
     sys = (D_801C1204 >> 2) & 1;
-    sprintf((char *)0x1F800000, "%s", D_80072724[cur]);
-    func_8004AD28(0xF8, 0x30, (char *)0x1F800000, (cur ^ sys) * 2);
+    sprintf((char *)HW_PTR(0x1F800000), "%s", D_80072724[cur]);
+    func_8004AD28(0xF8, 0x30, (char *)HW_PTR(0x1F800000), (cur ^ sys) * 2);
     cur = D_801711D4->work[1] & 3;
     sys = D_801C1204 & 3;
-    sprintf((char *)0x1F800000, "%s", D_80072718[cur]);
-    func_8004AD28(0xF8, 0x40, (char *)0x1F800000, (cur != sys) * 2);
+    sprintf((char *)HW_PTR(0x1F800000), "%s", D_80072718[cur]);
+    func_8004AD28(0xF8, 0x40, (char *)HW_PTR(0x1F800000), (cur != sys) * 2);
     func_8004AD28(0x48, D_801711D4->state[3] * 0x10 + 0x30, ">", 1);
 }
 
@@ -434,7 +434,7 @@ MenuEntry D_80072790[] = {
 u8 D_800727D8 = 0x69;
 
 void func_8002E3D0(void) {
-    char (*results)[3] = (char (*)[3])0x1F800000;
+    char (*results)[3] = (char (*)[3])HW_PTR(0x1F800000);
     s32 i;
     s32 c;
 
@@ -443,8 +443,8 @@ void func_8002E3D0(void) {
         func_8002E7B0();
     }
     for (i = 0; i < 2; i++) {
-        sprintf((char *)0x1F800100, "%s", D_80072790[i].str);
-        func_8004AD28(D_80072790[i].x, D_80072790[i].y, (char *)0x1F800100, 0);
+        sprintf((char *)HW_PTR(0x1F800100), "%s", D_80072790[i].str);
+        func_8004AD28(D_80072790[i].x, D_80072790[i].y, (char *)HW_PTR(0x1F800100), 0);
     }
     switch (D_801711D4->state[1]) {
     case 0:
@@ -454,7 +454,7 @@ void func_8002E3D0(void) {
         }
     case 1:
         for (i = 0; i < 4; i++) {
-            c = *(u8 *)(0x1F000000 + D_8007272C[i]);
+            c = *(u8 *)(HW_PTR(0x1F000000) + D_8007272C[i]);
             if (D_8007276C[i] != c) {
                 D_801711D4->state[2] = 0xFF;
                 memcpy(results[0], "NG", 3);
@@ -466,9 +466,9 @@ void func_8002E3D0(void) {
         memcpy(results[0], "OK", 3);
         break;
     case 2:
-        *(s16 *)0x1FB00000 = 0;
+        ROM_SET_BANK(0);
         for (i = 0; i < 4; i++) {
-            c = *(u8 *)(0x1F400000 + D_8007272C[i]);
+            c = *(u8 *)(HW_PTR(0x1F400000) + D_8007272C[i]);
             if (D_80072768[D_801711D4->state[1]][i] != c) {
                 D_801711D4->state[2] = 0xFF;
                 memcpy(results[D_801711D4->state[1] - 1], "NG", 3);
@@ -508,57 +508,57 @@ void func_8002E7B0(void) {
     s32 i;
     u8 *p;
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F000000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0x20, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F000000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0x20, (char *)HW_PTR(0x1F800100), 0);
     }
-    *(u16 *)0x1FB00000 = 0;
+    ROM_SET_BANK(0);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F400000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0x30, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0x30, (char *)HW_PTR(0x1F800100), 0);
     }
-    *(u16 *)0x1FB00000 = 0;
+    ROM_SET_BANK(0);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F400000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0x40, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0x40, (char *)HW_PTR(0x1F800100), 0);
     }
-    *(u16 *)0x1FB00000 = 2;
+    ROM_SET_BANK(2);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F400000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0x50, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0x50, (char *)HW_PTR(0x1F800100), 0);
     }
-    *(u16 *)0x1FB00000 = 3;
+    ROM_SET_BANK(3);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F400000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0x60, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0x60, (char *)HW_PTR(0x1F800100), 0);
     }
-    *(u16 *)0x1FB00000 = 4;
+    ROM_SET_BANK(4);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F400000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0x70, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0x70, (char *)HW_PTR(0x1F800100), 0);
     }
-    *(u16 *)0x1FB00000 = 5;
+    ROM_SET_BANK(5);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F400000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0x80, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0x80, (char *)HW_PTR(0x1F800100), 0);
     }
-    *(u16 *)0x1FB00000 = 6;
+    ROM_SET_BANK(6);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F400000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0x90, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0x90, (char *)HW_PTR(0x1F800100), 0);
     }
-    *(u16 *)0x1FB00000 = 7;
+    ROM_SET_BANK(7);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + 0x1F400000);
-        sprintf((char *)0x1F800100, "%x", *p);
-        func_8004AD28(i * 24 + 16, 0xA0, (char *)0x1F800100, 0);
+        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
+        func_8004AD28(i * 24 + 16, 0xA0, (char *)HW_PTR(0x1F800100), 0);
     }
     D_8017688C = 1;
 }

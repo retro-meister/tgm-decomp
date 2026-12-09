@@ -7,7 +7,7 @@ typedef struct {
     DRAWENV draw;
     u32 ot[0x41A];
 } DB;
-#define DB_BUF ((DB *)0x801E8000)
+#define DB_BUF ((DB *)RAM_PTR(0x801E8000))
 extern DB *D_80179768;
 void PadInit(s32);
 void GsInit3D(void);
@@ -211,7 +211,7 @@ void func_800412E0(Camera412E0 *arg0) {
     s32 dy;
     s32 dz;
 
-    view = (GsRVIEW2 *)0x1F800000;
+    view = (GsRVIEW2 *)HW_PTR(0x1F800000);
     view->super = 0;
     view->rz = 0;
     view->vpx = D_80170608.vpx;
@@ -290,8 +290,8 @@ void func_80041744(void) {
     rect.w = 512;
     rect.h = 480;
     ClearImage(&rect, 0, 0, 0);
-    ClearOTagR((u32 *)0x801E8070, 0x41A);
-    ClearOTagR((u32 *)0x801E9148, 0x41A);
+    ClearOTagR((u32 *)RAM_PTR(0x801E8070), 0x41A);
+    ClearOTagR((u32 *)RAM_PTR(0x801E9148), 0x41A);
     D_801C3A20 = 0;
     D_80185BD8 = 0;
     SetDispMask(1);

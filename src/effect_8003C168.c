@@ -66,7 +66,7 @@ void func_8003C1F4(Task8003C1F4 *t) {
     s32 i;
 
     w = &t->work;
-    sv = (SVECTOR *)0x1F800000;
+    sv = (SVECTOR *)HW_PTR(0x1F800000);
     t->unk_0A = 0x14;
     t->state++;
     for (i = 0; i < 32; i++) {
@@ -112,7 +112,7 @@ void func_8003C40C(Task *task) {
 
     ang = 0;
     i = 0;
-    pt = (Scratch *)0x1F800000;
+    pt = (Scratch *)HW_PTR(0x1F800000);
     work = (Work3C40C *)&task->owner;
     cx = work->cx;
     cy = work->cy;

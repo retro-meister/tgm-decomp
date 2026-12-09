@@ -168,7 +168,7 @@ void func_8001A664(PlayerState *p) {
     s32 x;
 
     if (n >= 5) {
-        sprintf((char *)0x1F800000, "SECRET GRADE", n);
+        sprintf((char *)HW_PTR(0x1F800000), "SECRET GRADE", n);
         x = 0x70;
         if (D_801C1208 & 0x100) {
             x = 0xA;
@@ -176,7 +176,7 @@ void func_8001A664(PlayerState *p) {
                 x = 0xD6;
             }
         }
-        func_8004AD28(x, 0x96, (char *)0x1F800000, 0xE);
+        func_8004AD28(x, 0x96, (char *)HW_PTR(0x1F800000), 0xE);
     }
 }
 

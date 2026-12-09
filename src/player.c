@@ -104,7 +104,7 @@ void func_80031010(s32);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
 void func_80031384(void *arg);
-#define SCRATCH_ROT ((SVECTOR *)0x1F800020)
+#define SCRATCH_ROT ((SVECTOR *)HW_PTR(0x1F800020))
 typedef struct {
     POLY_FT4 prim[2];
     SVECTOR v[4];
@@ -802,7 +802,7 @@ void func_800114E0(PlayerState *p) {
 }
 
 void func_80011550(PlayerState *p) {
-    IntroWork *w = (IntroWork *)0x801E4000;
+    IntroWork *w = (IntroWork *)RAM_PTR(0x801E4000);
     PlayerState *other;
     s32 i;
     s32 j;
@@ -1097,7 +1097,7 @@ void func_80011550(PlayerState *p) {
             p->unk_9C = (p->unk_9C & 0xFF0F) | 0x50;
         }
         if (D_801C1208 & 0x4000) {
-            p->unk_9A = ((u8 *)0x80200000)[p->unk_76];
+            p->unk_9A = ((u8 *)RAM_PTR(0x80200000))[p->unk_76];
         }
         p->x.l = 0x40000;
         p->y.l = 0x15FFFF;
@@ -2101,9 +2101,9 @@ void func_80015FC0(LinePrim *prim) {
     s32 sz0;
     s32 sz1;
 
-    gte_ldv0((SVECTOR *)0x1F800000);
+    gte_ldv0((SVECTOR *)HW_PTR(0x1F800000));
     gte_rtps();
-    gte_ldv0((SVECTOR *)0x1F800008);
+    gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
     gte_stsz(&sz0);
     gte_stsxy(&prim->xy0);
     gte_rtps();
@@ -2144,7 +2144,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     alpha = D_80179764[p->unk_34] * 255 / 100;
     SetRotMatrix(p);
     SetTransMatrix(p);
-    sv = (SVECTOR *)0x1F800000;
+    sv = (SVECTOR *)HW_PTR(0x1F800000);
     D_80185BC8->vx = 0;
     D_80185BC8->vy = 100;
     D_80185BC8->vz = 0;
@@ -2383,9 +2383,9 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         sv[1].vy = y1;
                         sv[1].vz = 5;
                         SetSemiTrans(line, 0);
-                        gte_ldv0((SVECTOR *)0x1F800000);
+                        gte_ldv0((SVECTOR *)HW_PTR(0x1F800000));
                         gte_rtps();
-                        gte_ldv0((SVECTOR *)0x1F800008);
+                        gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
                         gte_stsz(&sz0);
                         gte_stsxy(&line->xy0);
                         gte_rtps();
@@ -2405,9 +2405,9 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         sv[1].vy = y0;
                         sv[1].vz = 5;
                         SetSemiTrans(line, 0);
-                        gte_ldv0((SVECTOR *)0x1F800000);
+                        gte_ldv0((SVECTOR *)HW_PTR(0x1F800000));
                         gte_rtps();
-                        gte_ldv0((SVECTOR *)0x1F800008);
+                        gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
                         gte_stsz(&sz0);
                         gte_stsxy(&line->xy0);
                         gte_rtps();
@@ -2436,9 +2436,9 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                             sv[1].vz = 5;
                         }
                         SetSemiTrans(line, 0);
-                        gte_ldv0((SVECTOR *)0x1F800000);
+                        gte_ldv0((SVECTOR *)HW_PTR(0x1F800000));
                         gte_rtps();
-                        gte_ldv0((SVECTOR *)0x1F800008);
+                        gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
                         gte_stsz(&sz0);
                         gte_stsxy(&line->xy0);
                         gte_rtps();
@@ -2467,9 +2467,9 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                             sv[1].vz = 5;
                         }
                         SetSemiTrans(line, 0);
-                        gte_ldv0((SVECTOR *)0x1F800000);
+                        gte_ldv0((SVECTOR *)HW_PTR(0x1F800000));
                         gte_rtps();
-                        gte_ldv0((SVECTOR *)0x1F800008);
+                        gte_ldv0((SVECTOR *)HW_PTR(0x1F800008));
                         gte_stsz(&sz0);
                         gte_stsxy(&line->xy0);
                         gte_rtps();

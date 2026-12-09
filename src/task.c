@@ -548,7 +548,7 @@ void func_8004E908(Unk8004E908Task *task) {
     SetRotMatrix(other);
     SetTransMatrix(other);
 
-    v = (SVECTOR *)0x1F800000;
+    v = (SVECTOR *)HW_PTR(0x1F800000);
     for (i = 0; i < 4; i++) {
         x = (work->items[i].x - 6) * 14;
         y = work->items[i].y * 14;
@@ -587,7 +587,7 @@ void func_8004EAC8(Unk8004EAC8Task *task) {
     SetRotMatrix(other);
     SetTransMatrix(other);
 
-    v = (SVECTOR *)0x1F800000;
+    v = (SVECTOR *)HW_PTR(0x1F800000);
     v[0].vx = -28;
     v[0].vy = 140;
     v[0].vz = 0;
@@ -714,8 +714,8 @@ void func_8004EF04(void) {
 
     p = D_800749F8;
     while (p->name[0] != 0) {
-        if (func_8003F4F4((void *)0x801C9000, p->name) > 0) {
-            func_8004FF24((void *)0x801C9000, p->unk_12, p->unk_14, p->unk_16);
+        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), p->name) > 0) {
+            func_8004FF24((void *)RAM_PTR(0x801C9000), p->unk_12, p->unk_14, p->unk_16);
         }
         p++;
     }
@@ -724,17 +724,17 @@ void func_8004EF04(void) {
     rect.y = 0x1F8;
     rect.w = 0xB0;
     rect.h = 1;
-    StoreImage(&rect, (u32 *)0x801DC000);
+    StoreImage(&rect, (u32 *)RAM_PTR(0x801DC000));
     rect.y++;
-    LoadImage(&rect, (u32 *)0x801DC000);
+    LoadImage(&rect, (u32 *)RAM_PTR(0x801DC000));
     rect.y++;
-    LoadImage(&rect, (u32 *)0x801DC000);
+    LoadImage(&rect, (u32 *)RAM_PTR(0x801DC000));
     rect.y++;
-    LoadImage(&rect, (u32 *)0x801DC000);
+    LoadImage(&rect, (u32 *)RAM_PTR(0x801DC000));
     rect.y++;
-    LoadImage(&rect, (u32 *)0x801DC000);
+    LoadImage(&rect, (u32 *)RAM_PTR(0x801DC000));
     rect.y++;
-    LoadImage(&rect, (u32 *)0x801DC000);
+    LoadImage(&rect, (u32 *)RAM_PTR(0x801DC000));
 }
 
 void func_8004F038(void) {
@@ -847,14 +847,14 @@ void func_8004F5C0(void) {
     for (i = 0; i < 3; i++) {
         tcb++;
         t->flags = 0;
-        t->stack = 0x801FE400 + i * 0x800;
+        t->stack = RAM_PTR(0x801FE400) + i * 0x800;
         t++;
         tcb->sr = 0x40000401;
     }
 }
 
 void func_8004F60C(void) {
-    for (D_801711D4 = (Process *)0x801F2000; D_801711D4 < (Process *)0x801F2180; D_801711D4++) {
+    for (D_801711D4 = (Process *)RAM_PTR(0x801F2000); D_801711D4 < (Process *)RAM_PTR(0x801F2180); D_801711D4++) {
         switch ((u16)D_801711D4->unk_00) {
         case 3:
             EnterCriticalSection();
@@ -920,12 +920,12 @@ void func_8004F888(s32 i) {
 
 s32 func_8004F8AC(void) {
     TimPos pos;
-    func_8003F4F4((void *)0x801C9000, "TIM/LOGOS.TIM");
+    func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/LOGOS.TIM");
     pos.px = 0x2C0;
     pos.py = 0x100;
     pos.cx = 0;
     pos.cy = 0x1E4;
-    func_80029D44((u32 *)0x801C9000, &pos);
+    func_80029D44((u32 *)RAM_PTR(0x801C9000), &pos);
     func_8004F90C();
     return 1;
 }
@@ -972,11 +972,11 @@ void func_8004FAE8(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((void *)0x801C9000, "TIM/Q.TIM") >= 0) {
+        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/Q.TIM") >= 0) {
             break;
         }
     }
-    func_80040BBC((void *)0x801C9000);
+    func_80040BBC((void *)RAM_PTR(0x801C9000));
     func_800404B4();
 }
 

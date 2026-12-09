@@ -101,11 +101,11 @@ void func_80052F18(void) {
     SPRT *sp1;
 
     for (j = 0; j < 10; j++) {
-        if (func_8003F4F4((void *)0x801C9000, "TIM/STAFF.TIM") >= 0) {
+        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/STAFF.TIM") >= 0) {
             break;
         }
     }
-    func_80029D44((void *)0x801C9000, &D_8007A500);
+    func_80029D44((void *)RAM_PTR(0x801C9000), &D_8007A500);
     DrawSync(0);
 
     for (i = 0; i < 2; i++) {
@@ -145,8 +145,8 @@ void func_80052F18(void) {
 }
 
 inline Unk801606D0 *func_80053144(s32 idx) {
-    D_801606D0[0] = (Unk801606D0 *)0x801DEFD0;
-    D_801606D0[1] = (Unk801606D0 *)0x801E7400;
+    D_801606D0[0] = (Unk801606D0 *)RAM_PTR(0x801DEFD0);
+    D_801606D0[1] = (Unk801606D0 *)RAM_PTR(0x801E7400);
     return D_801606D0[idx];
 }
 
@@ -156,8 +156,8 @@ void func_80053178(PlayerState *p) {
     s32 idx;
 
     idx = p->unk_34;
-    D_801606D0[0] = (Unk801606D0 *)0x801DEFD0;
-    D_801606D0[1] = (Unk801606D0 *)0x801E7400;
+    D_801606D0[0] = (Unk801606D0 *)RAM_PTR(0x801DEFD0);
+    D_801606D0[1] = (Unk801606D0 *)RAM_PTR(0x801E7400);
     s = D_801606D0[idx];
     memset(s, 0, 0xB4);
     n = 0;

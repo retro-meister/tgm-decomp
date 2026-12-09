@@ -1258,7 +1258,7 @@ void func_80020B34(void) {
     s32 *buf;
 
     D_801C0068.unk_12 = 1;
-    buf = (s32 *)0x1F800200;
+    buf = (s32 *)HW_PTR(0x1F800200);
     buf[0] = buf[1] = D_80172378.unk_10;
     for (i = 0; i < 10; i++) {
         if (ZnEepromRead(buf, 8, 0x10) == 8) {
@@ -1287,7 +1287,7 @@ void func_80020C38(void) {
 
     D_801C0068.unk_12 = 1;
     v = D_80179474 + D_8017976C + D_801C42A8;
-    buf = (s32 *)0x1F800000;
+    buf = (s32 *)HW_PTR(0x1F800000);
     buf[1] = v;
     buf[0] = v;
     for (i = 0; i < 10; i++) {

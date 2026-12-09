@@ -1,7 +1,7 @@
 #include "game.h"
 
-#define SP_T (*(s32 *)0x1F800008)
-#define SP_RECT ((RECT *)0x1F800010)
+#define SP_T (*(s32 *)HW_PTR(0x1F800008))
+#define SP_RECT ((RECT *)HW_PTR(0x1F800010))
 
 typedef struct {
     POLY_G4 g4[2];

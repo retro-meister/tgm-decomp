@@ -46,7 +46,7 @@ struct PlayerTask {
     } u;
     PlayerState *player;
 };
-#define SP_COL (*(s32 *)0x1F800004)
+#define SP_COL (*(s32 *)HW_PTR(0x1F800004))
 
 void func_8004A710(void) {
     s32 n;

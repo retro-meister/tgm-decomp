@@ -27,10 +27,18 @@ typedef unsigned int u32;
 #ifdef __psyz
 #define BREAK(code) PortBreak(code)
 #define IMPLICIT_ARG(x) x
+#include "port_hw.h"
 void PortBreak(int code);
 #else
 #define BREAK(code) __asm__ volatile("break " #code)
 #define IMPLICIT_ARG(x)
+typedef u32 uptr;
+#define HW_PTR(addr) (addr)
+#define RAM_PTR(addr) (addr)
+#define HW_ADDR(addr) (addr)
+#define HW_PS1(ptr) ((u32)(ptr))
+#define ROM_SET_BANK(n) (*(u16 *)0x1FB00000 = (n))
+#define COUNTRY_ROM_ENTRY(sig) ((sig)0x1FB80000)
 #endif
 
 #endif

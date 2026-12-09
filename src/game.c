@@ -21,7 +21,7 @@ typedef struct {
     u8 frame;
     u8 dir;
 } VsPrims;
-#define VS ((VsPrims *)0x801E6000)
+#define VS ((VsPrims *)RAM_PTR(0x801E6000))
 extern u8 *D_80179768;
 s32 D_80179770;
 extern u16 D_8017976C;

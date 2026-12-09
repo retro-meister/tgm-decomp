@@ -82,8 +82,8 @@ void func_80051D44(void) {
 
     func_80052F18();
     for (i = 0; i < 3;) {
-        if (func_8003F4F4((void *)0x801C9000, D_8007A0E4[i]) >= 0) {
-            func_80029D44((u32 *)0x801C9000, &D_8007A0F0[i]);
+        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), D_8007A0E4[i]) >= 0) {
+            func_80029D44((u32 *)RAM_PTR(0x801C9000), &D_8007A0F0[i]);
             i++;
         }
     }
@@ -104,8 +104,8 @@ u16 func_80051E48(s32 arg0, s32 arg1) {
 }
 
 u32 func_80051E80(s32 arg0) {
-    D_80160290[0] = 0x801DC000;
-    D_80160290[1] = 0x801DC022;
+    D_80160290[0] = RAM_PTR(0x801DC000);
+    D_80160290[1] = RAM_PTR(0x801DC022);
     return D_80160290[arg0];
 }
 

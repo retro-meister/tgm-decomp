@@ -136,7 +136,7 @@ void func_8003D4B0(BurstTask *t) {
     s16 cx;
     s16 cy;
 
-    sp = (Scratch *)0x1F800000;
+    sp = (Scratch *)HW_PTR(0x1F800000);
     tick = 0;
     if (!(D_801C1208 & 2)) {
         tick = 1;

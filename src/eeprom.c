@@ -10,15 +10,15 @@ extern s32 D_801C0150;
 extern s32 D_80179778;
 
 void func_8002EBA4(void) {
-    sprintf((char *)0x1F800300, "%06d", D_80172378.unk_10);
-    func_8004AD28(8, 0xD8, (char *)0x1F800300, 0);
-    sprintf((char *)0x1F800300, "%06d", D_80172378.unk_14);
-    func_8004AD28(8, 0xE4, (char *)0x1F800300, 0);
+    sprintf((char *)HW_PTR(0x1F800300), "%06d", D_80172378.unk_10);
+    func_8004AD28(8, 0xD8, (char *)HW_PTR(0x1F800300), 0);
+    sprintf((char *)HW_PTR(0x1F800300), "%06d", D_80172378.unk_14);
+    func_8004AD28(8, 0xE4, (char *)HW_PTR(0x1F800300), 0);
 }
 
 void func_8002EC34(void) {
     u32 i;
-    char *buf = (char *)0x1F800100;
+    char *buf = (char *)HW_PTR(0x1F800100);
 
     D_801C0068.unk_12 = 1;
     if (((u16)D_801C1204 ^ (u16)D_801711D4->work[1]) & 0x600) {
@@ -27,29 +27,29 @@ void func_8002EC34(void) {
     }
     D_801859F0 = D_801711D4->work[0];
     D_801C1204 = D_801711D4->work[1];
-    strcpy((char *)0x1F800100, (char *)0x1FBFFFF8);
+    strcpy((char *)HW_PTR(0x1F800100), (char *)HW_PTR(0x1FBFFFF8));
 
     i = 0;
     while (ZnEepromRead(buf, 4, 0) != 4) {
         if (++i >= 3) {
-            sprintf((char *)0x1F800000, "NG:Write Code Data");
-            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            sprintf((char *)HW_PTR(0x1F800000), "NG:Write Code Data");
+            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             return;
         }
     }
     i = 0;
     while (ZnEepromRead(buf, 4, 4) != 4) {
         if (++i >= 3) {
-            sprintf((char *)0x1F800000, "NG:Write Code Data");
-            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            sprintf((char *)HW_PTR(0x1F800000), "NG:Write Code Data");
+            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             return;
         }
     }
     i = 0;
     while (ZnEepromRead(&D_801859F0, 2, 8) != 2) {
         if (++i >= 3) {
-            sprintf((char *)0x1F800000, "NG:Write System DataA");
-            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            sprintf((char *)HW_PTR(0x1F800000), "NG:Write System DataA");
+            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             memcpy(buf, "NGNG", 5);
             ZnEepromRead(buf, 4, 0);
             return;
@@ -58,8 +58,8 @@ void func_8002EC34(void) {
     i = 0;
     while (ZnEepromRead(&D_801859F0, 2, 10) != 2) {
         if (++i >= 3) {
-            sprintf((char *)0x1F800000, "NG:Write System DataB");
-            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            sprintf((char *)HW_PTR(0x1F800000), "NG:Write System DataB");
+            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             memcpy(buf, "NGNG", 5);
             ZnEepromRead(buf, 4, 0);
             return;
@@ -68,8 +68,8 @@ void func_8002EC34(void) {
     i = 0;
     while (ZnEepromRead(&D_801C1204, 2, 12) != 2) {
         if (++i >= 3) {
-            sprintf((char *)0x1F800000, "NG:Write Game DataA");
-            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            sprintf((char *)HW_PTR(0x1F800000), "NG:Write Game DataA");
+            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             memcpy(buf, "NGNG", 5);
             ZnEepromRead(buf, 4, 0);
             return;
@@ -78,8 +78,8 @@ void func_8002EC34(void) {
     i = 0;
     while (ZnEepromRead(&D_801C1204, 2, 14) != 2) {
         if (++i >= 3) {
-            sprintf((char *)0x1F800000, "NG:Write Game DataB");
-            func_8004AD28(0xB8, 0xA0, (char *)0x1F800000, 2);
+            sprintf((char *)HW_PTR(0x1F800000), "NG:Write Game DataB");
+            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             memcpy(buf, "NGNG", 5);
             ZnEepromRead(buf, 4, 0);
             return;

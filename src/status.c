@@ -449,11 +449,11 @@ void func_8002882C(void) {
     SetDrawTPage(&D_8012B058[1].tpage2, 0, 1, D_8012B048);
 
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((u32 *)0x801C9000, "TIM/COL.TIM") >= 0) {
+        if (func_8003F4F4((u32 *)RAM_PTR(0x801C9000), "TIM/COL.TIM") >= 0) {
             break;
         }
     }
-    OpenTIM((u32 *)0x801C9000);
+    OpenTIM((u32 *)RAM_PTR(0x801C9000));
     ReadTIM(&tim);
     tim.crect->x = 0xC0;
     tim.crect->y = 0x1E7;

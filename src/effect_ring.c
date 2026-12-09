@@ -52,7 +52,7 @@ void func_8003C7F4(RingEffect *t) {
     SVECTOR *sv;
     s32 i;
 
-    sv = (SVECTOR *)0x1F800000;
+    sv = (SVECTOR *)HW_PTR(0x1F800000);
     w = &t->prims;
     t->angB = 0x100;
     t->angA = 0;

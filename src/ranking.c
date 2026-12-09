@@ -342,7 +342,7 @@ void func_80044F94(void) {
     s32 i;
     RankEntry *buf;
 
-    buf = (RankEntry *)0x1F800000;
+    buf = (RankEntry *)HW_PTR(0x1F800000);
     D_801C0068.unk_12 = 1;
     for (retry = 0; retry < 10; retry++) {
         if (ZnEepromWrite(buf, 0x78, 0x58) == 0x78) {

@@ -1,0 +1,23 @@
+#ifndef PORT_H
+#define PORT_H
+
+#include <stddef.h>
+
+void PortHwInit(unsigned char* fixed, unsigned char* banks, int bank_count,
+                unsigned char* country, size_t country_size);
+
+/* Loads the ROM set (a folder, a .zip or a .7z), asking for it on first use
+ * and remembering it.
+ * Returns 0 on success. */
+int PortRomLoad(const char* path_from_command_line);
+
+/* 1 for a .zip path, 2 for a .7z path, 0 for anything else. */
+int PortArchiveKind(const char* path);
+
+/* Returns a malloc'd copy of one file from an archive, or NULL. */
+unsigned char* PortArchiveRead(const char* archive, const char* name,
+                               size_t* size);
+
+int game_main(void);
+
+#endif

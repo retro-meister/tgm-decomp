@@ -290,7 +290,7 @@ s32 func_80032464(s32 player) {
 }
 
 void func_800325D0(void) {
-    LogoWork *w = (LogoWork *)0x801C9000;
+    LogoWork *w = (LogoWork *)RAM_PTR(0x801C9000);
     s32 i;
     s32 x;
 
@@ -342,8 +342,8 @@ void func_800325D0(void) {
             break;
         case 1:
             D_801711D4->state[0] = 2;
-            func_8003F4F4((void *)0x801C9000, "TIM/T_ROGO5.TIM");
-            func_8003F8F0((u32 *)0x801C9000, 0);
+            func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
+            func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
             func_8003EDF4(0);
             SetDispMask(0);
             break;
@@ -689,11 +689,11 @@ void func_80033630(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((void *)0x801C9000, "TIM/FBI.TIM") >= 0) {
+        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/FBI.TIM") >= 0) {
             break;
         }
     }
-    func_80040BBC((void *)0x801C9000);
+    func_80040BBC((void *)RAM_PTR(0x801C9000));
     func_800404B4();
 }
 
@@ -730,7 +730,7 @@ void func_8003369C(void) {
 }
 
 void func_800337DC(void) {
-    LogoWork *w = (LogoWork *)0x801C9000;
+    LogoWork *w = (LogoWork *)RAM_PTR(0x801C9000);
 
     switch (D_801711D4->state[2]) {
     case 0:
@@ -741,10 +741,10 @@ void func_800337DC(void) {
         func_800396E4();
         func_80039728(1, 0, 30);
         D_801C0068.unk_06 = 0;
-        func_8003F4F4((void *)0x801C9000, "TIM/T_ROGO5.TIM");
-        func_8003F8F0((u32 *)0x801C9000, 0);
-        func_8003F4F4((void *)0x801C9000, "TIM/T_ROGO6.TIM");
-        func_8003F8F0((u32 *)0x801C9000, 0);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
+        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO6.TIM");
+        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
         SetSprt(&w->logo[0]);
         SetSemiTrans(&w->logo[0], 0);
         w->logo[0].clut = 0x7C14;
@@ -869,7 +869,7 @@ void func_80033CC4(s32 index) {
 }
 
 void func_80033DA4(void) {
-    PadView *p = (PadView *)0x801C9000;
+    PadView *p = (PadView *)RAM_PTR(0x801C9000);
 
     if (D_801C2128[0].u.p[0] & 0x4000) {
         p->dirCnt[2] = 0;
@@ -987,7 +987,7 @@ static inline void demo_text(s32 index) {
 }
 
 s32 func_80034508(void) {
-    DemoWork *w = (DemoWork *)0x801C9000;
+    DemoWork *w = (DemoWork *)RAM_PTR(0x801C9000);
     PlayerState *p1;
     s32 i;
     s32 j;
@@ -1005,13 +1005,13 @@ s32 func_80034508(void) {
         func_800396E4();
         func_80039728(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
-        func_8003F4F4((void *)0x801C9000, "TIM/SOUSA.TIM");
-        func_8003F8F0((u32 *)0x801C9000, 0);
-        func_8003F4F4((void *)0x801C9000, "TIM/T_ROGO8.TIM");
-        func_8004FF24((void *)0x801C9000, 0x340, 0x100, 0x7C34);
-        memset((void *)0x80200000, 0, 0x2000);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
+        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
+        func_8004FF24((void *)RAM_PTR(0x801C9000), 0x340, 0x100, 0x7C34);
+        memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
         for (;;) {
-            if (func_8003F4F4((void *)0x80201000, "PLYD00.HEX") >= 0) {
+            if (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD00.HEX") >= 0) {
                 break;
             }
         }
@@ -1132,10 +1132,10 @@ s32 func_80034508(void) {
                 }
             }
         }
-        w->demo = (u16 *)0x80201000;
-        *(DemoHeader *)0x80200000 = D_80073EC0;
+        w->demo = (u16 *)RAM_PTR(0x80201000);
+        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EC0;
         func_8003F4F4(D_80176938[0].field, "MAP00.DAT");
-        p1->unk_9A = ((DemoHeader *)0x80200000)->data[0];
+        p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
     case 2:
         DEMO_FRAME();
         switch (D_801711D4->state[3]) {
@@ -1222,15 +1222,15 @@ s32 func_80034508(void) {
         D_801C005C &= ~1;
         p1->flags &= ~8;
         p1->flags |= 1;
-        w->demo = (u16 *)0x80201000;
+        w->demo = (u16 *)RAM_PTR(0x80201000);
         for (;;) {
-            if (func_8003F4F4((void *)0x80201000, "PLYD01.HEX") >= 0) {
+            if (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD01.HEX") >= 0) {
                 break;
             }
         }
-        *(DemoHeader *)0x80200000 = D_80073EE0;
+        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EE0;
         func_8003F4F4(D_80176938[0].field, "MAP01.DAT");
-        p1->unk_9A = ((DemoHeader *)0x80200000)->data[0];
+        p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         func_800396E4();
         func_80039728(1, 0, 20);
         SetDispMask(1);
@@ -1282,15 +1282,15 @@ s32 func_80034508(void) {
         D_801C005C &= ~1;
         p1->flags &= ~8;
         p1->flags |= 1;
-        w->demo = (u16 *)0x80201000;
+        w->demo = (u16 *)RAM_PTR(0x80201000);
         for (;;) {
-            if (func_8003F4F4((void *)0x80201000, "PLYD03.HEX") >= 0) {
+            if (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD03.HEX") >= 0) {
                 break;
             }
         }
-        *(DemoHeader *)0x80200000 = D_80073F20;
+        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F20;
         func_8003F4F4(D_80176938[0].field, "MAP02.DAT");
-        p1->unk_9A = ((DemoHeader *)0x80200000)->data[0];
+        p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         p1->unk_62 = 140;
         func_800396E4();
         func_80039728(1, 0, 20);
@@ -1359,7 +1359,7 @@ static inline void draw_text(char **t) {
 }
 
 s32 func_80036304(void) {
-    TutorialWork *w = (TutorialWork *)0x801C9000;
+    TutorialWork *w = (TutorialWork *)RAM_PTR(0x801C9000);
     PlayerState *p;
     s32 i;
     s32 j;
@@ -1375,12 +1375,12 @@ s32 func_80036304(void) {
         func_800396E4();
         func_80039728(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
-        func_8003F4F4((void *)0x801C9000, "TIM/SOUSA.TIM");
-        func_8003F8F0((void *)0x801C9000, 0);
-        func_8003F4F4((void *)0x801C9000, "TIM/T_ROGO8.TIM");
-        func_8004FF24((void *)0x801C9000, 0x340, 0x100, 0x7C34);
-        memset((void *)0x80200000, 0, 0x2000);
-        while (func_8003F4F4((void *)0x80201000, "PLYD00.HEX") < 0) {
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
+        func_8003F8F0((void *)RAM_PTR(0x801C9000), 0);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
+        func_8004FF24((void *)RAM_PTR(0x801C9000), 0x340, 0x100, 0x7C34);
+        memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
+        while (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD00.HEX") < 0) {
         }
         break;
     case 1:
@@ -1498,10 +1498,10 @@ s32 func_80036304(void) {
                 }
             }
         }
-        w->replayPtr = (u16 *)0x80201000;
-        *(DemoHeader *)0x80200000 = D_80073EC0;
+        w->replayPtr = (u16 *)RAM_PTR(0x80201000);
+        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EC0;
         func_8003F4F4(&D_80176938[0].field, "MAP00.DAT");
-        p->unk_9A = *(u8 *)0x80200000;
+        p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
     case 2:
         if (D_801711D4->work[2] == 0) {
             D_801711D4->work[2] = 60;
@@ -1647,11 +1647,11 @@ s32 func_80036304(void) {
         D_801C005C &= ~1;
         p->flags &= ~8;
         p->flags |= 1;
-        w->replayPtr = (u16 *)0x80201000;
-        while (func_8003F4F4((void *)0x80201000, "PLYD02.HEX") < 0) {
+        w->replayPtr = (u16 *)RAM_PTR(0x80201000);
+        while (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD02.HEX") < 0) {
         }
-        *(DemoHeader *)0x80200000 = D_80073F00;
-        p->unk_9A = ((DemoHeader *)0x80200000)->data[0];
+        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F00;
+        p->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         func_800396E4();
         func_80039728(1, 0, 20);
         SetDispMask(1);
@@ -1717,7 +1717,7 @@ s32 func_80036304(void) {
 }
 
 void func_80037AAC(void) {
-    DemoWork *w = (DemoWork *)0x801C9000;
+    DemoWork *w = (DemoWork *)RAM_PTR(0x801C9000);
     PlayerState *p = D_80176938;
     s32 i;
     s32 j;
@@ -1736,11 +1736,11 @@ void func_80037AAC(void) {
         func_800396E4();
         func_80039728(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
-        func_8003F4F4((void *)0x801C9000, "TIM/SOUSA.TIM");
-        func_8003F8F0((u32 *)0x801C9000, 0);
-        func_8003F4F4((void *)0x801C9000, "TIM/T_ROGO8.TIM");
-        func_8004FF24((void *)0x801C9000, (s16)0x340, (s16)0x100, (s16)0x7C34);
-        memset((void *)0x80200000, 0, 0x2000);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
+        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
+        func_8004FF24((void *)RAM_PTR(0x801C9000), (s16)0x340, (s16)0x100, (s16)0x7C34);
+        memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
         break;
     case 1:
         D_801711D4->state[2] = 2;
@@ -1852,12 +1852,12 @@ void func_80037AAC(void) {
                 }
             }
         }
-        w->demo = (u16 *)0x80201000;
-        while (func_8003F4F4((void *)0x80201000, "PLYDXX.HEX") < 0) {
+        w->demo = (u16 *)RAM_PTR(0x80201000);
+        while (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYDXX.HEX") < 0) {
         }
-        *(DemoData *)0x80200000 = D_80073F40;
+        *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
         func_8003F4F4(D_80176938[0].field, "MAPXX.DAT");
-        p->unk_9A = *(u8 *)0x80200000;
+        p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
@@ -1933,7 +1933,7 @@ void func_80037AAC(void) {
 }
 
 void func_80038704(void) {
-    DemoWork *w = (DemoWork *)0x801C9000;
+    DemoWork *w = (DemoWork *)RAM_PTR(0x801C9000);
     PlayerState *p = D_80176938;
     s32 i;
     s32 j;
@@ -1955,11 +1955,11 @@ void func_80038704(void) {
         func_800396E4();
         func_80039728(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
-        func_8003F4F4((void *)0x801C9000, "TIM/SOUSA.TIM");
-        func_8003F8F0((u32 *)0x801C9000, 0);
-        func_8003F4F4((void *)0x801C9000, "TIM/T_ROGO8.TIM");
-        func_8004FF24((void *)0x801C9000, (s16)0x340, (s16)0x100, (s16)0x7C34);
-        memset((void *)0x80200000, 0, 0xA000);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
+        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
+        func_8004FF24((void *)RAM_PTR(0x801C9000), (s16)0x340, (s16)0x100, (s16)0x7C34);
+        memset((void *)RAM_PTR(0x80200000), 0, 0xA000);
         break;
     case 1:
         D_801711D4->state[2] = 2;
@@ -2071,12 +2071,12 @@ void func_80038704(void) {
                 }
             }
         }
-        w->demo = (u16 *)0x80201000;
-        while (func_8003F4F4((void *)0x80201000, "PLYDXXX.HEX") < 0) {
+        w->demo = (u16 *)RAM_PTR(0x80201000);
+        while (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYDXXX.HEX") < 0) {
         }
-        *(DemoData *)0x80200000 = D_80073F40;
+        *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
         func_8003F4F4(D_80176938[0].field, "MAPXX.DAT");
-        p->unk_9A = *(u8 *)0x80200000;
+        p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
@@ -2208,9 +2208,9 @@ void func_80039548(void) {
     s16 i;
     s16 n;
 
-    if (*(u8 *)0x1FBFFFFE & 2) {
+    if (*(u8 *)HW_PTR(0x1FBFFFFE) & 2) {
         for (i = 0; i < 2; i++) {
-            (buf + i)->name = ((RomName *)0x1FBFFFC0)[i];
+            (buf + i)->name = ((RomName *)HW_PTR(0x1FBFFFC0))[i];
             buf[i].nul = 0;
             for (n = strlen(buf[i].name.s); n >= 0 && (u8)buf[i].name.s[n] <= ' '; n--) {
                 buf[i].name.s[n] = 0;

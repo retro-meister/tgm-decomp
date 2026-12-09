@@ -85,8 +85,8 @@ s32 func_8003F4F4(void *dst, char *name) {
     s32 ret;
 
     DrawSync(0);
-    strcpy((char *)0x1F800000, D_800741B4);
-    strcat((char *)0x1F800000, name);
+    strcpy((char *)HW_PTR(0x1F800000), D_800741B4);
+    strcat((char *)HW_PTR(0x1F800000), name);
     if (func_8003F5AC(name) == -1) {
         func_8003F8E8();
         return -1;
@@ -94,7 +94,7 @@ s32 func_8003F4F4(void *dst, char *name) {
     ret = func_8003F7C8(dst);
     func_8003F8E8();
     if (D_801C0068.unk_12 == 0) {
-        ((void (*)(void *, char *))0x1FB80000)(dst, name);
+        COUNTRY_ROM_ENTRY(void (*)(void *, char *))(dst, name);
     }
     return ret;
 }
@@ -118,12 +118,12 @@ s32 func_8003F5AC(char *arg0) {
         if (strcmp(entry->name, arg0) == 0) {
             D_8013C768.bank = (entry->offset - 0x1F400000) >> 22;
             if ((s32)entry->offset < 0x5FB80000) {
-                D_8013C768.ptr.w = (u32 *)((entry->offset & 0x3FFFFF) + 0x1F400000);
+                D_8013C768.ptr.w = (u32 *)((entry->offset & 0x3FFFFF) + HW_PTR(0x1F400000));
             } else {
-                D_8013C768.ptr.w = (u32 *)entry->offset;
+                D_8013C768.ptr.w = (u32 *)HW_ADDR(entry->offset);
             }
             D_8013C768.size = entry->size;
-            *(u16 *)0x1FB00000 = D_8013C768.bank;
+            ROM_SET_BANK(D_8013C768.bank);
             return 0;
         }
     }
@@ -137,10 +137,10 @@ s32 func_8003F70C(u16 *dst, s32 size) {
         for (n = 0x400; n != 0; n -= 2) {
             *dst++ = *D_8013C768.ptr.h++;
         }
-        if ((u32)D_8013C768.ptr.w > 0x1F7FFFFF) {
+        if (HW_PS1(D_8013C768.ptr.w) > 0x1F7FFFFF) {
             D_8013C768.bank++;
-            D_8013C768.ptr.w = (u32 *)0x1F400000;
-            *(u16 *)0x1FB00000 = D_8013C768.bank;
+            D_8013C768.ptr.w = (u32 *)HW_PTR(0x1F400000);
+            ROM_SET_BANK(D_8013C768.bank);
         }
         size -= 0x400;
     }
@@ -154,23 +154,23 @@ s32 func_8003F7C8(u32 *dst) {
     s32 n;
 
     n = D_8013C768.size;
-    if ((u32)D_8013C768.ptr.w < 0x5FB80000) {
-        if (((u32)D_8013C768.ptr.w & 0xFFC00000) == (((u32)D_8013C768.ptr.w + n) & 0xFFC00000)) {
+    if (HW_PS1(D_8013C768.ptr.w) < 0x5FB80000) {
+        if ((HW_PS1(D_8013C768.ptr.w) & 0xFFC00000) == ((HW_PS1(D_8013C768.ptr.w) + n) & 0xFFC00000)) {
             for (; n != 0; n -= 4) {
                 *dst++ = *D_8013C768.ptr.w++;
             }
         } else {
             for (; n != 0; n -= 4) {
                 *dst++ = *D_8013C768.ptr.w++;
-                if ((u32)D_8013C768.ptr.w > 0x1F7FFFFF) {
+                if (HW_PS1(D_8013C768.ptr.w) > 0x1F7FFFFF) {
                     D_8013C768.bank++;
-                    *(u16 *)0x1FB00000 = D_8013C768.bank;
-                    D_8013C768.ptr.w = (u32 *)0x1F400000;
+                    ROM_SET_BANK(D_8013C768.bank);
+                    D_8013C768.ptr.w = (u32 *)HW_PTR(0x1F400000);
                 }
             }
         }
     } else {
-        D_8013C768.ptr.w = (u32 *)((u32)D_8013C768.ptr.w - 0x40000000);
+        D_8013C768.ptr.w = (u32 *)HW_ADDR(HW_PS1(D_8013C768.ptr.w) - 0x40000000);
         for (; n != 0; n -= 4) {
             *dst++ = *D_8013C768.ptr.w++;
         }
@@ -280,19 +280,19 @@ void func_8003FBEC(u32 *data, s32 count, s16 x, s16 y) {
 }
 
 void func_8003FCA0(void) {
-    Block32 *src = (Block32 *)0x1F3F8000;
+    Block32 *src = (Block32 *)HW_PTR(0x1F3F8000);
     s32 i;
 
     for (i = 0; i < 0x200; i++) {
         ((Block32 *)&D_80172820)[i] = src[i];
     }
     if (D_801C0068.unk_12 == 0) {
-        ((void (*)(s32, s32))0x1FB80000)(0, 0);
+        COUNTRY_ROM_ENTRY(void (*)(s32, s32))(0, 0);
     }
 }
 
 void func_8003FD40(void) {
-    if (*(u8 *)0x1FBFFFFE & 1) {
+    if (*(u8 *)HW_PTR(0x1FBFFFFE) & 1) {
         D_801859A0 |= 1;
     } else {
         D_801859A0 &= ~1;
@@ -300,12 +300,12 @@ void func_8003FD40(void) {
 }
 
 void func_8003FD88(void) {
-    D_801C0068.region = *(u8 *)0x1FBFFFFF;
+    D_801C0068.region = *(u8 *)HW_PTR(0x1FBFFFFF);
 }
 
 s16 func_8003FD9C(s32 arg0, u16 arg1) {
-    sprintf((char *)0x1F800000, "sim:ROMFILE/ATE%04X.ROM", arg1);
-    sprintf((char *)0x1F800080, "sim:ROMFILE/ATE%04X.SUM", arg1);
+    sprintf((char *)HW_PTR(0x1F800000), "sim:ROMFILE/ATE%04X.ROM", arg1);
+    sprintf((char *)HW_PTR(0x1F800080), "sim:ROMFILE/ATE%04X.SUM", arg1);
     return func_8003FE08(arg0);
 }
 
@@ -323,8 +323,8 @@ s32 func_8003FE08(void *arg0) {
     p8 = (u8 *)arg0;
     sum16 = 0;
     sum8 = 0;
-    out = (u16 *)0x1F800100;
-    fd = open((char *)0x1F800000, 0x200);
+    out = (u16 *)HW_PTR(0x1F800100);
+    fd = open((char *)HW_PTR(0x1F800000), 0x200);
     if (fd == -1) {
         return 1;
     }
@@ -336,12 +336,12 @@ s32 func_8003FE08(void *arg0) {
     for (j = 0; j < 0x80000; j++) {
         sum8 += *p8++;
     }
-    fd = open((char *)0x1F800080, 0x200);
+    fd = open((char *)HW_PTR(0x1F800080), 0x200);
     if (fd == -1) {
         return 1;
     }
-    sprintf((char *)0x1F800100, "WORD= %04XH\nBYTE= %04XH\n", sum16, sum8);
-    write(fd, (void *)0x1F800100, 0x18);
+    sprintf((char *)HW_PTR(0x1F800100), "WORD= %04XH\nBYTE= %04XH\n", sum16, sum8);
+    write(fd, (void *)HW_PTR(0x1F800100), 0x18);
     close(fd);
     out[0] = sum16;
     out[1] = sum8;
@@ -363,8 +363,8 @@ void func_8003FF74(FileLoader *arg0) {
             PCclose(arg0->fd);
             arg0->fd = 0;
         }
-        strcpy((char *)0x1F800000, arg0->filename);
-        arg0->fd = PCopen((char *)0x1F800000, 0, 0);
+        strcpy((char *)HW_PTR(0x1F800000), arg0->filename);
+        arg0->fd = PCopen((char *)HW_PTR(0x1F800000), 0, 0);
         if (arg0->fd == -1) {
             func_8004AD28(0x96, 0x1E, "OPEN ERROR", 2);
             return;
@@ -372,7 +372,7 @@ void func_8003FF74(FileLoader *arg0) {
         arg0->state = 2;
         return;
     case 2:
-        if ((len = PCwrite(arg0->fd, (void *)0x807F0000, 0x8000)) == 0) {
+        if ((len = PCwrite(arg0->fd, (void *)RAM_PTR(0x807F0000), 0x8000)) == 0) {
             PCclose(arg0->fd);
             arg0->fd = 0;
             arg0->state = 3;
@@ -380,7 +380,7 @@ void func_8003FF74(FileLoader *arg0) {
         } else {
             s32 i;
             dst = arg0->dst;
-            src = (s32 *)0x807F0000;
+            src = (s32 *)RAM_PTR(0x807F0000);
             for (i = len; i > 0; i -= 4) {
                 *dst++ = *src++;
             }
@@ -398,9 +398,9 @@ void func_80040080(FileLoader *arg0) {
     case 0:
         break;
     case 1:
-        strcpy((char *)0x1F800000, D_800741B4);
-        strcat((char *)0x1F800000, arg0->filename);
-        if (CdSearchFile(&arg0->file, (char *)0x1F800000) != 0) {
+        strcpy((char *)HW_PTR(0x1F800000), D_800741B4);
+        strcat((char *)HW_PTR(0x1F800000), arg0->filename);
+        if (CdSearchFile(&arg0->file, (char *)HW_PTR(0x1F800000)) != 0) {
             D_8013C758 = 0x80;
             CdControl(0xE, &D_8013C758, 0);
             CdControl(2, arg0->file.pos, 0);
@@ -457,8 +457,8 @@ s32 func_800401FC(FileLoader *arg0) {
         }
         if (strcmp(entry->name, arg0->filename) == 0) {
             arg0->rom.bank = 0;
-            arg0->rom.ptr.w = (u32 *)entry->offset;
-            *(u16 *)0x1FB00000 = arg0->rom.bank;
+            arg0->rom.ptr.w = (u32 *)HW_ADDR(entry->offset);
+            ROM_SET_BANK(arg0->rom.bank);
             arg0->rom.size = entry->size;
             return 0;
         }
@@ -477,10 +477,10 @@ s32 func_80040304(FileLoader *r) {
         n++;
         *dst++ = *r->rom.ptr.h++;
         r->rom.size -= 2;
-        if ((u32)r->rom.ptr.w > 0x1F7FFFFF) {
+        if (HW_PS1(r->rom.ptr.w) > 0x1F7FFFFF) {
             r->rom.bank++;
-            *(u16 *)0x1FB00000 = r->rom.bank;
-            r->rom.ptr.w = (u32 *)0x1F400000;
+            ROM_SET_BANK(r->rom.bank);
+            r->rom.ptr.w = (u32 *)HW_PTR(0x1F400000);
         }
     } while (n < 0x8000);
     r->dst = dst;
@@ -520,11 +520,11 @@ s32 func_800403D0(s32 n) {
         D_80172300.unk_0C = 9;
     }
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((void *)0x801C9000, D_800741B8[D_80172300.unk_0C]) >= 0) {
+        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), D_800741B8[D_80172300.unk_0C]) >= 0) {
             break;
         }
     }
-    func_80040BBC((u32 *)0x801C9000);
+    func_80040BBC((u32 *)RAM_PTR(0x801C9000));
     func_800404B4();
     return 1;
 }
@@ -567,8 +567,8 @@ void func_80040678(s16 a, s16 b) {
     char buf[64];
     D_8013C780.unk_00 = a;
     D_8013C780.unk_0C = b;
-    D_8013C780.unk_04 = 0x801C9000;
-    D_8013C780.unk_08 = 0x801C9000;
+    D_8013C780.unk_04 = RAM_PTR(0x801C9000);
+    D_8013C780.unk_08 = RAM_PTR(0x801C9000);
     D_8013C780.unk_02 = D_800741F0 ^ 1;
     D_8013C780.unk_10 = D_800741B8[b];
 }
@@ -619,11 +619,11 @@ static inline s32 load_font(s32 n) {
         D_80172300.unk_0C = 9;
     }
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((void *)0x801C9000, D_800741B8[D_80172300.unk_0C]) >= 0) {
+        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), D_800741B8[D_80172300.unk_0C]) >= 0) {
             break;
         }
     }
-    func_80040BBC((u32 *)0x801C9000);
+    func_80040BBC((u32 *)RAM_PTR(0x801C9000));
     func_800404B4();
     return 1;
 }

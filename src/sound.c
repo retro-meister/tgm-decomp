@@ -54,9 +54,9 @@ typedef struct {
 
 void func_8003EFD8(s32 i);
 
-s16 *D_800741AC = (void *)0x1FB40040;
+s16 *D_800741AC = (void *)HW_PTR(0x1FB40040);
 
-u16 *D_800741B0 = (void *)0x1FB60000;
+u16 *D_800741B0 = (void *)HW_PTR(0x1FB60000);
 
 void func_8003EC28(void) {
     s32 i;

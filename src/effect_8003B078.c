@@ -56,7 +56,7 @@ void func_8003B078(Task *task) {
 void func_8003B104(Task *task) {
     Work3B104 *work = (Work3B104 *)&task->owner;
     Unk3B104 *item;
-    SVECTOR *sv = (SVECTOR *)0x1F800000;
+    SVECTOR *sv = (SVECTOR *)HW_PTR(0x1F800000);
     s32 i;
 
     task->state++;

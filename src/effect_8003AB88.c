@@ -76,7 +76,7 @@ void func_8003AC14(Task *task) {
     D_80185BC8->vx = (task->unk_AA - 6) * 0xE + 7;
     D_80185BC8->vy = task->unk_AE * 0xE + 7;
     D_80185BC8->vz = 5;
-    sv = (SVECTOR *)0x1F800000;
+    sv = (SVECTOR *)HW_PTR(0x1F800000);
     gte_ldv0(D_80185BC8);
     gte_rtps();
     gte_stsxy((u32 *)sv);

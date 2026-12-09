@@ -68,12 +68,12 @@ void func_8004F724(s32);
     DrawSync(0);                                                      \
     GsInitGraph(w, 0xF0, 0, 0, 0);                                       \
     SetGeomOffset(cx, 0x80);                                               \
-    SetDefDrawEnv(&((DB *)0x801E8000)[0].draw, 0, 0, w, 0xF0);             \
-    SetDefDispEnv(&((DB *)0x801E8000)[0].disp, 0, 0xF0, w, 0xF0);          \
-    SetDefDrawEnv(&((DB *)0x801E8000)[1].draw, 0, 0xF0, w, 0xF0);          \
-    SetDefDispEnv(&((DB *)0x801E8000)[1].disp, 0, 0, w, 0xF0);             \
-    ((DB *)0x801E8000)[0].draw.isbg = ((DB *)0x801E8000)[1].draw.isbg = 1; \
-    ((DB *)0x801E8000)[0].draw.dtd = ((DB *)0x801E8000)[1].draw.dtd = 1
+    SetDefDrawEnv(&((DB *)RAM_PTR(0x801E8000))[0].draw, 0, 0, w, 0xF0);             \
+    SetDefDispEnv(&((DB *)RAM_PTR(0x801E8000))[0].disp, 0, 0xF0, w, 0xF0);          \
+    SetDefDrawEnv(&((DB *)RAM_PTR(0x801E8000))[1].draw, 0, 0xF0, w, 0xF0);          \
+    SetDefDispEnv(&((DB *)RAM_PTR(0x801E8000))[1].disp, 0, 0, w, 0xF0);             \
+    ((DB *)RAM_PTR(0x801E8000))[0].draw.isbg = ((DB *)RAM_PTR(0x801E8000))[1].draw.isbg = 1; \
+    ((DB *)RAM_PTR(0x801E8000))[0].draw.dtd = ((DB *)RAM_PTR(0x801E8000))[1].draw.dtd = 1
 typedef struct {
     u16 x;
     u8 y;
@@ -192,7 +192,7 @@ void func_80041C88(void) {
     }
     prev = D_80179768;
     D_80179770 ^= 1;
-    D_80179768 = &((DB *)0x801E8000)[D_80179770];
+    D_80179768 = &((DB *)RAM_PTR(0x801E8000))[D_80179770];
     PutDispEnv(D_80179768->disp);
     PutDrawEnv(&D_80179768->draw);
     DrawOTag(&prev->ot[0x419]);
@@ -204,7 +204,7 @@ void func_80041D6C(void) {
 
     prev = D_80179768;
     D_80179770 ^= 1;
-    D_80179768 = &((DB *)0x801E8000)[D_80179770];
+    D_80179768 = &((DB *)RAM_PTR(0x801E8000))[D_80179770];
     while (D_8017688C == 1) {
         if (D_801C2120[0] & 0x800) {
             D_801C2120[1] = 0;
@@ -242,7 +242,7 @@ u32 func_80041EAC(void) {
     b1 = (ZnPadRead(3) >> 4) & 7;
     b2 = (ZnPadRead(4) >> 4) & 7;
     test = ZnSystemRead();
-    jamma = (~*(u16 *)0x1FB40010 & 0x37) | ((s32)(~*(s16 *)0x1FB40020 & 0x4000) >> 8);
+    jamma = (~*(u16 *)HW_PTR(0x1FB40010) & 0x37) | ((s32)(~*(s16 *)HW_PTR(0x1FB40020) & 0x4000) >> 8);
     j1 = jamma & 7;
     j2 = jamma >> 4;
     res = (D_8007421C[p2 & 0xF] | (D_8007421C + 16)[(p2 >> 4) & 7]) | (D_8007421C + 24)[b2 | j2] | ((p2 << 2) & 0x800) | ((test << 8) & 0x100);
@@ -676,20 +676,20 @@ void func_80042710(void) {
             func_80051370();
             func_800396E4();
             D_801711D4->state[0]++;
-            ((DRAWENV *)0x801E8014)->r0 = 0;
-            ((DRAWENV *)0x801E8014)->g0 = 0;
-            ((DRAWENV *)0x801E8014)->b0 = 0;
-            ((DRAWENV *)0x801E90EC)->r0 = 0;
-            ((DRAWENV *)0x801E90EC)->g0 = 0;
-            ((DRAWENV *)0x801E90EC)->b0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
             break;
         case 1:
-            ((DRAWENV *)0x801E8014)->r0 = 0;
-            ((DRAWENV *)0x801E8014)->g0 = 0;
-            ((DRAWENV *)0x801E8014)->b0 = 0;
-            ((DRAWENV *)0x801E90EC)->r0 = 0;
-            ((DRAWENV *)0x801E90EC)->g0 = 0;
-            ((DRAWENV *)0x801E90EC)->b0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
             D_801711D4->state[0]++;
             D_801711D4->work[0] = 0xF0;
             func_800432BC();
@@ -745,12 +745,12 @@ void func_80042710(void) {
             func_80051D44();
             func_80044630(0);
             func_80044630(2);
-            ((DRAWENV *)0x801E8014)->r0 = 0;
-            ((DRAWENV *)0x801E8014)->g0 = 0;
-            ((DRAWENV *)0x801E8014)->b0 = 0;
-            ((DRAWENV *)0x801E90EC)->r0 = 0;
-            ((DRAWENV *)0x801E90EC)->g0 = 0;
-            ((DRAWENV *)0x801E90EC)->b0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->r0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->g0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E8014))->b0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->r0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->g0 = 0;
+            ((DRAWENV *)RAM_PTR(0x801E90EC))->b0 = 0;
             D_801C0068.unk_06 = 1;
             D_801711D4->state[0] = 0;
             func_8004F6C4(1, func_80020DCC);
@@ -765,7 +765,7 @@ void func_80042D98(void) {
     TextEntry *e;
 
     e = D_8007468C[D_801C0068.region];
-    if (*(u8 *)0x1FBFFFFE & 1) {
+    if (*(u8 *)HW_PTR(0x1FBFFFFE) & 1) {
         e = D_8007468C[D_801C0068.region + 8];
     }
     while (e->x != 0xFFFF) {
@@ -793,7 +793,7 @@ void func_80042ED0(void) {
 }
 
 void func_80042F24(void) {
-    u32 *buf = (u32 *)0x1F800000;
+    u32 *buf = (u32 *)HW_PTR(0x1F800000);
     s32 i;
     D_801C0068.unk_12 = 1;
     for (i = 0; i < 0x200; i++) {
@@ -818,13 +818,13 @@ void func_80042F88(void) {
     char *id;
 
     i = 0;
-    buf = (s32 *)0x1F800000;
+    buf = (s32 *)HW_PTR(0x1F800000);
     D_801C0068.unk_12 = 1;
     while (1) {
         id = (char *)&buf[14];
         ZnEepromWrite(id, 8, 0);
         if (strncmp(id, (char *)&buf[15], 4) == 0) {
-            if (strncmp(id, (char *)0x1FBFFFF8, 4) != 0) {
+            if (strncmp(id, (char *)HW_PTR(0x1FBFFFF8), 4) != 0) {
                 reset_nv();
             }
             break;
@@ -932,7 +932,7 @@ void func_80042F88(void) {
 
 void func_800432BC(void) {
     u32 retry = 0;
-    u32 *buf = (u32 *)0x1F800000;
+    u32 *buf = (u32 *)HW_PTR(0x1F800000);
 
     D_801C0068.unk_12 = 1;
     for (;;) {
@@ -954,7 +954,7 @@ void func_80043358(void) {
     s32 *buf;
 
     i = 0;
-    buf = (s32 *)0x1F800000;
+    buf = (s32 *)HW_PTR(0x1F800000);
     D_801C0068.unk_12 = 1;
     while (1) {
         ZnEepromWrite(&buf[0], 8, 0x40);
@@ -1016,7 +1016,7 @@ void func_800434BC(void) {
     s32 *buf;
 
     i = 0;
-    buf = (s32 *)0x1F800000;
+    buf = (s32 *)HW_PTR(0x1F800000);
     D_801C0068.unk_12 = 1;
     while (1) {
         ZnEepromWrite(&buf[0], 8, 0x10);
@@ -1071,7 +1071,7 @@ void func_80043618(void) {
     s32 retry;
     char *buf;
 
-    buf = (char *)0x1F800200;
+    buf = (char *)HW_PTR(0x1F800200);
     D_801C0068.unk_12 = 1;
     zero = 0;
     for (i = 0; i < 0x200; i++) {
@@ -1085,7 +1085,7 @@ void func_80043618(void) {
             }
         }
     }
-    strcpy(buf, (char *)0x1FBFFFF8);
+    strcpy(buf, (char *)HW_PTR(0x1FBFFFF8));
     retry = 0;
     while (1) {
         if (ZnEepromRead(buf, 4, 0) == 4) {
