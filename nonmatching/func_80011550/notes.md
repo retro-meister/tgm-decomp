@@ -172,3 +172,8 @@ Remaining unexplained: what made HIGH(D_801C005C) non-local in arm 1 (or a vanis
 ## do-while(0) around the constant's use (2026-12-09, coordinator)
 - 107 variants: `do { p->unk_28 = 1; } while (0);` in arm 1, arm 2 or both, and a variable (key/n/count/j/i/y/rot/col/bonus/row/first/speed/piece) set to 1 before the if or inside it, used plain or wrapped.
 - Literal wrapped in one or both arms: byte-identical to draft.c (same 3 diffs). Every variable form is worse (99.82–99.96, or ~99.0).
+
+## Single store at the join + cse2-only branch (2026-12-09, coordinator)
+- The target layout fits a single `p->unk_28 = 1;` after the inner if: dbr copies the join's `li a0,1` into the bnez delay slot. But the target's `lhu` after the `sh` means cse never saw the store, so the store really sits in each arm before a label (the draft's structure is right).
+- `if (!(k&0x100)) SOUND_CLEAR_800(); p->unk_28 = 1; do {} while (0); if (k & 3) p->unk_28 = 0;` gives 99.91%: cse2 still drops the lhu, and the D_801C1208 hi gets CSEd into s1.
+- 31 RMW spellings at this site only (temps, mask in a variable, `&= 0xFFFFF7FF`, pointer block, extra do-while, store before the RMW): none beat the draft.
