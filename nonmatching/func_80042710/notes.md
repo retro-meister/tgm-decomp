@@ -168,3 +168,11 @@ Each route needs something the target does not show:
 ### Conclusion (unchanged)
 No plausible C found. The slot needs reorg state that none of the shapes tried here can produce. Leave it for the
 user's permuter run, or accept the one non-matching delay slot.
+
+### ddpdoj "switch-triggered unfilled delay slots" (checked 2026-12-09)
+~/repos/ddpdoj fixed a similar `bnez; nop; li` family, but that fix is MWCC-specific: MWCC's filler only fills from
+a fall-through block with exactly one predecessor, and a surviving `switch` adds predecessor entries for the whole
+function. GCC 2.7.2's reorg has no predecessor rule (only "a CODE_LABEL before the fall-through stops the fill").
+Its switch spellings on the `==2` test (`shapes/c3.txt`: `switch (x != 2) {case 0: B; break; default: C}`, reversed
+case order, `switch (x == 2)`, `case 0: case 1: case 3:`, `case 2: goto two`) give 97.9–98.7%, and in all of them
+the slot is still filled with `li a0,2`.

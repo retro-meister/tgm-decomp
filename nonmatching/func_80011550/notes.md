@@ -177,3 +177,13 @@ Remaining unexplained: what made HIGH(D_801C005C) non-local in arm 1 (or a vanis
 - The target layout fits a single `p->unk_28 = 1;` after the inner if: dbr copies the join's `li a0,1` into the bnez delay slot. But the target's `lhu` after the `sh` means cse never saw the store, so the store really sits in each arm before a label (the draft's structure is right).
 - `if (!(k&0x100)) SOUND_CLEAR_800(); p->unk_28 = 1; do {} while (0); if (k & 3) p->unk_28 = 0;` gives 99.91%: cse2 still drops the lhu, and the D_801C1208 hi gets CSEd into s1.
 - 31 RMW spellings at this site only (temps, mask in a variable, `&= 0xFFFFF7FF`, pointer block, extra do-while, store before the RMW): none beat the draft.
+
+## Compiler-guided pass (2026-12-09, coordinator): constant fixed, RMW regs open
+- Why a0 for the 1: arm 2 is `li`+`sh` only, so a block-local constant always gets v0. Both arms have a0, so the original constant was ONE variable used in both arms (non-local pseudo → global-alloc).
+- `key = 1; p->unk_28 = key;` in BOTH arms (alt_key_global.c): both `li a0,1` and the shared `sh a0` now match. Left: 5 register diffs in the arm-1 RMW (hi v0 instead of a0), because arm 1 is now a 3-qty block.
+- local-alloc.c 3-qty hand sort compares fixed qty numbers, not qty_order entries, so it can only yield orders [0,1,2], [2,1,0] or [0,2,1] (qtys numbered by birth). Target regs (val+res v0, mask v1, hi a0) need either:
+  (a) birth order hi, mask, val (li before lw after sched1) with pri hi < mask < val, or
+  (b) hi non-local (2 local qtys), or (c) a 4th local qty (qsort by priority, as the do-while draft had).
+- alt_key_global_j.c (`do { j = D_801C005C & ~0x800; D_801C005C = j; } while (0);` + key global): hi a0 right, 4 diffs (val/mask swapped, j in s1).
+- 84 more temp/spelling variants (v7/): none better than 4 diffs.
+- draft.c (3 diffs) is still the lowest count; the key-global shape is believed to be closer to the original.
