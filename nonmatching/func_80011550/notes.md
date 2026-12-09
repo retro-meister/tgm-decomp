@@ -1,6 +1,30 @@
 # func_80011550
 
-Best: 99.95%
+Best: 100.0%
+
+# func_80011550
+
+Best: **99.99%** (shows as 100.00%). Only 3 instructions differ, all in case 0x73 (`li a0,1` vs `li v0,1`, register only).
+
+## Pass 3 (2026-12-09): 0x1E call site fixed with plain C, no do-while wrapper
+- 0x1E: `p->unk_25 = 0x28; p->unk_28 = 0x28;` then `if (lines == 4) { p->unk_4C = lines; func_8003F028(0, 6, -1); p->flags |= 0x20; } else { <same> } break;`.
+  The identical arms give a basic-block boundary between the timer stores and the call at sched1 time (li/sb/li/sh in one block, then sw/args/jal/flags
+  in each arm). jump2 then cross-jumps the arms and deletes the branch. Each arm must hold the whole tail including `p->flags |= 0x20`: with the flags
+  load/store in the same block as the call, the store hazard makes the scheduler put `sw lines` last (target `a0 a1 a2 sw jal`). Arms of `sw + call` only
+  give `sw a0 a1 jal(a2)`. Any condition works (`lines == 4`, `p->unk_98 != 0`, `D_801C1208 & 8` all give the same code). `lines == 4` was picked as the most
+  plausible (a tetris sound whose two calls ended up identical). The old single-site `do { } while (0)` wrapper is gone. Backup: draft_9999.c.
+- New tool: `uv run tools/latrace.py <c> [--block N] [--grep PSEUDO] [--rtl base]` prints local-alloc's per-block qty order, birth/death, refs, priority
+  and the register chosen (tools/cc1trace/lalloc-trace.patch, built into .tools/cc1trace/cc1). Map pseudos to insns with `--rtl` and rtl.lreg.
+
+## 0x73 blocker, narrowed down with latrace (still open)
+- Every other SOUND_CLEAR_800 site in this function is a 3-qty block and comes out `lui v0 / lw v1 / li a0` (hi first). The 0x73 arm-1 target
+  `lui a0 / lw v0 / li v1` is the priority order val(40000), mask(40000), hi(15000). Only qsort (4 or more qtys) or a 2-qty block (hi not local) produces it.
+  local-alloc.c's 3-qty hand sort always puts q0 (hi, born first) first.
+- With the constant local in arm 1 (current draft), arm 1 has 4 qtys and the RMW is right, but the constant (born after the sw, pri 10000) gets v0
+  because v0/v1 are free there. A local constant can only get a0 if v0 and v1 are busy over its range, and nothing in the block holds them.
+- So in the original the constant is not a plain local of arm 1 (a function-wide variable, or a pseudo reload rematerializes into a spill register),
+  and arm 1 has a 4th local qty or a non-local hi. No plausible C was found for either. Tried this pass: struct-cast RMW in arm 1 (no change), single store
+  at the join (-0.23, CSE folds `--p->unk_28`).
 
 # func_80011550: player piece state machine (suggested name: player_update)
 

@@ -784,8 +784,17 @@ void func_80011550(PlayerState *p) {
             other->unk_AA += cleared;
         }
         if (lines != 0) {
-p->unk_25 = 0x28; do { p->unk_28 = 0x28; p->unk_4C = lines; func_8003F028(0, 6, -1); } while (0);
-            p->flags |= 0x20;
+            p->unk_25 = 0x28;
+            p->unk_28 = 0x28;
+            if (lines == 4) {
+                p->unk_4C = lines;
+                func_8003F028(0, 6, -1);
+                p->flags |= 0x20;
+            } else {
+                p->unk_4C = lines;
+                func_8003F028(0, 6, -1);
+                p->flags |= 0x20;
+            }
             break;
         }
         p->unk_25 = 0x3C;
