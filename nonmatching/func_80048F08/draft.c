@@ -35,6 +35,7 @@ void func_80048F08(ItemNode *node) {
     u8 side;
     SPRT *s;
     PlayerState *p;
+    s32 k;
 
     cnt[1] = 0;
     cnt[0] = 0;
@@ -45,8 +46,8 @@ void func_80048F08(ItemNode *node) {
     ot = D_80179768 + 0x188;
     prims = &D_8013DA48[D_80179770];
     type = func_80049F64(node->unk_01);
-    drawn = 0;
     if (type != 0) {
+        drawn = 0;
         p = node->player;
         cnt[p->unk_34]++;
         kind[p->unk_34] = type;
@@ -57,20 +58,22 @@ void func_80048F08(ItemNode *node) {
             type = func_80049F64(node->unk_01);
             if (type != 0) {
                 p = node->player;
+                side = p->unk_34;
                 cnt[p->unk_34]++;
                 kind[p->unk_34] = type;
+                side ^= type - 1;
                 if (!(cnt[0] == 1 && cnt[1] == 1 && kind[0] == kind[1])) {
                     if (!(cnt[p->unk_34] == 1 && p->unk_AB == node->unk_01)) {
-                        side = p->unk_34 ^ (type - 1);
                         slot[side]++;
                         s = &prims->sprt[side][i];
-                        if (node->unk_01 != 0) {
-                            s->u0 = D_80074824[node->unk_01 - 1][0];
-                            s->v0 = D_80074824[node->unk_01 - 1][1];
+                        k = node->unk_01;
+                        if (k != 0) {
+                            s->u0 = D_80074824[k - 1][0];
+                            s->v0 = D_80074824[k - 1][1];
                             s->x0 = D_800748D4[side];
                             s->y0 = 0x64 - (slot[side] - 1) * 0x14;
-                            drawn = 1;
                             func_8005018C(ot, s);
+                            drawn = 1;
                         }
                     }
                 }
