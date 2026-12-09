@@ -107,15 +107,61 @@ def plan(snap):
     return runs
 
 
+TYPE_NAME_RE = re.compile(r"\b[A-Za-z_]\w*\b")
+
+
+class View:
+    """The declarations one source file has: parsed types plus the text of its own typedefs and externs."""
+
+    cache = {}
+
+    def __init__(self, stem):
+        self.stem = stem
+        self.path = ROOT / "src" / f"{stem}.c"
+        self.decls = clayout.Decls(self.path)
+        self.text = self.path.read_text(encoding="utf-8")
+        self.externs, self.types, self.funcs = {}, {}, []
+        for kind, item in top_level_items(self.text):
+            if kind == "decl":
+                what, name = decl_name(item)
+                if what == "extern":
+                    self.externs[name] = norm(item)
+                elif what == "type":
+                    self.types[name] = item
+            elif kind == "func":
+                m = re.search(r"\b(\w+)\s*\([^()]*\)\s*$", item[: item.index("{")])
+                if m and not item.lstrip().startswith("static inline"):
+                    self.funcs.append((m.group(1), item))
+
+    @classmethod
+    def of(cls, stem):
+        if stem not in cls.cache:
+            cls.cache[stem] = cls(stem)
+        return cls.cache[stem]
+
+    def extern_text(self, name):
+        return self.externs.get(name) or header_decls()[1].get(name)
+
+    def closure(self, text, seen=None):
+        """Names of this file's own typedefs that `text` needs, in file order."""
+        seen = set() if seen is None else seen
+        for word in TYPE_NAME_RE.findall(text):
+            if word in self.types and word not in seen:
+                seen.add(word)
+                self.closure(self.types[word], seen)
+        return [n for n in self.types if n in seen]
+
+
 class Emitter:
     def __init__(self, stem, snap):
         self.stem = stem
         self.path = ROOT / "src" / f"{stem}.c"
-        self.decls = clayout.Decls(self.path)
+        self.own = View.of(stem) if self.path.is_file() else None
         self.rom = (BASEROM / "MAIN.BIN").read_bytes()
         self.snap = snap
         self.strings = {x["addr"]: x for x in snap["ro"] if x["kind"] == "str"}
         self.data_at = {d["addr"]: d for d in snap["data"]}
+        self.file_of = source_files(snap["funcs"])[1]
         self.symbols = {}
         for line in (ROOT / "build" / "MAIN.BIN.map").read_text().splitlines():
             m = re.match(r"^\s+0x([0-9a-f]{8,16})\s+(\w+)(?: = .*)?$", line)
@@ -124,9 +170,15 @@ class Emitter:
                 old = self.symbols.get(addr)
                 if old is None or (old.startswith("D_") and not m.group(2).startswith("D_")):
                     self.symbols[addr] = m.group(2)
+        for d in snap["data"]:
+            self.symbols.setdefault(d["addr"], d["name"])
         self.func_names = set(snap["funcs"])
         self.notes = []
         self.refs = []
+        self.used_strings = []
+        self.inside = []
+        self.emitted = {}
+        self.view = self.own
 
     def bytes_at(self, addr, size):
         return self.rom[addr - VRAM : addr - VRAM + size]
@@ -137,19 +189,31 @@ class Emitter:
             return "0" if raw_int else "NULL"
         if value in self.strings and self.strings[value]["label"] is None:
             raw = self.rom[value - VRAM : self.rom.index(b"\0", value - VRAM)]
+            self.used_strings.append(value)
             return cast + c_literal(raw)
         name = self.symbols.get(value)
         if name is None and value in self.strings and self.strings[value]["label"]:
             name = self.strings[value]["label"]
         if name is None or not (0x80010000 <= value < 0x80200000):
             return None
-        self.refs.append(name)
-        if name in self.decls.funcs or name in self.func_names:
+        if name in self.func_names:
+            self.refs.append((name, self.view))
             return cast + name
-        t = self.decls.externs.get(name)
-        if t is None:
-            return None
-        return cast + (name if t[0] == "array" else f"&{name}")
+        for view in (self.view, self.own):
+            t = view.decls.externs.get(name) if view else None
+            if t is not None and view.extern_text(name):
+                self.refs.append((name, view))
+                return cast + (name if t[0] == "array" else f"&{name}")
+        if name in self.emitted:
+            return cast + (name if self.emitted[name] else f"&{name}")
+        if value in self.data_at:
+            for user in self.data_at[value]["users"]:
+                view = View.of(self.file_of[user])
+                t = view.decls.externs.get(name)
+                if t is not None and view.extern_text(name):
+                    self.refs.append((name, view))
+                    return cast + (name if t[0] == "array" else f"&{name}")
+        return None
 
     def number(self, value, size, signed, hexa):
         if signed and value >= 1 << (size * 8 - 1):
@@ -179,12 +243,11 @@ class Emitter:
                 body = raw.rstrip(b"\0")
                 if body and b"\0" not in body and all(b >= 0x20 for b in body):
                     return c_literal(body)
-            parts = [self.init(elem, data[i * size : (i + 1) * size], f"{where}[{i}]") for i in range(count)]
             if elem[0] == "int":
                 vals = [int.from_bytes(data[i * size : (i + 1) * size], "little") for i in range(count)]
                 hexa = (not elem[2]) and any(v > 9 for v in vals)
-                parts = [self.number(v, size, elem[2], hexa) for v in vals]
-            return parts
+                return [self.number(v, size, elem[2], hexa) for v in vals]
+            return [self.init(elem, data[i * size : (i + 1) * size], f"{where}[{i}]") for i in range(count)]
         if k == "struct":
             covered = bytearray(len(data))
             parts = []
@@ -258,33 +321,50 @@ class Emitter:
             return f"u8 {name}", str(data[0])
         return f"u8 {name}[]", [str(b) for b in data]
 
+    def choose_view(self, sym):
+        """The file whose declaration of the symbol is used: this file first, then the symbol's users."""
+        stems = [self.stem] if self.own else []
+        for user in sym.get("users", []):
+            stem = self.file_of.get(user)
+            if stem and stem not in stems:
+                stems.append(stem)
+        best = None
+        for stem in stems:
+            view = View.of(stem)
+            t = view.decls.externs.get(sym["name"])
+            if t is None or t[0] == "unknown" or not view.extern_text(sym["name"]):
+                continue
+            if stem == self.stem:
+                return view
+            size = clayout.sizeof(t)
+            score = (size is not None and size == sym["size"], size is None, size or 0)
+            if best is None or score > best[0]:
+                best = (score, view)
+        return best[1] if best else None
+
     def definitions(self, run):
-        """[(name, text)] for the run's symbols, in address order."""
-        _, head_externs = header_decls()
-        text = self.path.read_text(encoding="utf-8")
-        local = {}
-        for kind, item in top_level_items(text):
-            if kind == "decl":
-                what, name = decl_name(item)
-                if what == "extern":
-                    local[name] = norm(item)
+        """[{name, text, view, strings}] for the run's symbols, in address order."""
         out, end = [], run[0]["addr"]
         stop = run[-1]["addr"] + run[-1]["size"]
         for idx, sym in enumerate(run):
             addr, name = sym["addr"], sym["name"]
             if addr < end:
                 self.notes.append(f"{name} lies inside the previous definition")
+                self.inside.append(sym)
                 continue
             if addr > end:
                 raise ValueError(f"gap before {name}")
-            t = self.decls.externs.get(name)
-            decl = local.get(name) or head_externs.get(name)
-            if t is None or decl is None or t[0] == "unknown":
+            self.used_strings = []
+            view = self.choose_view(sym)
+            self.view = view or self.own
+            if view is None:
                 head, value = self.guess(sym)
-                self.notes.append(f"{name} is declared nowhere in this file: guessed `{head}`")
-                out.append((name, f"{head} = {self.render(value)};"))
+                self.notes.append(f"{name} is declared by none of its users: guessed `{head}`")
+                out.append({"name": name, "text": f"{head} = {self.render(value)};", "view": None, "strings": self.used_strings})
+                self.emitted[name] = "[" in head
                 end = addr + sym["size"]
                 continue
+            t = view.decls.externs[name]
             size = clayout.sizeof(t)
             extent = sym["size"]
             if size is None:
@@ -299,41 +379,94 @@ class Emitter:
                 if size > extent:
                     raise ValueError(f"{name}: its type ({size:#x} bytes) runs past the end of this file's data")
             data = self.bytes_at(addr, size)
-            head = re.sub(r"^extern\s+", "", decl).rstrip(";").strip()
+            head = re.sub(r"^extern\s+", "", view.extern_text(name)).rstrip(";").strip()
             value = self.init(t, data, name)
-            out.append((name, f"{head} = {self.render(value)};"))
+            out.append({"name": name, "text": f"{head} = {self.render(value)};", "view": view, "strings": self.used_strings})
+            self.emitted[name] = t[0] == "array"
             end = addr + size
             tail = self.bytes_at(end, addr + extent - end)
             if tail and (any(tail) or len(tail) >= 4):
                 rest = {"addr": end, "size": len(tail), "name": f"D_{end:08X}"}
-                if rest["addr"] in self.data_at:
-                    continue
+                self.used_strings = []
                 head, value = self.guess(rest)
                 self.notes.append(f"{len(tail)} bytes after {name} belong to no declaration: guessed `{head}`")
-                out.append((rest["name"], f"{head} = {self.render(value)};"))
-                end = addr + extent
-            elif tail:
-                end = addr + extent
+                out.append({"name": rest["name"], "text": f"{head} = {self.render(value)};", "view": None, "strings": self.used_strings})
+            end = addr + extent
         return out
+
+    def borrowed(self, defs):
+        """Typedefs, externs and prototypes this file lacks for the definitions: (text block, names)."""
+        have_types = set(self.own.types) | set(header_decls()[0]) if self.own else set(header_decls()[0])
+        types, externs, protos, defined = [], [], [], {d["name"] for d in defs}
+
+        def need_types(view, text):
+            for name in view.closure(text):
+                body = view.types[name]
+                if name in have_types:
+                    known = (self.own.types.get(name) if self.own else None) or dict(types).get(name)
+                    if known is not None and norm(known) != norm(body):
+                        raise ValueError(f"type {name} of {view.stem} differs from the one this file has")
+                    continue
+                have_types.add(name)
+                types.append((name, body))
+
+        for d in defs:
+            if d["view"] is not None and d["view"] is not self.own:
+                need_types(d["view"], d["view"].extern_text(d["name"]))
+        declared = set(self.own.decls.externs) | self.own.decls.funcs if self.own else set()
+        own_text = self.own.text if self.own else ""
+        seen = set()
+        for i, (name, view) in enumerate(self.refs):
+            if name in seen:
+                continue
+            seen.add(name)
+            if name in self.func_names:
+                if name in declared and re.search(rf"\b{name}\s*\([^;{{]*\)\s*;", own_text):
+                    continue
+                m = re.search(rf"^([\w \*]+?\b{name}\s*\([^;{{]*\))\s*\{{", own_text, re.M)
+                protos.append(m.group(1) + ";" if m else (f"void {name}();" if name not in declared else None))
+                continue
+            if name in declared:
+                continue
+            text = view.extern_text(name)
+            need_types(view, text)
+            externs.append(text)
+        return types, externs, [p for p in protos if p]
+
+    def positions(self, defs):
+        """Index of the function each definition goes in front of, so that the string literals of its
+        initializer come out where the ROM has them."""
+        funcs = [n for n, _ in self.own.funcs] if self.own else []
+        if not funcs:
+            return [0] * len(defs)
+        ro = sorted((x for x in self.snap["ro"]), key=lambda x: x["addr"])
+        pos, cur = [], 0
+        for d in defs:
+            if d["strings"]:
+                first = min(d["strings"])
+                after = next((x for x in ro if x["addr"] > max(d["strings"]) and any(u in funcs for u in x["users"])), None)
+                before = [x for x in ro if x["addr"] < first and any(u in funcs for u in x["users"])]
+                want = min(funcs.index(u) for u in after["users"] if u in funcs) if after else len(funcs)
+                if not before:
+                    want = 0 if want == 0 or not after else want
+                if want < cur:
+                    raise ValueError(f"{d['name']}: its strings sit before the rodata of an earlier definition's position")
+                cur = want
+            pos.append(cur)
+        return pos
 
     def apply(self, run):
         defs = self.definitions(run)
-        text = self.path.read_text(encoding="utf-8")
-        names = {n for n, _ in defs}
-        protos = []
-        for ref in dict.fromkeys(self.refs):
-            if ref in self.func_names and ref not in self.decls.funcs:
-                protos.append(f"void {ref}();")
-            elif ref in self.func_names and not re.search(rf"\b{ref}\s*\([^;{{]*\)\s*;", text):
-                m = re.search(rf"^([\w \*]+?\b{ref}\s*\([^;{{]*\))\s*\{{", text, re.M)
-                if m:
-                    protos.append(m.group(1) + ";")
-        earlier, keep = set(), set()
-        for name, body in defs:
-            for other in names - earlier - {name}:
-                if re.search(rf"\b{other}\b", body):
-                    keep.add(other)
-            earlier.add(name)
+        types, externs, protos = self.borrowed(defs)
+        names = {d["name"] for d in defs}
+        head = "".join(t + "\n\n" for _, t in types) + "".join(e + "\n" for e in externs) + "".join(p + "\n" for p in protos)
+        if self.own is None:
+            body = "\n\n".join(d["text"] for d in defs)
+            return '#include "game.h"\n\n' + head + ("\n" if externs or protos else "") + body + "\n"
+        text = self.own.text
+        pos = self.positions(defs)
+        funcs = self.own.funcs
+
         def without_externs(keep):
             out = []
             for line in text.split("\n"):
@@ -342,19 +475,29 @@ class Emitter:
                     out.append(line)
             return "\n".join(out)
 
-        def first_function(src):
-            for kind, item in top_level_items(src):
-                if kind == "func" and not item.lstrip().startswith("static inline"):
-                    return src.index(item)
-            raise ValueError("no function in this file")
+        def anchor(src, k):
+            if k >= len(funcs):
+                return len(src)
+            return src.index(funcs[k][1])
 
+        keep, earlier = set(), set()
+        for d in defs:
+            for other in names - earlier - {d["name"]}:
+                if re.search(rf"\b{other}\b", d["text"]):
+                    keep.add(other)
+            earlier.add(d["name"])
         bare = without_externs(set())
-        keep |= {n for n in names if re.search(rf"\b{n}\b", bare[: first_function(bare)])}
+        for d, k in zip(defs, pos):
+            if re.search(rf"\b{d['name']}\b", bare[: anchor(bare, k)]):
+                keep.add(d["name"])
         text = without_externs(keep)
-        pos = first_function(text)
-        block = "".join(p + "\n" for p in protos) + ("\n" if protos else "") + "\n\n".join(b for _, b in defs) + "\n\n"
-        text = text[:pos].rstrip("\n") + "\n\n" + block + text[pos:]
-        return re.sub(r"\n{3,}", "\n\n", text)
+        for k in sorted(set(pos), reverse=True):
+            block = "\n\n".join(d["text"] for d, q in zip(defs, pos) if q == k) + "\n\n"
+            if k == min(pos):
+                block = head + ("\n" if head else "") + block
+            at = anchor(text, k)
+            text = text[:at].rstrip("\n") + "\n\n" + block + text[at:]
+        return re.sub(r"\n{3,}", "\n\n", text).rstrip("\n") + "\n"
 
 
 def rewrite_yaml(stem, start, end):
@@ -384,6 +527,7 @@ def build_ok():
 
 
 def move(stem, run, dry=False, keep_bad=False):
+    View.cache.clear()
     em = Emitter(stem, snapshot())
     try:
         text = em.apply(run)
@@ -397,7 +541,14 @@ def move(stem, run, dry=False, keep_bad=False):
         print(text)
         return True
     ypath, ytext = rewrite_yaml(stem, start, end)
-    old_c, old_y = em.path.read_text(encoding="utf-8"), ypath.read_text(encoding="utf-8")
+    spath = ROOT / "config" / "symbols.txt"
+    old_s = spath.read_text(encoding="utf-8")
+    extra = [f"{x['name']} = 0x{x['addr']:08x};" for x in em.inside if not re.search(rf"^{x['name']} = ", old_s, re.M)]
+    if extra:
+        title = "// Data symbols inside a larger C definition"
+        spath.write_text(old_s.rstrip("\n") + "\n" + ("" if title in old_s else f"\n{title}\n") + "\n".join(extra) + "\n", encoding="utf-8")
+    old_c = em.path.read_text(encoding="utf-8") if em.path.is_file() else None
+    old_y = ypath.read_text(encoding="utf-8")
     em.path.write_text(text, encoding="utf-8")
     ypath.write_text(ytext, encoding="utf-8")
     ok, log = build_ok()
@@ -407,8 +558,12 @@ def move(stem, run, dry=False, keep_bad=False):
     print(f"{stem}: build differs")
     print("\n".join(l for l in log.splitlines() if "error" in l or ".c:" in l or "MISMATCH" in l)[:1500])
     if not keep_bad:
-        em.path.write_text(old_c, encoding="utf-8")
+        if old_c is None:
+            em.path.unlink()
+        else:
+            em.path.write_text(old_c, encoding="utf-8")
         ypath.write_text(old_y, encoding="utf-8")
+        spath.write_text(old_s, encoding="utf-8")
     return False
 
 
@@ -423,6 +578,7 @@ def main():
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--keep", action="store_true", help="leave a failing result in place for inspection")
+    ap.add_argument("--undo", action="store_true", help="give the file's data back to the disassembly (file from git HEAD)")
     args = ap.parse_args()
     runs = plan(snapshot())
     done = moved_files()
@@ -433,9 +589,24 @@ def main():
         return
     if args.all:
         for stem, run in runs.items():
-            if stem not in done and (ROOT / "src" / f"{stem}.c").is_file():
+            if stem not in done:
                 move(stem, run)
         build_ok()
+        return
+    if args.undo:
+        ypath = splat_yaml_path()
+        lines = ypath.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            m = ENTRY_RE.match(line)
+            if m and m.group(3) == ".data" and m.group(4) == args.name:
+                lines[i] = f"{m.group(1)}- [{m.group(2)}, data, data_{int(m.group(2), 16):06x}]"
+        ypath.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        path = ROOT / "src" / f"{args.name}.c"
+        if args.name.startswith("data_"):
+            path.unlink(missing_ok=True)
+        else:
+            subprocess.run(["git", "checkout", "HEAD", "--", str(path)], cwd=ROOT, check=True)
+        print("OK" if build_ok()[0] else "build differs")
         return
     if args.name not in runs:
         raise SystemExit(f"{args.name} owns no data in the plan")

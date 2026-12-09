@@ -32,6 +32,8 @@ static inline void mat_zero(MATRIX *m) {
     } while (--i != 0);
 }
 
+s32 D_80072C78[] = { 0, 0 };
+
 void func_80031558(void) {
     D_801C2150 = (MATRIX *)0x1F800100;
     D_801C1218 = (MATRIX *)0x1F800120;

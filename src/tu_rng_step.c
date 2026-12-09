@@ -1,6 +1,5 @@
 #include "game.h"
 
-extern void (*D_800721F8[])(void);
 void func_8004F724(s32 arg0);
 void func_80051620(void);
 void func_80051578(void);
@@ -12,9 +11,17 @@ void func_8001DB70(void);
 void func_8001DA04(void);
 void func_80060D2C(s32 x, s32 y);
 void func_8001E7E4(void);
-extern void (*D_800721FC[])(void);
 
 void func_8001AAE8(void);
+
+void func_8001ABDC(void);
+void func_8001AC1C();
+void func_8001B1B4();
+void func_8001B3B8();
+
+void (*D_800721F8[])(void) = { func_8001ABDC };
+
+void (*D_800721FC[])(void) = { func_8001AC1C, func_8001B1B4, func_8001B3B8 };
 
 s32 rng_step(s32 *seed, s32 advance) {
     s32 val = *seed;

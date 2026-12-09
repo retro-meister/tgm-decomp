@@ -5,7 +5,6 @@ typedef struct {
     char name[12];
     void (*fn)(void);
 } DebugMenuItem;
-extern DebugMenuItem D_80072208[];
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 u16 func_80051738(void (*fn)(void), s32 arg1, u16 *done);
 typedef struct {
@@ -36,6 +35,13 @@ void func_80051890(s32 arg0);
 void func_80058984(TILE *p);
 
 void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);
+
+void func_8001DE14(s16 *done);
+
+DebugMenuItem D_80072208[] = {
+    { { 70, 73, 69, 76, 68, 32, 69, 68, 73, 84, 0, 0 }, func_8001DE14 },
+    { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, NULL },
+};
 
 void func_8001DB70(void) {
     TILE tiles[2];

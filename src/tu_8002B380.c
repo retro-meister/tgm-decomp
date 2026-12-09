@@ -27,7 +27,6 @@ typedef struct {
     s32 seq;
 } Grid;
 #define GRID ((Grid *)0x801E6000)
-extern u16 D_8007256C[];
 extern u32 *D_80179768;
 void func_8005018C(u32 *ot, void *prim);
 typedef struct {
@@ -47,7 +46,6 @@ typedef struct {
     s16 unk_5C;
     s16 unk_5E;
 } Process_2;
-extern s16 D_800725B4[];
 extern u8 D_80079DB8[];
 extern u8 D_8007A820[];
 extern u8 D_8007B844[];
@@ -66,8 +64,6 @@ typedef struct {
     s16 x;
     s16 y;
 } LeverPos;
-extern s32 D_800725E8[3];
-extern LeverPos D_80072600[8];
 typedef struct {
     s16 unk_00;
     s16 unk_02;
@@ -95,6 +91,23 @@ typedef struct {
 extern u16 D_801C212A;
 void func_8006DD60(s32);
 void func_8006DD90(s32);
+
+u16 D_8007256C[] = {
+    0x0010, 0x0010, 0x0020, 0x0040, 8, 0x0010, 8, 0x0010, 8, 8, 0x0080, 0x0010, 0x0080, 0x0020,
+    0x0020, 0x0080, 2, 0x0010, 0x0010, 0x0020, 0x0040, 8, 0x0010, 8, 0x0010, 8, 8, 0x0080, 0x0010,
+    0x0080, 0x0020, 0x0020, 0x0080, 2, 0xFFFF, 0,
+};
+
+s16 D_800725B4[] = {
+    1032, 1033, 1024, 1040, 1041, 1056, 1057, 1058, 1059, 0, 4096, 0, 16384, 0, -32768, 0, 8192, 0,
+    -28672, 0, 12288, 0, -16384, 0, 24576, 0,
+};
+
+s32 D_800725E8[3] = { 128, 16, 8 };
+
+s32 D_800725F4[] = { 64, 32, 2 };
+
+LeverPos D_80072600[8] = { { 0, 0 }, { 0, 2 }, { -1, 1 }, { 1, 1 }, { -1, 0 }, { 1, 0 }, { -1, 2 }, { 1, 2 } };
 
 void func_8002B380(void) {
     s32 i;

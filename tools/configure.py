@@ -110,6 +110,10 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
                     "base_path": obj_rel,
                     "metadata": {"complete": True},
                 })
+        elif obj_rel.endswith(".c.o"):
+            prefix = "build/split/objects/"
+            src_rel = obj_rel[len(prefix) : -2]
+            lines.append(f"build {ninja_escape(obj_rel)}: cc {ninja_escape(src_rel)} | tools/compile.py config/toolchains.json")
         elif obj_rel.endswith(".s.o"):
             prefix = "build/split/objects/"
             src_rel = obj_rel[len(prefix) : -2] if obj_rel.startswith(prefix) else obj_rel[:-2]

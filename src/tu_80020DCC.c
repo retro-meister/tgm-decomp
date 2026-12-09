@@ -18,6 +18,23 @@ void func_80022D74(s32 arg0);
 void func_80022E00(char *str, s32 y);
 void func_800265F8(s32 arg0, s32 arg1, s32 arg2);
 
+u8 D_80072228[][2] = {
+    { 0, 0x9F },
+    { 0x0A, 0x9F },
+    { 0x14, 0x9F },
+    { 0x1E, 0x9F },
+    { 0x28, 0x9F },
+    { 0x32, 0x9F },
+    { 0x3C, 0x9F },
+    { 0x46, 0x9F },
+    { 0x50, 0x9F },
+    { 0x5A, 0x9F },
+    { 0x64, 0x9F },
+    { 0x6E, 0x9F },
+    { 0x78, 0x9F },
+    { 0, 0 },
+};
+
 void func_80020DCC(void) {
     s32 i;
     s32 j;
