@@ -24,5 +24,6 @@ int main(int argc, char** argv) {
         printf("ROM set OK\n");
         return 0;
     }
+    PortFrameInit();
     return game_main();
 }

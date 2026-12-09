@@ -1,0 +1,42 @@
+/* Frame pacing. The arcade game never calls VSync: its vertical-blank handler
+ * (func_80041A68) counts frames in D_80172358 from an interrupt, and the main
+ * loop spins on DrawSync(1) until the count moves, then clears it. Nothing
+ * interrupts the port, so a DrawSync(1) poll is where a frame ends: PsyZ's
+ * VSync presents the picture, waits for the frame limiter and delivers the
+ * vertical-blank event to the handler.
+ *
+ * A poll is a wait for the next blank when the count is still 0 (the loop
+ * cleared it and no blank has come yet) or has not moved since the previous
+ * poll (the loop is waiting past a blank it already saw, which the arcade
+ * does when drawing ran late). The one poll that is not a wait is the check
+ * the loop makes right after a blank arrives. */
+#include <stdlib.h>
+
+#include <psyz.h>
+#include <libetc.h>
+#include <libgpu.h>
+
+/* MAME's rate for the PlayStation GPU in NTSC non-interlaced mode with the
+ * ZN board's 53.693175 MHz video clock: 53693175 / (3412.5 * 263). */
+#define ARCADE_FRAME_RATE 59.8260978565
+
+extern volatile unsigned short D_80172358;
+
+void PortFrameInit(void) { Psyz_VideoSetFrameRate(ARCADE_FRAME_RATE); }
+
+int PortDrawSync(int mode) {
+    static int last = -1;
+    int count;
+    if (mode == 0) {
+        return DrawSync(0);
+    }
+    count = D_80172358;
+    if (count == 0 || count == last) {
+        VSync(0);
+        if (Psyz_QuitRequested()) {
+            exit(0);
+        }
+    }
+    last = D_80172358;
+    return DrawSync(mode);
+}

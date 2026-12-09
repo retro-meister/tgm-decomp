@@ -18,6 +18,9 @@ int PortArchiveKind(const char* path);
 unsigned char* PortArchiveRead(const char* archive, const char* name,
                                size_t* size);
 
+/* Sets PsyZ's frame limiter to the arcade board's refresh rate. */
+void PortFrameInit(void);
+
 int game_main(void);
 
 #endif

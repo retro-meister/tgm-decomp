@@ -1,3 +1,4 @@
 [submodule "port/psyz"]
 	path = port/psyz
 	url = https://github.com/retro-meister/tgm-psyz
+	branch = tgm
