@@ -10,39 +10,35 @@ extern s32 D_80179778;
 extern s32 D_801C0150;
 extern s32 D_801C42A8;
 
+static inline void reset_nv(void) {
+    if (D_801C0068.region == 1 || D_801C0068.region == 3) {
+        D_801859F0 = 0xE9;
+    } else {
+        D_801859F0 = 0xE0;
+    }
+    D_801C1204 = 0;
+    func_80043618();
+}
+
 void func_80042F88(void) {
     u32 i;
     s32 *buf;
     char *id;
-    s32 ret;
-    u8 region;
 
     i = 0;
     buf = (s32 *)0x1F800000;
-    id = (char *)0x1F800038;
     D_801C0068.unk_12 = 1;
     while (1) {
+        id = (char *)&buf[14];
         func_8006DAD0(id, 8, 0);
         if (func_8005610C(id, (char *)&buf[15], 4) == 0) {
             if (func_8005610C(id, (char *)0x1FBFFFF8, 4) != 0) {
-                if (D_801C0068.region == 1 || D_801C0068.region == 3) {
-                    D_801859F0 = 0xE9;
-                } else {
-                    D_801859F0 = 0xE0;
-                }
-                D_801C1204 = 0;
-                func_80043618();
+                reset_nv();
             }
             break;
         }
         if (++i >= 100) {
-            if (D_801C0068.region == 1 || D_801C0068.region == 3) {
-                D_801859F0 = 0xE9;
-            } else {
-                D_801859F0 = 0xE0;
-            }
-            D_801C1204 = 0;
-            func_80043618();
+            reset_nv();
             break;
         }
     }
