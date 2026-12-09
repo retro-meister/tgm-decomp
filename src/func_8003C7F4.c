@@ -35,6 +35,7 @@ void func_8003C7F4(RingEffect *t) {
     SVECTOR *sv;
     s32 i;
 
+    sv = (SVECTOR *)0x1F800000;
     w = &t->prims;
     t->angB = 0x100;
     t->angA = 0;
@@ -44,22 +45,17 @@ void func_8003C7F4(RingEffect *t) {
     for (i = 0; i < 1; i++) {
         func_800588D0(&w->ring[i][0]);
         func_8005881C(&w->ring[i][0], 1);
-        w->ring[i][0].r0 = 0x40;
-        w->ring[i][0].g0 = 0x40;
-        w->ring[i][0].b0 = 0x40;
+        setRGB0(&w->ring[i][0], 0x40, 0x40, 0x40);
         w->ring[i][1] = w->ring[i][0];
     }
     for (i = 0; i < 1; i++) {
         func_800588D0(&w->disc[i][0]);
         func_8005881C(&w->disc[i][0], 1);
-        w->disc[i][0].r0 = 0x2C;
-        w->disc[i][0].g0 = 0x2C;
-        w->disc[i][0].b0 = 0x2C;
+        setRGB0(&w->disc[i][0], 0x2C, 0x2C, 0x2C);
         w->disc[i][1] = w->disc[i][0];
     }
     func_80058A40(&w->tpage[0], 0, 1, 0x20);
     w->tpage[1] = w->tpage[0];
-    sv = (SVECTOR *)0x1F800000;
     sv->vx = 0;
     sv->vy = 0x142;
     sv->vz = 0;
