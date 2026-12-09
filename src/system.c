@@ -61,16 +61,6 @@ void func_800589C0(POLY_F4 *p);
 void func_80060C3C(PlayerState *p);
 void func_80060CCC(PlayerState *p);
 typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    s32 unk_04;
-    u8 pad_08[0x04];
-    s32 unk_0C;
-    u8 pad_10[0x38];
-    u16 state[8];
-    s16 timer[8];
-} Process_2;
-typedef struct {
     u8 flags;
     u8 unk_01;
     s16 unk_02;
@@ -663,10 +653,10 @@ void func_80042710(void) {
     u32 sel;
 
     func_80059000(0);
-    (*(Process_2 * *)&D_801711D4)->state[0] = 0;
+    D_801711D4->state[0] = 0;
     while (1) {
         func_800419F0();
-        switch ((*(Process_2 * *)&D_801711D4)->state[0]) {
+        switch (D_801711D4->state[0]) {
         case 0:
             func_8003FD40();
             if ((D_801859A0 & 1) && (D_801C2128[1] & 0x80)) {
@@ -715,7 +705,7 @@ void func_80042710(void) {
             func_800513CC();
             func_80051370();
             func_800396E4();
-            (*(Process_2 * *)&D_801711D4)->state[0]++;
+            D_801711D4->state[0]++;
             ((DRAWENV *)0x801E8014)->r0 = 0;
             ((DRAWENV *)0x801E8014)->g0 = 0;
             ((DRAWENV *)0x801E8014)->b0 = 0;
@@ -730,51 +720,51 @@ void func_80042710(void) {
             ((DRAWENV *)0x801E90EC)->r0 = 0;
             ((DRAWENV *)0x801E90EC)->g0 = 0;
             ((DRAWENV *)0x801E90EC)->b0 = 0;
-            (*(Process_2 * *)&D_801711D4)->state[0]++;
-            (*(Process_2 * *)&D_801711D4)->timer[0] = 0xF0;
+            D_801711D4->state[0]++;
+            D_801711D4->unk_58 = 0xF0;
             func_800432BC();
             for (i = 1; i < 8; i++) {
-                (*(Process_2 * *)&D_801711D4)->state[i] = 0;
-                (*(Process_2 * *)&D_801711D4)->timer[i] = 0;
+                D_801711D4->state[i] = 0;
+                (&D_801711D4->unk_58)[i] = 0;
             }
-            (*(Process_2 * *)&D_801711D4)->timer[1] = 0xB4;
+            D_801711D4->unk_5A = 0xB4;
             break;
         case 2:
-            switch ((*(Process_2 * *)&D_801711D4)->state[1]) {
+            switch (D_801711D4->state[1]) {
             case 0:
-                (*(Process_2 * *)&D_801711D4)->state[1]++;
+                D_801711D4->state[1]++;
                 SET_SCREEN(0x200, 0x100);
                 break;
             case 1:
             case 2:
             case 3:
-                (*(Process_2 * *)&D_801711D4)->state[1]++;
+                D_801711D4->state[1]++;
                 break;
             case 4:
-                (*(Process_2 * *)&D_801711D4)->state[1] = 10;
+                D_801711D4->state[1] = 10;
                 func_80059000(1);
                 break;
             case 10:
                 func_80042D98();
                 if (D_801C2120[0] | D_801C2120[1]) {
-                    (*(Process_2 * *)&D_801711D4)->timer[1] = 0xB4;
-                    (*(Process_2 * *)&D_801711D4)->state[1]++;
-                } else if (--(*(Process_2 * *)&D_801711D4)->timer[1] == 0) {
-                    (*(Process_2 * *)&D_801711D4)->timer[1] = 0xB4;
-                    (*(Process_2 * *)&D_801711D4)->state[1]++;
+                    D_801711D4->unk_5A = 0xB4;
+                    D_801711D4->state[1]++;
+                } else if (--D_801711D4->unk_5A == 0) {
+                    D_801711D4->unk_5A = 0xB4;
+                    D_801711D4->state[1]++;
                 }
                 break;
             case 11:
                 func_80042E40();
                 if (D_801C2120[0] | D_801C2120[1]) {
-                    (*(Process_2 * *)&D_801711D4)->state[1] = 0;
-                    (*(Process_2 * *)&D_801711D4)->timer[1] = 0;
-                    (*(Process_2 * *)&D_801711D4)->state[0]++;
+                    D_801711D4->state[1] = 0;
+                    D_801711D4->unk_5A = 0;
+                    D_801711D4->state[0]++;
                     SET_SCREEN(0x140, 0xA0);
-                } else if (--(*(Process_2 * *)&D_801711D4)->timer[1] == 0) {
-                    (*(Process_2 * *)&D_801711D4)->state[1] = 0;
-                    (*(Process_2 * *)&D_801711D4)->timer[1] = 0;
-                    (*(Process_2 * *)&D_801711D4)->state[0]++;
+                } else if (--D_801711D4->unk_5A == 0) {
+                    D_801711D4->state[1] = 0;
+                    D_801711D4->unk_5A = 0;
+                    D_801711D4->state[0]++;
                     SET_SCREEN(0x140, 0xA0);
                 }
                 break;
@@ -792,7 +782,7 @@ void func_80042710(void) {
             ((DRAWENV *)0x801E90EC)->g0 = 0;
             ((DRAWENV *)0x801E90EC)->b0 = 0;
             D_801C0068.unk_06 = 1;
-            (*(Process_2 * *)&D_801711D4)->state[0] = 0;
+            D_801711D4->state[0] = 0;
             func_8004F6C4(1, func_80020DCC);
             func_8004F808(func_800325D0);
             break;

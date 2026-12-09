@@ -33,19 +33,6 @@ typedef struct {
     POLY_F4 poly[2];
 } Bar;
 #define BARS ((Bar *)0x801E6000)
-typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    s32 unk_04;
-    u8 pad_08[0x04];
-    s32 unk_0C;
-    u8 pad_10[0x38];
-    u16 state[8];
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-} Process_2;
 extern u8 D_80079DB8[];
 extern u8 D_8007A820[];
 extern u8 D_8007B844[];
@@ -427,51 +414,51 @@ void func_8002C374(void) {
     func_8004AD28(0xA8, 0x82, "CODE -10 = 1P LEFT", 0);
     func_8004AD28(0xA8, 0x8C, "REQUEST  = 1P SHOT1", 0);
     func_8004AD28(0xA8, 0x96, "STOP     = 1P SHOT2", 0);
-    switch ((*(Process_2 * *)&D_801711D4)->state[1]) {
+    switch (D_801711D4->state[1]) {
     case 0:
-        (*(Process_2 * *)&D_801711D4)->state[1]++;
-        (*(Process_2 * *)&D_801711D4)->unk_58 = 0;
-        (*(Process_2 * *)&D_801711D4)->unk_5A = 0;
+        D_801711D4->state[1]++;
+        D_801711D4->unk_58 = 0;
+        D_801711D4->unk_5A = 0;
         func_8003EEF4(0, D_8007A820, D_8007B844, D_80079DB8);
     case 1:
         if ((D_801C2120[0] & 0x1000) && !(D_801C2128[0] & 0xE000)) {
-            (*(Process_2 * *)&D_801711D4)->unk_58++;
-            if ((*(Process_2 * *)&D_801711D4)->unk_58 >= 9) {
-                (*(Process_2 * *)&D_801711D4)->unk_58 = 0;
+            D_801711D4->unk_58++;
+            if (D_801711D4->unk_58 >= 9) {
+                D_801711D4->unk_58 = 0;
             }
         }
         if ((D_801C2120[0] & 0x4000) && !(D_801C2128[0] & 0xB000)) {
-            (*(Process_2 * *)&D_801711D4)->unk_58--;
-            if ((*(Process_2 * *)&D_801711D4)->unk_58 < 0) {
-                (*(Process_2 * *)&D_801711D4)->unk_58 = 8;
+            D_801711D4->unk_58--;
+            if (D_801711D4->unk_58 < 0) {
+                D_801711D4->unk_58 = 8;
             }
         }
         if ((D_801C2120[0] & 0x2000) && !(D_801C2128[0] & 0xD000)) {
-            (*(Process_2 * *)&D_801711D4)->unk_58 += 10;
-            if ((*(Process_2 * *)&D_801711D4)->unk_58 >= 9) {
-                (*(Process_2 * *)&D_801711D4)->unk_58 = 8;
+            D_801711D4->unk_58 += 10;
+            if (D_801711D4->unk_58 >= 9) {
+                D_801711D4->unk_58 = 8;
             }
         }
         if ((D_801C2120[0] & 0x8000) && !(D_801C2128[0] & 0x7000)) {
-            (*(Process_2 * *)&D_801711D4)->unk_58 -= 10;
-            if ((*(Process_2 * *)&D_801711D4)->unk_58 < 0) {
-                (*(Process_2 * *)&D_801711D4)->unk_58 = 0;
+            D_801711D4->unk_58 -= 10;
+            if (D_801711D4->unk_58 < 0) {
+                D_801711D4->unk_58 = 0;
             }
         }
         if (D_801C2120[0] & 0x80) {
-            func_8003EDF4(D_800725B4[(*(Process_2 * *)&D_801711D4)->unk_58]);
+            func_8003EDF4(D_800725B4[D_801711D4->unk_58]);
         }
         if (D_801C2120[0] & 0x10) {
             func_8003EDF4(0);
         }
-        sprintf((char *)0x1F800000, "SOUND CODE No.  %d", (*(Process_2 * *)&D_801711D4)->unk_58);
+        sprintf((char *)0x1F800000, "SOUND CODE No.  %d", D_801711D4->unk_58);
         func_8004AD28(0xA8, 0x40, (char *)0x1F800000, 0);
         break;
     }
     if ((D_801C2128[0] & 0x880) == 0x880) {
-        (*(Process_2 * *)&D_801711D4)->state[0]--;
+        D_801711D4->state[0]--;
         for (i = 1; i < 7; i++) {
-            (*(Process_2 * *)&D_801711D4)->state[i] = 0;
+            D_801711D4->state[i] = 0;
         }
         func_8003EDF4(0);
     }
