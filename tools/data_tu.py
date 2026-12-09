@@ -625,6 +625,23 @@ def move(stem, run, dry=False, keep_bad=False):
     return False
 
 
+def named_like_yaml(runs):
+    """Use the names config/splat.yaml already gives to data that is in C (data-only files get renamed)."""
+    spans = []
+    for line in splat_yaml_path().read_text().splitlines():
+        m = ENTRY_RE.match(line)
+        if m and m.group(3) in (".data", "data"):
+            spans.append((int(m.group(2), 16) + VRAM, m.group(3), m.group(4)))
+    spans.sort()
+    out = {}
+    for stem, run in runs.items():
+        for s in run:
+            owner = next(((k, n) for a, k, n in reversed(spans) if a <= s["addr"]), None)
+            name = owner[1] if owner and owner[0] == ".data" else stem
+            out.setdefault(name, []).append(s)
+    return out
+
+
 def moved_files():
     return {m.group(4) for m in map(ENTRY_RE.match, splat_yaml_path().read_text().splitlines()) if m and m.group(3) == ".data"}
 
@@ -638,7 +655,7 @@ def main():
     ap.add_argument("--keep", action="store_true", help="leave a failing result in place for inspection")
     ap.add_argument("--undo", action="store_true", help="give the file's data back to the disassembly (file from git HEAD)")
     args = ap.parse_args()
-    runs = plan(snapshot())
+    runs = named_like_yaml(plan(snapshot()))
     done = moved_files()
     if args.plan:
         for stem, run in runs.items():
@@ -660,7 +677,7 @@ def main():
                 lines[i] = f"{m.group(1)}- [{m.group(2)}, data, data_{int(m.group(2), 16):06x}]"
         ypath.write_text("\n".join(lines) + "\n", encoding="utf-8")
         path = ROOT / "src" / f"{args.name}.c"
-        if args.name.startswith("data_"):
+        if not any((m := ENTRY_RE.match(l)) and m.group(3) == "c" and m.group(4) == args.name for l in lines):
             path.unlink(missing_ok=True)
         else:
             subprocess.run(["git", "checkout", "HEAD", "--", str(path)], cwd=ROOT, check=True)
