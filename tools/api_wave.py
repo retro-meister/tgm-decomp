@@ -78,7 +78,13 @@ def inventory():
     fs = t["MAIN.BIN"] if isinstance(t, dict) else t
     if isinstance(fs, dict):
         fs = fs.get("functions", fs)
-    return [f for f in fs if not f["matched"] and f["tier"] != "asm" and f["name"] not in SKIP]
+    logged_asm = set()
+    for line in (ROOT / "config/match-log.jsonl").read_text().splitlines():
+        if line.strip():
+            e = json.loads(line)
+            if e.get("event") == "asm":
+                logged_asm.add(e["name"])
+    return [f for f in fs if not f["matched"] and f["tier"] != "asm" and f["name"] not in SKIP and f["name"] not in logged_asm]
 
 
 def cap_for(size):
