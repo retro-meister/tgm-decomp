@@ -489,7 +489,7 @@ segments:
       - [0x43fb8, c, func_80053FB8]
       - [0x44074, c, func_80054074]
       - [0x44158, c, func_80054158]
-      - [0x44228, asm, game_044228]
+      - [0x44228, c, func_80054228]
       - [0x4446c, asm, sdk]
       - [0x5ddd4, .rodata, func_800107CC]
       - [0x5dde8, rodata, rodata_05dde8]
