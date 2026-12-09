@@ -6,8 +6,6 @@ u16 func_80051E10(s32 arg0);
 s32 func_80051DCC(s32 arg0);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_8004F724(s32 arg0);
-extern u32 D_80176968;
-extern u32 D_80176F10;
 extern u8 *D_80179768;
 extern s32 D_80179770;
 u16 D_80172248;
@@ -71,14 +69,14 @@ void func_80020F30(void) {
     SysConfig *s = &D_801C0068;
 
     if (s->unk_06 == 0) {
-        if (!(D_80176968 & 0x80000)) {
+        if (!(D_80176938[0].flags & 0x80000)) {
             if (s) {
                 func_80022D74(0);
             } else {
                 func_80022D74(0);
             }
         }
-        if (!(D_80176F10 & 0x80000)) {
+        if (!(D_80176938[1].flags & 0x80000)) {
             func_80022D74(1);
         }
         func_8005018C(D_80179768 + 0x70, &p->tpage[D_80179770]);

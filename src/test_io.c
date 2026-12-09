@@ -51,7 +51,6 @@ typedef struct {
     s16 x;
     s16 y;
 } LeverPos;
-extern u16 D_801C212A;
 void func_8006DD60(s32);
 void func_8006DD90(s32);
 
@@ -701,7 +700,7 @@ void func_8002D2C0(void) {
         } else {
             func_8006DD60(2);
         }
-        if (D_801C212A & 0x80) {
+        if (D_801C2128[1] & 0x80) {
             func_8006DD90(0x20);
         } else {
             func_8006DD60(0x20);

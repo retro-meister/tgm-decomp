@@ -9,7 +9,6 @@ typedef struct {
     DR_TPAGE tpage[2];
     DR_TPAGE tpage2[2];
 } LogoWork;
-extern PlayerState D_80176EE0;
 extern u8 *D_80179768;
 u8 D_8012B580;
 extern s32 D_801711D8;
@@ -165,7 +164,6 @@ u16 func_80051E10(s32 arg0);
 typedef struct {
     u8 data[0x208];
 } DemoData;
-extern u8 D_801769F4[];
 void func_80046524(s16 x, s16 y, u8 *str, u8 color);
 void func_80044630(s32);
 void func_80045294(void);
@@ -335,7 +333,7 @@ void func_800325D0(void) {
                 func_800396E4();
             } else if (func_80032464(1) != 0) {
                 D_801C005C |= 0x1400;
-                if (func_8001A374(&D_80176EE0) != 0) {
+                if (func_8001A374(&D_80176938[1]) != 0) {
                     D_801711D8++;
                 }
                 func_80059000(0);
@@ -1864,7 +1862,7 @@ void func_80037AAC(void) {
         while (func_8003F4F4((void *)0x80201000, "PLYDXX.HEX") < 0) {
         }
         *(DemoData *)0x80200000 = D_80073F40;
-        func_8003F4F4(D_801769F4, "MAPXX.DAT");
+        func_8003F4F4(D_80176938[0].field, "MAPXX.DAT");
         p->unk_9A = *(u8 *)0x80200000;
         func_800396E4();
         func_80039728(1, 0, 60);

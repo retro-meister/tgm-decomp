@@ -151,7 +151,7 @@ s32 func_8003F70C(u16 *dst, s32 size) {
     for (; size > 0; size -= 2) {
         *dst++ = *((u16 *)D_8013C768.ptr)++;
     }
-    return D_8013C770;
+    return D_8013C768.size;
 }
 
 s32 func_8003F7C8(u32 *dst) {
@@ -179,7 +179,7 @@ s32 func_8003F7C8(u32 *dst) {
             *dst++ = *D_8013C768.ptr++;
         }
     }
-    return D_8013C770;
+    return D_8013C768.size;
 }
 
 void func_8003F8E8(void) {

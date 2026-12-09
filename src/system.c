@@ -9,12 +9,10 @@ typedef struct {
     } u;
     u32 pad;
 } PadSlot;
-extern u16 D_801C212A;
 PadSlot D_801C2140;
 extern u16 D_801C42C8[2];
 u16 D_801859A4[2];
-extern u16 D_801C1210;
-extern u16 D_801C1212;
+extern u16 D_801C1210[2];
 extern u16 D_80172248;
 extern volatile u16 D_80172358;
 void func_8006DDC4(void);
@@ -172,9 +170,9 @@ void func_80041A68(void) {
         D_801859A4[0] = 0;
     }
     if (D_801859A4[0] == 0 || D_801859A4[0] >= 21) {
-        D_801C1210 = (*(PadSlot (*)[4])&D_801C2128)[0].u.p[0];
+        D_801C1210[0] = (*(PadSlot (*)[4])&D_801C2128)[0].u.p[0];
     } else {
-        D_801C1210 = 0;
+        D_801C1210[0] = 0;
     }
 
     if ((*(PadSlot (*)[4])&D_801C2128)[0].u.p[1] == (*(PadSlot (*)[4])&D_801C2128)[1].u.p[1]) {
@@ -183,9 +181,9 @@ void func_80041A68(void) {
         D_801859A4[1] = 0;
     }
     if (D_801859A4[1] == 0 || D_801859A4[1] >= 21) {
-        D_801C1212 = D_801C212A;
+        D_801C1210[1] = D_801C2128[1];
     } else {
-        D_801C1212 = 0;
+        D_801C1210[1] = 0;
     }
 
     D_80172248++;

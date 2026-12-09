@@ -17,7 +17,7 @@ typedef struct {
     DRAWENV draw;
     u32 ot[0x41A];
 } DB;
-extern u16 D_801C5C16;
+extern u16 D_801C5C10[4];
 void func_80059098(s32);
 void func_8005DC4C(s32, s32, s32, s32, s32);
 void func_80060D2C(s32, s32);
@@ -84,7 +84,7 @@ void func_8002ACF4(void) {
     PlayerState *p2;
 
     sw = func_8006DCC8();
-    if ((D_801C5C16 & 1) || (sw & 0x10)) {
+    if ((D_801C5C10[3] & 1) || (sw & 0x10)) {
         D_801711D4->state[7]++;
         rect.w = 0x300;
         rect.x = 0;

@@ -309,7 +309,6 @@ extern u8 D_80179764[2];
 extern s32 D_800741F4;
 extern u8 D_8017688C;
 extern u32 D_801859A0;
-extern s32 D_8013C770;
 extern u16 D_80179474;
 extern s32 D_80179770;
 extern void func_8006029C(MATRIX *a, MATRIX *b);

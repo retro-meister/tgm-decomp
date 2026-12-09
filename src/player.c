@@ -101,7 +101,6 @@ SPRT_16 D_80124B70[2][2][400];
 Panel D_80120FF0[2];
 Panel D_80122310[2];
 Panel D_80123630[2];
-extern PlayerState D_80176EE0;
 void func_80031010(s32);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
@@ -1981,7 +1980,7 @@ void func_800155B4(void) {
             func_80016084(p, &D_800E8370[i], &D_800F3F00[i], D_80124B70[i][D_80179770]);
         }
     } else if (D_801C1208 & 0x400) {
-        p = &D_80176EE0;
+        p = &D_80176938[1];
         func_80015BCC(p);
         if (p->flags & 1) {
             func_80018DD8(p, &pc);
