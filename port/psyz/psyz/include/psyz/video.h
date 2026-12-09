@@ -126,6 +126,16 @@ PsyzVsyncMode Psyz_VideoGetVsyncMode(void);
 int Psyz_VideoSetVsyncMode(PsyzVsyncMode mode);
 
 /**
+ * @brief Set the NTSC rate the frame limiter paces VSync to (default: 59.94)
+ *
+ * For hardware whose video clock is not the console's, such as an arcade
+ * board built around the PlayStation GPU.
+ *
+ * @param fps frames per second
+ */
+void Psyz_VideoSetFrameRate(double fps);
+
+/**
  * @brief Get the current dithering mode
  *
  * @return current dithering mode

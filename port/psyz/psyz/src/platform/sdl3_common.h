@@ -190,6 +190,7 @@ PsyzAspectMode Psyz_VideoGetAspectMode(void) { return aspect_mode; }
 static Uint32 last_vsync_us = 0; // time of the last blocking Psyz_VideoVSync
 
 // frame pacing state
+static double ntsc_frame_rate = VSYNC_NTSC; // see Psyz_VideoSetFrameRate
 static double target_frame_rate = VSYNC_NTSC;
 static double target_frame_time_us = 1000000.0 / VSYNC_NTSC;
 static Uint64 perf_frequency = 0;
@@ -612,7 +613,7 @@ static void Sdl3Common_TimingInit(void) {
     SDL_SetAtomicInt(&timing_reset_requested, 0);
     SDL_SetAtomicInt(&resume_audio_on_foreground, 0);
     Sdl3Common_InstallAppEventWatch();
-    UpdateTargetFramerate(VSYNC_NTSC);
+    UpdateTargetFramerate(target_frame_rate);
 }
 
 static void Sdl3Common_Shutdown(void) {
@@ -708,6 +709,18 @@ int Psyz_VideoSetVsyncMode(PsyzVsyncMode mode) {
 }
 
 PsyzVsyncMode Psyz_VideoGetVsyncMode(void) { return vsync_mode; }
+
+void Psyz_VideoSetFrameRate(double fps) {
+    if (fps <= 0.0) {
+        return;
+    }
+    ntsc_frame_rate = fps;
+    target_frame_rate = fps;
+    target_frame_time_us = 1000000.0 / fps;
+    if (sdl3_window && is_platform_init_successful) {
+        UpdateTargetFramerate(fps);
+    }
+}
 
 static int s_dither = 0;
 static inline int GetCurrentDither(void) {

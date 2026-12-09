@@ -1475,7 +1475,7 @@ void Draw_SetDisplayMode(DisplayMode* mode) {
     fb_size.h = display_size.y;
     ApplyDisplayPendingChanges();
 
-    double new_target_fps = mode->pal ? VSYNC_PAL : VSYNC_NTSC;
+    double new_target_fps = mode->pal ? VSYNC_PAL : ntsc_frame_rate;
     if (new_target_fps != target_frame_rate) {
         UpdateTargetFramerate(new_target_fps);
     }
