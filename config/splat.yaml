@@ -485,7 +485,7 @@ segments:
       - [0x43178, c, func_80053178]
       - [0x43228, c, func_80053228]
       - [0x4326c, c, func_8005326C]
-      - [0x43c6c, asm, game_043c6c]
+      - [0x43c6c, c, func_80053C6C]
       - [0x43fb8, c, func_80053FB8]
       - [0x44074, c, func_80054074]
       - [0x44158, c, func_80054158]
