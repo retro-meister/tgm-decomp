@@ -25,6 +25,13 @@ void PortFrameInit(void);
  * (testmode.c). */
 void PortTestInit(void);
 
+/* The board's input ports, from the keyboard, gamepads and input scripts
+ * (input.c). */
+void PortInputInit(void);
+
+/* Vertical blanks since the start: the test mode's frame numbers. */
+long PortVBlanks(void);
+
 /* Works around arcade code that depends on PlayStation memory (quirks.c). */
 void PortQuirksInit(void);
 

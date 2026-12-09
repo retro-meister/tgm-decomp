@@ -2,7 +2,7 @@
 
 void ZnCoinOutSet2(s32 arg0);
 void ZnCoinOutClear2(s32 arg0);
-s32 ZnEepromRead(void *buf, s32 size, s32 offset);
+s32 ZnEepromWrite(void *buf, s32 size, s32 offset);
 extern u16 D_8017976C;
 extern s32 D_801C42A8;
 void ZnCoinOutSet(u8 bits);
@@ -1261,19 +1261,19 @@ void func_80020B34(void) {
     buf = (s32 *)HW_PTR(0x1F800200);
     buf[0] = buf[1] = D_80172378.unk_10;
     for (i = 0; i < 10; i++) {
-        if (ZnEepromRead(buf, 8, 0x10) == 8) {
+        if (ZnEepromWrite(buf, 8, 0x10) == 8) {
             break;
         }
     }
     buf[0] = buf[1] = D_80172378.unk_14;
     for (i = 0; i < 10; i++) {
-        if (ZnEepromRead(buf, 8, 0x18) == 8) {
+        if (ZnEepromWrite(buf, 8, 0x18) == 8) {
             break;
         }
     }
     buf[0] = buf[1] = D_80172378.unk_18;
     for (i = 0; i < 10; i++) {
-        if (ZnEepromRead(buf, 8, 0x20) == 8) {
+        if (ZnEepromWrite(buf, 8, 0x20) == 8) {
             break;
         }
     }
@@ -1291,7 +1291,7 @@ void func_80020C38(void) {
     buf[1] = v;
     buf[0] = v;
     for (i = 0; i < 10; i++) {
-        if (ZnEepromRead(buf, 8, 0x30) == 8) {
+        if (ZnEepromWrite(buf, 8, 0x30) == 8) {
             break;
         }
     }

@@ -1,12 +1,12 @@
 #include "game.h"
 void func_800406E0(void);
 
-u8 D_80170370[664];
+SprtSet D_80170370;
 void func_800100C4(void);
-void func_8003A74C(void *arg0);
+void func_8003A74C(SprtSet *h);
 void func_8003EDF4(s16 arg0);
 void func_800155B4(void);
-void func_8003A8B0(void *arg0);
+void func_8003A8B0(SprtSet *h);
 void func_8004FEA0(void);
 s32 func_800403D0(s32 n);
 void func_80051578(void);
@@ -50,7 +50,7 @@ void func_8001AC1C(void) {
 
     D_80172300.unk_01 = 1;
     func_800100C4();
-    func_8003A74C(D_80170370);
+    func_8003A74C(&D_80170370);
     if (D_801C1208 & 0x200) {
         D_80176938[0].unk_24 = 2;
         p = &D_80176938[0];
@@ -213,7 +213,7 @@ void func_8001B1B4(void) {
         func_800107CC(p2);
         func_8004FEA0();
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         func_8001AF84();
         if (!((D_801859A0 & 2) && (D_801C2128[0].u.p[0] & 0x40)) && !(D_801C1208 & 3)) {
             if ((p1->flags & 0x120001) == 1) {
@@ -427,7 +427,7 @@ void func_8001B3B8(void) {
             break;
         }
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         break;
     case 2:
         D_80172300.unk_18[0] = -0xAF000;
@@ -436,7 +436,7 @@ void func_8001B3B8(void) {
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             D_80172300.state++;
             SetDispMask(1);
-            func_8003A74C(D_80170370);
+            func_8003A74C(&D_80170370);
             func_8004EC7C();
             func_8004FD6C();
             func_800406E0();
@@ -478,7 +478,7 @@ void func_8001B3B8(void) {
                 func_8003F028(0, 0x20, -1);
             }
         } else {
-            func_8003A8B0(D_80170370);
+            func_8003A8B0(&D_80170370);
         }
         func_800107CC(p1);
         func_800107CC(p2);
@@ -489,7 +489,7 @@ void func_8001B3B8(void) {
         i += (0x40 - i) >> 2;
         setRGB0(&vs->f4[D_80179770], i, i, i);
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         if (--D_80172300.timer == 0) {
             D_80172300.timer = 70;
             setUV4(&vs->ft4[0][0], 0, 0xAA, 0xB2, 0xAA, 0, 0xD1, 0xB2, 0xD1);
@@ -531,7 +531,7 @@ void func_8001B3B8(void) {
         }
         D_801C005C |= 1;
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         if (--D_80172300.timer == 0) {
             D_80172300.timer = 30;
             setUV4(&vs->ft4[1][0], 0, 0x57, 0x7C, 0x57, 0, 0x86, 0x7C, 0x86);
@@ -569,7 +569,7 @@ void func_8001B3B8(void) {
             SetSemiTrans(&vs->ft4[1][D_80179770], 1);
         }
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         if (--D_80172300.timer == 0) {
             D_80172300.state++;
             D_801C005C &= ~1;
@@ -608,7 +608,7 @@ void func_8001B3B8(void) {
         func_8004EDC8();
         func_8004FEA0();
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         if (!(p1->flags & 1) || !(p2->flags & 1)) {
             D_80172300.timer = 200;
             D_80172300.unk_0A = 0;
@@ -744,7 +744,7 @@ void func_8001B3B8(void) {
         func_800107CC(p2);
         func_8004FEA0();
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         if (D_80172300.timer == 0) {
             i = func_800491D0();
             if (D_80172300.wins[0] >= i || D_80172300.wins[1] >= i) {
@@ -834,7 +834,7 @@ void func_8001B3B8(void) {
         func_800107CC(p2);
         func_8004FEA0();
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         if (p1->flags & 0x8000) {
             p2->unk_24 = 2;
             D_80172300.unk_20 -= D_80172300.timer;
@@ -875,12 +875,12 @@ void func_8001B3B8(void) {
         break;
     case 99:
         func_800155B4();
-        func_8003A8B0(D_80170370);
+        func_8003A8B0(&D_80170370);
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             D_80172300.state = 2;
             func_800396E4();
             func_80039728(1, 0, 20);
-            func_8003A74C(D_80170370);
+            func_8003A74C(&D_80170370);
             for (i = 0, val = 0x80; i < 5; i++) {
                 SetPolyFT4(&vs->ft4[i][0]);
                 SetSemiTrans(&vs->ft4[i][0], 0);

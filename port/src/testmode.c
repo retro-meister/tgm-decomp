@@ -1,16 +1,24 @@
 /* Switches for testing the port without watching it, read from the
- * environment. Frames are counted in DrawOTag calls, from 1.
+ * environment. Frames are vertical blanks, counted from 1, the same numbers
+ * the input scripts use (input.c); a frame's picture is the first one the
+ * game draws at or after that blank.
  *
  *   TGM_FAST=1         run without the frame limiter from the start
  *   TGM_SHOT=n,m,...   save those frames as PNG (the area the game drew,
- *                      read back from VRAM) to shot_<n>.png
+ *                      read back from VRAM) to shot_<n>.png; a-b/s takes
+ *                      every s-th frame from a to b
  *   TGM_SHOT_DIR=dir   where to put them (default: current directory)
  *   TGM_OTDUMP=n       print every primitive of frame n to stderr, in
  *                      drawing order, with the ordering table slot
  *   TGM_EXIT=n         quit after frame n
+ *   TGM_INPUT, TGM_RECORD  input scripts, see input.c
+ *   TGM_EEPROM         settings file, see zn.c ("none" for a fresh board)
  *
- * With SDL_VIDEODRIVER=offscreen as well, nothing is shown on screen. */
+ * On macOS the game still needs a window: the offscreen video driver has
+ * no GPU backend there. */
+#ifndef _WIN32
 #include <dlfcn.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,9 +28,10 @@
 
 #undef DrawOTag
 
-#define MAX_SHOTS 64
+#define MAX_SHOTS 1024
 
-static long draws;
+static long frame;
+static long pictures;
 static long dump_at;
 static long exit_at;
 static long shots[MAX_SHOTS];
@@ -48,10 +57,25 @@ void PortTestInit(void) {
     for (s = getenv("TGM_SHOT"); s != NULL && *s && shot_count < MAX_SHOTS;) {
         char *end;
         long n = strtol(s, &end, 10);
+        long last = n;
+        long step = 1;
         if (end == s) {
             break;
         }
-        shots[shot_count++] = n;
+        if (*end == '-') {
+            s = end + 1;
+            last = strtol(s, &end, 10);
+            if (*end == '/') {
+                s = end + 1;
+                step = strtol(s, &end, 10);
+                if (step <= 0) {
+                    step = 1;
+                }
+            }
+        }
+        for (; n <= last && shot_count < MAX_SHOTS; n += step) {
+            shots[shot_count++] = n;
+        }
         s = *end == ',' ? end + 1 : end;
     }
 }
@@ -61,7 +85,7 @@ static void Dump(OT_TYPE *start) {
     int slot = -1;
     int n;
 
-    fprintf(stderr, "[otdump] frame %ld\n", draws);
+    fprintf(stderr, "[otdump] frame %ld\n", frame);
     for (n = 0; n < 50000; n++) {
         int i;
         for (i = 0; i < 2; i++) {
@@ -73,13 +97,15 @@ static void Dump(OT_TYPE *start) {
         if (p->len != 0) {
             u32 *w = (u32 *)&p->r0;
             int k;
-            Dl_info info;
             const char *sym = "?";
             long off = 0;
+#ifndef _WIN32
+            Dl_info info;
             if (dladdr(p, &info) && info.dli_sname != NULL) {
                 sym = info.dli_sname;
                 off = (long)((char *)p - (char *)info.dli_saddr);
             }
+#endif
             fprintf(stderr, "  ot[%03x] %s+0x%lx len %2lu code %02x rgb %02x%02x%02x :",
                     slot, sym, off, (unsigned long)p->len, p->code, p->r0,
                     p->g0, p->b0);
@@ -123,11 +149,11 @@ static void Shot(void) {
         rgb[i * 3 + 2] = ((vram[i] >> 10) & 0x1F) << 3;
     }
     png = tdefl_write_image_to_png_file_in_memory(rgb, r.w, r.h, 3, &len);
-    snprintf(path, sizeof(path), "%s/shot_%ld.png", shot_dir, draws);
+    snprintf(path, sizeof(path), "%s/shot_%ld.png", shot_dir, frame);
     if (png != NULL && (f = fopen(path, "wb")) != NULL) {
         fwrite(png, 1, len, f);
         fclose(f);
-        fprintf(stderr, "[test] frame %ld saved to %s\n", draws, path);
+        fprintf(stderr, "[test] frame %ld saved to %s\n", frame, path);
     }
     mz_free(png);
     free(vram);
@@ -135,20 +161,27 @@ static void Shot(void) {
 }
 
 void PortDrawOTag(OT_TYPE *ot) {
+    long now = PortVBlanks();
     int i;
 
-    draws++;
-    if (draws == dump_at) {
+    pictures++;
+
+    if (dump_at != 0 && now >= dump_at) {
+        frame = dump_at;
+        dump_at = 0;
         Dump(ot);
     }
     DrawOTag(ot);
     for (i = 0; i < shot_count; i++) {
-        if (shots[i] == draws) {
+        if (shots[i] != 0 && shots[i] <= now) {
+            frame = shots[i];
+            shots[i] = 0;
             Shot();
         }
     }
-    if (exit_at != 0 && draws >= exit_at) {
-        fprintf(stderr, "[test] exiting after frame %ld\n", draws);
+    if (exit_at != 0 && now >= exit_at) {
+        fprintf(stderr, "[test] exiting at frame %ld (%ld pictures drawn)\n",
+                now, pictures);
         exit(0);
     }
 }

@@ -1,10 +1,5 @@
 #include "game.h"
 
-typedef struct {
-    s32 unk0;
-    DR_TPAGE tpage[2];
-    SPRT spr[2][16];
-} SprtSet;
 void SetSprt(SPRT *p);
 void func_8002A378(PlayerState *p);
 void func_8002A460(PlayerState *p);
@@ -48,14 +43,14 @@ void func_8003A74C(SprtSet *h) {
     SetDrawTPage(&h->tpage[1], 1, 1, 0x58);
 }
 
-void func_8003A8B0(s32 *arg0) {
+void func_8003A8B0(SprtSet *h) {
     u8 buf[0x40];
     PlayerState *p1;
     PlayerState *p2;
     s32 mode;
     s32 id;
 
-    func_8005018C(&D_80179768->ot[0x64], &arg0[D_80179770 * 2 + 1]);
+    func_8005018C(&D_80179768->ot[0x64], &h->tpage[D_80179770]);
     p1 = &D_80176938[0];
     p2 = &D_80176938[1];
     if (!(D_801C1208 & 0x100)) {

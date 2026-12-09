@@ -81,7 +81,7 @@ typedef struct {
     u8 unk_03;
     char *str;
 } SpawnEntry;
-s32 ZnEepromWrite(u32 *, s32, s32);
+s32 ZnEepromRead(u32 *, s32, s32);
 extern s32 D_801711D8;
 extern s32 D_80179778;
 extern s32 D_801C0150;
@@ -89,7 +89,7 @@ extern s32 D_801C42A8;
 typedef struct {
     char s[5];
 } Str5;
-s32 ZnEepromRead(void *buf, s32 size, s32 addr);
+s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
 void func_80045088(void);
 
 void func_80041C20(void);
@@ -779,7 +779,7 @@ void func_80042F24(void) {
     s32 i;
     D_801C0068.unk_12 = 1;
     for (i = 0; i < 0x200; i++) {
-        ZnEepromWrite(buf, 4, i * 4);
+        ZnEepromRead(buf, 4, i * 4);
     }
     D_801C0068.unk_12 = 0;
 }
@@ -804,7 +804,7 @@ void func_80042F88(void) {
     D_801C0068.unk_12 = 1;
     while (1) {
         id = (char *)&buf[14];
-        ZnEepromWrite(id, 8, 0);
+        ZnEepromRead(id, 8, 0);
         if (strncmp(id, (char *)&buf[15], 4) == 0) {
             if (strncmp(id, (char *)HW_PTR(0x1FBFFFF8), 4) != 0) {
                 reset_nv();
@@ -819,7 +819,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&((s16 *)buf)[0], 4, 8);
+        ZnEepromRead(&((s16 *)buf)[0], 4, 8);
         if (((s16 *)buf)[0] == ((s16 *)buf)[1]) {
             D_801859F0 = ((s16 *)buf)[0];
             break;
@@ -832,7 +832,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&((s16 *)buf)[2], 4, 0xC);
+        ZnEepromRead(&((s16 *)buf)[2], 4, 0xC);
         if ((u16)((s16 *)buf)[2] == (u16)((s16 *)buf)[3]) {
             D_801C1204 = ((s16 *)buf)[2];
             break;
@@ -845,7 +845,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[8], 8, 0x30);
+        ZnEepromRead(&buf[8], 8, 0x30);
         if (buf[8] == buf[9]) {
             D_80179474 = buf[8];
             break;
@@ -858,7 +858,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[10], 8, 0x40);
+        ZnEepromRead(&buf[10], 8, 0x40);
         if (buf[10] == buf[11]) {
             D_801711D8 = buf[10];
             break;
@@ -871,7 +871,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[12], 8, 0x38);
+        ZnEepromRead(&buf[12], 8, 0x38);
         if (buf[12] == buf[13]) {
             D_801C42A8 = buf[12];
             break;
@@ -884,7 +884,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[10], 8, 0x50);
+        ZnEepromRead(&buf[10], 8, 0x50);
         if (buf[10] == buf[11]) {
             D_801C0150 = buf[10];
             break;
@@ -897,7 +897,7 @@ void func_80042F88(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[12], 8, 0x48);
+        ZnEepromRead(&buf[12], 8, 0x48);
         if (buf[12] == buf[13]) {
             D_80179778 = buf[12];
             break;
@@ -918,7 +918,7 @@ void func_800432BC(void) {
 
     D_801C0068.unk_12 = 1;
     for (;;) {
-        ZnEepromWrite(buf, 8, 0x30);
+        ZnEepromRead(buf, 8, 0x30);
         if (buf[0] == buf[1]) {
             D_80179474 = buf[0];
             break;
@@ -939,7 +939,7 @@ void func_80043358(void) {
     buf = (s32 *)HW_PTR(0x1F800000);
     D_801C0068.unk_12 = 1;
     while (1) {
-        ZnEepromWrite(&buf[0], 8, 0x40);
+        ZnEepromRead(&buf[0], 8, 0x40);
         if (buf[0] == buf[1]) {
             D_801711D8 = buf[0];
             break;
@@ -952,7 +952,7 @@ void func_80043358(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[2], 8, 0x38);
+        ZnEepromRead(&buf[2], 8, 0x38);
         if (buf[2] == buf[3]) {
             D_801C42A8 = buf[2];
             break;
@@ -965,7 +965,7 @@ void func_80043358(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[0], 8, 0x50);
+        ZnEepromRead(&buf[0], 8, 0x50);
         if (buf[0] == buf[1]) {
             D_801C0150 = buf[0];
             break;
@@ -978,7 +978,7 @@ void func_80043358(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[2], 8, 0x48);
+        ZnEepromRead(&buf[2], 8, 0x48);
         if (buf[2] == buf[3]) {
             D_80179778 = buf[2];
             break;
@@ -1001,7 +1001,7 @@ void func_800434BC(void) {
     buf = (s32 *)HW_PTR(0x1F800000);
     D_801C0068.unk_12 = 1;
     while (1) {
-        ZnEepromWrite(&buf[0], 8, 0x10);
+        ZnEepromRead(&buf[0], 8, 0x10);
         if (buf[0] == buf[1]) {
             D_80172378.unk_10 = buf[0];
             break;
@@ -1014,7 +1014,7 @@ void func_800434BC(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[2], 8, 0x18);
+        ZnEepromRead(&buf[2], 8, 0x18);
         if (buf[2] == buf[3]) {
             D_80172378.unk_14 = buf[2];
             break;
@@ -1027,7 +1027,7 @@ void func_800434BC(void) {
 
     i = 0;
     while (1) {
-        ZnEepromWrite(&buf[4], 8, 0x20);
+        ZnEepromRead(&buf[4], 8, 0x20);
         if (buf[4] == buf[5]) {
             D_80172378.unk_18 = buf[4];
             break;
@@ -1059,7 +1059,7 @@ void func_80043618(void) {
     for (i = 0; i < 0x200; i++) {
         retry = 0;
         while (1) {
-            if (ZnEepromRead(&zero, 4, i * 4) == 4) {
+            if (ZnEepromWrite(&zero, 4, i * 4) == 4) {
                 break;
             }
             if (++retry >= 10) {
@@ -1070,7 +1070,7 @@ void func_80043618(void) {
     strcpy(buf, (char *)HW_PTR(0x1FBFFFF8));
     retry = 0;
     while (1) {
-        if (ZnEepromRead(buf, 4, 0) == 4) {
+        if (ZnEepromWrite(buf, 4, 0) == 4) {
             break;
         }
         if (++retry >= 10) {
@@ -1079,7 +1079,7 @@ void func_80043618(void) {
     }
     retry = 0;
     while (1) {
-        if (ZnEepromRead(buf, 4, 4) == 4) {
+        if (ZnEepromWrite(buf, 4, 4) == 4) {
             break;
         }
         if (++retry >= 10) {
@@ -1088,45 +1088,45 @@ void func_80043618(void) {
     }
     retry = 0;
     while (1) {
-        if (ZnEepromRead(&D_801859F0, 2, 8) == 2) {
+        if (ZnEepromWrite(&D_801859F0, 2, 8) == 2) {
             break;
         }
         if (++retry >= 10) {
             *(Str5 *)buf = *(Str5 *)"NGNG";
-            ZnEepromRead(buf, 4, 0);
+            ZnEepromWrite(buf, 4, 0);
             return;
         }
     }
     retry = 0;
     while (1) {
-        if (ZnEepromRead(&D_801859F0, 2, 0xA) == 2) {
+        if (ZnEepromWrite(&D_801859F0, 2, 0xA) == 2) {
             break;
         }
         if (++retry >= 10) {
             *(Str5 *)buf = *(Str5 *)"NGNG";
-            ZnEepromRead(buf, 4, 0);
+            ZnEepromWrite(buf, 4, 0);
             return;
         }
     }
     retry = 0;
     while (1) {
-        if (ZnEepromRead(&D_801C1204, 2, 0xC) == 2) {
+        if (ZnEepromWrite(&D_801C1204, 2, 0xC) == 2) {
             break;
         }
         if (++retry >= 10) {
             *(Str5 *)buf = *(Str5 *)"NGNG";
-            ZnEepromRead(buf, 4, 0);
+            ZnEepromWrite(buf, 4, 0);
             return;
         }
     }
     retry = 0;
     while (1) {
-        if (ZnEepromRead(&D_801C1204, 2, 0xE) == 2) {
+        if (ZnEepromWrite(&D_801C1204, 2, 0xE) == 2) {
             break;
         }
         if (++retry >= 10) {
             *(Str5 *)buf = *(Str5 *)"NGNG";
-            ZnEepromRead(buf, 4, 0);
+            ZnEepromWrite(buf, 4, 0);
             return;
         }
     }

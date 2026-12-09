@@ -149,7 +149,11 @@ typedef struct Object {
     s16 unk_AE;
     u8 pad_B0[0x08];
     PlayerState *owner;
+#ifdef __psyz
+    u8 pad_BC[0x1800];
+#else
     u8 pad_BC[0x810];
+#endif
 } Object;
 
 typedef Object Task;
@@ -259,6 +263,11 @@ typedef struct {
 
 extern PlayerState D_80176938[2];
 extern HudPrims D_80172394;
+#ifdef __psyz
+#define HUD_COIN_STATE(h) (&D_80172378)
+#else
+#define HUD_COIN_STATE(h) ((CoinState *)(h) - 1)
+#endif
 extern CoinState D_80172378;
 extern Process *D_801711D4;
 
@@ -316,6 +325,11 @@ typedef struct {
     u32 end;
     u8 pad_74C[0x41A0];
 } WellModel;
+typedef struct {
+    s32 unk0;
+    DR_TPAGE tpage[2];
+    SPRT spr[2][16];
+} SprtSet;
 extern MATRIX *D_801C11FC;
 extern MATRIX *D_801C1214;
 extern s16 D_8012B568[][3];

@@ -18,19 +18,6 @@ STUB(KanjiFntFlush)
 STUB(KanjiFntOpen)
 STUB(KanjiFntPrint)
 
-/* ZN board library */
-STUB(ZnBiosB60)
-STUB(ZnBusRegGet)
-STUB(ZnBusRegSet)
-STUB(ZnCoinOutClear)
-STUB(ZnCoinOutClear2)
-STUB(ZnCoinOutSet)
-STUB(ZnCoinOutSet2)
-STUB(ZnEepromRead)
-STUB(ZnEepromWrite)
-STUB(ZnPadRead)
-STUB(ZnSystemRead)
-
 /* Hand-written assembly and unidentified SDK functions */
 STUB(func_80051ABC)
 STUB(func_800558DC)

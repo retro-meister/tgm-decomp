@@ -147,16 +147,6 @@ typedef struct {
     TILE tile3[2];
     TILE tile2[2];
 } TutorialWork;
-extern char **D_8007A4B4;
-extern char **D_8007A4B8;
-extern char **D_8007A4BC;
-extern char **D_8007A4C0;
-extern char **D_8007A4CC;
-extern char **D_8007A4DC;
-extern char **D_8007A4E0;
-extern char **D_8007A4E4;
-extern char **D_8007A4E8;
-extern char **D_8007A4F4;
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
 typedef struct {
@@ -1556,7 +1546,7 @@ s32 func_80036304(void) {
             }
             break;
         case 2:
-            draw_text(D_801C0068.region == 0 ? D_8007A4B4 : D_8007A4DC);
+            draw_text(D_801C0068.region == 0 ? D_8007A4B0[1] : D_8007A4D8[1]);
             if (--D_801711D4->work[5] == 0) {
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
@@ -1569,7 +1559,7 @@ s32 func_80036304(void) {
             }
             break;
         case 3:
-            draw_text(D_801C0068.region == 0 ? D_8007A4B8 : D_8007A4E0);
+            draw_text(D_801C0068.region == 0 ? D_8007A4B0[2] : D_8007A4D8[2]);
             if (--D_801711D4->work[5] == 0) {
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
@@ -1583,7 +1573,7 @@ s32 func_80036304(void) {
             break;
         case 4:
             p->unk_6C = 1;
-            draw_text(D_801C0068.region == 0 ? D_8007A4BC : D_8007A4E4);
+            draw_text(D_801C0068.region == 0 ? D_8007A4B0[3] : D_8007A4D8[3]);
             if (D_801711D4->work[5] == 0) {
                 D_801711D4->state[3]++;
                 D_801C005C &= ~1;
@@ -1594,7 +1584,7 @@ s32 func_80036304(void) {
             }
             break;
         case 5:
-            draw_text(D_801C0068.region == 0 ? D_8007A4C0 : D_8007A4E8);
+            draw_text(D_801C0068.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
             if (p->unk_25 == 113) {
                 D_801711D4->work[5] = 30;
                 D_801711D4->state[3]++;
@@ -1603,7 +1593,7 @@ s32 func_80036304(void) {
             }
             break;
         case 6:
-            draw_text(D_801C0068.region == 0 ? D_8007A4C0 : D_8007A4E8);
+            draw_text(D_801C0068.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
             if (--D_801711D4->work[5] == 0) {
                 D_801711D4->work[5] = 20;
                 D_801711D4->state[3]++;
@@ -1692,7 +1682,7 @@ s32 func_80036304(void) {
             }
             break;
         case 1:
-            draw_text(D_801C0068.region == 0 ? D_8007A4CC : D_8007A4F4);
+            draw_text(D_801C0068.region == 0 ? D_8007A4B0[7] : D_8007A4D8[7]);
             if (--D_801711D4->work[5] == 0) {
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;

@@ -28,7 +28,7 @@ typedef struct {
 typedef struct {
     u8 pad00[3];
     u8 big;
-    u8 timer;
+    u8 state;
     u8 pad05[3];
     s16 row;
     s16 col;
@@ -41,28 +41,12 @@ s32 rand(void);
 void SetPolyF4(POLY_F4 *p);
 s32 rsin(s32 a);
 s32 rcos(s32 a);
-typedef struct {
-    u8 pad_00[4];
-    MATRIX mtx;
-    s16 angle;
-    u8 pad_26[2];
-    s32 pos[3];
-    s32 vel[3];
-} Debris;
-typedef struct {
-    u8 pad_00[3];
-    u8 unk_03;
-    u8 state;
-    u8 pad_05[0xB3];
-    Debris debris;
-    u8 obj[1];
-} DebrisTask;
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_800313D8(s32 angle, u8 axis);
 
 void func_80031CCC(CubeObj *o);
-void func_80032328(DebrisTask *t);
+void func_80032328(CubeObj *o);
 
 void func_80031C40(Task *task) {
     switch (task->state) {
@@ -93,7 +77,7 @@ void func_80031CCC(CubeObj *o) {
     s32 sx, sz;
     s32 col, row;
 
-    o->timer++;
+    o->state++;
     w = &o->work;
     src = w->src;
     if (o->big) {
@@ -243,28 +227,28 @@ void func_80031CCC(CubeObj *o) {
     w->rot = 0;
 }
 
-void func_80032328(DebrisTask *t) {
-    Debris *d = &t->debris;
+void func_80032328(CubeObj *o) {
+    CubeWork *w = &o->work;
     s32 n = 14;
 
-    if (t->unk_03 != 0) {
+    if (o->big != 0) {
         n = 28;
     }
-    if ((s16)(d->pos[1] >> 16) <= -n * 6) {
-        t->state++;
+    if ((s16)(w->y.l >> 16) <= -n * 6) {
+        o->state++;
         return;
     }
-    func_80031010(&d->mtx);
-    func_80031210((s16)(d->pos[0] >> 16), (s16)(d->pos[1] >> 16), (s16)(d->pos[2] >> 16));
-    func_800313D8(d->angle, 'x');
+    func_80031010(&w->m);
+    func_80031210((s16)(w->x.l >> 16), (s16)(w->y.l >> 16), (s16)(w->z.l >> 16));
+    func_800313D8(w->rot, 'x');
     SetRotMatrix(D_801C1218);
     SetTransMatrix(D_801C1218);
-    func_80050BD0(t->obj, D_80179768->ot, D_80179770);
+    func_80050BD0(&w->model, D_80179768->ot, D_80179770);
     if (!(D_801C1208 & 3)) {
-        d->angle -= 500;
-        d->pos[0] += d->vel[0];
-        d->pos[1] += d->vel[1];
-        d->pos[2] += d->vel[2];
-        d->vel[1] -= 0x6000;
+        w->rot -= 500;
+        w->x.l += w->vx;
+        w->y.l += w->vy;
+        w->z.l += w->vz;
+        w->vy -= 0x6000;
     }
 }

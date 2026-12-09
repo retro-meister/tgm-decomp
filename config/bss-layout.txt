@@ -94,6 +94,7 @@ var D_80170330
 var D_8017036C
 gap 0x3
 var D_80170370
+gap 0x4
 var D_80170608
 gap 0xc
 var D_80170698

@@ -41,8 +41,8 @@ DR_TPAGE D_8013D8A8[2];
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E48(s32 x, s32 y);
 u16 GetClut(s32 arg0, s32 arg1);
-s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
-s32 ZnEepromRead(void *buf, s32 size, s32 offset);
+s32 ZnEepromRead(void *buf, s32 size, s32 addr);
+s32 ZnEepromWrite(void *buf, s32 size, s32 offset);
 OT_TYPE *D_8013C7D8;
 u8 D_8013D8B8[16];
 typedef struct {
@@ -343,7 +343,7 @@ void func_80044F94(void) {
     buf = (RankEntry *)HW_PTR(0x1F800000);
     D_801C0068.unk_12 = 1;
     for (retry = 0; retry < 10; retry++) {
-        if (ZnEepromWrite(buf, 0x78, 0x58) == 0x78) {
+        if (ZnEepromRead(buf, 0x78, 0x58) == 0x78) {
             break;
         }
     }
@@ -362,12 +362,12 @@ void func_80045088(void) {
     D_801C0068.unk_12 = 1;
     size = 0x3C;
     for (i = 0; i < 3; i++) {
-        if (ZnEepromRead((u8 *)D_80170330, size, 0x58) == size) {
+        if (ZnEepromWrite((u8 *)D_80170330, size, 0x58) == size) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (ZnEepromRead((u8 *)D_80170330, size, 0x58 + size) == size) {
+        if (ZnEepromWrite((u8 *)D_80170330, size, 0x58 + size) == size) {
             break;
         }
     }

@@ -249,7 +249,7 @@ void func_80021910(s32 arg0) {
             if (flag) {
                 func_80022E00("", 0xE4);
             }
-            cs = (CoinState *)h - 1;
+            cs = HUD_COIN_STATE(h);
             if (cs->credits[arg0] == 0) {
                 if (cs->coins[arg0] == 0) {
                     if (t < 0x60) {
@@ -364,7 +364,7 @@ void func_80021910(s32 arg0) {
             } else {
                 func_800265F8(arg0, 1, arg0);
                 if (t < 0x60) {
-                    cs = (CoinState *)h - 1;
+                    cs = HUD_COIN_STATE(h);
                     if (cs->credits[arg0] != 0) {
                         (h->hud[arg0].spr[0] + D_80179770)->u0 = 0;
                         (h->hud[arg0].spr[0] + D_80179770)->v0 = 0xAB;
@@ -425,7 +425,7 @@ void func_800224A4(s32 arg0) {
             if (flag) {
                 func_80022E00("", 0xE4);
             }
-            cs = (CoinState *)hud - 1;
+            cs = HUD_COIN_STATE(hud);
             if (cs->credits[0] == 0) {
                 if (cs->coins[0] == 0) {
                     if (t < 0x60 && arg0 == 0) {
@@ -509,7 +509,7 @@ void func_800224A4(s32 arg0) {
             } else {
                 func_800265F8(0, 1, arg0);
                 if (t < 0x60) {
-                    cs = (CoinState *)hud - 1;
+                    cs = HUD_COIN_STATE(hud);
                     if (cs->credits[0] != 0) {
                         (hud[arg0].spr[0] + D_80179770)->u0 = 0;
                         (hud[arg0].spr[0] + D_80179770)->v0 = 0xAB;
@@ -587,7 +587,7 @@ void func_80022E70(s32 arg0, s32 arg1, s32 arg2) {
     switch (D_801859F0 & 0x1F) {
     case 0:
     case 1:
-        cs = (CoinState *)h - 1;
+        cs = HUD_COIN_STATE(h);
         if (cs->credits[arg0] == 0 && cs->coins[arg0] == 0) {
             D_80172804 = 1;
             if (arg1 != 0) {
@@ -668,7 +668,7 @@ void func_80022E70(s32 arg0, s32 arg1, s32 arg2) {
         break;
     case 2:
         if (arg1 != 0) {
-            cs = (CoinState *)h - 1;
+            cs = HUD_COIN_STATE(h);
             n = cs->coins[arg0] & 1;
             if (cs->coins[arg0] == 0) {
                 D_80172804 = 3;
@@ -808,7 +808,7 @@ void func_80022E70(s32 arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-        cs = (CoinState *)h - 1;
+        cs = HUD_COIN_STATE(h);
         n = cs->coins[arg0] & 1;
         if (cs->credits[arg0] == 0 && cs->coins[arg0] == 0) {
             D_80172804 = 3;
@@ -1079,7 +1079,7 @@ void func_80024A30(s32 arg0, s32 arg1, s32 arg2) {
     case 0:
     case 1:
     case 2:
-        cs = (CoinState *)h - 1;
+        cs = HUD_COIN_STATE(h);
         if (cs->credits[arg0] == 0 && cs->coins[arg0] == 0) {
             D_80172804 = 1;
             if (arg1 != 0) {
@@ -1160,7 +1160,7 @@ void func_80024A30(s32 arg0, s32 arg1, s32 arg2) {
         break;
     case 3:
         if (arg1 != 0) {
-            cs = (CoinState *)h - 1;
+            cs = HUD_COIN_STATE(h);
             n = cs->coins[arg0] & 1;
             if (cs->coins[arg0] == 0) {
                 D_80172804 = 3;
@@ -1300,7 +1300,7 @@ void func_80024A30(s32 arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-        cs = (CoinState *)h - 1;
+        cs = HUD_COIN_STATE(h);
         n = cs->coins[arg0] & 1;
         if (cs->credits[arg0] == 0 && cs->coins[arg0] == 0) {
             D_80172804 = 3;
