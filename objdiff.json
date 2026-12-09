@@ -368,31 +368,7 @@
     {
       "name": "func_8002AC54",
       "target_path": "build/objdiff/func_8002AC54.target.o",
-      "base_path": "build/split/objects/src/func_8002AC54.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8002ACF4",
-      "target_path": "build/objdiff/func_8002ACF4.target.o",
-      "base_path": "build/split/objects/src/func_8002ACF4.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8002AEF8",
-      "target_path": "build/objdiff/func_8002AEF8.target.o",
-      "base_path": "build/split/objects/src/func_8002AEF8.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8002AF98",
-      "target_path": "build/objdiff/func_8002AF98.target.o",
-      "base_path": "build/split/objects/src/func_8002AF98.c.o",
+      "base_path": "build/split/objects/src/tu_8002AC54.c.o",
       "metadata": {
         "complete": true
       }
@@ -408,47 +384,7 @@
     {
       "name": "func_8002D534",
       "target_path": "build/objdiff/func_8002D534.target.o",
-      "base_path": "build/split/objects/src/func_8002D534.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8002D5DC",
-      "target_path": "build/objdiff/func_8002D5DC.target.o",
-      "base_path": "build/split/objects/src/func_8002D5DC.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8002D9B8",
-      "target_path": "build/objdiff/func_8002D9B8.target.o",
-      "base_path": "build/split/objects/src/func_8002D9B8.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8002DFCC",
-      "target_path": "build/objdiff/func_8002DFCC.target.o",
-      "base_path": "build/split/objects/src/func_8002DFCC.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8002E3D0",
-      "target_path": "build/objdiff/func_8002E3D0.target.o",
-      "base_path": "build/split/objects/src/func_8002E3D0.c.o",
-      "metadata": {
-        "complete": true
-      }
-    },
-    {
-      "name": "func_8002E7B0",
-      "target_path": "build/objdiff/func_8002E7B0.target.o",
-      "base_path": "build/split/objects/src/func_8002E7B0.c.o",
+      "base_path": "build/split/objects/src/tu_8002D534.c.o",
       "metadata": {
         "complete": true
       }

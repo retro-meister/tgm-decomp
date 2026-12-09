@@ -397,7 +397,11 @@ def rodata_plan(run):
     funcs, ro = res["funcs"], res["ro"]
     index = {f["name"]: i for i, f in enumerate(funcs)}
     a, b = index[run[0]["name"]], index[run[-1]["name"]]
-    owned = [it for it in ro if it["users"] and a <= it["users"][0] <= b]
+    def by_table(it):
+        via = sorted(it.get("via_users") or [])
+        return not it["users"] and via and a <= via[0] <= b
+
+    owned = [it for it in ro if (it["users"] and a <= it["users"][0] <= b) or by_table(it)]
     if not owned:
         return None, None, {}, [], {}
     start = owned[0]["addr"]
@@ -413,12 +417,13 @@ def rodata_plan(run):
         users = it["users"]
         if users and (users[0] < a or users[-1] > b):
             problems.append(f"{it['kind']} {it['addr']:08X} {it['text']} is also used outside the run")
-        elif it["kind"] == "str" and it["label"]:
-            strings[it["label"]] = c_literal(it["raw"])
+        elif it["kind"] == "str" and (it["label"] or it.get("via")):
+            if it["label"] and users:
+                strings[it["label"]] = c_literal(it["raw"])
             if it.get("garbage"):
-                pads[it["raw"].decode("ascii")] = it["garbage"].hex()
+                pads[it["raw"].decode("latin-1")] = it["garbage"].hex()
         elif it["kind"] == "str" and not users:
-            problems.append(f"string {it['addr']:08X} {it['text']} has no label (pointer table {', '.join(it['via']) or '?'})")
+            problems.append(f"string {it['addr']:08X} {it['text']} has no label and no pointer table")
         elif it["kind"] == "const":
             problems.append(f"const {it['addr']:08X} ({it['size']} bytes, label {it['label']}) must be defined in C")
     return start, end, strings, problems, pads

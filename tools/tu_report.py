@@ -164,10 +164,14 @@ def split_strings(blob):
             out.append((0, 4, b""))
             pos = 4
             continue
+        if end == pos and pos % 4 == 0 and out:
+            out.append((pos, 4, b""))
+            pos += 4
+            continue
         if end <= pos or not all(is_text_char(b) for b in blob[pos:end]):
             return None
         nxt = (end + 4) & ~3
-        if any(blob[end:nxt]) and not (end - pos >= 2 and all(0x20 <= b < 0x7F for b in blob[pos:end])):
+        if any(blob[end:nxt]) and not all(b == 0 or 0x20 <= b < 0x7F for b in blob[end:nxt]):
             return None
         out.append((pos, nxt - pos, blob[pos:end]))
         pos = nxt

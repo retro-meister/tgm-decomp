@@ -163,7 +163,7 @@ class Emitter:
         self.data_at = {d["addr"]: d for d in snap["data"]}
         self.file_of = source_files(snap["funcs"])[1]
         self.symbols = {}
-        for line in (ROOT / "build" / "MAIN.BIN.map").read_text().splitlines():
+        for line in (ROOT / "build" / "good.map").read_text().splitlines():
             m = re.match(r"^\s+0x([0-9a-f]{8,16})\s+(\w+)(?: = .*)?$", line)
             if m:
                 addr = int(m.group(1), 16) & 0xFFFFFFFF
@@ -187,7 +187,7 @@ class Emitter:
         cast = "(u32)" if raw_int else ""
         if value == 0:
             return "0" if raw_int else "NULL"
-        if value in self.strings and self.strings[value]["label"] is None:
+        if value in self.strings and (self.strings[value]["label"] is None or not self.strings[value]["users"]):
             raw = self.rom[value - VRAM : self.rom.index(b"\0", value - VRAM)]
             self.used_strings.append(value)
             return cast + c_literal(raw)
@@ -523,7 +523,10 @@ def rewrite_yaml(stem, start, end):
 def build_ok():
     subprocess.run(["uv", "run", "tools/configure.py"], cwd=ROOT, capture_output=True)
     out = subprocess.run(["uv", "run", "ninja"], cwd=ROOT, capture_output=True, text=True)
-    return "OK MAIN.BIN" in out.stdout, out.stdout + out.stderr
+    ok = "OK MAIN.BIN" in out.stdout
+    if ok:
+        (ROOT / "build" / "good.map").write_bytes((ROOT / "build" / "MAIN.BIN.map").read_bytes())
+    return ok, out.stdout + out.stderr
 
 
 def move(stem, run, dry=False, keep_bad=False):
