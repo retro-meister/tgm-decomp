@@ -33,18 +33,13 @@ void func_8005BCBC(u32 *addr);
 TIM_IMAGE *func_8005BCCC(TIM_IMAGE *tim);
 typedef struct {
     u16 active;
-    u16 x;
-    u16 y;
+    s16 x;
+    s16 y;
 } PanelPos;
 s16 D_8012B04C;
 extern PlayerState D_80176EE0;
 char D_8012B038[16];
 u16 func_80058678(s32 x, s32 y);
-typedef struct {
-    s16 unk_00;
-    s16 x;
-    s16 y;
-} PanelPos_3;
 s32 func_80059098(s32 mode);
 extern s32 D_800724D8;
 extern u8 D_80073D28;
@@ -212,7 +207,7 @@ s32 D_80072498[] = { 0, 0, 0 };
 
 PanelPos D_800724A4[2] = { { 1, 108, 102 }, { 1, 196, 102 } };
 
-PanelPos_3 D_800724B0[][2] = {
+PanelPos D_800724B0[][2] = {
     { { 1, 50, 215 }, { 1, 280, 215 } },
     { { 1, 30, 217 }, { 1, 290, 217 } },
     { { 1, 90, 25 }, { 1, 290, 25 } },
@@ -556,7 +551,7 @@ void func_80028F10(u8 arg0) {
                 }
             } else {
                 if (arg0 == 0 && (D_801C1208 & 0x200)) {
-                    x = pos1->x - strlen(buf1) * 8;
+                    x = (u16)pos1->x - strlen(buf1) * 8;
                     func_80028518((u16)x, (u16)(pos1->y + 0xA), buf1, p1);
                 } else {
                     func_80028518((u16)pos1->x, (u16)(pos1->y + 0xA), buf1, p1);
@@ -571,7 +566,7 @@ void func_80028F10(u8 arg0) {
                     func_80028688((u16)pos2->x, (u16)(pos2->y + 0xA), buf2, p2);
                 }
             } else {
-                x = pos2->x - strlen(buf2) * 8;
+                x = (u16)pos2->x - strlen(buf2) * 8;
                 func_80028518((u16)x, (u16)(pos2->y + 0xA), buf2, p2);
             }
         }
@@ -758,7 +753,7 @@ void func_800296A4(u8 arg0) {
 
 void func_80029BD4(u8 mode, s32 alt) {
     char buf[8];
-    PanelPos_3 *pos;
+    PanelPos *pos;
     SPRT *s;
     s32 i;
     u16 x;
