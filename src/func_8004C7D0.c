@@ -70,6 +70,7 @@ void func_8004C7D0(PlayerTask *task) {
     POLY_G4 *g;
     Object *obj;
     s32 x;
+    s32 t;
 
     if (func_80049E64(task) != 0) {
         return;
@@ -107,12 +108,9 @@ void func_8004C7D0(PlayerTask *task) {
                 func_800589C0(&w->line1[i]);
                 setRGB0(&w->line1[i], 0xFF, 0xFF, 0x10);
             }
-            {
-                s32 j;
-                for (j = 0; j < 2; j++) {
-                    for (i = 0; i < 6; i++) {
-                        func_800589C0(&w->trail[j][i]);
-                    }
+            for (buf = 0; buf < 2; buf++) {
+                for (i = 0; i < 6; i++) {
+                    func_800589C0(&w->trail[buf][i]);
                 }
             }
             w->col = func_8004DB70(other);
@@ -224,15 +222,12 @@ void func_8004C7D0(PlayerTask *task) {
         func_80060CCC(other);
         buf = D_80179770;
         for (i = 0; i < 5; i++) {
-            s32 idx = buf * 5;
-            idx += i;
-            g = &w->poly[idx];
+            g = &w->poly[buf * 5 + i];
             D_80185BC8->vz = 5;
-            x = w->col * 0xE;
-            x = x + D_8007499C[i] - 0x4D;
+            t = w->col * 0xE;
+            x = D_8007499C[i] + t - 0x4D;
             D_80185BC8->vy = 0x126;
             D_80185BC8->vx = x;
-            do {
                 gte_ldv0(D_80185BC8);
                 gte_rtps();
                 gte_stsxy(&g->x0);
@@ -241,12 +236,11 @@ void func_8004C7D0(PlayerTask *task) {
                 gte_rtps();
                 gte_stsxy(&g->x1);
                 gte_stszotz(&z0);
-                D_80185BC8->vy -= (i = task->timer * 0xE);
+                D_80185BC8->vy -= task->timer * 0xE;
                 gte_ldv0(D_80185BC8);
                 gte_rtps();
                 gte_stsxy(&g->x3);
                 D_80185BC8->vx = x;
-            } while (0);
             gte_ldv0(D_80185BC8);
             gte_rtps();
             gte_stsxy(&g->x2);
@@ -288,15 +282,13 @@ void func_8004C7D0(PlayerTask *task) {
         func_80060CCC(other);
         buf = D_80179770;
         for (i = 0; i < 5; i++) {
-            s32 idx = buf * 5;
-            idx += i;
-            g = &w->poly[idx];
+            g = &w->poly[buf * 5 + i];
             if (task->timer <= 0) {
                 func_8004DAEC(g, 0x10);
             }
             D_80185BC8->vz = 5;
-            x = w->col * 0xE;
-            x = x + D_8007499C[i] - 0x4D;
+            t = w->col * 0xE;
+            x = D_8007499C[i] + t - 0x4D;
             D_80185BC8->vy = 0x126;
             D_80185BC8->vx = x;
             gte_ldv0(D_80185BC8);

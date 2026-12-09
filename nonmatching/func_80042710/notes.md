@@ -71,3 +71,56 @@ The only real difference is the 0x1b8 delay slot. The `lw 4564(s3)` lines are re
   - `while (x==2) {...; goto done;}`, `for (; x==2;) {...; break;}`, `else if (x==2) {...} else if (x!=2) {...}`, a nested redundant `if (x==2)` around the flag
 - **Worse:** `(x^2)==0` (xori, 98.74%); `x==2 || x>3`, `x==2 || D_801859F0-form`, `x==2 || (sel&0x300)==0x200` (each keeps an extra compare); `do {...} while (x != 2)` (97.35%); flag/call split into two tests (97.51%).
 - **Next idea:** find a source shape where jump2's cross-jumping leaves either a jump-to-next or a conditional jump around an unconditional jump just before the ==2 arm, for relax_delay_slots to delete. That probably means the else-body (DD60(2); DD60(0x20)) or part of the A arm was written twice in the original.
+
+## 2026-12-09 (session 3): reorg traced directly; still 99.03%
+Draft unchanged (still the best plausible: 99.03%, only the 0x1b8 slot is a real diff).
+
+### New tool: reorg tracer
+`build/match/func_80042710/reorg-trace/`: `inject.py` patches `reorg.c` with `RTRACE=1` stderr traces
+(fill_eager: own_target/own_fallthrough/prediction/filled; fill_slots_from_thread: opposite_needed regs and
+each `lose`; mark_target_live_regs: block found and the block-start scan; relax deletions/inversions).
+`build.sh` is tools/cc1trace/build.sh plus that patch (run it with an absolute path); the built cc1 is in `out/cc1`.
+Run it with `uv run python build/match/func_80042710/reorg-trace/rt.py <file.c>`. `scan.py` lists
+every matched src function with a `branch; nop; load; li` shape where the li was not hoisted into the slot.
+
+### What the trace shows for our draft (bne(==2) is jump 248 → C label 273)
+`own_f 1`, `opp_needed` at C = {s1..s6, sp}: a0 is not in it, so `li a0,2` is taken from B into the slot.
+There are two ways the target could have left a nop, and the trace rules one of them out:
+1. **a0 counted live at C (the opposite thread).** This is how matched `func_8001FE24`/`8001FEF8`/`8001FFCC` get
+   their `bnez; nop; lbu; li a0,2`. There, the branch target isn't directly after a BARRIER, so
+   `mark_target_live_regs` scans from an earlier flow block. It sees a filled `jal; li a0,32` SEQUENCE, which
+   is not treated as a CALL, so a0 stays live. **That can't apply here:** C's first active insn is the SEQ
+   `jal DD60; li a0,2`. The forward scan (`find_dead_or_set_registers`) always kills a0 there, because the SEQ
+   sets a0 without counting the call's use of it. Ours does compute a0 live at C's block start (from the
+   update_block USE of `li a0,2`), and the forward scan removes it again. So no layout of C, block lookup
+   or flow liveness can keep a0 live at C.
+2. **own_fallthrough = 0**: a CODE_LABEL between the bne and `li a0,2` (before or after the `lbu`; after the lbu
+   also works, because the scan stops on a label once `lose` is set). This is what x==2||x==6 does (trace:
+   jump 253 `own_f 0`). This is the only remaining mechanism.
+   - The label must still exist at the **pass-2** fill_eager (MAX_REORG_PASSES=2, and the bne stays in the
+     unfilled list). If pass-1 relax_delay_slots removed it, pass 2 refills the slot. So "a jump that relax
+     deletes" only works if the deletion becomes possible only in pass-2 relax. I couldn't construct any
+     source shape for that: every relax deletion rule I checked fires already in pass 1, and a reorg-created
+     USE or label sits after the thread start.
+   - A label with zero uses survives only if nothing deletes it. jump2 deletes unused labels at its start;
+     redirect_jump and delete_insn delete a label when its count reaches 0; a named C label becomes
+     NOTE_INSN_DELETED_LABEL, which isn't a CODE_LABEL. forced_labels (`&&lab` in a static initializer)
+     would work but isn't plausible source.
+   - A label made by jump2 cross-jumping at B's start would need a second copy of B (`flags|=2; DD60(2);
+     DD90(0x20)`) ending in a jump to the same place. Its leftover jump stays in the final code.
+
+### Tried this session (all 99.03% or worse; none changes the 0x1b8 slot)
+- Nested if/else, switch on x (case 2 + default, both orders), `else if (x != 2)` with an unreachable else B,
+  a duplicate `else if ((sel&0x1F)==0x11) B`, a duplicate `else if (x==2) B`, and `goto done` from inside B:
+  all 99.03% (folded before flow).
+- Switches with duplicated C bodies (cases 0/1/3 = C, 2 = B, with and without default, several orders,
+  u8 cast): 96.4–98.4%. Cross-jumping merges the C copies, but the extra compares stay (e.g. `beqz a1,C`
+  then `bne a1,2,C`).
+- An explicit shared `DD90(0x20)` tail with `goto skip` from C (98.08%); a combined `(0x11 || x==2)` outer if
+  (98.37%); a split flag/call `if (x==2)` (97.51%); outer `!= 0x11` nesting (95.80%).
+
+### Conclusion
+For the target's nop, a label (CODE_LABEL) must exist between `bne a1,v0` and B's `li a0,2` at the second reorg pass,
+with no jump to it left in the final code. Neither reorg.c nor jump.c offers a way to get that from plausible C
+that I could find. The remaining realistic option is the user-run permuter on this function, or accepting it as
+the one non-matching delay slot.
