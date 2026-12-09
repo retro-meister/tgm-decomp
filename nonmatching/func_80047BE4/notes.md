@@ -17,3 +17,8 @@ Best: 99.12% (195/195 insns aligned, 0 body structural hunks)
   - `ot` (`s7` -> `s5`), `row` (`s5` -> `s6`), `i` (`s6` -> `s7`)
 - In `rtl.lreg`, `p` (refs 12, live 83, prio 4337) and `ot` (refs 10, live 91, prio 3296) sit below `i*60` (5172) and `row` (4210) because `p` and `ot` are defined before `func_800491D0()` and live across the outer loop. Both need ~1.25x higher priority (e.g. shorter live range or extra refs) with identical instruction stream.
 - Tried: `register` keyword on `p`/`ot` (no effect at `-O2`).
+
+## Permuter hit output-105-1 (99.46%)
+The gain comes entirely from `if (y) { D_8013DA38[i] = v; } else { D_8013DA38[i] = v; }` in the second loop. The `new_var` pointer it also adds changes nothing.
+The identical arms keep `y` live past the first loop, which reshuffles the callee-saved registers. Only s6/s7 now line up with the target. The p/j/ot/offset registers are still rotated (s2↔s4, s3↔s2, s5↔s6, s6↔s5).
+Looping the second loop over `y`, `x` or `j` instead of `i` is worse (90.5–99.0%). Saved as `hack_ify_99.46.c`.
