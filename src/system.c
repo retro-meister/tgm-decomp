@@ -20,8 +20,19 @@ extern volatile u16 D_80172358;
 void func_8006DDC4(void);
 void func_8001E8DC(void);
 typedef struct {
+    RECT clip;
+    s16 ofs[2];
+    RECT tw;
+    u16 tpage;
+    u8 dtd;
+    u8 dfe;
+    u8 isbg;
+    u8 r0, g0, b0;
+    u8 dr_env[0x40];
+} DRAWENV;
+typedef struct {
     u8 disp[0x14];
-    u8 draw[0x5C];
+    DRAWENV draw;
     u32 ot[0x41A];
 } DB;
 extern DB *D_80179768;
@@ -60,22 +71,6 @@ void func_8004EDBC(PlayerTask *task);
 void func_800589C0(POLY_F4 *p);
 void func_80060C3C(PlayerState *p);
 void func_80060CCC(PlayerState *p);
-typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    u8 dr_env[0x40];
-} DRAWENV;
-typedef struct {
-    u8 disp[0x14];
-    DRAWENV draw;
-    u32 ot[0x41A];
-} DB_2;
 u8 D_80172376;
 u8 D_801C5BB0;
 void func_80059000(s32);
@@ -104,12 +99,12 @@ void func_8004F724(s32);
     func_80059098(0);                                                      \
     func_8005DC4C(w, 0xF0, 0, 0, 0);                                       \
     func_80060D2C(cx, 0x80);                                               \
-    func_8005762C(&((DB_2 *)0x801E8000)[0].draw, 0, 0, w, 0xF0);             \
-    func_800576E0(&((DB_2 *)0x801E8000)[0].disp, 0, 0xF0, w, 0xF0);          \
-    func_8005762C(&((DB_2 *)0x801E8000)[1].draw, 0, 0xF0, w, 0xF0);          \
-    func_800576E0(&((DB_2 *)0x801E8000)[1].disp, 0, 0, w, 0xF0);             \
-    ((DB_2 *)0x801E8000)[0].draw.isbg = ((DB_2 *)0x801E8000)[1].draw.isbg = 1; \
-    ((DB_2 *)0x801E8000)[0].draw.dtd = ((DB_2 *)0x801E8000)[1].draw.dtd = 1
+    func_8005762C(&((DB *)0x801E8000)[0].draw, 0, 0, w, 0xF0);             \
+    func_800576E0(&((DB *)0x801E8000)[0].disp, 0, 0xF0, w, 0xF0);          \
+    func_8005762C(&((DB *)0x801E8000)[1].draw, 0, 0xF0, w, 0xF0);          \
+    func_800576E0(&((DB *)0x801E8000)[1].disp, 0, 0, w, 0xF0);             \
+    ((DB *)0x801E8000)[0].draw.isbg = ((DB *)0x801E8000)[1].draw.isbg = 1; \
+    ((DB *)0x801E8000)[0].draw.dtd = ((DB *)0x801E8000)[1].draw.dtd = 1
 typedef struct {
     u16 x;
     u8 y;
@@ -232,7 +227,7 @@ void func_80041C88(void) {
     D_80179770 ^= 1;
     D_80179768 = &((DB *)0x801E8000)[D_80179770];
     func_800598C8(D_80179768->disp);
-    func_800596FC(D_80179768->draw);
+    func_800596FC(&D_80179768->draw);
     func_8005968C(&prev->ot[0x419]);
     func_80059584(D_80179768->ot, 0x41A);
 }
@@ -255,7 +250,7 @@ void func_80041D6C(void) {
             D_8017688C = 0;
         }
         func_800598C8(D_80179768->disp);
-        func_800596FC(D_80179768->draw);
+        func_800596FC(&D_80179768->draw);
         func_8005968C(&prev->ot[0x419]);
         func_80059584(D_80179768->ot, 0x41A);
         func_80059098(0);

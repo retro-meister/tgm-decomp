@@ -83,25 +83,7 @@ typedef struct {
     u8 pad_1AC[0x260];
     PlayerState *player;
 } Unk8004EAC8Task;
-typedef struct {
-    u32 hdr;
-    u8 pad_04[4];
-    u32 unk_08[1];
-    u8 work[0x400];
-    u8 pad_40C[0xC];
-} Channel;
-s16 D_801C42C4;
-s32 D_801722F8;
-s32 D_801C0060;
-Channel D_801C42D0[6];
-void func_80055EEC(void *dst, s32 c, s32 n);
-typedef struct Channel_2 {
-    u8 active;
-    u8 pad_01[0x40F];
-    struct Channel_2 *prev;
-    struct Channel_2 *next;
-} Channel_2;
-typedef struct Channel_3 {
+typedef struct Channel {
     union {
         struct {
             u8 active;
@@ -112,14 +94,19 @@ typedef struct Channel_3 {
         u32 raw;
     } hdr;
     u8 pad_04[4];
-    s32 unk_08;
+    s32 unk_08[1];
     u8 work[0x400];
     u8 pad_40C[4];
-    struct Channel_3 *prev;
-    struct Channel_3 *next;
-} Channel_3;
-typedef void (*ChannelFunc)(Channel_3 *);
-void func_80048F08(Channel_3 *node);
+    struct Channel *prev;
+    struct Channel *next;
+} Channel;
+s16 D_801C42C4;
+s32 D_801722F8;
+s32 D_801C0060;
+Channel D_801C42D0[6];
+void func_80055EEC(void *dst, s32 c, s32 n);
+typedef void (*ChannelFunc)(Channel *);
+void func_80048F08(Channel *node);
 typedef struct {
     char name[0x12];
     s16 unk_12;
@@ -674,21 +661,21 @@ void func_8004EC7C(void) {
     D_801722F8 = 0;
     D_801C0060 = 0;
     for (i = 0; i < 6; i++) {
-        D_801C42D0[i].hdr = 0;
+        D_801C42D0[i].hdr.raw = 0;
         *D_801C42D0[i].unk_08 = 0;
         func_80055EEC(D_801C42D0[i].work, 0, 0x100);
     }
 }
 
-Channel_2 *func_8004ED18(void) {
+Channel *func_8004ED18(void) {
     s32 i;
-    Channel_2 *p;
-    Channel_2 *tail;
+    Channel *p;
+    Channel *tail;
 
     if (D_801C42C4 != 0) {
         p = D_801C42D0;
         for (i = 0; i < 6; i++, p++) {
-            if (p->active == 0) {
+            if (p->hdr.s.active == 0) {
                 D_801C42C4--;
                 if (D_801722F8 == NULL) {
                     D_801C0060 = p;
@@ -714,7 +701,7 @@ void func_8004EDBC(u8 *arg0) {
 }
 
 void func_8004EDC8(void) {
-    Channel_3 *node;
+    Channel *node;
     u8 type;
 
     if (D_801722F8 == NULL) {
@@ -742,7 +729,7 @@ void func_8004EDC8(void) {
                 node->next->prev = node->prev;
             }
             node->hdr.raw = 0;
-            node->unk_08 = 0;
+            node->unk_08[0] = 0;
             func_80055EEC(node->work, 0, 0x400);
             D_801C42C4++;
         }
