@@ -166,21 +166,6 @@ extern char **D_8007A4F4;
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
 typedef struct {
-    TILE frame[2];
-    TILE back[2];
-    POLY_FT4 bgL[2];
-    POLY_FT4 bgR[2];
-    SPRT dir[2];
-    SPRT btnA[2];
-    SPRT btnB[2];
-    SPRT btnC[2];
-    SPRT pad[2];
-    DR_TPAGE tpage[2];
-    s32 dirCnt;
-    s32 btnCnt;
-    u16 *demo;
-} DemoWork_2;
-typedef struct {
     u8 data[0x208];
 } DemoData;
 extern u8 D_801769F4[];
@@ -1758,7 +1743,7 @@ s32 func_80036304(void) {
 }
 
 void func_80037AAC(void) {
-    DemoWork_2 *w = (DemoWork_2 *)0x801C9000;
+    DemoWork *w = (DemoWork *)0x801C9000;
     PlayerState *p = D_80176938;
     s32 i;
     s32 j;

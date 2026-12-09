@@ -41,12 +41,6 @@ typedef struct {
     s32 speed;
     POLY_FT4 poly[2];
 } Flare;
-typedef struct {
-    PlayerState *owner;
-    Spark a[27];
-    Flare b[8];
-    DR_TPAGE tpage[2];
-} Work3B740_2;
 extern u32 *D_80179768;
 void func_8005018C(u32 *ot, void *prim);
 
@@ -110,7 +104,7 @@ void func_8003B740(Task *task) {
 }
 
 void func_8003B900(Task *task) {
-    Work3B740_2 *work = (Work3B740_2 *)&task->owner;
+    Work3B740 *work = (Work3B740 *)&task->owner;
     Spark *a;
     Flare *b;
     s32 i;

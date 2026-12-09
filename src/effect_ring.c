@@ -35,24 +35,11 @@ typedef struct {
     s16 cx;
     s16 cy;
 } RingPrims_2;
-typedef struct {
-    u8 pad00[4];
-    u8 state;
-    u8 inner;
-    u8 outer;
-    u8 pad07;
-    s16 timer;
-    u8 pad0A[2];
-    s16 angA;
-    s16 angB;
-    u8 pad10[0xA8];
-    RingPrims_2 prims;
-} RingEffect_2;
 extern u8 *D_80179768;
 void func_8005018C(void *ot, void *prim);
 
 void func_8003C7F4(RingEffect *t);
-void func_8003CA6C(RingEffect_2 *e);
+void func_8003CA6C(RingEffect *e);
 
 void func_8003C768(Task *task) {
     switch (task->state) {
@@ -110,7 +97,7 @@ void func_8003C7F4(RingEffect *t) {
     func_8003F028(0, 0xD, -1);
 }
 
-void func_8003CA6C(RingEffect_2 *e) {
+void func_8003CA6C(RingEffect *e) {
     RingPrims_2 *p;
     s32 tick;
     s32 ang;

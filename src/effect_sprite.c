@@ -13,20 +13,6 @@ typedef struct {
     u8 state;
     u8 pad_05[0x03];
     u16 unk_08;
-    u8 pad_0A[0xAE];
-    SprtWork work;
-} SprtTask;
-void func_80058844(void *p, s32 tge);
-s32 func_80051DCC(s32 arg0);
-void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-typedef struct {
-    u8 active;
-    u8 unk_01;
-    u8 type;
-    u8 arg;
-    u8 state;
-    u8 pad_05[0x03];
-    u16 unk_08;
     u16 unk_0A;
     u8 pad_0C[0x02];
     s16 unk_0E;
@@ -36,13 +22,16 @@ typedef struct {
     s16 unk_AE;
     u8 pad_B0[0x08];
     SprtWork work;
-} SprtTask_2;
+} SprtTask;
+void func_80058844(void *p, s32 tge);
+s32 func_80051DCC(s32 arg0);
+void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 extern u8 *D_80179768;
 void func_8005018C(void *ot, void *prim);
 u16 func_80051E48(s32 arg0, s32 arg1);
 
 void func_8003DD68(SprtTask *t);
-void func_8003DE44(SprtTask_2 *t);
+void func_8003DE44(SprtTask *t);
 
 void func_8003DCDC(Task *task) {
     switch (task->state) {
@@ -84,7 +73,7 @@ void func_8003DD68(SprtTask *t) {
     w->tpage[1] = w->tpage[0];
 }
 
-void func_8003DE44(SprtTask_2 *t) {
+void func_8003DE44(SprtTask *t) {
     SprtWork *w;
     SPRT *s;
     u8 *ot;

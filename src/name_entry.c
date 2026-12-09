@@ -12,11 +12,6 @@ typedef struct {
     s16 unk_04;
     s16 unk_06;
 } Unk8007A0F0;
-typedef struct {
-    s32 unk_00;
-    s16 unk_04;
-    s16 unk_06;
-} Unk8007A0F0_2;
 u16 func_80058678(s32 a, s32 b);
 extern u32 D_80160290[];
 typedef struct {
@@ -44,10 +39,6 @@ typedef struct {
 } NameEntry;
 s32 func_800469F0(s32 value);
 void func_80045088(void);
-typedef struct {
-    u8 pad_00[0x0E];
-    char name[6];
-} NameEntry_2;
 s32 func_8005610C(const char *a, const char *b, s32 n);
 typedef struct {
     u8 grade;
@@ -110,7 +101,7 @@ extern u32 *D_80179768;
 char *func_800295B8(u32 val);
 void func_8005018C(u32 *ot, void *prim);
 
-void func_800526CC(NameEntry_2 *e, PlayerState *arg1);
+void func_800526CC(NameEntry *e, PlayerState *arg1);
 void func_800527B0(NameEntry_3 *n, PlayerState *p);
 void func_80052A88(NameEntry_4 *entry, u8 player);
 void func_80052BF8(s32 arg0);
@@ -135,11 +126,11 @@ u16 func_80051DCC(s32 arg0) {
 }
 
 u16 func_80051E10(s32 arg0) {
-    return func_80058678(((Unk8007A0F0_2 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0_2 *)&D_8007A0F0)[arg0].unk_06);
+    return func_80058678(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06);
 }
 
 u16 func_80051E48(s32 arg0, s32 arg1) {
-    return func_80058678(((Unk8007A0F0_2 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0_2 *)&D_8007A0F0)[arg0].unk_06 + arg1);
+    return func_80058678(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06 + arg1);
 }
 
 u32 func_80051E80(s32 arg0) {
@@ -397,7 +388,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
     return 1;
 }
 
-void func_800526CC(NameEntry_2 *e, PlayerState *arg1) {
+void func_800526CC(NameEntry *e, PlayerState *arg1) {
     s32 i;
 
     for (i = 0; i < 5; i++) {

@@ -197,11 +197,6 @@ typedef struct {
 } Obj;
 void func_80060C3C(MATRIX *m);
 void func_80060CCC(MATRIX *m);
-typedef struct {
-    u8 state;
-    u8 pad_01[0x40B];
-    PlayerState *player;
-} PlayerTask_4;
 void func_800477D0(void);
 void func_800479A0(void);
 void func_80047EF0(void);
@@ -212,7 +207,7 @@ void func_80048D40(s16 idx, POLY_G4 *p);
 void func_80048DDC(void);
 void func_80048ECC(s16 arg0);
 void func_80049BEC(MATRIX *m, POLY_G4 *p);
-s32 func_80049E64(PlayerTask_4 *task);
+s32 func_80049E64(PlayerTask *task);
 s32 func_80049EE4(PlayerState *p);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049F64(u8 arg0);
@@ -1419,7 +1414,7 @@ s32 func_80049D54(PlayerState *p) {
     return moved;
 }
 
-s32 func_80049E64(PlayerTask_4 *task) {
+s32 func_80049E64(PlayerTask *task) {
     PlayerState *p = task->player;
     s32 i;
 

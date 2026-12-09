@@ -31,16 +31,11 @@ void func_8005BCBC(u32 *addr);
 TIM_IMAGE *func_8005BCCC(TIM_IMAGE *tim);
 typedef struct {
     u16 active;
-    s16 x;
-    s16 y;
+    u16 x;
+    u16 y;
 } PanelPos;
 extern s16 D_8012B04C;
 extern PlayerState D_80176EE0;
-typedef struct {
-    u16 active;
-    u16 x;
-    u16 y;
-} PanelPos_2;
 extern char D_8012B038[];
 u16 func_80058678(s32 x, s32 y);
 typedef struct {
@@ -176,7 +171,7 @@ s32 D_800723CC[] = {
     3604652,
 };
 
-PanelPos_2 D_800723FC[2][2][4] = {
+PanelPos D_800723FC[2][2][4] = {
     {
         {
             { 1, 0x006E, 0x0043 },
@@ -507,8 +502,8 @@ void func_80028F10(u8 arg0) {
     char buf2[64];
     PlayerState *p1;
     PlayerState *p2;
-    PanelPos_2 *pos1;
-    PanelPos_2 *pos2;
+    PanelPos *pos1;
+    PanelPos *pos2;
     s32 i;
     s32 x;
 

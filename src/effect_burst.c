@@ -29,15 +29,6 @@ void func_800589AC(LINE_G2 *p);
 void func_80058894(POLY_G3 *p);
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, pad1;
-    s16 x1, y1;
-    u8 r2, g2, b2, pad2;
-    s16 x2, y2;
-} POLY_G3_2;
-typedef struct {
     s32 x;
     s32 y;
 } Point32;
@@ -52,7 +43,7 @@ typedef struct {
     Point32 pt[10][4];
     s16 cx;
     s16 cy;
-    POLY_G3_2 tri[8][2];
+    POLY_G3 tri[8][2];
 } BurstWork;
 typedef struct {
     u8 pad00[3];

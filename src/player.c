@@ -93,56 +93,6 @@ typedef struct {
     u8 pad_00[0x13];
     u8 unk_13;
 } Sub594;
-typedef struct {
-    u8 pad_00[0x34];
-    u8 unk_34;
-    u8 unk_35;
-    u8 pad_36[0x02];
-    s16 unk_38;
-    u8 pad_3A[0x04];
-    s16 unk_3E;
-    u8 pad_40[0x0C];
-    s32 unk_4C;
-    s32 unk_50;
-    s32 unk_54;
-    s32 unk_58;
-    u32 score;
-    s16 unk_60;
-    s16 unk_62;
-    s16 grade;
-    s16 unk_66;
-    u8 unk_68;
-    u8 pad_69[0x03];
-    s32 unk_6C;
-    s32 unk_70;
-    s16 unk_74;
-    s16 unk_76;
-    s16 unk_78[4];
-    s16 unk_80[4];
-    s16 unk_88[4];
-    s16 unk_90[4];
-    s16 unk_98;
-    s16 unk_9A;
-    s16 unk_9C;
-    u8 pad_9E[0x0A];
-    s16 unk_A8;
-    u8 unk_AA;
-    u8 unk_AB;
-    u8 pad_AC[0x10];
-    s16 field[22][12];
-    s16 unk_2CC[8][10];
-    u8 pad_36C[0x1C];
-    s32 unk_388;
-    s32 unk_38C;
-    s32 unk_390;
-    u8 pad_394[0x200];
-    Sub594 *unk_594;
-    s32 unk_598;
-    s32 unk_59C;
-    s32 unk_5A0;
-    s16 unk_5A4;
-    s16 unk_5A6;
-} Player_2;
 extern u16 D_80073DF8[];
 extern u16 D_80073E10[];
 extern u16 D_80073E24[];
@@ -154,19 +104,6 @@ extern s32 D_801711D8;
 extern s32 D_801C0150;
 s32 func_8001A374(PlayerState *p);
 s32 func_8001D920(s32 player);
-typedef struct {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x02];
-    s16 unk_28;
-    s16 unk_2A;
-    u8 pad_2C[0x04];
-    u32 flags;
-    u8 unk_34;
-    u8 pad_35[0x87];
-    s16 field[22][12];
-} Player_3;
 void func_80020C38(void);
 typedef struct {
     u8 active;
@@ -241,11 +178,14 @@ void func_8006038C(MATRIX *a, MATRIX *b, MATRIX *c);
 #define SCRATCH_ROT ((SVECTOR *)0x1F800020)
 typedef struct {
     POLY_FT4 prim[2];
-    u8 pad_50[0x28];
+    SVECTOR v[4];
+    u8 pad_70[0x08];
 } CellPrim;
 typedef struct {
     POLY_F4 prim[2];
-    u8 pad_30[0x2C];
+    u8 pad_30[0x04];
+    SVECTOR v[4];
+    u8 pad_54[0x08];
 } BarPrim;
 typedef struct {
     s16 unk_00;
@@ -276,27 +216,16 @@ typedef struct {
     u32 xy1;
 } LinePrim;
 typedef struct {
-    POLY_FT4 prim[2];
-    SVECTOR v[4];
-    u8 pad_70[0x08];
-} CellPrim_2;
-typedef struct {
-    POLY_F4 prim[2];
-    u8 pad_30[0x04];
-    SVECTOR v[4];
-    u8 pad_54[0x08];
-} BarPrim_2;
-typedef struct {
     s16 count;
     s16 type;
 } PrimHeader;
 typedef struct {
     PrimHeader hdr;
-    CellPrim_2 cells[1];
+    CellPrim cells[1];
 } CellModel;
 typedef struct {
     PrimHeader hdr;
-    BarPrim_2 bars[1];
+    BarPrim bars[1];
 } BarModel;
 typedef struct {
     DR_TPAGE tpage[2];
@@ -336,16 +265,10 @@ typedef struct {
 } Panel_2;
 typedef struct {
     PrimHeader hdr;
-    CellPrim_2 cells[8];
+    CellPrim cells[8];
     PrimHeader bar_hdr;
-    BarPrim_2 bars[32];
+    BarPrim bars[32];
 } PieceModel;
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 flags;
-    s16 rot;
-} Piece_2;
 extern u8 D_80079E88[][4][4][4];
 s32 func_80055F1C(void);
 typedef struct {
@@ -399,7 +322,7 @@ typedef struct {
     s16 board[22][12];
 } BoardState;
 
-void func_80011248(Player_3 *p);
+void func_80011248(Player *p);
 void func_800113D8(PlayerState *p);
 void func_80011478(PlayerState *obj);
 void func_800114E0(PlayerState *p);
@@ -408,9 +331,9 @@ void func_80015BCC(PlayerState *p);
 void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, LinePrim *line);
 void func_80017060(s32 arg0, PrimHeader *hdr);
 void func_800174B8(PlayerState *p, PrimHeader *model);
-void func_80017B74(Piece_2 *pc, PieceModel *model, PlayerState *p);
-void func_800181F4(Piece_2 *pc, PieceModel *model, PlayerState *p);
-void func_80018808(Piece_2 *pc, PieceModel *model, PlayerState *p);
+void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p);
+void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p);
+void func_80018808(Piece *pc, PieceModel *model, PlayerState *p);
 void func_80018DD8(PlayerState *p, Unk18DD8 *out);
 void func_80018E4C(PlayerState *obj, Vec *v);
 void func_80018E98(PlayerState *p, RECT *r);
@@ -594,7 +517,7 @@ void func_8001026C(Player *p) {
     D_801C005C &= ~0x80;
 }
 
-void func_80010630(Player_2 *p) {
+void func_80010630(Player *p) {
     s32 i;
     s32 j;
 
@@ -890,7 +813,7 @@ void func_80010DBC(PlayerState *p) {
     }
 }
 
-void func_80011248(Player_3 *p) {
+void func_80011248(Player *p) {
     s32 i;
     s32 id;
     s32 r;
@@ -2295,8 +2218,8 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     s32 j;
     PrimHeader *cellHdr;
     PrimHeader *barHdr;
-    CellPrim_2 *cell;
-    BarPrim_2 *bar;
+    CellPrim *cell;
+    BarPrim *bar;
     POLY_FT4 *ft;
     POLY_F4 *f;
     SVECTOR *sv;
@@ -2708,12 +2631,12 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
 }
 
 void func_80017060(s32 arg0, PrimHeader *hdr) {
-    BarPrim_2 *bar;
+    BarPrim *bar;
     FacePrim *face;
     s32 i;
     s32 j;
 
-    bar = (BarPrim_2 *)(hdr + 1);
+    bar = (BarPrim *)(hdr + 1);
     hdr->count = 8;
     hdr->type = 0x28;
     for (i = 8; i < 16; bar++, i++) {
@@ -2886,7 +2809,7 @@ void func_80017060(s32 arg0, PrimHeader *hdr) {
 
 void func_800174B8(PlayerState *p, PrimHeader *model) {
     PrimHeader *hdr;
-    BarPrim_2 *bar;
+    BarPrim *bar;
     FacePrim *face;
     s32 mode;
     s32 i;
@@ -2902,7 +2825,7 @@ void func_800174B8(PlayerState *p, PrimHeader *model) {
         mode = 3;
     }
     hdr = model;
-    bar = (BarPrim_2 *)(hdr + 1);
+    bar = (BarPrim *)(hdr + 1);
     hdr->count = 8;
     hdr->type = 0x28;
     for (i = 8; i < 16; bar++, i++) {
@@ -3079,9 +3002,9 @@ void func_80017A24(Panel_2 *panel) {
     bar->prim[0].tag = -1;
 }
 
-void func_80017B74(Piece_2 *pc, PieceModel *model, PlayerState *p) {
-    CellPrim_2 *cell;
-    BarPrim_2 *bar;
+void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
+    CellPrim *cell;
+    BarPrim *bar;
     POLY_FT4 *ft;
     POLY_F4 *f;
     s32 type;
@@ -3328,9 +3251,9 @@ void func_80017B74(Piece_2 *pc, PieceModel *model, PlayerState *p) {
     func_80050BD0(model, D_80179768 + 0x84, D_80179770);
 }
 
-void func_800181F4(Piece_2 *pc, PieceModel *model, PlayerState *p) {
-    CellPrim_2 *cell;
-    BarPrim_2 *bar;
+void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p) {
+    CellPrim *cell;
+    BarPrim *bar;
     POLY_FT4 *ft;
     POLY_F4 *f;
     s32 type;
@@ -3560,9 +3483,9 @@ void func_800181F4(Piece_2 *pc, PieceModel *model, PlayerState *p) {
     func_80050BD0(model, D_80179768 + 0x80, D_80179770);
 }
 
-void func_80018808(Piece_2 *pc, PieceModel *model, PlayerState *p) {
-    CellPrim_2 *cell;
-    BarPrim_2 *bar;
+void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
+    CellPrim *cell;
+    BarPrim *bar;
     POLY_FT4 *ft;
     POLY_F4 *f;
     s32 type;

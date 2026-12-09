@@ -35,17 +35,8 @@ void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_80060C3C(void *m);
 void func_80060CCC(void *m);
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-} POLY_G3_2;
-typedef struct {
     PlayerState *owner;
-    POLY_G3_2 poly[32][2];
+    POLY_G3 poly[32][2];
     DR_TPAGE tpage[2];
     s16 cx;
     s16 cy;

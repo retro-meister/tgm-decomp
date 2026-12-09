@@ -133,20 +133,6 @@ typedef struct {
     u32 unk_08;
     u16 clut[16];
     u32 stp_mask;
-    u16 r[16];
-    s16 dr[16];
-    u16 g[16];
-    s16 dg[16];
-    u16 b[16];
-    s16 db[16];
-    s16 count;
-    s16 frames;
-} ClutFade;
-typedef struct {
-    RECT rect;
-    u32 unk_08;
-    u16 clut[16];
-    u32 stp_mask;
     s16 r[16];
     s16 dr[16];
     s16 g[16];
@@ -155,7 +141,7 @@ typedef struct {
     s16 db[16];
     s16 count;
     s16 frames;
-} ClutFade_2;
+} ClutFade;
 typedef struct {
     u8 pad_00[0x94];
     u32 sr;
@@ -874,14 +860,14 @@ void func_8004F2E4(u32 index, s16 x, u32 *data, s32 w) {
 s16 func_8004F330(u16 clut, s16 x_off, u16 *src, u16 *dst, s16 count, s16 frames) {
     s16 i;
     s16 j;
-    ClutFade_2 *p;
+    ClutFade *p;
 
     if (count > 16) {
         count = 16;
     }
     for (i = 0; i < 32; i++) {
-        if ((*(ClutFade_2 (*)[32])&D_801774D0)[i].frames == 0) {
-            p = &(*(ClutFade_2 (*)[32])&D_801774D0)[i];
+        if ((*(ClutFade (*)[32])&D_801774D0)[i].frames == 0) {
+            p = &(*(ClutFade (*)[32])&D_801774D0)[i];
             p->rect.h = 1;
             p->rect.x = ((clut % 64) * 16) + x_off;
             p->rect.y = clut / 64;

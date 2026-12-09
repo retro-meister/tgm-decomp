@@ -4,7 +4,9 @@
 typedef struct {
     u8 unk_00;
     u8 unk_01;
-    u8 pad_02[10];
+    u8 pad_02[2];
+    s32 x;
+    s32 y;
     POLY_FT4 poly[2];
 } Unk3B104;
 typedef struct {
@@ -31,14 +33,6 @@ typedef struct {
     u8 pad_10[0xA8];
     PlayerState *owner;
 } Task3B328;
-typedef struct {
-    u8 unk_00;
-    u8 unk_01;
-    u8 pad_02[2];
-    s32 x;
-    s32 y;
-    POLY_FT4 poly[2];
-} Unk3B104_2;
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
 s32 func_80055F1C(void);
@@ -108,7 +102,7 @@ void func_8003B104(Task *task) {
 
 void func_8003B328(Task3B328 *task) {
     Work3B104 *work = (Work3B104 *)&task->owner;
-    Unk3B104_2 *item;
+    Unk3B104 *item;
     s16 cx;
     s16 cy;
     s32 i;
