@@ -198,9 +198,19 @@ typedef struct {
 } TextPrims;
 
 typedef struct {
-    u8 pad[0xF2];
-    s16 unk_F2;
-} Unk801774D0;
+    RECT rect;
+    u32 unk_08;
+    u16 clut[16];
+    u32 stp_mask;
+    s16 r[16];
+    s16 dr[16];
+    s16 g[16];
+    s16 dg[16];
+    s16 b[16];
+    s16 db[16];
+    s16 count;
+    s16 frames;
+} ClutFade;
 
 typedef struct {
     u8 region;
@@ -220,7 +230,7 @@ typedef struct {
 } SysConfig;
 
 /* Confirmed globals */
-extern Unk801774D0 D_801774D0[];
+extern ClutFade D_801774D0[];
 extern TextPrims D_801C1220[2];
 extern MatrixStack *D_80185848;
 typedef struct {

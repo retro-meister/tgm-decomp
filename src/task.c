@@ -1,7 +1,7 @@
 #include "game.h"
 #include "psyq.h"
 #include "gtemac.h"
-Unk801774D0 D_801774D0[32];
+ClutFade D_801774D0[32];
 
 MATRIX *func_8006138C(SVECTOR *r, MATRIX *m);
 void func_80060C3C(MATRIX *);
@@ -116,20 +116,6 @@ typedef struct {
 void func_80031558(void);
 void func_8001A9E4(void);
 void func_8003AB60(void);
-typedef struct {
-    RECT rect;
-    u32 unk_08;
-    u16 clut[16];
-    u32 stp_mask;
-    s16 r[16];
-    s16 dr[16];
-    s16 g[16];
-    s16 dg[16];
-    s16 b[16];
-    s16 db[16];
-    s16 count;
-    s16 frames;
-} ClutFade;
 typedef struct {
     u8 pad_00[0x94];
     u32 sr;
@@ -637,7 +623,7 @@ void func_8004EAC8(Unk8004EAC8Task *task) {
 
     work->tile[D_80179770].w = v[0].vx - work->tile[D_80179770].x0;
     work->tile[D_80179770].h = v[0].vy - work->tile[D_80179770].y0;
-    func_8005018C((*(u8 * *)&D_80179768) + 0x84, &work->tile[D_80179770]);
+    func_8005018C(((u8 *)D_80179768) + 0x84, &work->tile[D_80179770]);
 }
 
 void func_8004EBEC(void) {
@@ -795,30 +781,30 @@ s32 func_8004F0D8(void) {
     s16 j;
 
     for (i = 0; i < 32; i++) {
-        if ((*(ClutFade (*)[32])&D_801774D0)[i].frames != 0) {
-            for (j = 0; j < (*(ClutFade (*)[32])&D_801774D0)[i].count; j++) {
-                (*(ClutFade (*)[32])&D_801774D0)[i].r[j] += (*(ClutFade (*)[32])&D_801774D0)[i].dr[j];
-                (*(ClutFade (*)[32])&D_801774D0)[i].g[j] += (*(ClutFade (*)[32])&D_801774D0)[i].dg[j];
-                (*(ClutFade (*)[32])&D_801774D0)[i].b[j] += (*(ClutFade (*)[32])&D_801774D0)[i].db[j];
-                (*(ClutFade (*)[32])&D_801774D0)[i].clut[j] = (((*(ClutFade (*)[32])&D_801774D0)[i].r[j] & 0x7C00) >> 10) | (((*(ClutFade (*)[32])&D_801774D0)[i].g[j] & 0x7C00) >> 5) | ((*(ClutFade (*)[32])&D_801774D0)[i].b[j] & 0x7C00);
-                if ((*(ClutFade (*)[32])&D_801774D0)[i].stp_mask & (1 << j)) {
-                    (*(ClutFade (*)[32])&D_801774D0)[i].clut[j] |= 0x8000;
+        if (D_801774D0[i].frames != 0) {
+            for (j = 0; j < D_801774D0[i].count; j++) {
+                D_801774D0[i].r[j] += D_801774D0[i].dr[j];
+                D_801774D0[i].g[j] += D_801774D0[i].dg[j];
+                D_801774D0[i].b[j] += D_801774D0[i].db[j];
+                D_801774D0[i].clut[j] = ((D_801774D0[i].r[j] & 0x7C00) >> 10) | ((D_801774D0[i].g[j] & 0x7C00) >> 5) | (D_801774D0[i].b[j] & 0x7C00);
+                if (D_801774D0[i].stp_mask & (1 << j)) {
+                    D_801774D0[i].clut[j] |= 0x8000;
                 }
             }
-            LoadImage(&(*(ClutFade (*)[32])&D_801774D0)[i].rect, (u32 *)(*(ClutFade (*)[32])&D_801774D0)[i].clut);
-            (*(ClutFade (*)[32])&D_801774D0)[i].frames--;
+            LoadImage(&D_801774D0[i].rect, (u32 *)D_801774D0[i].clut);
+            D_801774D0[i].frames--;
         }
     }
 }
 
 void func_8004F264(s16 i) {
-    D_801774D0[i].unk_F2 = 0;
+    D_801774D0[i].frames = 0;
 }
 
 void func_8004F294(void) {
     s16 i;
     for (i = 0; i < 32; i++) {
-        D_801774D0[i].unk_F2 = 0;
+        D_801774D0[i].frames = 0;
     }
 }
 
@@ -841,8 +827,8 @@ s16 func_8004F330(u16 clut, s16 x_off, u16 *src, u16 *dst, s16 count, s16 frames
         count = 16;
     }
     for (i = 0; i < 32; i++) {
-        if ((*(ClutFade (*)[32])&D_801774D0)[i].frames == 0) {
-            p = &(*(ClutFade (*)[32])&D_801774D0)[i];
+        if (D_801774D0[i].frames == 0) {
+            p = &D_801774D0[i];
             p->rect.h = 1;
             p->rect.x = ((clut % 64) * 16) + x_off;
             p->rect.y = clut / 64;
@@ -997,8 +983,8 @@ void func_8004F90C(void) {
 void func_8004FA5C(s32 i) {
     SprtPair *p = &D_801793F8[D_80179770];
 
-    func_8005018C((*(u8 * *)&D_80179768) + 0x270, &p->sprt[i]);
-    func_8005018C((*(u8 * *)&D_80179768) + 0x270, &p->tpage[i]);
+    func_8005018C(((u8 *)D_80179768) + 0x270, &p->sprt[i]);
+    func_8005018C(((u8 *)D_80179768) + 0x270, &p->tpage[i]);
 }
 
 void func_8004FAE8(void) {

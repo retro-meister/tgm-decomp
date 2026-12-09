@@ -408,8 +408,8 @@ void func_80042080(PlayerTask *task) {
         gte_rtps();
         gte_stsxy(&f2->x1);
         z1 = (z1 + z0) / 2;
-        func_80058768(&(*(u32 * *)&D_80179768)[z1 / 4 + 0x1C], f);
-        func_80058768(&(*(u32 * *)&D_80179768)[z1 / 4 + 0x1C], f2);
+        func_80058768(&((u32 *)D_80179768)[z1 / 4 + 0x1C], f);
+        func_80058768(&((u32 *)D_80179768)[z1 / 4 + 0x1C], f2);
         if (task->count < 40 && (task->count & 1)) {
             if (task->col == 1) {
                 func_8003F028(0, 16, -1);

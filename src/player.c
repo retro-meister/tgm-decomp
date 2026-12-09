@@ -2119,7 +2119,7 @@ void func_80015FC0(LinePrim *prim) {
     gte_stsxy(&prim->xy1);
     sz0 = (sz0 + sz1) >> 4;
     if (sz0 >= 49 && sz0 < 1024) {
-        func_8005018C(&(*(u32 * *)&D_80179768)[sz0 + 0x20], prim);
+        func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], prim);
     }
 }
 
@@ -2401,7 +2401,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         gte_stsxy(&line->xy1);
                         sz0 = (sz0 + sz1) >> 4;
                         if (sz0 >= 49 && sz0 < 1024) {
-                            func_8005018C(&(*(u32 * *)&D_80179768)[sz0 + 0x20], line);
+                            func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], line);
                         }
                         line++;
                     }
@@ -2423,7 +2423,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         gte_stsxy(&line->xy1);
                         sz0 = (sz0 + sz1) >> 4;
                         if (sz0 >= 49 && sz0 < 1024) {
-                            func_8005018C(&(*(u32 * *)&D_80179768)[sz0 + 0x20], line);
+                            func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], line);
                         }
                         line++;
                     }
@@ -2454,7 +2454,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         gte_stsxy(&line->xy1);
                         sz0 = (sz0 + sz1) >> 4;
                         if (sz0 >= 49 && sz0 < 1024) {
-                            func_8005018C(&(*(u32 * *)&D_80179768)[sz0 + 0x20], line);
+                            func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], line);
                         }
                         line++;
                     }
@@ -2485,7 +2485,7 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
                         gte_stsxy(&line->xy1);
                         sz0 = (sz0 + sz1) >> 4;
                         if (sz0 >= 49 && sz0 < 1024) {
-                            func_8005018C(&(*(u32 * *)&D_80179768)[sz0 + 0x20], line);
+                            func_8005018C(&((u32 *)D_80179768)[sz0 + 0x20], line);
                         }
                         line++;
                     }
@@ -2531,14 +2531,14 @@ void func_80016084(PlayerState *p, CellModel *cellModel, BarModel *barModel, Lin
     cellHdr->count = i;
     bar++;
     if (i != 0) {
-        func_80050BD0(cellModel, (*(u32 * *)&D_80179768) + 0x20, D_80179770);
+        func_80050BD0(cellModel, ((u32 *)D_80179768) + 0x20, D_80179770);
     }
     j = bar - barModel->bars;
     barHdr->count = j;
     if (j != 0) {
-        func_80050BD0(barModel, (*(u32 * *)&D_80179768) + 0x30, D_80179770);
+        func_80050BD0(barModel, ((u32 *)D_80179768) + 0x30, D_80179770);
     }
-    func_8005018C((*(u32 * *)&D_80179768) + 0x9C, ((u8 (*)[2][8])&D_8012B010)[p->unk_34][D_80179770]);
+    func_8005018C(((u32 *)D_80179768) + 0x9C, ((u8 (*)[2][8])&D_8012B010)[p->unk_34][D_80179770]);
     func_800174B8(p, ((u8 (*)[0x48EC])&D_80117E10)[p->unk_34]);
 }
 
