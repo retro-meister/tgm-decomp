@@ -741,8 +741,8 @@ void func_80040BBC(u32 *arg0) {
 
     func_8005BCBC(arg0);
     func_8005BCCC(&tim);
-    tim.prect->x = (*(RECT *)&D_800741E0).x + D_800741F0 * 0xC0;
-    tim.prect->y = (*(RECT *)&D_800741E0).y;
+    tim.prect->x = D_800741E0[0].x + D_800741F0 * 0xC0;
+    tim.prect->y = D_800741E0[0].y;
     LoadImage(tim.prect, tim.paddr);
     tim.crect->x = 0;
     tim.crect->y = D_800741F0 + 0x1E2;

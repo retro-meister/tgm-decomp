@@ -92,13 +92,6 @@ void func_800589C0(LINE_F3 *p);
 void func_80058934(SPRT *p);
 u16 func_80051E48(s32 a, s32 b);
 typedef struct {
-    u8 pad_00[0x0C];
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    u8 pad_12[0x04];
-} Unk8013E158;
-typedef struct {
     POLY_G4 poly0[2];
     POLY_G4 poly1[2];
     POLY_G4 poly2[2];
@@ -730,12 +723,12 @@ void func_800484E8(void) {
     POLY_G4 *p;
     Unk8013DC48 *s;
 
-    func_80055EEC((*(Unk8013E158 (*)[2])&D_8013E158), 0, sizeof((*(Unk8013E158 (*)[2])&D_8013E158)));
+    func_80055EEC(D_8013E158, 0, sizeof(D_8013E158));
 
     for (i = 0; i < 2; i++) {
-        (*(Unk8013E158 (*)[2])&D_8013E158)[i].unk_10 = -1;
-        (*(Unk8013E158 (*)[2])&D_8013E158)[i].unk_0E = -1;
-        (*(Unk8013E158 (*)[2])&D_8013E158)[i].unk_0C = -1;
+        D_8013E158[i].unk10 = -1;
+        D_8013E158[i].unk0E = -1;
+        D_8013E158[i].unk0C = -1;
 
         s = &D_8013DC48[i];
         for (j = 0; j < 2; j++) {

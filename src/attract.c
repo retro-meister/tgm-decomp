@@ -1550,7 +1550,7 @@ s32 func_80036304(void) {
             }
             break;
         case 1:
-            draw_text(D_801C0068.region == 0 ? (*(char ** *)&D_8007A4B0) : (*(char ** *)&D_8007A4D8));
+            draw_text(D_801C0068.region == 0 ? D_8007A4B0[0] : D_8007A4D8[0]);
             if (--D_801711D4->unk_62 == 0) {
                 D_801C005C &= ~1;
                 D_80176938[0].flags &= ~8;
