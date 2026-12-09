@@ -4,10 +4,6 @@ Best: 74.0%
 
 # func_80020F30
 
-Best: 74.0%
-
-# func_80020F30
-
 Best: 74.00% (permuter candidate / CSE mystery)
 
 ## Blockers
@@ -24,3 +20,5 @@ Best: 74.00% (permuter candidate / CSE mystery)
 - Labels or `do { } while (0)` inside each if body (to stop cse path-following over the skipped block): 74.00%.
 - Bitfield flags (`u32 b19 : 1`): 70.22%, but the frame becomes -24 with only s0 saved, like the target. So the constant not being shared is the whole register problem; the bitfield gives srl/andi instead of lui/and.
 - Still open: why the target's `&D_801C0068` address is not folded into `lbu 6(a0)`.
+- RTL trace (`--dump-rtl`): cse processes "block from 2 to 80" as one path (skip-blocks over both call blocks), so the second `and` reuses reg 90 (0x80000). Putting a *used* label inside the first call block (goto hack) splits the path and both `lui v1,0x8` appear, confirming the mechanism. No natural C found that does this: plain labels get deleted by jump1; do-while(0) around the call, the body, or the whole function; while/break; inlined helpers: all 74.00-74.12%.
+- `&D_801C0068` folding: at cse time the read is still `(mem (plus reg/v 80) 6)`; combine folds the lo_sum into it later. The target doesn't, which needs reg 80 to have a second use or the field read through a separate pointer step. `u8 *f = &D_801C0068.unk_06` is folded by cse (74.00%), and inline accessors too.
