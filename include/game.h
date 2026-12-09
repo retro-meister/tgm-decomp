@@ -268,7 +268,6 @@ extern MATRIX *D_801C1218;
 extern MATRIX *D_80170298;
 extern MATRIX *D_801C1200;
 extern MATRIX *D_801C2148;
-extern EffectState D_801C0158;
 extern s32 g_grade_score_table[18];
 extern s16 D_80073CC4[10];
 extern s32 D_800747F8;

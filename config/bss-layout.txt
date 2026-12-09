@@ -218,7 +218,7 @@ gap 0xd4
 var D_801C0150
 gap 0x4
 var D_801C0158
-gap 0x1094
+gap 0x1008
 var D_801C11FC
 var D_801C1200
 var D_801C1204
