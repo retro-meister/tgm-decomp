@@ -28,3 +28,10 @@ differently. A good permuter candidate.
 (all the same).
 The strcpy("KIND:") calls are written as a struct copy, `*(Label *)D_801711F8 = D_8006E1BC`, because the labels live in
 the rodata blob as D_8006E1BC/C4/CC (6 bytes each) and literals would not relocate the same way.
+
+## 2026-12-09: strings as literals
+KIND:/ATTR:/ITEM:/ON/OFF (D_8006E1BC..D_8006E1DB) are used only by this function and are contiguous. draft.c now
+uses literals (strcpy(D_801711F8, "KIND:") and so on); our .rodata is byte-identical to 0x8006E1BC..0x8006E1DC.
+The code is the same as the struct-copy version. objdiff shows 99.77% only because of .rodata relocation names.
+Still blocked on the same t0/t1 swap. When it matches, promote needs that rodata range carved as this file's
+.rodata. It has no jump table, so promote.py --rodata-from would need an end address (the next function's jtbl_8006E1DC).

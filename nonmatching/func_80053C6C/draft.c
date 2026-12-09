@@ -24,6 +24,7 @@ s32 func_80053C6C(PlayerState *p) {
     s32 y;
     s32 idx;
     s32 x;
+    s32 y2;
 
     idx = p->unk_34;
     D_801606D0[0] = (Unk801606D0 *)0x801DEFD0;
@@ -58,17 +59,18 @@ s32 func_80053C6C(PlayerState *p) {
                 func_80053FB8(p);
             }
         }
-        for (i = 0, y = 80; i < 6; i++, y += 10) {
+        for (i = 0; i < 6; i++) {
+            y = i * 10 + 80;
             if (i == 0) {
                 x = s->x - 2;
+                y2 = y;
                 if (s->timer > 180 && (s->timer & 2)) {
-                    func_8004AE68(x, y, D_8007A6D8[i], 15);
+                    func_8004AE68(x, y2, D_8007A6D8[0], 15);
                 } else {
-                    func_8004AE68(x, y, D_8007A6D8[i], 8);
+                    func_8004AE68(x, y2, D_8007A6D8[0], 8);
                 }
             } else {
-                x = s->x + 40;
-                func_8004AD28(x - strlen(D_8007A6D8[i]) * 4, y, D_8007A6D8[i], D_8007A6F0[i]);
+                func_8004AD28(s->x - (strlen(D_8007A6D8[i]) * 4 - 40), y, D_8007A6D8[i], D_8007A6F0[i]);
             }
         }
         break;

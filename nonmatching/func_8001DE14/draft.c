@@ -14,11 +14,6 @@ typedef struct {
     char text[6];
 } Label;
 
-extern Label D_8006E1BC;
-extern Label D_8006E1C4;
-extern Label D_8006E1CC;
-extern char D_8006E1D4[];
-extern char D_8006E1D8[];
 extern char D_801711F8[];
 extern u16 D_801C1210[2];
 extern SVECTOR *D_80185BC8;
@@ -248,19 +243,19 @@ void func_8001DE14(s16 *done) {
         for (i = 0, buf = D_801711F8, hl = (mode != 0) * 2; i < 3; i++) {
             switch (i) {
             case 0:
-                *(Label *)D_801711F8 = D_8006E1BC;
+                strcpy(D_801711F8, "KIND:");
                 func_8004FBB8(buf + 5, cur & 0xF, 2);
                 break;
             case 1:
-                *(Label *)D_801711F8 = D_8006E1C4;
+                strcpy(D_801711F8, "ATTR:");
                 func_8004FBB8(buf + 5, (cur & 0xF0) >> 4, 2);
                 break;
             case 2:
-                *(Label *)D_801711F8 = D_8006E1CC;
+                strcpy(D_801711F8, "ITEM:");
                 if (cur & 0x100) {
-                    func_80055F5C(buf, D_8006E1D4);
+                    func_80055F5C(buf, "ON");
                 } else {
-                    func_80055F5C(buf, D_8006E1D8);
+                    func_80055F5C(buf, "OFF");
                 }
                 break;
             }
