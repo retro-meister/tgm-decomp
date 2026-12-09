@@ -47,14 +47,12 @@ void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
     POLY_FT4 *ft;
     POLY_F4 *f;
     s32 type;
-    u8 (*shape)[4][4];
     s32 rot;
-    s16 x0;
-    s16 x1;
-    s16 y0;
-    s16 y1;
+    s32 x0;
+    s32 x1;
+    s32 y0;
+    s32 y1;
     u16 clut;
-    u16 base;
     u8 pal;
     u8 item;
     u8 u;
@@ -81,50 +79,49 @@ void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
     } else {
         item = 0;
     }
-    shape = D_80079E88[type];
     for (i = 0; i < 4; i++) {
         x0 = pc->x;
-        x1 = x0 + 14;
         if ((pc->flags & 0xF0) == 0x50) {
             x0 -= 28;
             y0 -= 14;
-            x1 = x0 + 14;
         }
+        x1 = x0 + 14;
         for (j = 0; j < 4; j++) {
             if ((pc->flags & 0xF0) == 0x50) {
                 x1 += 14;
             }
-            if (shape[i][rot][j] != 0) {
-                base = ((item >> 1) + pal + 0x1F8) << 6;
+            if (D_80079E88[type][i][rot][j] != 0) {
                 v = 10;
                 switch (pc->flags & 0xF0) {
                 case 0x10:
-                    clut = base + 1;
+                    clut = (((item >> 1) + (pal + 0x1F8)) << 6) + 1;
                     u = 10;
                     break;
                 case 0x20:
-                    clut = base + 9;
+                    clut = (((item >> 1) + (pal + 0x1F8)) << 6) + 9;
                     u = 50;
                     break;
                 case 0x30:
-                    clut = base + 10;
+                    clut = (((item >> 1) + (pal + 0x1F8)) << 6) + 10;
                     u = 70;
                     break;
                 case 0x40:
                     u = 10;
                     break;
                 default:
-                    u = 10;
                     if (p->flags & 0x20000000) {
-                        clut = base + 1;
+                        u = 10;
+                        clut = (((item >> 1) + (pal + 0x1F8)) << 6) + 1;
                     } else {
-                        clut = base | type;
+                        u = 10;
+                        clut = (((item >> 1) + (pal + 0x1F8)) << 6) | (type & 0x3F);
                     }
                     break;
                 }
                 if (item != 0) {
-                    u = D_800721A4[(u8)((pc->flags >> 11) - 1)][0] + 10;
-                    v = D_800721A4[(u8)((pc->flags >> 11) - 1)][1] + 10;
+                    v = (pc->flags >> 11) - 1;
+                    u = D_800721A4[v][0] + 10;
+                    v = D_800721A4[v][1] + 10;
                 }
                 cell->v[0].vx = x0;
                 cell->v[0].vy = y1;
