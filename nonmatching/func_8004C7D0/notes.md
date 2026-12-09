@@ -36,3 +36,8 @@ The original probably had a do-while(0) macro around that GTE sequence.
 In cases 3 and 4, `x = w->col * 0xE; x = x + D_8007499C[i] - 0x4D;` (two statements) instead of one expression.
 (`x += ...` 99.59%, split into `+=` and `-=` 99.77%.) Remaining: s3/s6 for the case-5? loop counter around 0x270 and
 a few temp swaps near 0xa9c-0xb5c.
+
+## Permuter hit output-95-1 (99.91%)
+`D_80185BC8->vy -= (i = task->timer * 0xE);` in case 3 scores 99.91% but clobbers the loop counter, so it's not valid C. Saved as `hack_i_reuse_99.91.c`.
+The same assignment into x scores 99.91% too, but x is read again after it. Assigning into z1, idx or a fresh `dy` local gives 99.77–99.86%.
+The remaining diffs in the hack are register swaps spread across the whole function (s6/s3, a2/v0, s1/s3 for D_80185BC8). The hit perturbs global-alloc order rather than fixing a real spelling.
