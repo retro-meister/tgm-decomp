@@ -12,6 +12,7 @@ import sys
 from common import BUILD, ROOT, TOOLCHAINS, compiler_dir, objdiff_path, require_local, target_compiler
 from compile import compile_c
 from split import split
+from relocheck import linked_bytes_match
 
 INSN_RE = re.compile(r"/\*\s*[0-9A-Fa-f]+\s+([0-9A-Fa-f]{8})\s+[0-9A-Fa-f]{8}\s*\*/")
 
@@ -199,13 +200,22 @@ def main():
         diff_data = json.loads(res.stdout)
         left_sym = next((s for s in diff_data.get("left", {}).get("symbols", []) if s.get("name") == name), None)
         pct = left_sym.get("match_percent", 0.0) if left_sym else 0.0
+        reloc_only = False
+        if pct != 100.0:
+            size = 4 * sum(1 for l in asm_text.splitlines() if INSN_RE.search(l))
+            if linked_bytes_match(base_o, name, addr, size):
+                reloc_only = True
+                pct = 100.0
         if pct == 100.0:
             stamp = work / "matched.json"
             if not stamp.exists():
                 ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
                 stamp.write_text(json.dumps({"ts": ts, "source": str(args.c)}) + "\n", encoding="utf-8")
             (work / "matched.c").write_text(Path(args.c).read_text(encoding="utf-8"), encoding="utf-8")
-            print(f"MATCH {name}: 100.0%")
+            if reloc_only:
+                print(f"MATCH {name}: 100.0% (linked bytes identical; objdiff saw only relocation-name differences)")
+            else:
+                print(f"MATCH {name}: 100.0%")
             raise SystemExit(0)
         print(f"MISMATCH {name}: {pct:.2f}%")
         objdump_bin = local["binutils"].get("objdump")
