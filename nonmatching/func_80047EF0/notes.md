@@ -20,3 +20,7 @@ Best plausible draft: `draft.c`.
 ## Key finds
 - `sp->v0 = 0xDF;` must go inside both branches of the first icon's if/else. This took it from 98.52% to 99.93%.
 - The original likely reused one `y` with some reference-count difference that makes y outrank x. Try changing the number of x/y references, for example how the icon x0 ternaries are written.
+
+## 2026-12-09 retry (coordinator): still 99.93%
+- greg dump: y2 (pseudo 89) is allocated after y (87) and doesn't conflict with it. s3 is free over y2's whole range: the only s3 users are block-local temps (148/149 in block 2, and 272 = j*8 shared by CSE between `D_800748C0[j]` and `&g->tpage0[j]`, which dies at the tpage0 call before y2 is set). For the target to give y2 s7, something live together with y2 must hold s3 (and s5/s6). Find what that is.
+- Ruled out: one `y` everywhere with ternary/if spellings, load order and decl order (best 99.62%); y2 in the tick section (99.37%); y2 in the frame section (92.5%); a `GaugePos *pos` local for the icon section (99.93%, no change) or everywhere (90.8%); loading y2 before x (no change).
