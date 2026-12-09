@@ -133,7 +133,7 @@ segments:
       - [0x10c38, c, func_80020C38]
       - [0x10cd8, c, func_80020CD8]
       - [0x10dcc, c, func_80020DCC]
-      - [0x10f30, asm, game_010f30]
+      - [0x10f30, c, func_80020F30]
       - [0x10fd0, c, func_80020FD0]
       - [0x11910, c, func_80021910]
       - [0x124a4, c, func_800224A4]
