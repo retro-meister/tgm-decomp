@@ -170,21 +170,6 @@ typedef struct {
 } DemoData;
 extern u8 D_801769F4[];
 void func_80046524(s16 x, s16 y, u8 *str, u8 color);
-typedef struct {
-    TILE tile[2];
-    TILE tile2[2];
-    POLY_FT4 bg[2];
-    POLY_FT4 bg2[2];
-    SPRT dir[2];
-    SPRT btnA[2];
-    SPRT btnB[2];
-    SPRT btnC[2];
-    SPRT frame[2];
-    DR_TPAGE tpage[2];
-    u32 unk_1B8;
-    u32 unk_1BC;
-    u16 *replay;
-} DemoWork_3;
 void func_80044630(s32);
 void func_80045294(void);
 void func_800452C8(void);
@@ -1959,7 +1944,7 @@ void func_80037AAC(void) {
 }
 
 void func_80038704(void) {
-    DemoWork_3 *w = (DemoWork_3 *)0x801C9000;
+    DemoWork *w = (DemoWork *)0x801C9000;
     PlayerState *p = D_80176938;
     s32 i;
     s32 j;
@@ -1994,55 +1979,55 @@ void func_80038704(void) {
         D_801711D4->unk_5E = 0;
         D_801711D4->unk_60 = 0;
         func_80059000(1);
-        w->unk_1B8 = 0;
-        w->unk_1BC = 0;
+        w->dirCnt = 0;
+        w->btnCnt = 0;
         D_801C2128[0] = 0;
-        func_80058984(&w->tile2[0]);
-        w->tile2[0].x0 = 0x9C;
-        w->tile2[0].y0 = 0x23;
-        w->tile2[0].w = 0x78;
-        setRGB0(&w->tile2[0], 0, 0, 0);
-        w->tile2[0].h = 0x4A;
-        w->tile2[1] = w->tile2[0];
-        func_80058984(&w->tile[0]);
-        w->tile[0].r0 = 0xF0;
-        w->tile[0].g0 = 0xF0;
-        w->tile[0].b0 = 0xF0;
-        w->tile[0].x0 = 0x9B;
-        w->tile[0].y0 = 0x21;
-        w->tile[0].w = 0x7A;
-        w->tile[0].h = 0x4E;
-        w->tile[1] = w->tile[0];
-        func_800588D0(&w->bg[0]);
-        func_8005881C(&w->bg[0], 0);
-        w->bg[0].tpage = 0xBD;
-        w->bg[0].clut = 0x7C34;
-        setRGB0(&w->bg[0], 0x80, 0x80, 0x80);
-        setXY4(&w->bg[0], 0, 0, 0x100, 0, 0, 0xEF, 0x100, 0xEF);
-        setUV4(&w->bg[0], 0, 0, 0xFF, 0, 0, 0xEF, 0xFF, 0xEF);
-        w->bg[1] = w->bg[0];
-        func_800588D0(&w->bg2[0]);
-        func_8005881C(&w->bg2[0], 0);
-        w->bg2[0].tpage = 0xBF;
-        w->bg2[0].clut = 0x7C34;
-        setRGB0(&w->bg2[0], 0x80, 0x80, 0x80);
-        setXY4(&w->bg2[0], 0x100, 0, 0x140, 0, 0x100, 0xEF, 0x140, 0xEF);
-        setUV4(&w->bg2[0], 0, 0, 0x3F, 0, 0, 0xEF, 0x3F, 0xEF);
-        w->bg2[1] = w->bg2[0];
-        func_80058934(&w->frame[0]);
-        func_8005881C(&w->frame[0], 0);
+        func_80058984(&w->back[0]);
+        w->back[0].x0 = 0x9C;
+        w->back[0].y0 = 0x23;
+        w->back[0].w = 0x78;
+        setRGB0(&w->back[0], 0, 0, 0);
+        w->back[0].h = 0x4A;
+        w->back[1] = w->back[0];
+        func_80058984(&w->frame[0]);
+        w->frame[0].r0 = 0xF0;
+        w->frame[0].g0 = 0xF0;
+        w->frame[0].b0 = 0xF0;
+        w->frame[0].x0 = 0x9B;
+        w->frame[0].y0 = 0x21;
+        w->frame[0].w = 0x7A;
+        w->frame[0].h = 0x4E;
+        w->frame[1] = w->frame[0];
+        func_800588D0(&w->bgL[0]);
+        func_8005881C(&w->bgL[0], 0);
+        w->bgL[0].tpage = 0xBD;
+        w->bgL[0].clut = 0x7C34;
+        setRGB0(&w->bgL[0], 0x80, 0x80, 0x80);
+        setXY4(&w->bgL[0], 0, 0, 0x100, 0, 0, 0xEF, 0x100, 0xEF);
+        setUV4(&w->bgL[0], 0, 0, 0xFF, 0, 0, 0xEF, 0xFF, 0xEF);
+        w->bgL[1] = w->bgL[0];
+        func_800588D0(&w->bgR[0]);
+        func_8005881C(&w->bgR[0], 0);
+        w->bgR[0].tpage = 0xBF;
+        w->bgR[0].clut = 0x7C34;
+        setRGB0(&w->bgR[0], 0x80, 0x80, 0x80);
+        setXY4(&w->bgR[0], 0x100, 0, 0x140, 0, 0x100, 0xEF, 0x140, 0xEF);
+        setUV4(&w->bgR[0], 0, 0, 0x3F, 0, 0, 0xEF, 0x3F, 0xEF);
+        w->bgR[1] = w->bgR[0];
+        func_80058934(&w->pad[0]);
+        func_8005881C(&w->pad[0], 0);
         clut = 0x7C54;
         col = 0x80;
         h = 0x10;
-        w->frame[0].clut = clut;
-        setRGB0(&w->frame[0], col, col, col);
-        w->frame[0].x0 = 0xA8;
-        w->frame[0].y0 = 0x2B;
-        w->frame[0].u0 = 0;
-        w->frame[0].v0 = 0x90;
-        w->frame[0].w = 0x60;
-        w->frame[0].h = h;
-        w->frame[1] = w->frame[0];
+        w->pad[0].clut = clut;
+        setRGB0(&w->pad[0], col, col, col);
+        w->pad[0].x0 = 0xA8;
+        w->pad[0].y0 = 0x2B;
+        w->pad[0].u0 = 0;
+        w->pad[0].v0 = 0x90;
+        w->pad[0].w = 0x60;
+        w->pad[0].h = h;
+        w->pad[1] = w->pad[0];
         func_80058934(&w->dir[0]);
         func_8005881C(&w->dir[0], 0);
         w->dir[0].x0 = 0xA0;
@@ -2097,7 +2082,7 @@ void func_80038704(void) {
                 }
             }
         }
-        w->replay = (u16 *)0x80201000;
+        w->demo = (u16 *)0x80201000;
         while (func_8003F4F4((void *)0x80201000, "PLYDXXX.HEX") < 0) {
         }
         *(DemoData *)0x80200000 = D_80073F40;
@@ -2114,10 +2099,10 @@ void func_80038704(void) {
         func_80046524(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
         func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
         func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
-        func_8005018C(D_80179768 + 0x280, &w->tile2[D_80179770]);
-        func_8005018C(D_80179768 + 0x280, &w->tile[D_80179770]);
-        func_8005018C(D_80179768 + 0x280, &w->bg[D_80179770]);
-        func_8005018C(D_80179768 + 0x280, &w->bg2[D_80179770]);
+        func_8005018C(D_80179768 + 0x280, &w->back[D_80179770]);
+        func_8005018C(D_80179768 + 0x280, &w->frame[D_80179770]);
+        func_8005018C(D_80179768 + 0x280, &w->bgL[D_80179770]);
+        func_8005018C(D_80179768 + 0x280, &w->bgR[D_80179770]);
         if (D_801711D4->unk_5C > 0x50) {
             D_801711D4->state[2]++;
             D_801C005C &= ~1;
@@ -2153,8 +2138,8 @@ void func_80038704(void) {
             break;
         }
         if (!(D_801C1208 & 1)) {
-            key = *w->replay;
-            w->replay++;
+            key = *w->demo;
+            w->demo++;
             D_801C2128[0] = key;
             D_801C2120[0] = key & ~D_801C2128[4];
             D_801C42C8[0] = D_801C2128[4] ^ key;
@@ -2167,10 +2152,10 @@ void func_80038704(void) {
         func_8004FEA0();
         func_800155B4();
         func_80033DA4();
-        func_8005018C(D_80179768 + 0x280, &w->tile2[D_80179770]);
-        func_8005018C(D_80179768 + 0x280, &w->tile[D_80179770]);
-        func_8005018C(D_80179768 + 0x280, &w->bg[D_80179770]);
-        func_8005018C(D_80179768 + 0x280, &w->bg2[D_80179770]);
+        func_8005018C(D_80179768 + 0x280, &w->back[D_80179770]);
+        func_8005018C(D_80179768 + 0x280, &w->frame[D_80179770]);
+        func_8005018C(D_80179768 + 0x280, &w->bgL[D_80179770]);
+        func_8005018C(D_80179768 + 0x280, &w->bgR[D_80179770]);
         func_80046524(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
         func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
         func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
