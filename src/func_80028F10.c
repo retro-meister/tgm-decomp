@@ -23,7 +23,7 @@ void func_80028F10(u8 arg0) {
     PanelPos *pos1;
     PanelPos *pos2;
     s32 i;
-    u16 x;
+    s32 x;
 
     pos1 = D_800723FC[arg0][0];
     pos2 = D_800723FC[arg0][1];
@@ -72,8 +72,7 @@ void func_80028F10(u8 arg0) {
                 }
             } else {
                 if (arg0 == 0 && (D_801C1208 & 0x200)) {
-                    x = pos1->x;
-                    x -= strlen(buf1) * 8;
+                    x = pos1->x - strlen(buf1) * 8;
                     func_80028518(x, pos1->y + 0xA, buf1, p1);
                 } else {
                     func_80028518(pos1->x, pos1->y + 0xA, buf1, p1);
@@ -88,8 +87,7 @@ void func_80028F10(u8 arg0) {
                     func_80028688(pos2->x, pos2->y + 0xA, buf2, p2);
                 }
             } else {
-                x = pos2->x;
-                x -= strlen(buf2) * 8;
+                x = pos2->x - strlen(buf2) * 8;
                 func_80028518(x, pos2->y + 0xA, buf2, p2);
             }
         }
