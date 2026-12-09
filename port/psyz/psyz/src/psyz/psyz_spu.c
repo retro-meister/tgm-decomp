@@ -1,5 +1,6 @@
 #include <psyz.h>
 #include <psyz/log.h>
+#include <psyz/audio.h>
 #include <assert.h>
 #include <string.h>
 #include "spu_voice.h"
@@ -141,6 +142,9 @@ void Psyz_SpuWrite(unsigned int reg_offset, unsigned short value) {
     if (reg_offset == offsetof(SPU_RXX, spustat)) { // read-only
         return;
     }
+    // The game writes from its own thread while the audio callback mixes;
+    // a key on or off rewrites voice state the mixer is reading.
+    Psyz_AudioLock();
     _spu_RXX->raw[reg_offset >> 1] = value;
     if (reg_offset == offsetof(SPU_RXX, key_on[0])) { // voices 0..15
         for (int v = 0; v < 16; v++) {
@@ -169,6 +173,7 @@ void Psyz_SpuWrite(unsigned int reg_offset, unsigned short value) {
     } else if (reg_offset == offsetof(SPU_RXX, trans_fifo)) {
         Psyz_SpuFifoWrite(value);
     }
+    Psyz_AudioUnlock();
 }
 
 unsigned short Psyz_SpuRead(unsigned int reg_offset) {
