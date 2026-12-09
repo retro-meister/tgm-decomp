@@ -37,6 +37,7 @@ void func_8006161C(SVECTOR *r, MATRIX *m);
 void func_80040EB4(CameraView *cam) {
     MATRIX m;
     MATRIX *mp;
+    MATRIX *mat;
     s32 x;
     s32 y;
     s32 z;
@@ -44,9 +45,11 @@ void func_80040EB4(CameraView *cam) {
     s32 flat;
     s32 s;
     s32 c;
+    s32 t;
 
-    cam->mat = D_801859C0;
-    func_8005EBEC(&cam->mat, -((cam->rz << 12) / 360));
+    mat = &cam->mat;
+    *mat = D_801859C0;
+    func_8005EBEC(mat, -((cam->rz << 12) / 360));
     len = func_8005FE4C((cam->vrx - cam->vpx) * (cam->vrx - cam->vpx) + (cam->vry - cam->vpy) * (cam->vry - cam->vpy) + (cam->vrz - cam->vpz) * (cam->vrz - cam->vpz));
     if (len != 0) {
         flat = cam->vpy - cam->vry;
@@ -58,8 +61,9 @@ void func_80040EB4(CameraView *cam) {
         mp->m[1][2] = s;
         mp->m[2][1] = -s;
         mp->m[1][1] = mp->m[2][2] = c;
-        func_800608DC(&cam->mat, mp);
+        func_800608DC(mat, mp);
         if (flat != 0) {
+            do { } while (0);
             len = flat;
             flat = cam->vrx - cam->vpx;
             s = flat << 12;
@@ -68,15 +72,16 @@ void func_80040EB4(CameraView *cam) {
             s /= len;
             *mp = D_80179788;
             mp->m[0][0] = mp->m[2][2] = c;
-            mp->m[0][2] = -s;
-            mp->m[2][0] = s;
-            func_800608DC(&cam->mat, mp);
+            mp->m[0][2] = t = -s;
+            if (!len) t = 0;
+            mp->m[2][0] = -t;
+            func_800608DC(mat, mp);
         }
-        func_8005E92C(&cam->mat, -cam->vpx, -cam->vpy, -cam->vpz, &x, &y, &z);
+        func_8005E92C(mat, -cam->vpx, -cam->vpy, -cam->vpz, &x, &y, &z);
         cam->mat.t[0] = x;
         cam->mat.t[1] = y;
         cam->mat.t[2] = z;
-        func_8006079C(&cam->mat, &cam->scale);
+        func_8006079C(mat, &cam->scale);
         x = D_80170608.vrx - D_80170608.vpx;
         z = D_80170608.vrz - D_80170608.vpz;
         y = D_80170608.vry - D_80170608.vpy;

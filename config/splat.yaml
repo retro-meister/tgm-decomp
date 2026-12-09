@@ -326,7 +326,7 @@ segments:
       - [0x30bbc, c, func_80040BBC]
       - [0x30c68, c, func_80040C68]
       - [0x30e60, c, func_80040E60]
-      - [0x30eb4, asm, game_030eb4]
+      - [0x30eb4, c, func_80040EB4]
       - [0x312e0, c, func_800412E0]
       - [0x31434, c, func_80041434]
       - [0x31744, c, func_80041744]
