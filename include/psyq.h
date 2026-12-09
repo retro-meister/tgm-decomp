@@ -4,6 +4,10 @@
 #include "common.h"
 #include "gtemac.h"
 
+#ifdef __psyz
+#include "port_sdk.h"
+#else
+
 /* Standard Sony PsyQ 4.2 GTE / GPU types */
 
 typedef struct {
@@ -139,6 +143,76 @@ typedef struct {
     u32 *paddr;
 } TIM_IMAGE;
 
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+} POLY_G3;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+} LINE_F2;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+} LINE_G2;
+
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+    u32 pad;
+} LINE_F3;
+
+typedef struct {
+    unsigned addr : 24;
+    unsigned len : 8;
+} P_TAG;
+
+typedef struct {
+    RECT disp;
+    RECT screen;
+    u8 isinter;
+    u8 isrgb24;
+    u8 pad0, pad1;
+} DISPENV;
+
+typedef struct {
+    RECT clip;
+    s16 ofs[2];
+    RECT tw;
+    u16 tpage;
+    u8 dtd;
+    u8 dfe;
+    u8 isbg;
+    u8 r0, g0, b0;
+    u8 dr_env[0x40];
+} DRAWENV;
+
+typedef struct {
+    s32 vpx;
+    s32 vpy;
+    s32 vpz;
+    s32 vrx;
+    s32 vry;
+    s32 vrz;
+    s32 rz;
+    void *super;
+} GsRVIEW2;
+
 /* Known PsyQ 4.2 SDK prototypes */
 void SpuSetKey(s32 on_off, u32 voice_bit);
 void InitHeap(u32 *head, u32 size);
@@ -171,5 +245,72 @@ s32 MoveImage(RECT *rect, s32 x, s32 y);
 #define setUV4(p, _u0, _v0, _u1, _v1, _u2, _v2, _u3, _v3) \
     (p)->u0 = (_u0), (p)->v0 = (_v0), (p)->u1 = (_u1), (p)->v1 = (_v1), \
     (p)->u2 = (_u2), (p)->v2 = (_v2), (p)->u3 = (_u3), (p)->v3 = (_v3)
+
+void ChangeTh(u32 arg0);
+void ClearOTagR(u32 *, s32);
+void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
+void DrawOTag(u32 *ot);
+s32 DrawSync(s32 mode);
+void EnableEvent(s32);
+s16 GetRCnt(u32);
+void GsInitGraph(u16, u16, s32, s32, s32);
+void KanjiFntClose(void);
+void KanjiFntFlush(s32 arg0);
+void KanjiFntPrint();
+u16 LoadTPage(void *, s32, s32, s32, s32, s32, s32);
+void MulMatrix(MATRIX *a, MATRIX *b);
+s32 NormalClip(s32 a, s32 b, s32 c);
+s32 OpenEvent(u32, s32, s32, void (*)(void));
+void OpenTIM(u32 *);
+s32 OpenTh(s32, u32, s32);
+void PutDispEnv(void *disp);
+void PutDrawEnv(void *draw);
+TIM_IMAGE *ReadTIM(TIM_IMAGE *tim);
+void ResetGraph(s32);
+void ResetRCnt(u32);
+MATRIX *RotMatrix(void *a, MATRIX *b);
+void RotMatrixX(s32 angle, MATRIX *m);
+void RotMatrixY(s32 angle, MATRIX *m);
+void RotMatrixYXZ(SVECTOR *r, MATRIX *m);
+void RotMatrixZ(s32 angle, MATRIX *m);
+void RotMatrixZYX(void *a, MATRIX *b);
+void ScaleMatrix(MATRIX *m, VECTOR *v);
+void ScaleMatrixL(MATRIX *m, VECTOR *v);
+void SetBackColor();
+void *SetDefDispEnv(void *, s32, s32, s32, s32);
+void *SetDefDrawEnv(void *, s32, s32, s32, s32);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
+void SetFarColor(s32, s32, s32);
+void SetGeomOffset(s32 x, s32 y);
+void SetGeomScreen(s32);
+void SetLineF3(void *p);
+void SetRCnt(u32, s32, s32);
+void SetRotMatrix();
+void SetShadeTex(void *p, s32 tge);
+void SetTransMatrix(void *m);
+s32 SquareRoot0(s32 x);
+void SsSetMVol(s32 l, s32 r);
+void SsSetSerialAttr(s32 a, s32 b, s32 c);
+void SsSetSerialVol(s32 a, s32 b, s32 c);
+void SsSetTickMode(s32 arg0);
+void SsUtKeyOffV(s16 arg0);
+void SsUtKeyOnV(s16 ch, s16 vab, s16 prog, s16 tone, s16 note, s16 fine, s16 voll, s16 volr);
+void SsUtSetVVol(s32 arg0, s16 arg1, s16 arg2);
+s16 SsVabOpenHead(char *name, s32 mode);
+s16 SsVabTransBody(void *buf, s32 fd);
+void SsVabTransCompleted(s32 arg0);
+void StartRCnt(u32);
+void VSync(s32 arg0);
+void VectorNormalS(VECTOR *v, s16 *out);
+s32 memcmp(void *a, void *b, s32 size);
+void memset(void *dst, s32 c, s32 n);
+s32 open(char *name, s32 mode);
+s32 ratan2(s32 y, s32 x);
+char *strcat(char *dst, char *src);
+s32 strlen(char *s);
+s32 strncmp(const char *a, const char *b, s32 n);
+s32 write(s32 fd, void *buf, s32 size);
+
+#endif
 
 #endif

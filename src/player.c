@@ -62,7 +62,6 @@ Unk594 *func_80051E80(s32 arg0);
 u8 func_80051EB4(PlayerState *p);
 s32 func_80051F98(Unk594 *s, PlayerState *p);
 void func_80053228(PlayerState *p);
-void memset(void *dst, s32 c, s32 n);
 #define SOUND_CLEAR_800() do { D_801C005C &= ~0x800; } while (0)
 typedef struct {
     u8 data[0x5DC8];
@@ -105,7 +104,6 @@ void func_80031010(s32);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
 void func_80031384(void *arg);
-void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
 #define SCRATCH_ROT ((SVECTOR *)0x1F800020)
 typedef struct {
     POLY_FT4 prim[2];
@@ -137,9 +135,7 @@ PlayerGfx D_80117E10[2];
 DR_TPAGE D_8012B010[2][2];
 void SetPolyFT4(POLY_FT4 *p);
 void SetPolyF4(POLY_F4 *p);
-void SetShadeTex(void *p, s32 tge);
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     u32 tag;
     u32 color;
@@ -162,9 +158,6 @@ s32 *D_80176924;
 s32 *D_80176928;
 s32 *D_8017692C;
 u8 D_801859B8[2];
-void SetRotMatrix();
-void SetTransMatrix(PlayerState *);
-s32 NormalClip(s32 a, s32 b, s32 c);
 void func_80050BD0(void *, void *, s32);
 typedef struct {
     POLY_G4 prim[2];
@@ -3622,7 +3615,7 @@ void func_80018E4C(PlayerState *obj, Vec *v) {
     v->y = 336;
     v->z = obj->unk_9A;
     v->pad = 0;
-    SetRotMatrix();
+    SetRotMatrix(IMPLICIT_ARG(obj));
     SetTransMatrix(obj);
 }
 

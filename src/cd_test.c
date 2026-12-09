@@ -13,15 +13,12 @@ typedef struct {
 } CdlFILE;
 extern u16 D_801C1210[2];
 void CdInit(void);
-void SsSetSerialAttr(s32 a, s32 b, s32 c);
-void SsSetSerialVol(s32 a, s32 b, s32 c);
 s32 CdControl(u8 com, u8 *param, u8 *result);
 CdlLOC *CdIntToPos(s32 i, CdlLOC *p);
 s32 CdPosToInt(CdlLOC *p);
 s32 CdRead2(s32 mode);
 void func_8004F724(s32 arg0);
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
-char *strcat(char *dst, char *src);
 extern u16 D_80172248;
 
 s32 func_8002FD60(s32 bits);

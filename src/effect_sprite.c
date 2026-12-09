@@ -23,9 +23,7 @@ typedef struct {
     u8 pad_B0[0x08];
     SprtWork work;
 } SprtTask;
-void SetShadeTex(void *p, s32 tge);
 s32 func_80051DCC(s32 arg0);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 extern u8 *D_80179768;
 void func_8005018C(void *ot, void *prim);
 u16 func_80051E48(s32 arg0, s32 arg1);

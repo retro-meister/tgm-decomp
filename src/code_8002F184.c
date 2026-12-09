@@ -2,17 +2,6 @@
 MATRIX *D_801C2148;
 
 typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    u8 dr_env[0x40];
-} DRAWENV;
-typedef struct {
     s32 offset;
     s16 x;
     s16 y;
@@ -21,15 +10,11 @@ typedef struct {
 } BgTim;
 s32 D_80179478;
 s16 D_8017947C[130];
-void func_8004FF24(s32 addr, s16 x, s16 y, s32 clut);
 extern u8 *D_80179768;
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_80031250(s32 x, s32 y, s32 z);
 void func_800313D8(s32 angle, u8 axis);
-void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
-void SetRotMatrix(MATRIX *m);
-void SetTransMatrix(MATRIX *m);
 void func_80050BD0(s32 obj, void *ot, s32 idx);
 MATRIX D_80179788;
 #define SCRATCH_MTX ((MATRIX *)0x1F800200)

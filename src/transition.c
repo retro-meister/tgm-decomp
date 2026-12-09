@@ -9,7 +9,6 @@ typedef struct {
 } FadeWork;
 extern s32 D_80179768;
 void SetSemiTrans(void *p, s32 abe);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void SetTile(TILE *p);
 typedef struct {
     POLY_G4 g4[2];

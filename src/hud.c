@@ -4,7 +4,6 @@ HudPrims D_80172394;
 
 u16 func_80051E10(s32 arg0);
 s32 func_80051DCC(s32 arg0);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_8004F724(s32 arg0);
 extern u8 *D_80179768;
 extern s32 D_80179770;

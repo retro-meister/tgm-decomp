@@ -1,4 +1,5 @@
 #include "game.h"
+void func_800406E0(void);
 
 u8 D_80170370[664];
 void func_800100C4(void);
@@ -35,7 +36,6 @@ void func_8003EECC(void);
 void func_800477A0(void);
 void func_80048ECC(s32 arg0);
 s32 func_800491AC(void);
-s32 func_800491D0(void);
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 void func_8004EC7C(void);
 void func_8004EDC8(void);
@@ -44,8 +44,6 @@ void func_8005018C(u8 *ot, void *prim);
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
 s32 rand(void);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-s32 SquareRoot0(s32 x);
 
 void func_8001AC1C(void) {
     PlayerState *p;

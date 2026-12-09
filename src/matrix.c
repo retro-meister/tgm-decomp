@@ -4,18 +4,7 @@ MATRIX *D_801C1200;
 MatrixStack *D_80185848;
 MATRIX *D_80170298;
 
-void CompMatrix(MATRIX *, MATRIX *, MATRIX *);
-extern void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
-void ScaleMatrix(MATRIX *m, VECTOR *v);
-extern void RotMatrix(void *a, MATRIX *b);
-extern void SetRotMatrix(MATRIX *m);
-extern void RotMatrixYXZ(void *a, MATRIX *b);
-extern void RotMatrixZYX(void *a, MATRIX *b);
-extern void RotMatrixX(s32 angle, MATRIX *m);
-extern void RotMatrixY(s32 angle, MATRIX *m);
-extern void RotMatrixZ(s32 angle, MATRIX *m);
 s16 func_80051ABC(s32 x);
-s16 ratan2(s32 y, s32 x);
 
 void func_80031068(s32 *arg0);
 

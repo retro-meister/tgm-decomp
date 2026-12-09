@@ -61,8 +61,6 @@ extern u8 *D_80179768;
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
 void func_800313D8(s32 angle, u8 axis);
-void SetRotMatrix(MATRIX *m);
-void SetTransMatrix(MATRIX *m);
 void func_80050BD0(void *obj, void *ot, s32 idx);
 
 void func_80031CCC(CubeObj *o);

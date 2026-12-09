@@ -24,9 +24,6 @@ typedef struct {
     u8 pad10[0xA8];
     RingPrims prims;
 } RingEffect;
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void SetRotMatrix(void *m);
-void SetTransMatrix(void *m);
 extern u8 *D_80179768;
 void func_8005018C(void *ot, void *prim);
 

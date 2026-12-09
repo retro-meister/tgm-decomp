@@ -41,16 +41,12 @@ DR_TPAGE D_8013D8A8[2];
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E48(s32 x, s32 y);
 u16 GetClut(s32 arg0, s32 arg1);
-void SetShadeTex(void *p, s32 tge);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-s32 memcmp(void *a, void *b, s32 size);
 s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
 s32 ZnEepromRead(void *buf, s32 size, s32 offset);
 extern u8 *D_80179768;
 u8 *D_8013C7D8;
 void func_8005018C(void *ot, void *prim);
 u8 D_8013D8B8[16];
-void memset(void *dst, s32 c, s32 n);
 typedef struct {
     s16 state;
     s16 timer;
@@ -60,7 +56,6 @@ typedef struct {
 } RankAnim;
 void func_800406E0(void);
 char *func_800295B8(u32 val);
-s32 strncmp(const char *a, const char *b, s32 n);
 typedef struct {
     char s[4];
 } Name4;

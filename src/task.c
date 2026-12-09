@@ -3,8 +3,6 @@
 #include "gtemac.h"
 ClutFade D_801774D0[32];
 
-MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
-void SetRotMatrix(MATRIX *);
 typedef struct {
     s16 x;
     s16 y;
@@ -72,7 +70,6 @@ typedef struct {
 extern u32 *D_80179768;
 void func_80015BCC(PlayerState *p);
 void func_8005018C(u32 *, void *);
-void SetTransMatrix(PlayerState *p);
 typedef struct {
     u8 pad_00[0x180];
     TILE tile[2];
@@ -104,7 +101,6 @@ s16 D_801C42C4;
 s32 D_801722F8;
 s32 D_801C0060;
 Channel D_801C42D0[6];
-void memset(void *dst, s32 c, s32 n);
 typedef void (*ChannelFunc)(Channel *);
 void func_80048F08(Channel *node);
 typedef struct {
@@ -121,13 +117,10 @@ typedef struct {
     u32 sr;
     u8 pad_98[0x28];
 } ThreadCB;
-s32 OpenTh(s32, u32, s32);
-void ChangeTh(u32 arg0);
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void func_80029D44(u32 *addr, TimPos *pos);
 SprtPair D_801793F8[2];
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_80040BBC(void *dst);
 void func_800404B4(void);
 void func_800406E0(void);
@@ -139,16 +132,6 @@ PoolEntry **D_80176890;
 PoolEntry *D_80179760[1];
 s16 D_801795AC;
 typedef struct {
-    u32 id;
-    u32 flags;
-    u32 clut_size;
-    u16 clut_x;
-    u16 clut_y;
-    u16 clut_w;
-    u16 clut_h;
-    u16 clut_data[1];
-} TimHeader;
-typedef struct {
     u32 size;
     s16 x;
     s16 y;
@@ -156,8 +139,6 @@ typedef struct {
     s16 h;
     u16 data[1];
 } TimPixel;
-u16 LoadTPage(void *, s32, s32, s32, s32, s32, s32);
-void DrawSync(s32 mode);
 typedef struct {
     u16 unk_00;
     u16 unk_02;

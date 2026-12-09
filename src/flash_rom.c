@@ -1,6 +1,5 @@
 #include "game.h"
 
-void VSync(s32 arg0);
 
 s32 func_80054074(u8 bank) {
     volatile u16 *flash;

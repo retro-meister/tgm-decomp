@@ -1,7 +1,6 @@
 #include "game.h"
 
 void func_8003EEA8(s16 arg0);
-void SsUtSetVVol(s32 arg0, s16 arg1, s16 arg2);
 void func_8004AD28(s32 x, s32 y, char *str, s32 arg3);
 void func_80048ECC(u8 arg0);
 typedef struct {

@@ -19,8 +19,6 @@ u16 D_801859F8[16];
 u16 D_801C3960[16];
 u16 GetClut(s32 x, s32 y);
 void SetSprt8(SPRT_8 *p);
-void SetShadeTex(void *p, s32 abe);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
@@ -48,7 +46,6 @@ struct PlayerTask {
     } u;
     PlayerState *player;
 };
-void memset(void *dst, s32 val, s32 len);
 #define SP_COL (*(s32 *)0x1F800004)
 
 void func_8004A710(void) {

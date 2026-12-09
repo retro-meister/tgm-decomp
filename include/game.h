@@ -321,7 +321,6 @@ s32 func_8003F4F4(void *dst, char *name);
 Object *func_8004FDF4(void);
 void func_8004FE30();
 void CloseTh(s32 arg0);
-void ChangeTh(u32 arg0);
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void SetSemiTrans(void *p, s32 abe);
@@ -341,9 +340,7 @@ void SetPolyG4(POLY_G4 *p);
 void SetSprt(SPRT *p);
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void func_80041D6C(void);
-void VSync(s32 arg0);
 void func_8003EFD8(s32 arg0);
-void SsVabTransCompleted(s32 arg0);
 
 /* Matched game functions */
 s32 rng_step(s32 *seed, s32 advance);
@@ -363,5 +360,21 @@ extern u8 D_80072228[][2];
 extern s32 D_80172804;
 
 extern SVECTOR *D_80185BC8;
+
+typedef struct {
+    u32 id;
+    u32 flags;
+    u32 clut_size;
+    u16 clut_x;
+    u16 clut_y;
+    u16 clut_w;
+    u16 clut_h;
+    u16 clut_data[1];
+} TimHeader;
+
+#ifdef __psyz
+u8 func_800491D0(void);
+u16 func_8004FF24(TimHeader *tim, s16 x, s16 y, u16 clut);
+#endif
 
 #endif

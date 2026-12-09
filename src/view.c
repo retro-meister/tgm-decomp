@@ -13,18 +13,7 @@ VECTOR *D_80185BCC;
 VECTOR *D_80185BD4;
 MATRIX *D_801C2124;
 MATRIX *D_801C214C;
-void SetGeomOffset(s32 x, s32 y);
-void SetGeomScreen(s32 h);
-void ScaleMatrix(MATRIX *m, VECTOR *v);
-s16 ratan2(s32 y, s32 x);
-s32 SquareRoot0(s32 x);
-void RotMatrixX(s32 angle, MATRIX *m);
-void RotMatrixY(s32 angle, MATRIX *m);
-void RotMatrixZ(s32 angle, MATRIX *m);
-void CompMatrix(MATRIX *a, MATRIX *b, MATRIX *c);
 u8 *D_80170C80;
-void SetBackColor(void);
-void VectorNormalS(VECTOR *v, s16 *out);
 void SetColorMatrix(MATRIX *m);
 void func_80031B98(s32 i, s32 enable);
 
@@ -144,8 +133,8 @@ void func_80031A88(u8 arg0, u8 arg1, u8 arg2) {
     D_80170C80[2] = arg2;
 }
 
-void func_80031AB0(void) {
-    SetBackColor();
+void func_80031AB0(s32 r, s32 g, s32 b) {
+    SetBackColor(r, g, b);
 }
 
 void func_80031AD0(s32 i, s32 x, s32 y, s32 z, s32 r, s32 g, s32 b) {

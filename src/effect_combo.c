@@ -22,8 +22,6 @@ typedef struct {
     u8 pad_10[0xA8];
     Work8003E3BC work;
 } Task8003E3BC;
-void SetShadeTex(void *p, s32 tge);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     u8 pad_00[0x50];
     u32 unk_50;

@@ -3,24 +3,6 @@
 #include "psyq.h"
 
 typedef struct {
-    RECT disp;
-    RECT screen;
-    u8 isinter;
-    u8 isrgb24;
-    u8 pad0, pad1;
-} DISPENV;
-typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    u32 dr_env[16];
-} DRAWENV;
-typedef struct {
     DISPENV disp;
     DRAWENV draw;
     u32 ot[0x41A];
@@ -28,18 +10,9 @@ typedef struct {
 #define DB_BUF ((DB *)0x801E8000)
 extern DB *D_80179768;
 void PadInit(s32);
-void ResetGraph(s32);
-void GsInitGraph(u16, u16, s32, s32, s32);
 void GsInit3D(void);
 void InitGeom(void);
-void SetGeomOffset(s32, s32);
-void SetGeomScreen(s32);
-DRAWENV *SetDefDrawEnv(DRAWENV *, s32, s32, s32, s32);
-DISPENV *SetDefDispEnv(DISPENV *, s32, s32, s32, s32);
-void SetBackColor(s32, s32, s32);
-void SetFarColor(s32, s32, s32);
 void SetColorMatrix(MATRIX *);
-void ClearOTagR(u32 *, s32);
 typedef struct {
     s32 unk_00;
     u8 pad_04[0x28];
@@ -81,22 +54,7 @@ CameraView D_80170608;
 MATRIX D_801859C0;
 extern MATRIX D_80179788;
 void func_8005EBEC(MATRIX *m, s32 angle);
-s32 SquareRoot0(s32 x);
-void MulMatrix(MATRIX *a, MATRIX *b);
 void func_8005E92C(MATRIX *m, s32 x, s32 y, s32 z, s32 *ox, s32 *oy, s32 *oz);
-void ScaleMatrixL(MATRIX *m, VECTOR *v);
-s32 ratan2(s32 y, s32 x);
-void RotMatrixYXZ(SVECTOR *r, MATRIX *m);
-typedef struct {
-    s32 vpx;
-    s32 vpy;
-    s32 vpz;
-    s32 vrx;
-    s32 vry;
-    s32 vrz;
-    s32 rz;
-    void *super;
-} GsRVIEW2;
 typedef struct {
     u8 pad_00[0x0C];
     MATRIX mat;
@@ -113,7 +71,6 @@ typedef struct {
     u8 pad_60[0x28];
     SVECTOR rot;
 } Camera;
-void RotMatrixY(s32 angle, MATRIX *m);
 u8 D_801C3A20;
 u8 D_80185BD8;
 void SetDispMask(s32 mask);
@@ -122,8 +79,6 @@ typedef struct {
 } WidthTable;
 u16 D_801C5C10[4];
 u16 D_80172358;
-void VSync(s32);
-void PutDispEnv(DISPENV *);
 u16 D_80172374;
 
 void func_80040EB4(CameraView *cam);

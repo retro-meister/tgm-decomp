@@ -1,22 +1,6 @@
 #include "game.h"
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-} LINE_G2;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-} POLY_G3;
-typedef struct {
     PlayerState *owner;
     LINE_G2 line[10][3][2];
     DR_TPAGE tpage[2];
@@ -27,7 +11,6 @@ typedef struct {
 } Work3D17C;
 void SetLineG2(LINE_G2 *p);
 void SetPolyG3(POLY_G3 *p);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 typedef struct {
     s32 x;
     s32 y;

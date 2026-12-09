@@ -7,10 +7,6 @@ typedef struct {
 } DebugMenuItem;
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 u16 func_80051738(void (*fn)(void), s32 arg1, u16 *done);
-typedef struct {
-    unsigned addr : 24;
-    unsigned len : 8;
-} P_TAG;
 #define setaddr(p, _addr) (((P_TAG *)(p))->addr = (u32)(_addr))
 #define getaddr(p) (u32)(((P_TAG *)(p))->addr)
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
@@ -20,9 +16,6 @@ u16 D_801C1210[2];
 SVECTOR *D_80185BC8;
 extern u32 *D_80179768;
 void func_8004FBB8(char *buf, s32 x, s32 len);
-char *strcat(char *dst, char *src);
-void SetRotMatrix(PlayerState *p);
-void SetTransMatrix(PlayerState *p);
 void func_80051890(s32 arg0);
 void SetTile(TILE *p);
 

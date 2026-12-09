@@ -1,6 +1,10 @@
 #ifndef GTEMAC_H
 #define GTEMAC_H
 
+#ifdef __psyz
+#include "port_sdk.h"
+#else
+
 #define gte_ldv0(r0) { \
     __asm__ volatile("move $12, %0" : : "r"(r0) : "$12", "$13", "$14", "$15", "memory"); \
     __asm__ volatile("lwc2 $0, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); \
@@ -186,5 +190,7 @@
     __asm__ volatile("swc2 $26, 4($12)" : : : "$12", "$13", "$14", "$15", "memory"); \
     __asm__ volatile("swc2 $27, 8($12)" : : : "$12", "$13", "$14", "$15", "memory"); \
 }
+
+#endif
 
 #endif

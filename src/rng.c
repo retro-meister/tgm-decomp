@@ -10,7 +10,6 @@ void func_8001A0FC(void);
 void func_80051738(void (*fn)(void), s32 arg1);
 void func_8001DB70(void);
 void func_8001DA04(void);
-void SetGeomOffset(s32 x, s32 y);
 void func_8001E7E4(void);
 
 void func_8001AAE8(void);

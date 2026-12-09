@@ -16,9 +16,6 @@ typedef struct {
     Unk3B104 item[16];
     DR_TPAGE tpage[2];
 } Work3B104;
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
-void SetRotMatrix(void *m);
-void SetTransMatrix(void *m);
 typedef struct {
     u8 active;
     u8 unk_01;
@@ -36,7 +33,6 @@ typedef struct {
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
 s32 rand(void);
-s32 SquareRoot0(s32 x);
 void func_8003B104(Task *task);
 void func_8003B328(Task3B328 *task);
 

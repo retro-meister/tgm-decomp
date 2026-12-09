@@ -2,23 +2,11 @@
 #include "gtemac.h"
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-} POLY_G3;
-typedef struct {
     PlayerState *owner;
     POLY_G3 poly[32][2];
     DR_TPAGE tpage[2];
 } Work3AE0C;
 void SetPolyG3(POLY_G3 *p);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
-void SetRotMatrix(void *m);
-void SetTransMatrix(void *m);
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
 

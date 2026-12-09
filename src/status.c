@@ -26,11 +26,6 @@ typedef struct {
 } SprDef;
 u16 func_80051DCC(s32 a);
 u16 func_80051E48(s32 a, s32 b);
-void memset(void *p, s32 c, s32 n);
-void SetShadeTex(SPRT *p, s32 abe);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
-void OpenTIM(u32 *addr);
-TIM_IMAGE *ReadTIM(TIM_IMAGE *tim);
 typedef struct {
     u16 active;
     s16 x;
@@ -39,7 +34,6 @@ typedef struct {
 s16 D_8012B04C;
 char D_8012B038[16];
 u16 GetClut(s32 x, s32 y);
-s32 DrawSync(s32 mode);
 extern u8 D_80073D28;
 extern u8 D_80073D29;
 extern u32 D_80073D2C;

@@ -29,23 +29,15 @@ s32 ZnPadRead(s32);
 void func_80020B34(void);
 void func_800435E0(void);
 void EnterCriticalSection(void);
-s32 OpenEvent(u32, s32, s32, void (*)(void));
 void func_80041A68(void);
 void ExitCriticalSection(void);
-void EnableEvent(s32);
-void SetRCnt(u32, s32, s32);
-void StartRCnt(u32);
 void func_8004F090(void);
-void ResetRCnt(u32);
 void func_8003ED18(void);
 void func_8004F60C(void);
 void func_8004A710(void);
 void func_8004512C(void);
 void func_800283A8(void);
 void func_80039768(void);
-s16 GetRCnt(u32);
-s32 DrawSync(s32);
-void ResetGraph(s32);
 void func_80041C88(void);
 
 int main(void) {

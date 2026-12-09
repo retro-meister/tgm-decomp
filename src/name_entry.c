@@ -44,12 +44,10 @@ typedef struct {
 } NameEntry;
 s32 func_800469F0(s32 value);
 void func_80045088(void);
-s32 strncmp(const char *a, const char *b, s32 n);
 typedef struct {
     u16 w;
 } Str2;
 void func_80046524(u16 x, u16 y, char *str, s32 color);
-s32 sprintf(char *buf, const char *fmt, ...);
 typedef struct {
     s16 w;
     s16 h;
@@ -61,8 +59,6 @@ typedef struct {
     DR_TPAGE tpage[2];
 } Unk801602A0;
 Unk801602A0 D_801602A0[2];
-void SetShadeTex(SPRT *p, s32 abe);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     u8 pad_00[0x14];
     u8 unk_14;

@@ -12,27 +12,11 @@ extern volatile u16 D_80172358;
 void ZnBiosB60(void);
 void func_8001E8DC(void);
 typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    u8 dr_env[0x40];
-} DRAWENV;
-typedef struct {
     u8 disp[0x14];
     DRAWENV draw;
     u32 ot[0x41A];
 } DB;
 extern DB *D_80179768;
-void PutDispEnv(void *disp);
-void PutDrawEnv(void *draw);
-void DrawOTag(u32 *ot);
-void ClearOTagR(u32 *ot, s32 n);
-void DrawSync(s32 arg0);
 s32 D_80176920;
 s32 D_80176934;
 extern u16 D_801C5C10[4];
@@ -60,9 +44,6 @@ s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
-void SetLineF3(POLY_F4 *p);
-void SetRotMatrix(PlayerState *p);
-void SetTransMatrix(PlayerState *p);
 u8 D_80172376;
 u8 D_801C5BB0;
 void SetDispMask(s32);
@@ -75,10 +56,6 @@ void func_8003EDF4(s32);
 void func_800513CC(void);
 void func_80051370(void);
 void func_800396E4(void);
-void GsInitGraph(s32, s32, s32, s32, s32);
-void SetGeomOffset(s32, s32);
-void SetDefDrawEnv(DRAWENV *, s32, s32, s32, s32);
-void SetDefDispEnv(void *, s32, s32, s32, s32);
 void func_80051D44(void);
 void func_80044630(s32);
 void func_80020DCC(void);
@@ -108,10 +85,9 @@ typedef struct {
     u16 id;
     u8 unk_02;
     u8 unk_03;
-    s32 unk_04;
+    char *str;
 } SpawnEntry;
 s32 ZnEepromWrite(u32 *, s32, s32);
-s32 strncmp(const char *a, const char *b, s32 n);
 extern s32 D_801711D8;
 extern s32 D_80179778;
 extern s32 D_801C0150;
@@ -446,163 +422,191 @@ void func_80042080(PlayerTask *task) {
     }
 }
 
-u32 D_80074264[] = {
-    5242978, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 6815937,
-    (u32)"    9 8 0 7 1 0    ", 8388802, (u32)"     J A P A N     ", 65535, 0,
+TextEntry D_80074264[] = {
+    { 98, 80, 0x00, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x00, "    9 8 0 7 1 0    " },
+    { 194, 128, 0x00, "     J A P A N     " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_80074284[] = {
-    5242978, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 6815937,
-    (u32)"    9 8 0 7 1 0    ", 8388802, (u32)"     J A P A N     ", 9437377,
-    (u32)"   P U B   V E R   ", 65535, 0,
+TextEntry D_80074284[] = {
+    { 98, 80, 0x00, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x00, "    9 8 0 7 1 0    " },
+    { 194, 128, 0x00, "     J A P A N     " },
+    { 193, 144, 0x00, "   P U B   V E R   " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_800742AC[] = {
-    2097256, (u32)"                WARNING                    ", 4194408,
-    (u32)"This game is for use in Japan only.        ", 5242984,
-    (u32)"Sales, export or operation outside this    ", 6291560,
-    (u32)"country may be construed as copyright      ", 7340136,
-    (u32)"and trademark infringement and is strictly ", 8388712,
-    (u32)"prohibited.                                ", 9437288,
-    (u32)"Violators are subject to severe penalties  ", 10485864,
-    (u32)"and will be prosecuted to the full extent  ", 11534440,
-    (u32)"of the law.                                ", 65535, 0,
+SpawnEntry D_800742AC[] = {
+    { 104, 32, 0x00, "                WARNING                    " },
+    { 104, 64, 0x00, "This game is for use in Japan only.        " },
+    { 104, 80, 0x00, "Sales, export or operation outside this    " },
+    { 104, 96, 0x00, "country may be construed as copyright      " },
+    { 104, 112, 0x00, "and trademark infringement and is strictly " },
+    { 104, 128, 0x00, "prohibited.                                " },
+    { 104, 144, 0x00, "Violators are subject to severe penalties  " },
+    { 104, 160, 0x00, "and will be prosecuted to the full extent  " },
+    { 104, 176, 0x00, "of the law.                                " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_800742FC[] = {
-    38797410, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 40370369,
-    (u32)"    9 8 0 7 1 0    ", 41943236, (u32)"       U S A       ", 65535, 0,
+TextEntry D_800742FC[] = {
+    { 98, 80, 0x02, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x02, "    9 8 0 7 1 0    " },
+    { 196, 128, 0x02, "       U S A       " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_8007431C[] = {
-    38797410, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 40370369,
-    (u32)"    9 8 0 7 1 0    ", 41943236, (u32)"       U S A       ", 42991809,
-    (u32)"   P U B   V E R   ", 65535, 0,
+TextEntry D_8007431C[] = {
+    { 98, 80, 0x02, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x02, "    9 8 0 7 1 0    " },
+    { 196, 128, 0x02, "       U S A       " },
+    { 193, 144, 0x02, "   P U B   V E R   " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_80074344[] = {
-    35651688, (u32)"                WARNING                   ", 37748840,
-    (u32)"This game is for use in the United States ", 38797416,
-    (u32)"of America and Canada only.               ", 39845992,
-    (u32)"Sales, export or operation outside these  ", 40894568,
-    (u32)"countries may be construed as copyright   ", 41943144,
-    (u32)"and trademark infringement and is strictly", 42991720,
-    (u32)"prohibited.                               ", 44040296,
-    (u32)"Violators are subject to severe penalties ", 45088872,
-    (u32)"and will be prosecuted to the full extent ", 46137448,
-    (u32)"of the law.                               ", 65535, 0,
+SpawnEntry D_80074344[] = {
+    { 104, 32, 0x02, "                WARNING                   " },
+    { 104, 64, 0x02, "This game is for use in the United States " },
+    { 104, 80, 0x02, "of America and Canada only.               " },
+    { 104, 96, 0x02, "Sales, export or operation outside these  " },
+    { 104, 112, 0x02, "countries may be construed as copyright   " },
+    { 104, 128, 0x02, "and trademark infringement and is strictly" },
+    { 104, 144, 0x02, "prohibited.                               " },
+    { 104, 160, 0x02, "Violators are subject to severe penalties " },
+    { 104, 176, 0x02, "and will be prosecuted to the full extent " },
+    { 104, 192, 0x02, "of the law.                               " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_8007439C[] = {
-    22020194, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 23593153,
-    (u32)"    9 8 0 7 1 0    ", 25166019, (u32)"      A S I A      ", 65535, 0,
+TextEntry D_8007439C[] = {
+    { 98, 80, 0x01, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x01, "    9 8 0 7 1 0    " },
+    { 195, 128, 0x01, "      A S I A      " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_800743BC[] = {
-    18874472, (u32)"                WARNING                   ", 20971624,
-    (u32)"This game is for use in the south-east    ", 22020200,
-    (u32)"Asian countries only.                     ", 23068776,
-    (u32)"Sales, export or operation outside these  ", 24117352,
-    (u32)"countries may be construed as copyright   ", 25165928,
-    (u32)"and trademark infringement and is strictly", 26214504,
-    (u32)"prohibited.                               ", 27263080,
-    (u32)"Violators are subject to severe penalties", 28311656,
-    (u32)"and will be prosecuted to the full extent ", 29360232,
-    (u32)"of the law.                               ", 65535, 0,
+SpawnEntry D_800743BC[] = {
+    { 104, 32, 0x01, "                WARNING                   " },
+    { 104, 64, 0x01, "This game is for use in the south-east    " },
+    { 104, 80, 0x01, "Asian countries only.                     " },
+    { 104, 96, 0x01, "Sales, export or operation outside these  " },
+    { 104, 112, 0x01, "countries may be construed as copyright   " },
+    { 104, 128, 0x01, "and trademark infringement and is strictly" },
+    { 104, 144, 0x01, "prohibited.                               " },
+    { 104, 160, 0x01, "Violators are subject to severe penalties" },
+    { 104, 176, 0x01, "and will be prosecuted to the full extent " },
+    { 104, 192, 0x01, "of the law.                               " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_80074414[] = {
-    72351842, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 73924801,
-    (u32)"    9 8 0 7 1 0    ", 75497667, (u32)"      E U R O      ", 65535, 0,
+TextEntry D_80074414[] = {
+    { 98, 80, 0x04, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x04, "    9 8 0 7 1 0    " },
+    { 195, 128, 0x04, "      E U R O      " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_80074434[] = {
-    69206120, (u32)"                WARNING                    ", 71303272,
-    (u32)"This game is for use in all countries      ", 72351848,
-    (u32)"excluding the Western Hemisphere countries,", 73400424,
-    (u32)"Japan and south-east Asian countries.      ", 74449000,
-    (u32)"Sales, export or operation outside these   ", 75497576,
-    (u32)"countries may be construed as copyright    ", 76546152,
-    (u32)"and trademark infringement and is strictly ", 77594728,
-    (u32)"prohibited.                                ", 78643304,
-    (u32)"Violators are subject to severe penalties  ", 79691880,
-    (u32)"and will be prosecuted to the full extent  ", 80740456,
-    (u32)"of the law.                                ", 65535, 0,
+SpawnEntry D_80074434[] = {
+    { 104, 32, 0x04, "                WARNING                    " },
+    { 104, 64, 0x04, "This game is for use in all countries      " },
+    { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
+    { 104, 96, 0x04, "Japan and south-east Asian countries.      " },
+    { 104, 112, 0x04, "Sales, export or operation outside these   " },
+    { 104, 128, 0x04, "countries may be construed as copyright    " },
+    { 104, 144, 0x04, "and trademark infringement and is strictly " },
+    { 104, 160, 0x04, "prohibited.                                " },
+    { 104, 176, 0x04, "Violators are subject to severe penalties  " },
+    { 104, 192, 0x04, "and will be prosecuted to the full extent  " },
+    { 104, 208, 0x04, "of the law.                                " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_80074494[] = {
-    105906274, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 107479233,
-    (u32)"    9 8 0 7 1 0    ", 109052095, (u32)"  H I S P A N I C  ", 65535, 0,
+TextEntry D_80074494[] = {
+    { 98, 80, 0x06, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x06, "    9 8 0 7 1 0    " },
+    { 191, 128, 0x06, "  H I S P A N I C  " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_800744B4[] = {
-    102760552, (u32)"                WARNING                 ", 104857672,
-    (u32)"This game is for use in the Western Hemisphere", 105906248,
-    (u32)"countries except the United States of America,", 106954824,
-    (u32)"Canada, and the Federative Republic of Brazil.", 108003400,
-    (u32)"Sales, export or operation outside these      ", 109051976,
-    (u32)"countries may be construed as copyright and   ", 110100552,
-    (u32)"trademark infringement and is strictly        ", 111149128,
-    (u32)"prohibited.                                   ", 112197704,
-    (u32)"Violators are subject to severe penalties and ", 113246280,
-    (u32)"will be prosecuted to the full extent of the  ", 114294856,
-    (u32)"law.                                          ", 65535, 0,
+SpawnEntry D_800744B4[] = {
+    { 104, 32, 0x06, "                WARNING                 " },
+    { 72, 64, 0x06, "This game is for use in the Western Hemisphere" },
+    { 72, 80, 0x06, "countries except the United States of America," },
+    { 72, 96, 0x06, "Canada, and the Federative Republic of Brazil." },
+    { 72, 112, 0x06, "Sales, export or operation outside these      " },
+    { 72, 128, 0x06, "countries may be construed as copyright and   " },
+    { 72, 144, 0x06, "trademark infringement and is strictly        " },
+    { 72, 160, 0x06, "prohibited.                                   " },
+    { 72, 176, 0x06, "Violators are subject to severe penalties and " },
+    { 72, 192, 0x06, "will be prosecuted to the full extent of the  " },
+    { 72, 208, 0x06, "law.                                          " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_80074514[] = {
-    55574626, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 57147585,
-    (u32)"    9 8 0 7 1 0    ", 58720449, (u32)"    B R A Z I L    ", 65535, 0,
+TextEntry D_80074514[] = {
+    { 98, 80, 0x03, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x03, "    9 8 0 7 1 0    " },
+    { 193, 128, 0x03, "    B R A Z I L    " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_80074534[] = {
-    52428904, (u32)"                WARNING                   ", 54526056,
-    (u32)"This game is for use in the Federative    ", 55574632,
-    (u32)"Republic of Brazil only.                  ", 56623208,
-    (u32)"Sales, export or operation outside this   ", 57671784,
-    (u32)"country may be construed as copyright and ", 58720360,
-    (u32)"trademark infringement and is strictly    ", 59768936,
-    (u32)"prohibited.                               ", 60817512,
-    (u32)"Violators are subject to severe penalties ", 61866088,
-    (u32)"and will be prosecuted to the full extent ", 62914664,
-    (u32)"of the law.                               ", 65535, 0,
+SpawnEntry D_80074534[] = {
+    { 104, 32, 0x03, "                WARNING                   " },
+    { 104, 64, 0x03, "This game is for use in the Federative    " },
+    { 104, 80, 0x03, "Republic of Brazil only.                  " },
+    { 104, 96, 0x03, "Sales, export or operation outside this   " },
+    { 104, 112, 0x03, "country may be construed as copyright and " },
+    { 104, 128, 0x03, "trademark infringement and is strictly    " },
+    { 104, 144, 0x03, "prohibited.                               " },
+    { 104, 160, 0x03, "Violators are subject to severe penalties " },
+    { 104, 176, 0x03, "and will be prosecuted to the full extent " },
+    { 104, 192, 0x03, "of the law.                               " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_8007458C[] = {
-    72351842, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 73924801,
-    (u32)"    9 8 0 7 1 0    ", 75497665, (u32)"    N I G A T A    ", 65535, 0,
+TextEntry D_8007458C[] = {
+    { 98, 80, 0x04, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x04, "    9 8 0 7 1 0    " },
+    { 193, 128, 0x04, "    N I G A T A    " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_800745AC[] = {
-    69206120, (u32)"                WARNING                    ", 71303272,
-    (u32)"This game is for use in all countries      ", 72351848,
-    (u32)"excluding the Western Hemisphere countries,", 73400424,
-    (u32)"Japan and south-east Asian countries.      ", 74449000,
-    (u32)"Sales, export or operation outside this    ", 75497576,
-    (u32)"country may be construed as copyright      ", 76546152,
-    (u32)"and trademark infringement and is strictly ", 77594728,
-    (u32)"prohibited.                                ", 78643304,
-    (u32)"Violators are subject to severe penalties  ", 79691880,
-    (u32)"and will be prosecuted to the full extent  ", 80740456,
-    (u32)"of the law.                                ", 65535, 0,
+SpawnEntry D_800745AC[] = {
+    { 104, 32, 0x04, "                WARNING                    " },
+    { 104, 64, 0x04, "This game is for use in all countries      " },
+    { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
+    { 104, 96, 0x04, "Japan and south-east Asian countries.      " },
+    { 104, 112, 0x04, "Sales, export or operation outside this    " },
+    { 104, 128, 0x04, "country may be construed as copyright      " },
+    { 104, 144, 0x04, "and trademark infringement and is strictly " },
+    { 104, 160, 0x04, "prohibited.                                " },
+    { 104, 176, 0x04, "Violators are subject to severe penalties  " },
+    { 104, 192, 0x04, "and will be prosecuted to the full extent  " },
+    { 104, 208, 0x04, "of the law.                                " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_8007460C[] = {
-    72351842, (u32)" T E T R I S   T H E   G R A N D  M A S T E R ", 73924801,
-    (u32)"    9 8 0 7 1 0    ", 75497664, (u32)"   O D A W A R A   ", 65535, 0,
+TextEntry D_8007460C[] = {
+    { 98, 80, 0x04, " T E T R I S   T H E   G R A N D  M A S T E R " },
+    { 193, 104, 0x04, "    9 8 0 7 1 0    " },
+    { 192, 128, 0x04, "   O D A W A R A   " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
-u32 D_8007462C[] = {
-    69206120, (u32)"                WARNING                    ", 71303272,
-    (u32)"This game is for use in all countries      ", 72351848,
-    (u32)"excluding the Western Hemisphere countries,", 73400424,
-    (u32)"Japan and south-east Asian countries.      ", 74449000,
-    (u32)"Sales, export or operation outside this    ", 75497576,
-    (u32)"country may be construed as copyright      ", 76546152,
-    (u32)"and trademark infringement and is strictly ", 77594728,
-    (u32)"prohibited.                                ", 78643304,
-    (u32)"Violators are subject to severe penalties  ", 79691880,
-    (u32)"and will be prosecuted to the full extent  ", 80740456,
-    (u32)"of the law.                                ", 65535, 0,
+SpawnEntry D_8007462C[] = {
+    { 104, 32, 0x04, "                WARNING                    " },
+    { 104, 64, 0x04, "This game is for use in all countries      " },
+    { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
+    { 104, 96, 0x04, "Japan and south-east Asian countries.      " },
+    { 104, 112, 0x04, "Sales, export or operation outside this    " },
+    { 104, 128, 0x04, "country may be construed as copyright      " },
+    { 104, 144, 0x04, "and trademark infringement and is strictly " },
+    { 104, 160, 0x04, "prohibited.                                " },
+    { 104, 176, 0x04, "Violators are subject to severe penalties  " },
+    { 104, 192, 0x04, "and will be prosecuted to the full extent  " },
+    { 104, 208, 0x04, "of the law.                                " },
+    { 0xFFFF, 0, 0x00, NULL },
 };
 
 TextEntry *D_8007468C[10] = {
@@ -774,7 +778,7 @@ void func_80042E40(void) {
     SpawnEntry *e;
 
     for (e = D_800746B4[D_801C0068.region]; e->id != 0xFFFF; e++) {
-        func_8004AD28((u16)e->id, (u8)e->unk_02, e->unk_04, e->unk_03 & 0xF);
+        func_8004AD28((u16)e->id, (u8)e->unk_02, e->str, e->unk_03 & 0xF);
     }
 }
 

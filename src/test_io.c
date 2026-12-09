@@ -3,23 +3,6 @@
 
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    u8 dr_env[0x40];
-} DRAWENV;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 x1, y1;
-} LINE_F2;
-typedef struct {
     LINE_F2 line[2];
 } GridLine;
 typedef struct {
@@ -43,10 +26,7 @@ extern u32 D_80179778;
 extern u32 D_801C0150;
 extern u32 D_801C42A8;
 void func_8004AC00(s32 x, s32 y, char *str, s32 color);
-void SetRotMatrix(MATRIX *m);
-void SetTransMatrix(MATRIX *m);
 void RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
-void RotMatrix(SVECTOR *r, MATRIX *m);
 typedef struct {
     s16 x;
     s16 y;

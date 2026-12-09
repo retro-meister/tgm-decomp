@@ -1,13 +1,6 @@
 #include "game.h"
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-} LINE_G2;
-typedef struct {
     u8 unk_00;
     u8 pad_01[7];
     LINE_G2 line[2];
@@ -25,7 +18,6 @@ typedef struct {
     DR_TPAGE tpage[2];
 } Work3B740;
 void SetLineG2(LINE_G2 *p);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, u16 tpage);
 typedef struct {
     u8 state;
     u8 angle;

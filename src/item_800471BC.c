@@ -11,7 +11,6 @@ typedef struct {
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
-void memset(void *dst, s32 val, s32 len);
 typedef struct {
     SPRT sprt[2][3];
     DR_TPAGE tpage[2][3];
@@ -19,7 +18,6 @@ typedef struct {
 SprtSet2x3 D_80185850[2];
 u16 func_80051DCC(s32);
 u16 func_80051E10(s32 arg0);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     SPRT sprt[2];
     DR_TPAGE tpage[2];
@@ -33,20 +31,6 @@ SprtSet2x6 D_8013DA48[2];
 s16 D_8013DA38[2];
 extern u8 *D_80179768;
 void func_8005018C(u8 *, void *);
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 x1, y1;
-} LINE_F2;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 x1, y1;
-    s16 x2, y2;
-    u32 pad;
-} LINE_F3;
 typedef struct {
     POLY_G4 bg[2];
     POLY_G4 bar[2];
@@ -77,7 +61,6 @@ GaugeState D_8013E158[2];
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void SetPolyG4(POLY_G4 *p);
 void SetSemiTrans(void *p, s32 abe);
-void SetLineF3(LINE_F3 *p);
 void SetSprt(SPRT *p);
 u16 func_80051E48(s32 a, s32 b);
 typedef struct {
@@ -86,13 +69,6 @@ typedef struct {
     POLY_G4 poly2[2];
     u8 pad_D8[0x1B0];
 } Unk8013DC48;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-} LINE_G2;
 typedef struct {
     POLY_G4 bar[3][2];
     POLY_G4 frame[2];
@@ -164,8 +140,6 @@ typedef struct {
     u8 pad_0AC[0x388 - 0xAC];
     Vec3 unk388;
 } Obj;
-void SetRotMatrix(MATRIX *m);
-void SetTransMatrix(MATRIX *m);
 void func_800477D0(void);
 void func_800479A0(void);
 void func_80047EF0(void);

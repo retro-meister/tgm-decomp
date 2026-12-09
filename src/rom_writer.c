@@ -6,7 +6,6 @@ Process *D_801711D4;
 
 s32 func_8003F4F4(void *dst, char *name);
 void SetDispMask(s32 arg0);
-void VSync(s32 arg0);
 
 typedef struct {
     char name[0x18];

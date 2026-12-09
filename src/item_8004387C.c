@@ -23,9 +23,6 @@ s32 func_80049E64(Task8004387C *);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
 void func_8004EDBC(Task8004387C *);
-void SetLineF3(POLY_F4 *p);
-void SetRotMatrix(PlayerState *p);
-void SetTransMatrix(PlayerState *p);
 typedef struct {
     u8 active;
     u8 type;

@@ -2,23 +2,12 @@
 #include "gtemac.h"
 
 s32 D_8013E188[2];
-void KanjiFntClose(void);
 s32 KanjiFntOpen(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
-void KanjiFntPrint(void *arg0, s32 arg1, s32 arg2);
-void KanjiFntFlush(s32 arg0);
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049EE4(PlayerState *p);
 void func_8004EDBC(PlayerTask *task);
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 x1, y1;
-    s16 x2, y2;
-    u32 pad;
-} LINE_F3;
 typedef struct {
     POLY_G4 poly[10];
     LINE_F3 line0[4];
@@ -49,10 +38,6 @@ struct PlayerTask {
 };
 extern u32 *D_80179768;
 void func_8003F114(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
-void SetLineF3(LINE_F3 *p);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void SetRotMatrix(PlayerState *);
-void SetTransMatrix(PlayerState *);
 typedef struct {
     u8 pad0[0x1C8];
     LINE_F3 line[4];

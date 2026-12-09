@@ -1,9 +1,7 @@
 #include "game.h"
 
 void SsInitHot(void);
-void SsSetMVol(s32 l, s32 r);
 void SpuInitHot(void);
-void SsSetTickMode(s32 arg0);
 s16 D_8012B588;
 u8 D_8013C744;
 u8 D_8013C745;
@@ -21,10 +19,7 @@ typedef struct {
     s16 pad[12];
 } Unk800558DC;
 void func_800558DC(Unk800558DC *arg);
-void SsUtKeyOffV(s16 arg0);
 s32 D_8013C708[8];
-s16 SsVabOpenHead(char *name, s32 mode);
-s16 SsVabTransBody(void *buf, s32 fd);
 void SsVabClose(s16 id);
 typedef struct {
     u8 unk_00;
@@ -33,7 +28,6 @@ typedef struct {
     u8 unk_03;
     u8 unk_04;
 } SfxEntry;
-void SsUtKeyOnV(s16 ch, s16 vab, s16 prog, s16 tone, s16 note, s16 fine, s16 voll, s16 volr);
 typedef struct {
     s16 unk_0;
     s16 pad[6];

@@ -1,28 +1,13 @@
 #include "game.h"
+void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 
 void func_8004F724(s32 arg0);
-typedef struct {
-    RECT clip;
-    s16 ofs[2];
-    RECT tw;
-    u16 tpage;
-    u8 dtd;
-    u8 dfe;
-    u8 isbg;
-    u8 r0, g0, b0;
-    u8 dr_env[0x40];
-} DRAWENV;
 typedef struct {
     u8 disp[0x14];
     DRAWENV draw;
     u32 ot[0x41A];
 } DB;
 extern u16 D_801C5C10[4];
-void DrawSync(s32);
-void GsInitGraph(s32, s32, s32, s32, s32);
-void SetGeomOffset(s32, s32);
-void SetDefDrawEnv(DRAWENV *, s32, s32, s32, s32);
-void SetDefDispEnv(void *, s32, s32, s32, s32);
 void func_800396E4(void);
 void func_8003EDF4(s32);
 void func_8003EECC(void);

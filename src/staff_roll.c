@@ -19,9 +19,6 @@ typedef struct {
 Unk801606E0 D_801606E0[2];
 void func_80029D44(void *buf, TimPos *pos);
 u16 GetClut(s32 x, s32 y);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
-void DrawSync(s32 mode);
-void memset(void *dst, s32 c, s32 n);
 typedef struct {
     u8 state;
     u8 pad_01[3];
@@ -40,14 +37,12 @@ Unk801606D0 *D_801606D0[2];
 extern u8 *D_80179768;
 void func_8005018C(u8 *ot, void *prim);
 void SetSemiTrans(void *p, s32 abe);
-void SetShadeTex(void *p, s32 tge);
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
 #define SET_SPEED(s, p) if (D_801C2128[0].u.p[p->unk_34] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
 extern char *D_8007A6D8[6];
 extern u8 D_8007A6F0[6];
 void func_8004AE68(s32 x, s32 y, char *str, s32 color);
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
-s32 strlen(char *s);
 
 s32 func_8005326C(PlayerState *p);
 s32 func_80053C6C(PlayerState *p);

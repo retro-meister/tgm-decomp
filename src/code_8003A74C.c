@@ -6,7 +6,6 @@ typedef struct {
     SPRT spr[2][16];
 } SprtSet;
 void SetSprt(SPRT *p);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 extern s32 D_80179768;
 void func_8005018C(s32 a, s32 *b);
 void func_8002A378(PlayerState *p);

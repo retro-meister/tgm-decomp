@@ -1,7 +1,5 @@
 #include "game.h"
 
-void DrawSync(s32 mode);
-char *strcat(char *dst, char *src);
 typedef struct {
     char name[0x18];
     u32 offset;
@@ -9,7 +7,10 @@ typedef struct {
 } RomEntry;
 typedef struct {
     s32 bank;
-    u32 *ptr;
+    union {
+        u32 *w;
+        u16 *h;
+    } ptr;
     s32 size;
     s32 saved0;
     s32 saved2;
@@ -19,13 +20,9 @@ void ZnBusRegSet(s32 arg0, s32 arg1);
 s32 ZnBusRegGet(s32 arg0);
 RomReader D_8013C768;
 RomEntry D_80172820[0x200];
-void OpenTIM(u32 *);
-void ReadTIM(TIM_IMAGE *tim);
 typedef struct {
     s32 w[8];
 } Block32;
-s32 open(char *name, s32 mode);
-s32 write(s32 fd, void *buf, s32 size);
 s32 close(s32 fd);
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 s32 PCopen(char *name, s32 mode, s32 arg2);
@@ -52,7 +49,6 @@ s32 CdRead(s32 sectors, void *buf, s32 mode);
 s32 CdReadSync(s32 mode, u8 *result);
 u8 D_8013C758;
 SprtPair D_801857B8[2];
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
     s16 unk_00;
     s16 unk_02;
@@ -122,9 +118,9 @@ s32 func_8003F5AC(char *arg0) {
         if (strcmp(entry->name, arg0) == 0) {
             D_8013C768.bank = (entry->offset - 0x1F400000) >> 22;
             if ((s32)entry->offset < 0x5FB80000) {
-                D_8013C768.ptr = (u32 *)((entry->offset & 0x3FFFFF) + 0x1F400000);
+                D_8013C768.ptr.w = (u32 *)((entry->offset & 0x3FFFFF) + 0x1F400000);
             } else {
-                D_8013C768.ptr = (u32 *)entry->offset;
+                D_8013C768.ptr.w = (u32 *)entry->offset;
             }
             D_8013C768.size = entry->size;
             *(u16 *)0x1FB00000 = D_8013C768.bank;
@@ -139,17 +135,17 @@ s32 func_8003F70C(u16 *dst, s32 size) {
 
     while (size >= 0x400) {
         for (n = 0x400; n != 0; n -= 2) {
-            *dst++ = *((u16 *)D_8013C768.ptr)++;
+            *dst++ = *D_8013C768.ptr.h++;
         }
-        if ((u32)D_8013C768.ptr > 0x1F7FFFFF) {
+        if ((u32)D_8013C768.ptr.w > 0x1F7FFFFF) {
             D_8013C768.bank++;
-            D_8013C768.ptr = (u32 *)0x1F400000;
+            D_8013C768.ptr.w = (u32 *)0x1F400000;
             *(u16 *)0x1FB00000 = D_8013C768.bank;
         }
         size -= 0x400;
     }
     for (; size > 0; size -= 2) {
-        *dst++ = *((u16 *)D_8013C768.ptr)++;
+        *dst++ = *D_8013C768.ptr.h++;
     }
     return D_8013C768.size;
 }
@@ -158,25 +154,25 @@ s32 func_8003F7C8(u32 *dst) {
     s32 n;
 
     n = D_8013C768.size;
-    if ((u32)D_8013C768.ptr < 0x5FB80000) {
-        if (((u32)D_8013C768.ptr & 0xFFC00000) == (((u32)D_8013C768.ptr + n) & 0xFFC00000)) {
+    if ((u32)D_8013C768.ptr.w < 0x5FB80000) {
+        if (((u32)D_8013C768.ptr.w & 0xFFC00000) == (((u32)D_8013C768.ptr.w + n) & 0xFFC00000)) {
             for (; n != 0; n -= 4) {
-                *dst++ = *D_8013C768.ptr++;
+                *dst++ = *D_8013C768.ptr.w++;
             }
         } else {
             for (; n != 0; n -= 4) {
-                *dst++ = *D_8013C768.ptr++;
-                if ((u32)D_8013C768.ptr > 0x1F7FFFFF) {
+                *dst++ = *D_8013C768.ptr.w++;
+                if ((u32)D_8013C768.ptr.w > 0x1F7FFFFF) {
                     D_8013C768.bank++;
                     *(u16 *)0x1FB00000 = D_8013C768.bank;
-                    D_8013C768.ptr = (u32 *)0x1F400000;
+                    D_8013C768.ptr.w = (u32 *)0x1F400000;
                 }
             }
         }
     } else {
-        D_8013C768.ptr = (u32 *)((u32)D_8013C768.ptr - 0x40000000);
+        D_8013C768.ptr.w = (u32 *)((u32)D_8013C768.ptr.w - 0x40000000);
         for (; n != 0; n -= 4) {
-            *dst++ = *D_8013C768.ptr++;
+            *dst++ = *D_8013C768.ptr.w++;
         }
     }
     return D_8013C768.size;
@@ -461,7 +457,7 @@ s32 func_800401FC(FileLoader *arg0) {
         }
         if (strcmp(entry->name, arg0->filename) == 0) {
             arg0->rom.bank = 0;
-            arg0->rom.ptr = (u32 *)entry->offset;
+            arg0->rom.ptr.w = (u32 *)entry->offset;
             *(u16 *)0x1FB00000 = arg0->rom.bank;
             arg0->rom.size = entry->size;
             return 0;
@@ -479,12 +475,12 @@ s32 func_80040304(FileLoader *r) {
             return 0;
         }
         n++;
-        *dst++ = *((u16 *)r->rom.ptr)++;
+        *dst++ = *r->rom.ptr.h++;
         r->rom.size -= 2;
-        if ((u32)r->rom.ptr > 0x1F7FFFFF) {
+        if ((u32)r->rom.ptr.w > 0x1F7FFFFF) {
             r->rom.bank++;
             *(u16 *)0x1FB00000 = r->rom.bank;
-            r->rom.ptr = (u32 *)0x1F400000;
+            r->rom.ptr.w = (u32 *)0x1F400000;
         }
     } while (n < 0x8000);
     r->dst = dst;

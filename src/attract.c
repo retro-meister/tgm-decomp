@@ -27,7 +27,6 @@ void func_8005018C(u8 *ot, void *prim);
 s32 rand(void);
 void SetSemiTrans(void *p, s32 abe);
 void SetSprt(SPRT *p);
-void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void func_800403D0(s32 arg0);
 s32 func_8004F8AC(void);
 void func_8004FAE8(void);
@@ -38,8 +37,6 @@ void func_80040BBC(void *dst);
 void func_800404B4(void);
 extern char **D_8007A4B0[];
 extern char **D_8007A4D8[];
-void KanjiFntPrint(char *str);
-void KanjiFntFlush(s32 arg0);
 typedef struct {
     u8 pad_00[0xE0];
     SPRT dir[2];
@@ -85,11 +82,8 @@ void func_80031558(void);
 void func_8004EF04(void);
 void func_8004FD6C(void);
 void func_8004FEA0(void);
-void func_8004FF24(void *, s32, s32, s32);
-void memset(void *dst, s32 c, s32 n);
 s32 KanjiFntOpen(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void SetTile(TILE *p);
-void SetGeomOffset(s32 x, s32 y);
 #define DEMO_FRAME()                                                    \
     if (!(D_801C1208 & 1) && D_80176938[0].unk_25 < 110) {              \
         pad = *w->demo & 0xFF9D;                                        \
