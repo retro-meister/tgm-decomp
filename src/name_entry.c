@@ -22,8 +22,11 @@ typedef struct {
     u8 unk_0E;
     u8 pad_0F[5];
 } RankEntry;
-extern RankEntry D_80170330[3];
-extern RankEntry D_80171198[3];
+typedef struct {
+    RankEntry e[3];
+} RankTable;
+extern RankTable D_80170330;
+extern RankTable D_80171198;
 extern u8 D_8007A108[2][3];
 typedef struct {
     u8 state;
@@ -43,9 +46,6 @@ typedef struct {
 s32 func_800469F0(s32 value);
 void func_80045088(void);
 s32 func_8005610C(const char *a, const char *b, s32 n);
-typedef struct {
-    RankEntry e[3];
-} RankTable;
 typedef struct {
     u16 w;
 } Str2;
@@ -128,7 +128,7 @@ u8 func_80051EB4(PlayerState *p) {
     u32 grade;
 
     flags = 0;
-    for (i = 0, grade = p->grade, f = D_8007A108[0], e = D_80170330; i < 3; f++, i++, e++) {
+    for (i = 0, grade = p->grade, f = D_8007A108[0], e = D_80170330.e; i < 3; f++, i++, e++) {
         if (e->grade < grade) {
             flags |= *f;
             break;
@@ -138,7 +138,7 @@ u8 func_80051EB4(PlayerState *p) {
             break;
         }
     }
-    for (i = 0, grade = p->grade, f = D_8007A108[1], e = D_80171198; i < 3; f++, i++, e++) {
+    for (i = 0, grade = p->grade, f = D_8007A108[1], e = D_80171198.e; i < 3; f++, i++, e++) {
         if (e->grade < grade) {
             flags |= *f;
             break;
@@ -399,35 +399,35 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
 
     pos = n->rank & 7;
     if (pos) {
-        tmp = (*(RankTable *)&D_80170330);
+        tmp = D_80170330;
         for (i = 0, pos >>= 1; i < 3; i++) {
             if (i == pos) {
-                (*(RankTable *)&D_80170330).e[i].grade = p->grade;
-                strcpy((*(RankTable *)&D_80170330).e[i].name, n->name);
-                (*(RankTable *)&D_80170330).e[i].score = p->unk_58;
-                (*(RankTable *)&D_80170330).e[i].time = p->unk_62;
-                (*(RankTable *)&D_80170330).e[i].unk_0E = p->unk_35;
+                D_80170330.e[i].grade = p->grade;
+                strcpy(D_80170330.e[i].name, n->name);
+                D_80170330.e[i].score = p->unk_58;
+                D_80170330.e[i].time = p->unk_62;
+                D_80170330.e[i].unk_0E = p->unk_35;
             } else if (i > pos) {
-                (*(RankTable *)&D_80170330).e[i] = tmp.e[i - 1];
+                D_80170330.e[i] = tmp.e[i - 1];
             } else {
-                (*(RankTable *)&D_80170330).e[i] = tmp.e[i];
+                D_80170330.e[i] = tmp.e[i];
             }
         }
     }
     pos = n->rank & 0x70;
     if (pos) {
-        tmp = (*(RankTable *)&D_80171198);
+        tmp = D_80171198;
         for (i = 0, pos >>= 5; i < 3; i++) {
             if (i == pos) {
-                (*(RankTable *)&D_80171198).e[i].grade = p->grade;
-                strcpy((*(RankTable *)&D_80171198).e[i].name, n->name);
-                (*(RankTable *)&D_80171198).e[i].score = p->unk_58;
-                (*(RankTable *)&D_80171198).e[i].time = p->unk_62;
-                (*(RankTable *)&D_80171198).e[i].unk_0E = p->unk_35;
+                D_80171198.e[i].grade = p->grade;
+                strcpy(D_80171198.e[i].name, n->name);
+                D_80171198.e[i].score = p->unk_58;
+                D_80171198.e[i].time = p->unk_62;
+                D_80171198.e[i].unk_0E = p->unk_35;
             } else if (i > pos) {
-                (*(RankTable *)&D_80171198).e[i] = tmp.e[i - 1];
+                D_80171198.e[i] = tmp.e[i - 1];
             } else {
-                (*(RankTable *)&D_80171198).e[i] = tmp.e[i];
+                D_80171198.e[i] = tmp.e[i];
             }
         }
     }
