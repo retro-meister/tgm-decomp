@@ -1,6 +1,6 @@
 # func_8004C7D0
 
-Best: 99.65%
+Best: 99.75%
 
 # func_8004C7D0
 
@@ -26,3 +26,8 @@ Plain `char` scores 99.65%, `s8` 99.55%, `volatile s8` 99.38%. Only volatile hel
 offset table, so this is a forbidden hack. Clue: volatile forces the `D_8007499C[i]` load to stay where it is written
 (no CSE/motion). The target likely loads it at a different point than our `x = w->col * 0xE + D_8007499C[i] - 0x4D;`.
 Try reading it into a local earlier or later, or splitting the expression, in cases 3/4.
+
+## Permuter hit 2026-12-09: 99.65% -> 99.75%
+Wrapping case 3's loop body from the first `gte_ldv0` through `D_80185BC8->vx = x;` in `do { ... } while (0);`
+(a scheduling barrier, like the SOUND_CLEAR macro in func_80011550) gives 99.75%. That is now draft.c.
+The original probably had a do-while(0) macro around that GTE sequence.
