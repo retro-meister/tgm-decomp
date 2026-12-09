@@ -21,13 +21,21 @@ u8 func_80051EB4(PlayerState *p) {
 
     flags = 0;
     for (i = 0, grade = p->grade, f = D_8007A108, e = D_80170330; i < 3; f++, i++, e++) {
-        if (e->grade < grade || (grade == e->grade && p->unk_58 < e->time)) {
+        if (e->grade < grade) {
+            flags |= *f;
+            break;
+        }
+        if (grade == e->grade && p->unk_58 < e->time) {
             flags |= *f;
             break;
         }
     }
     for (i = 0, grade = p->grade, f = D_8007A10B, e = D_80171198; i < 3; f++, i++, e++) {
-        if (e->grade < grade || (grade == e->grade && p->unk_58 < e->time)) {
+        if (e->grade < grade) {
+            flags |= *f;
+            break;
+        }
+        if (grade == e->grade && p->unk_58 < e->time) {
             flags |= *f;
             break;
         }

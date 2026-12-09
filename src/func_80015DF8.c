@@ -45,8 +45,8 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
     BarPrim *bar;
     DR_TPAGE *tp;
 
-    cl->unk_02 = 0x2C;
     cell = cl->cells;
+    cl->unk_02 = 0x2C;
     for (i = 0; i < 200; i++, cell++) {
         for (j = 0; j < 2; j++) {
             POLY_FT4 *prim = &cell->prim[j];
@@ -76,7 +76,8 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
     }
     bar->prim[0].tag = -1;
     func_80017060(p, &D_80117E10[p->unk_34]);
-    tp = D_8012B010[p->unk_34];
+    i = p->unk_34;
+    tp = D_8012B010[i];
     func_80058A40(tp, 1, 0, 0x40);
     tp[1] = tp[0];
 }

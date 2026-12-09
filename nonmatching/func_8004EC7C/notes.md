@@ -16,3 +16,6 @@ The target has three induction pointers: s0 = &ch[i] (+0), s1 = &ch[i].unk_08 (+
 ## Ideas not yet tried
 - A different element layout where +8 belongs to a separate sub-struct/array reached through another expression.
 - Confirm the struct layout against func_8004ED18 (matched): it shows +0 is a `u8 active` flag and +0x410/+0x414 are prev/next pointers, but here +0 is cleared with `sw`.
+
+## Coordinator review (100% version not promoted)
+`draft_hack100.c` is 100% but clears a `u8 unk_08[4]` through `*(u32 *)` (type pun). With a real `u32 unk_08` field, `draft.c` scores 87.51%.

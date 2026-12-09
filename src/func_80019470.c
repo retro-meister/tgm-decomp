@@ -9,6 +9,7 @@ void func_80019470(PlayerState *p) {
     s16 y;
     s32 i;
     s32 j;
+    u32 tmp;
 
     if (p->unk_9C & 0x400) {
         return;
@@ -28,7 +29,8 @@ void func_80019470(PlayerState *p) {
                         p->field[y - i][x + j] = p->unk_9C;
                         if (p->unk_9C & 0x100) {
                             p->field[y - i][x + j] |= 0x100;
-                            p->field[y - i][x + j] |= p->unk_9C & 0xF800;
+                            tmp = p->unk_9C;
+                            p->field[y - i][x + j] |= tmp & 0xF800;
                         }
                     }
                 }
@@ -42,7 +44,8 @@ void func_80019470(PlayerState *p) {
                         p->field[y - i][x + j] = p->unk_9C;
                         if (p->unk_9C & 0x100) {
                             p->field[y - i][x + j] |= 0x100;
-                            p->field[y - i][x + j] |= p->unk_9C & 0xF800;
+                            tmp = p->unk_9C;
+                            p->field[y - i][x + j] |= tmp & 0xF800;
                         }
                     }
                 }

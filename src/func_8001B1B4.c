@@ -1,7 +1,6 @@
 #include "game.h"
 
 extern u8 D_80170370[];
-extern s32 D_801C0070;
 
 void func_800155B4(void);
 void func_8003A8B0(void *arg0);
@@ -54,7 +53,7 @@ void func_8001B1B4(void) {
         func_800403D0(-1);
         func_80051578();
         D_801711D4->state[0] = 0;
-        D_801C0070 = state;
+        D_801C0068.unk_08 = state;
         func_8004F724(1);
         func_8004F808(func_800325D0);
         break;

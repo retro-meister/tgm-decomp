@@ -28,6 +28,7 @@ void func_80029BD4(u8 mode, s32 alt) {
     PanelPos *pos;
     SPRT *s;
     s32 i;
+    u16 x;
 
     if (mode == 0) {
         alt = 0;
@@ -42,15 +43,18 @@ void func_80029BD4(u8 mode, s32 alt) {
         s->y0 = pos->y;
         if (D_80172300.unk_10 >= 2) {
             s->u0 = 0x50;
+            s->v0 = 0x44;
         } else {
             s->u0 = 0x28;
+            s->v0 = 0x44;
         }
-        s->v0 = 0x44;
     }
     sprintf(buf, D_8006E510, D_80172300.unk_10);
     if (mode != 0) {
-        func_80028518(pos->x - 3 - strlen(buf) * 8, pos->y - 3, buf, NULL);
+        x = pos->x - 3 - strlen(buf) * 8;
+        func_80028518(x, pos->y - 3, buf, NULL);
     } else {
-        func_80028688(pos->x - 3 - strlen(buf) * 10, pos->y - 7, buf, NULL);
+        x = pos->x - 3 - strlen(buf) * 10;
+        func_80028688(x, pos->y - 7, buf, NULL);
     }
 }

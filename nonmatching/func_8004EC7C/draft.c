@@ -1,11 +1,11 @@
 #include "game.h"
 
 typedef struct {
-    s32 unk_00;
+    u32 hdr;
     u8 pad_04[4];
-    s32 unk_08;
-    u8 buf[0x100];
-    u8 pad_10C[0x418 - 0x10C];
+    u32 unk_08;
+    u8 work[0x400];
+    u8 pad_40C[0xC];
 } Channel;
 
 extern s16 D_801C42C4;
@@ -22,8 +22,8 @@ void func_8004EC7C(void) {
     D_801722F8 = 0;
     D_801C0060 = 0;
     for (i = 0; i < 6; i++) {
-        D_801C42D0[i].unk_00 = 0;
+        D_801C42D0[i].hdr = 0;
         D_801C42D0[i].unk_08 = 0;
-        func_80055EEC(D_801C42D0[i].buf, 0, 0x100);
+        func_80055EEC(D_801C42D0[i].work, 0, 0x100);
     }
 }

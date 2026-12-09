@@ -48,9 +48,11 @@ static inline void play_sfx_ex(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 void func_8003F268(void) {
     s32 i;
     s16 pitch;
+    SfxEcho *tbl;
 
+    tbl = D_8013C728;
     for (i = 0; i < 2; i++) {
-        SfxEcho *p = &D_8013C728[i];
+        SfxEcho *p = &tbl[i];
         if (p->timer >= 0) {
             if ((p->timer % p->interval) == 0) {
                 pitch = (p->timer / p->interval) * p->pitch_step;

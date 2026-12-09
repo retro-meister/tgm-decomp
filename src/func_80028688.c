@@ -8,13 +8,15 @@ void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
     SPRT *p;
     s16 cx;
     s16 cy;
+    s32 left;
 
     cx = x;
     cy = y;
     p = &D_801C1220[D_80179770].big[D_8012B054[D_80179770]];
+    left = x;
     while (*str != 0) {
         if (*str == '\n') {
-            cx = x;
+            cx = left;
             cy += 14;
         } else {
             if (*str >= '0' && *str <= ':') {
@@ -25,9 +27,9 @@ void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
                     p->w = 8;
                     p->h = 13;
                 } else {
+                    p->u0 = (*str - '0') * 10;
                     p->w = 10;
                     p->h = 13;
-                    p->u0 = (*str - '0') * 10;
                 }
                 p->v0 = 0x6D;
                 p->clut = D_8012B04A;

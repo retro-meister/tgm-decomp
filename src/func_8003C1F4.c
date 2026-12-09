@@ -1,5 +1,12 @@
 #include "game.h"
 
+#define setRGB0(p, _r0, _g0, _b0) \
+    (p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0
+#define setRGB1(p, _r1, _g1, _b1) \
+    (p)->r1 = _r1, (p)->g1 = _g1, (p)->b1 = _b1
+#define setRGB2(p, _r2, _g2, _b2) \
+    (p)->r2 = _r2, (p)->g2 = _g2, (p)->b2 = _b2
+
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -44,6 +51,7 @@ void func_8003C1F4(Task8003C1F4 *t) {
     s32 i;
 
     w = &t->work;
+    sv = (SVECTOR *)0x1F800000;
     t->unk_0A = 0x14;
     t->state++;
     for (i = 0; i < 32; i++) {
@@ -52,20 +60,13 @@ void func_8003C1F4(Task8003C1F4 *t) {
     for (i = 0; i < 32; i++) {
         func_80058894(&w->poly[i][0]);
         func_8005881C(&w->poly[i][0], 1);
-        w->poly[i][0].r0 = 0xC0;
-        w->poly[i][0].g0 = 0x20;
-        w->poly[i][0].b0 = 0x20;
-        w->poly[i][0].r1 = 0x10;
-        w->poly[i][0].g1 = 0x10;
-        w->poly[i][0].b1 = 0x10;
-        w->poly[i][0].r2 = 0x10;
-        w->poly[i][0].g2 = 0x10;
-        w->poly[i][0].b2 = 0x10;
+        setRGB0(&w->poly[i][0], 0xC0, 0x20, 0x20);
+        setRGB1(&w->poly[i][0], 0x10, 0x10, 0x10);
+        setRGB2(&w->poly[i][0], 0x10, 0x10, 0x10);
         w->poly[i][1] = w->poly[i][0];
     }
     func_80058A40(&w->tpage[0], 0, 1, 0x20);
     w->tpage[1] = w->tpage[0];
-    sv = (SVECTOR *)0x1F800000;
     sv->vx = 0;
     sv->vy = 0x134;
     sv->vz = 0;
