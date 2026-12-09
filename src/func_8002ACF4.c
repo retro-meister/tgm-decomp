@@ -69,12 +69,12 @@ void func_8002ACF4(void) {
         func_8004F7AC(0);
         func_8004F7AC(1);
         func_80020B34();
-        D_80172378.unk_0C = 0;
+        D_80172378.timer.both = 0;
         D_80172378.credits[1] = 0;
         D_80172378.credits[0] = 0;
         D_80172378.coins[1] = 0;
         D_80172378.coins[0] = 0;
-        D_80172378.unk_02 = 0;
+        D_80172378.state.both = 0;
         D_80172378.unk_01 = 0;
         D_80172378.flags = 3;
         func_8006DD90(2);

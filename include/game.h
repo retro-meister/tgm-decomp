@@ -97,16 +97,21 @@ typedef struct {
     s16 unk_08[4];
 } EffectState;
 
+typedef union {
+    s16 both;
+    u8 p[2];
+} CoinPair;
+
 typedef struct {
     u8 flags;
     u8 unk_01;
-    s16 unk_02;
+    CoinPair state;
     u8 coins[2];
     u8 credits[2];
     u8 unk_08;
     u8 unk_09;
     s16 unk_0A;
-    s16 unk_0C;
+    CoinPair timer;
     u8 pad_0E[2];
     s32 unk_10;
     s32 unk_14;
