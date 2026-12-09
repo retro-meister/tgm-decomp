@@ -19,10 +19,6 @@ void func_8006D70C(s32 arg0, s32 arg1);
 s32 func_8006D7B0(s32 arg0);
 RomReader D_8013C768;
 RomEntry D_80172820[0x200];
-typedef struct {
-    s32 bank;
-    u16 *ptr;
-} RomReader_2;
 void func_8005BCBC(u32 *);
 void func_8005BCCC(TIM_IMAGE *tim);
 typedef struct {
@@ -31,21 +27,6 @@ typedef struct {
 s32 func_80055CEC(char *name, s32 mode);
 s32 func_80055CFC(s32 fd, void *buf, s32 size);
 s32 func_80055D0C(s32 fd);
-typedef struct {
-    s16 state;
-    u8 pad_02[0x6];
-    s32 *dst;
-    u8 pad_0C[0x4];
-    char *filename;
-    s32 fd;
-    u8 pad_18[0x18];
-    s32 unk_30;
-    s32 unk_34;
-    s32 unk_38;
-    s32 unk_3C;
-    s32 unk_40;
-    s32 unk_44;
-} FileLoader;
 void func_8004AD28(s32 x, s32 y, char *str, s32 color);
 s32 func_8006369C(char *name, s32 mode, s32 arg2);
 void func_800636BC(s32 fd);
@@ -57,26 +38,19 @@ typedef struct {
 } CdlFILE;
 typedef struct {
     s16 state;
-    u8 pad_02[6];
-    void *dst;
-    u8 pad_0C[4];
+    u8 pad_02[0x6];
+    s32 *dst;
+    u8 pad_0C[0x4];
     char *filename;
     s32 fd;
     CdlFILE file;
-} FileLoader_2;
+    RomReader rom;
+} FileLoader;
 s32 func_80069A50(u8 com, u8 *param, u8 *result);
 CdlFILE *func_8006B794(CdlFILE *fp, char *name);
 s32 func_8006C6B4(s32 sectors, void *buf, s32 mode);
 s32 func_8006C7B4(s32 mode, u8 *result);
 u8 D_8013C758;
-typedef struct {
-    u8 pad_00[0x08];
-    s32 *dst;
-    u8 pad_0C[0x24];
-    s32 bank;
-    u16 *src;
-    s32 remaining;
-} RomReader_4;
 SprtPair D_801857B8[2];
 void func_80058A40(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 typedef struct {
@@ -98,7 +72,7 @@ void func_8003F8E8(void);
 s32 func_8003FE08(void *arg0);
 void func_80040184(s16 *state);
 s32 func_800401FC(FileLoader *arg0);
-s32 func_80040304(RomReader_4 *r);
+s32 func_80040304(FileLoader *r);
 void func_800404B4(void);
 u8 *func_800406D4(void);
 void func_80040BBC(u32 *arg0);
@@ -165,17 +139,17 @@ s32 func_8003F70C(u16 *dst, s32 size) {
 
     while (size >= 0x400) {
         for (n = 0x400; n != 0; n -= 2) {
-            *dst++ = *(*(RomReader_2 *)&D_8013C768).ptr++;
+            *dst++ = *((u16 *)D_8013C768.ptr)++;
         }
-        if ((u32)(*(RomReader_2 *)&D_8013C768).ptr > 0x1F7FFFFF) {
-            (*(RomReader_2 *)&D_8013C768).bank++;
-            (*(RomReader_2 *)&D_8013C768).ptr = (u16 *)0x1F400000;
-            *(u16 *)0x1FB00000 = (*(RomReader_2 *)&D_8013C768).bank;
+        if ((u32)D_8013C768.ptr > 0x1F7FFFFF) {
+            D_8013C768.bank++;
+            D_8013C768.ptr = (u32 *)0x1F400000;
+            *(u16 *)0x1FB00000 = D_8013C768.bank;
         }
         size -= 0x400;
     }
     for (; size > 0; size -= 2) {
-        *dst++ = *(*(RomReader_2 *)&D_8013C768).ptr++;
+        *dst++ = *((u16 *)D_8013C768.ptr)++;
     }
     return D_8013C770;
 }
@@ -420,7 +394,7 @@ void func_8003FF74(FileLoader *arg0) {
     }
 }
 
-void func_80040080(FileLoader_2 *arg0) {
+void func_80040080(FileLoader *arg0) {
     if (arg0->state == 0) {
         return;
     }
@@ -473,12 +447,12 @@ s32 func_800401FC(FileLoader *arg0) {
     s32 i;
     RomEntry *entry;
 
-    arg0->unk_3C = func_8006D7B0(0);
-    func_8006D70C(0, (arg0->unk_3C & ~0xF0) | 0x20);
-    arg0->unk_40 = func_8006D7B0(2);
-    func_8006D70C(2, (arg0->unk_40 & ~0x2FF) | 0x267);
-    arg0->unk_44 = func_8006D7B0(3);
-    func_8006D70C(3, (arg0->unk_44 & ~0x2FF) | 0x267);
+    arg0->rom.saved0 = func_8006D7B0(0);
+    func_8006D70C(0, (arg0->rom.saved0 & ~0xF0) | 0x20);
+    arg0->rom.saved2 = func_8006D7B0(2);
+    func_8006D70C(2, (arg0->rom.saved2 & ~0x2FF) | 0x267);
+    arg0->rom.saved3 = func_8006D7B0(3);
+    func_8006D70C(3, (arg0->rom.saved3 & ~0x2FF) | 0x267);
 
     entry = ((RomEntry *)&D_80172820);
     for (i = 0; i < 0x200; i++, entry++) {
@@ -486,31 +460,31 @@ s32 func_800401FC(FileLoader *arg0) {
             break;
         }
         if (strcmp(entry->name, arg0->filename) == 0) {
-            arg0->unk_30 = 0;
-            arg0->unk_34 = entry->offset;
-            *(u16 *)0x1FB00000 = arg0->unk_30;
-            arg0->unk_38 = entry->size;
+            arg0->rom.bank = 0;
+            arg0->rom.ptr = (u32 *)entry->offset;
+            *(u16 *)0x1FB00000 = arg0->rom.bank;
+            arg0->rom.size = entry->size;
             return 0;
         }
     }
     return -1;
 }
 
-s32 func_80040304(RomReader_4 *r) {
+s32 func_80040304(FileLoader *r) {
     s32 *dst = r->dst;
     s32 n = 0;
 
     do {
-        if (r->remaining <= 0) {
+        if (r->rom.size <= 0) {
             return 0;
         }
         n++;
-        *dst++ = *r->src++;
-        r->remaining -= 2;
-        if ((u32)r->src > 0x1F7FFFFF) {
-            r->bank++;
-            *(u16 *)0x1FB00000 = r->bank;
-            r->src = (u16 *)0x1F400000;
+        *dst++ = *((u16 *)r->rom.ptr)++;
+        r->rom.size -= 2;
+        if ((u32)r->rom.ptr > 0x1F7FFFFF) {
+            r->rom.bank++;
+            *(u16 *)0x1FB00000 = r->rom.bank;
+            r->rom.ptr = (u32 *)0x1F400000;
         }
     } while (n < 0x8000);
     r->dst = dst;
