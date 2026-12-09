@@ -54,3 +54,19 @@ GCC source read: global.c (prune_preferences, find_reg, expand_preferences, set_
 **Brute-force runs (variants.py --combine, -j12):** holder reuse sites, else-arm x/y2/t forms, i==0 orderings, flag forms, declaration orders, long/s16/u32 types. Nothing beat 99.00.
 
 **Next ideas:** find what gives x 12 refs naturally (a 6th loop reference that combine later deletes), or what puts an insn between the lhu and bnez in sched1. The permuter on alt_flag_regs_ok.c may find the load order.
+
+## 2026-12-09 (session 3): BFM sched.md S13 (body-local param copy) and S2 (fresh single-set local), no gain, still 99.00%
+- **S13, `p` routed through a body-local copy** (`func_80053C6C(PlayerState *arg)`, `p = arg;` placed before or after
+  `idx = ...`, after each `D_801606D0[]` store, after `s = ...`, before the switch): 98.59% (before idx) and 96.42% (all later
+  positions). Combined with the S2 forms below: 95.0-95.4%. The target has the normal head copy, so p is not routed mid-body.
+  The lever can't reach the i == 0 block in any case: p is used in case 2 before the loop and after the switch, so an
+  incoming-a0 live range can never extend into the loop.
+- **Copies of `s`/`p` inside the i == 0 arm** (`q = s;` before or after the x/y2 lines, `pp = p;`): 99.00% (no change) or 98.91%.
+- **S2 fresh single-set locals for the s->x temp**: `t = s->x; x = t - 2;` and `x = s->x - 2;` are 98.91%. `x = s->x; x = x - 2;`
+  is 97.99%. With y2 = y first, every form is 97.96%. A timer local `tm = s->timer` (s32) is 98.74% at every placement, and
+  as s16 it is 99.00% (no change).
+- **Flag form (alt_flag_regs_ok.c), brute force of 348 variants**: all statement permutations of {y2 = y, t = s->x / x = s->x - 2 /
+  x = s->x; x -= 2, c = timer < 181 / c = timer > 180, optional fresh `b = s->timer & 2`}. The best is 99.00% (4 variants,
+  including the current one). Nothing reorders sched1 to lh x, lh t, addiu, slti while keeping the registers.
+- Conclusion: the S13/S2 levers don't touch the actual blocker (the priority of the timer lhu pseudo against x's v1
+  preference, see session 2). Draft unchanged.

@@ -110,3 +110,19 @@ over rtl.greg (refs, live length, conflicts) was used to predict merges before c
 ## Scheduler trace findings (tools/cc1trace)
 - 0x1E call setup: stores and arg loads all priority 1; schedule_select picks stores first (potential hazard), so args land before the stores. Target needs sh 0x28 not ready when args are placed.
 - 0x73 timer: arm-1 RMW store has priority 2 (lw latency) vs timer store 1, so sched1 hoists the timer store and jump2 (after sched2) cannot cross-jump. `D_801C005C` as struct member fixes 0x73 exactly but breaks 0x74 (p->flags load must pass the D_801C005C store there, which needs scalar no-alias). Contradiction unresolved; the original must differ in 0x73 arm 1 somehow.
+
+## 2026-12-09: BFM sched.md S13 (body-local param copy) and S2 (fresh single-set local) for 0x73, no gain
+- S13 doesn't fit: the target needs the constant in a0, so v0 and v1 would have to be busy over its range. A body-local
+  param copy only keeps an a-register live, which pushes temps away from a0, and p is used from the function head anyway.
+  Tested `q = p;` at the start of 0x73, at the start of the `!(k & 3)` arm, and inside arm 1. In the last two cases
+  (q used only for the unk_28 stores) the result is identical to the draft (3 register-only diffs). At the case start it
+  is worse (5 register-only diffs).
+- S2 fresh `one`: set at the case start or before `k =` (both arms use it), the constant gets a2, but the RMW permutes (v0/v1/a0).
+  Set inside arm 1 only, a new `li a1` appears and the cross-jump breaks. Set in both arms or `k = 1` in both arms: the
+  constant goes to a1, but the RMW permutes. All these confirm the existing analysis.
+- Observation: the target has `li a0,1` in BOTH arms (one in the bnez delay slot for arm 2, one after the sw). Arm 2's block holds only li+sh,
+  so a block-local constant there would take v0. The constant is therefore a global (multi-set) pseudo. To give arm 1's RMW
+  `lui a0 / lw v0 / li v1`, the D_801C005C %hi pseudo is probably not block-local either (a 2-qty block: val, mask). Global alloc then
+  gives hi a0, and the constant shares a0 because they don't conflict. An untested idea: something in the case 0x73 extended
+  basic block before the arm that also references D_801C005C, so cse shares its HIGH.
+- Draft unchanged (99.99%, 3 register-only).
