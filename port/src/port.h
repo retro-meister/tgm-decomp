@@ -22,6 +22,15 @@ unsigned char* PortArchiveRead(const char* archive, const char* name,
  * (kanji.c). */
 void PortKanjiSetBios(const unsigned char* bios);
 
+/* Copies the effects sample bank out of the ROM's MAIN.BIN (sound.c). */
+int PortSoundLoad(const unsigned char* fixed_rom);
+
+/* Opens the audio device, or the TGM_WAV recording (sound.c). */
+void PortSoundInit(void);
+
+/* Writes one vertical blank of samples to the TGM_WAV recording. */
+void PortSoundVBlank(void);
+
 /* Sets PsyZ's frame limiter to the arcade board's refresh rate. */
 void PortFrameInit(void);
 

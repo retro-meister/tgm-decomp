@@ -1,24 +1,12 @@
 #include "game.h"
 
 void SsInitHot(void);
-void SpuInitHot(void);
 s16 D_8012B588;
 u8 D_8013C744;
 u8 D_8013C745;
 u8 D_8013C746;
 u16 D_8013C748[8];
 s16 D_801C5C00[8];
-typedef struct {
-    s32 mode;
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 pad[12];
-} Unk800558DC;
-void func_800558DC(Unk800558DC *arg);
 void SsVabClose(s16 id);
 typedef struct {
     u8 unk_00;
@@ -76,7 +64,7 @@ void func_8003EC28(void) {
     }
     SsInitHot();
     SsSetTickMode(1);
-    SpuInitHot();
+    SsStart();
     SsSetMVol(0x7F, 0x7F);
     D_8012B588 = 8;
     for (i = 7; i >= 0; i--) {
@@ -114,16 +102,17 @@ void func_8003EDF4(s16 arg0) {
 }
 
 void func_8003EE68(s16 arg0) {
-    Unk800558DC s;
+    SpuCommonAttr s;
 
-    s.mode = 15;
-    s.unk_0E = arg0;
-    s.unk_0C = arg0;
-    s.unk_06 = arg0;
-    s.unk_04 = arg0;
-    s.unk_0A = 0;
-    s.unk_08 = 0;
-    func_800558DC(&s);
+    s.mask = SPU_COMMON_MVOLL | SPU_COMMON_MVOLR | SPU_COMMON_MVOLMODEL |
+             SPU_COMMON_MVOLMODER;
+    s.mvolx.right = arg0;
+    s.mvolx.left = arg0;
+    s.mvol.right = arg0;
+    s.mvol.left = arg0;
+    s.mvolmode.right = 0;
+    s.mvolmode.left = 0;
+    SpuSetCommonAttr(&s);
 }
 
 void func_8003EEA8(s16 arg0) {

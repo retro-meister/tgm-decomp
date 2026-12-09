@@ -45,6 +45,7 @@
 
 #include "common.h"
 #include "port_hw.h"
+#include "port.h"
 
 enum { IN_P1, IN_P2, IN_P3, IN_P4, IN_SERVICE, IN_SYSTEM, IN_COUNT };
 
@@ -294,6 +295,7 @@ static void Sample(void) {
     int i;
 
     vblanks++;
+    PortSoundVBlank();
     ReadLive(&live);
     if (record != NULL) {
         Record(&live);

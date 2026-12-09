@@ -1,23 +1,5 @@
-/* Placeholders for everything the port does not implement yet. Each one
- * reports its first call so a run shows what the game actually reaches. */
+/* Odds and ends the port needs in place of files it leaves out. */
 #include <stdio.h>
-
-#define STUB(name)                                                             \
-    long name() {                                                              \
-        static int seen;                                                       \
-        if (!seen) {                                                           \
-            seen = 1;                                                          \
-            fprintf(stderr, "[stub] %s\n", #name);                             \
-        }                                                                      \
-        return 0;                                                              \
-    }
-
-/* Hand-written assembly and unidentified SDK functions */
-STUB(func_800558DC)
-
-/* Sound bank (VAB header and body) that the arcade build links into MAIN.BIN. */
-unsigned char D_8007A820[4];
-unsigned char D_8007B844[4];
 
 /* Defined in rom_writer.c, which the port leaves out. */
 void *D_801711D4;

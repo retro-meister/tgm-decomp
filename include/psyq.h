@@ -219,7 +219,33 @@ typedef struct {
     void *super;
 } GsRVIEW2;
 
+typedef struct {
+    s16 left;
+    s16 right;
+} SpuVolume;
+
+typedef struct {
+    SpuVolume volume;
+    s32 reverb;
+    s32 mix;
+} SpuExtAttr;
+
+typedef struct {
+    u32 mask;
+    SpuVolume mvol;
+    SpuVolume mvolmode;
+    SpuVolume mvolx;
+    SpuExtAttr cd;
+    SpuExtAttr ext;
+} SpuCommonAttr;
+
+#define SPU_COMMON_MVOLL (1 << 0)
+#define SPU_COMMON_MVOLR (1 << 1)
+#define SPU_COMMON_MVOLMODEL (1 << 2)
+#define SPU_COMMON_MVOLMODER (1 << 3)
+
 /* Known PsyQ 4.2 SDK prototypes */
+void SpuSetCommonAttr(SpuCommonAttr *attr);
 void SpuSetKey(s32 on_off, u32 voice_bit);
 void InitHeap(u32 *head, u32 size);
 s32 strcmp(const char *s1, const char *s2);
@@ -301,6 +327,7 @@ void SsSetMVol(s32 l, s32 r);
 void SsSetSerialAttr(s32 a, s32 b, s32 c);
 void SsSetSerialVol(s32 a, s32 b, s32 c);
 void SsSetTickMode(s32 arg0);
+void SsStart(void);
 void SsUtKeyOffV(s16 arg0);
 void SsUtKeyOnV(s16 ch, s16 vab, s16 prog, s16 tone, s16 note, s16 fine, s16 voll, s16 volr);
 void SsUtSetVVol(s32 arg0, s16 arg1, s16 arg2);

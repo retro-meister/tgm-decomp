@@ -464,6 +464,7 @@ g_rom_file_table = 0x8007a6f8;
 
 // Known Sony PsyQ 4.2 SDK landmarks
 SpuSetKey = 0x8005446c; // type:func
+SpuSetCommonAttr = 0x800558dc; // type:func
 InitHeap = 0x80055c5c; // type:func
 strcmp = 0x8005600c; // type:func
 strcpy = 0x8005607c; // type:func
@@ -743,7 +744,7 @@ SsInitHot = 0x800637a4; // type:func
 _SsInit = 0x800637f4; // type:func
 SsSetSerialAttr = 0x800638e4; // type:func
 SsSetMVol = 0x800639a4; // type:func
-SpuInitHot = 0x80063c24; // type:func
+SsStart = 0x80063c24; // type:func
 _SsSndCrescendo = 0x80063f74; // type:func
 _SsSndDecrescendo = 0x80064284; // type:func
 _SsSndPause = 0x80064624; // type:func

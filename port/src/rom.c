@@ -112,6 +112,7 @@ static int load_from(const char* dir) {
     }
     PortHwInit(fixed, bank, 1, country, country_size);
     PortKanjiSetBios(bios);
+    PortSoundLoad(fixed);
     free(fixed);
     free(country);
     return LOADED;
