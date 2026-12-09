@@ -519,14 +519,16 @@ void func_8001B3B8(void) {
                         obj->unk_AE = val;
                     }
                     obj = func_8004FDF4();
-                    if (obj != NULL) {
-                        obj->active = 1;
-                        obj->type = 6;
-                        obj->arg = D_80172300.sub++;
-                        obj->unk_0E = 0xCC;
-                        obj->unk_AA = x;
-                        obj->unk_AE = val;
-                    }
+                    do {
+                        if (obj != NULL) {
+                            obj->active = 1;
+                            obj->type = 6;
+                            obj->arg = D_80172300.sub++;
+                            obj->unk_0E = 0xCC;
+                            obj->unk_AA = x;
+                            obj->unk_AE = val;
+                        }
+                    } while (0);
                 }
             }
             D_80172300.timer--;
