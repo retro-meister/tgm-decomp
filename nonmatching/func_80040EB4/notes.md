@@ -2,22 +2,19 @@
 
 Best: 99.4%
 
-# func_80040EB4 — best 99.40% (draft.c)
+# func_80040EB4
 
-Camera view setup: copies D_801859C0 into cam->mat, applies a Z rotation by rz (`-(rz<<12)/360`),
-then builds pitch and yaw matrices from the view vector (vp -> vr), then sets the translation and
-computes `ang`/`rot` from D_80170608, like func_800412E0. The struct `CameraView` in the draft merges the
-Unk80170608 and Camera412E0 layouts (mat at 0x0C, VECTOR at 0x2C, s16 vpx..vrz at 0x3E..0x52,
-s32 rz at 0x54, MATRIX rot at 0x5C, SVECTOR ang at 0x7C). D_80170608 has this same type.
+Best plausible: 99.40% (draft.c, unchanged from the previous attempt; the C is correct).
 
-Things that were needed:
-- Use a pointer `mp = &m` for the stack matrix: the target addresses it through s3.
-- Reuse one variable (`flat`) for vpy-vry, then the horizontal length, then dx and dz. The target keeps all of these in s1.
-- Inside the second branch, `if (flat != 0) { len = flat; ... }`. The divisor goes to s2.
+## Remaining blocker: the yaw block
+The target computes q = (dx<<12)/len after c's division, then does `negu v0,v0; sh [0][2]; negu v0,v0; sh [2][0]`.
+That is a real double negation of one register: m[0][2] = -q and m[2][0] = -(-q).
 
-Remaining blocker (yaw block): the target is
-  c = (dz<<12)/len (mflo v1); s = (dx<<12)/len (mflo v0); then negu v0,v0; sh [0][2]; negu v0,v0; sh [2][0].
-- `s = -s / len` (draft.c, 99.40%) gives the right div order and registers, but negates the dividend before the div.
-- `s /= len; m[0][2] = -s; m[2][0] = s` (alt_9859.c, 98.59%) gets the div order right, but c and s swap v0/v1, and the negu goes to a new register.
-- `s = -(s / len)` and `s = -s` after the division let combine/fold move s's div ahead of c's div (96.46%).
-- Tried and ruled out: separate dx/dz variables, s16 types for s and c, chained or `-m[0][2]` stores, dividing inside the stores.
+## What this attempt found (from RTL dumps)
+- When s is SImode, **CSE** folds -(-q) back to q. This happens with `t=-s; ..-t`, with `s=-s; store; s=-s; store`, and with `-mp->m[0][2]`.
+- When the intermediate is s16 (HI), CSE keeps both negs, but **combine** then folds them. It does this even when the first neg's result is used between the two negs, by splitting a 2-set PARALLEL.
+- Combine is blocked only when the second neg's operand is not a fresh copy:
+  * `s16 t; s32 u; t = -s; u = -t; m[0][2] = t; m[2][0] = u;` scores 99.25%. Both negu are present and in the right order, and the divs are in the right order. The only problem is an extra `sll/sra 16` sign extension of t before the second negu.
+  * The double negu comes out exactly, in place, if the yaw sine is a **user variable that is still live after the inner if**. CSE then keeps that variable as the canonical register instead of the div temp, so `t = -t; store; t = -t; store` survives. See t2.c: it uses a separate `s32 t` for the yaw sine and reuses `t = func_8006201C(...)` for ang.vx later. It scores 96.57%. It now has the exact `negu a3,a3 / sh / negu a3,a3 / sh` shape, but sched1 hoists t's div (`t /= len`, which combine merges into `div t,t`) ahead of c's div. The register allocation shifts from that.
+- Next step: in the t2.c approach, find a spelling that keeps t's div after c's div. A file of candidates is in v8.txt (not yet run): `t = -(t/len)`, the neg placed before the D_80179788 copy, `c = flat<<12; c /= len;`, and similar. Also try other later uses of the yaw variable that keep it live (for example the sqrt result `flat`-style reuse).
+- A trap to avoid: variant_best.c / s2.a1 scored 99.63%, but it stores +q into m[0][2], which is semantically wrong. Do not use it.
