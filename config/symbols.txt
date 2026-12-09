@@ -3,6 +3,7 @@ __main = 0x80010000; // type:func size:0x8
 _start = 0x80010008; // type:func size:0xac
 
 // Known Arika game functions
+func_80011550 = 0x80011550; // type:func size:0x4064
 func_80042710 = 0x80042710; // type:func size:0x688
 func_80047EF0 = 0x80047ef0; // type:func size:0x5f8
 func_80053C6C = 0x80053c6c; // type:func size:0x34c

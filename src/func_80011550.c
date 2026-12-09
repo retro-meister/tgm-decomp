@@ -1056,6 +1056,9 @@ void func_80011550(PlayerState *p) {
         if (!(k & 3)) {
             if (!(k & 0x100)) {
                 SOUND_CLEAR_800();
+                if (p->unk_24 & 0x100) {
+                    D_801C005C = 0;
+                }
                 key = 1;
                 p->unk_28 = key;
             } else {
