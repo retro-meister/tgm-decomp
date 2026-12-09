@@ -427,5 +427,16 @@
         "total_bytes": 279464
       }
     }
+  },
+  {
+    "timestamp": "2026-12-09T08:04:33+08:00",
+    "targets": {
+      "MAIN.BIN": {
+        "functions": 410,
+        "total_functions": 471,
+        "bytes": 169316,
+        "total_bytes": 279464
+      }
+    }
   }
 ]
