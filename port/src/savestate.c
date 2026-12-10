@@ -27,6 +27,7 @@
 #ifdef __APPLE__
 #include <mach-o/getsect.h>
 #include <mach-o/ldsyms.h>
+#include <mach-o/loader.h>
 #endif
 #ifdef _WIN32
 #include <windows.h>
@@ -123,7 +124,74 @@ static int FindCode(struct dl_phdr_info* info, size_t size, void* data) {
     }
     return 1;
 }
+
+typedef struct {
+    uintptr_t lo, hi;
+} ImageBounds;
+
+static int FindBounds(struct dl_phdr_info* info, size_t size, void* data) {
+    ImageBounds* b = data;
+    int i;
+    (void)size;
+    for (i = 0; i < info->dlpi_phnum; i++) {
+        const ElfW(Phdr)* ph = &info->dlpi_phdr[i];
+        if (ph->p_type == PT_LOAD) {
+            uintptr_t a = info->dlpi_addr + ph->p_vaddr;
+            b->lo = a < b->lo ? a : b->lo;
+            b->hi = a + ph->p_memsz > b->hi ? a + ph->p_memsz : b->hi;
+        }
+    }
+    return 1;
+}
 #endif
+
+/* Where the executable is loaded: its first byte and the end of its last
+ * segment, bss included. */
+static void ImageRange(uintptr_t* start, uintptr_t* end) {
+    uintptr_t lo = UINTPTR_MAX, hi = 0;
+#ifdef __APPLE__
+    const struct mach_header_64* mh = &_mh_execute_header;
+    const struct load_command* lc = (const struct load_command*)(mh + 1);
+    uintptr_t slide = 0;
+    uint32_t i;
+    for (i = 0; i < mh->ncmds; i++) {
+        if (lc->cmd == LC_SEGMENT_64) {
+            const struct segment_command_64* seg =
+                (const struct segment_command_64*)lc;
+            if (strcmp(seg->segname, "__TEXT") == 0) {
+                slide = (uintptr_t)mh - (uintptr_t)seg->vmaddr;
+            }
+        }
+        lc = (const struct load_command*)((const char*)lc + lc->cmdsize);
+    }
+    lc = (const struct load_command*)(mh + 1);
+    for (i = 0; i < mh->ncmds; i++) {
+        if (lc->cmd == LC_SEGMENT_64) {
+            const struct segment_command_64* seg =
+                (const struct segment_command_64*)lc;
+            if (seg->initprot != 0 && seg->vmsize != 0) {
+                uintptr_t a = (uintptr_t)seg->vmaddr + slide;
+                lo = a < lo ? a : lo;
+                hi = a + seg->vmsize > hi ? a + seg->vmsize : hi;
+            }
+        }
+        lc = (const struct load_command*)((const char*)lc + lc->cmdsize);
+    }
+#elif defined(_WIN32)
+    unsigned char* base = (unsigned char*)GetModuleHandleW(NULL);
+    IMAGE_NT_HEADERS* nt =
+        (IMAGE_NT_HEADERS*)(base + ((IMAGE_DOS_HEADER*)base)->e_lfanew);
+    lo = (uintptr_t)base;
+    hi = lo + nt->OptionalHeader.SizeOfImage;
+#elif defined(__linux__)
+    ImageBounds b = {UINTPTR_MAX, 0};
+    dl_iterate_phdr(FindBounds, &b);
+    lo = b.lo;
+    hi = b.hi;
+#endif
+    *start = lo;
+    *end = hi;
+}
 
 /* The executable's code, to tell whether a state file came from this build. */
 static unsigned long long BuildId(void) {
@@ -676,22 +744,46 @@ void PortStatePrintTiming(const char* label, const PortStateTiming* t) {
  *
  * A state holds the game's memory as it is, pointers included: links
  * between game objects, ordering tables, return addresses on the coroutine
- * stacks. It can only be restored into the same build loaded at the same
- * address, so the header records both and loading checks them (the
- * executable is linked, or relaunched on macOS, without address
- * randomization; see aslr.c). Pointers into memory allocated at run time
- * (the music board's sample ROM) are kept from the running process instead
- * of the file.
+ * stacks. Everything it holds lives in the executable's own sections, so
+ * every pointer in it points into the executable, which the OS loads at a
+ * different address each run. The header records where it was loaded, and
+ * loading a state saved at another address moves every pointer by the
+ * difference: each aligned 64-bit word that falls inside the executable as
+ * it was loaded then (RelocateWords). Pointers into memory allocated at
+ * run time (the music board's sample ROM) are kept from the running process
+ * instead of the file.
  *
  * Layout: magic, format version, build id, image address, payload length,
  * CRC-32 of the payload, then the payload: each part as a 64-bit length
  * and its bytes, in a fixed order. The file is written to a temporary name
  * and renamed, so a failed save never leaves half a file. */
 static const char state_magic[8] = {'T', 'G', 'M', 'S', 'T', 'A', 'T', 'E'};
-#define STATE_VERSION 1
+#define STATE_VERSION 2
 #define STATE_HEADER_SIZE 40
 
-static uint64_t ImageAddress(void) { return (uint64_t)(uintptr_t)&BuildId; }
+static uint64_t ImageAddress(void) {
+    uintptr_t start, end;
+    ImageRange(&start, &end);
+    return start;
+}
+
+/* Moves every pointer into the executable as it was loaded at `old_start`
+ * to where it is loaded now. Pointers are 64-bit and aligned, so each part
+ * is scanned a word at a time; a game value would have to fill all 64 bits
+ * with an address inside the executable to be taken for one. */
+static void RelocateWords(void* p, size_t n, uint64_t old_lo, uint64_t old_hi,
+                          uint64_t delta) {
+    unsigned char* b = p;
+    size_t i;
+    for (i = 0; i + 8 <= n; i += 8) {
+        uint64_t w;
+        memcpy(&w, b + i, 8);
+        if (w >= old_lo && w < old_hi) {
+            w += delta;
+            memcpy(b + i, &w, 8);
+        }
+    }
+}
 
 typedef struct {
     void* p;
@@ -822,11 +914,6 @@ int PortStateReadFile(PortSaveState* st, const char* path) {
         SDL_SetError("the state was saved by a different build");
         goto done;
     }
-    if (image != ImageAddress()) {
-        SDL_SetError("the program is loaded at a different address than when "
-                     "the state was saved (address randomization is on)");
-        goto done;
-    }
     if ((size_t)len != size - STATE_HEADER_SIZE ||
         SDL_crc32(0, data + STATE_HEADER_SIZE, len) != crc) {
         SDL_SetError("the state file is damaged");
@@ -847,6 +934,17 @@ int PortStateReadFile(PortSaveState* st, const char* path) {
          SDL_TellIO(io) == (Sint64)len;
     if (!ok) {
         SDL_SetError("the state file does not match this build's layout");
+    } else if (image != ImageAddress()) {
+        uintptr_t start, end;
+        uint64_t delta;
+        ImageRange(&start, &end);
+        delta = (uint64_t)start - image;
+        for (i = 0; i < n; i++) {
+            RelocateWords(parts[i].p, parts[i].n, image, image + (end - start),
+                          delta);
+        }
+        PortCoroSnapshotRelocate(st->coro_snap, image, image + (end - start),
+                                 delta);
     }
 done:
     if (io != NULL) {

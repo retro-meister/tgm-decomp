@@ -7,8 +7,8 @@
  * above its saved stack pointer. That makes a snapshot simple: the saved
  * stack pointer and the stack from there to the top. The pool sits at a
  * fixed place in the executable, so a restored stack is valid in place, and
- * across runs as long as the executable is loaded at the same address
- * (savestate.c). */
+ * in a later run once its pointers are moved to where the executable is
+ * loaded then (savestate.c). */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -291,4 +291,26 @@ unsigned long long PortCoroHashState(void) {
         }
     }
     return h;
+}
+
+static void RelocateWord(void* p, uint64_t lo, uint64_t hi, uint64_t delta) {
+    uint64_t w;
+    memcpy(&w, p, 8);
+    if (w >= lo && w < hi) {
+        w += delta;
+        memcpy(p, &w, 8);
+    }
+}
+
+void PortCoroSnapshotRelocate(PortCoroSnapshot* snap, uint64_t lo, uint64_t hi,
+                              uint64_t delta) {
+    size_t i;
+    for (i = 0; i < MAX_COROS; i++) {
+        RelocateWord(&snap->slots[i].coro.sp, lo, hi, delta);
+        RelocateWord(&snap->slots[i].coro.entry, lo, hi, delta);
+        RelocateWord(&snap->slots[i].coro.arg, lo, hi, delta);
+    }
+    for (i = 0; i + 8 <= snap->blob_used; i += 8) {
+        RelocateWord(snap->blob + i, lo, hi, delta);
+    }
 }

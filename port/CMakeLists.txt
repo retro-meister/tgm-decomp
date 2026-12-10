@@ -49,12 +49,6 @@ set_source_files_properties(${GAME_SOURCES}
     "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/game_sections.h")
 target_link_libraries(tgmj PRIVATE psyz miniz sevenzip_dec)
 
-# State files hold the game's memory as it is, pointers into the executable
-# included, so the executable always loads at the same address (aslr.c).
-if(WIN32)
-    target_link_options(tgmj PRIVATE "-Wl,--disable-dynamicbase")
-endif()
-
 if(MSVC)
     message(FATAL_ERROR "Build with clang-cl or MinGW; the game source uses GNU C.")
 endif()

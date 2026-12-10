@@ -32,6 +32,11 @@ int PortCoroSaveState(PortCoroSnapshot* snap, size_t* out_stack_bytes,
 int PortCoroLoadState(const PortCoroSnapshot* snap);
 int PortCoroSnapshotWriteIO(const PortCoroSnapshot* snap, SDL_IOStream* io);
 int PortCoroSnapshotReadIO(PortCoroSnapshot* snap, SDL_IOStream* io);
+/* Moves the pointers in a snapshot read from a file that was saved with the
+ * executable loaded at another address (savestate.c): every aligned 64-bit
+ * word in [lo, hi) gets delta added. */
+void PortCoroSnapshotRelocate(PortCoroSnapshot* snap, uint64_t lo, uint64_t hi,
+                              uint64_t delta);
 unsigned long long PortCoroHashState(void);
 
 #endif

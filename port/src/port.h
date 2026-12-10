@@ -121,9 +121,6 @@ size_t PortFrameStateSize(void);
 void PortFrameSaveState(void* dst);
 void PortFrameLoadState(const void* src);
 
-/* Restarts the program at a fixed address when the OS randomized it, so
- * state files load in later runs (aslr.c). */
-void PortFixedAddress(char** argv);
 
 /* Save-state API (savestate.c) */
 typedef struct PortSaveState PortSaveState;

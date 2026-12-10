@@ -6,7 +6,7 @@
 #include "port.h"
 
 unsigned char port_hw_mem[HW_SIZE];
-unsigned char port_ram_mem[RAM_SIZE + 0x1000];
+unsigned char port_ram_mem[RAM_SIZE + 0x1000] __attribute__((aligned(16)));
 unsigned char port_bios_tcb[4 * 0xC0];
 
 #define ROM_FIXED 0x000000  /* 0x1F000000: ate-05m.3h */
@@ -88,7 +88,7 @@ typedef struct {
     unsigned char snd_latch[2];
     int rom_bank_now;
     unsigned char bios_tcb[sizeof(port_bios_tcb)];
-    unsigned char ram[PORT_RAM_SAVE_SIZE];
+    _Alignas(8) unsigned char ram[PORT_RAM_SAVE_SIZE];
 } PortHwState;
 
 size_t PortHwStateSize(void) { return sizeof(PortHwState); }
