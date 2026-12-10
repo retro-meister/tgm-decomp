@@ -28,7 +28,7 @@ typedef struct {
 void func_8003C7F4(RingEffect *t);
 void func_8003CA6C(RingEffect *e);
 
-void func_8003C768(Task *task) {
+void Effect_Ring(Task *task) {
     switch (task->state) {
     case 0:
         func_8003C7F4(task);

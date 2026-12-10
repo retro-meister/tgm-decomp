@@ -34,7 +34,7 @@ s32 rand(void);
 void func_8003B104(Task *task);
 void func_8003B328(Task3B328 *task);
 
-void func_8003B078(Task *task) {
+void Effect_ItemCharge(Task *task) {
     switch (task->state) {
     case 0:
         func_8003B104(task);

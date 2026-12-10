@@ -66,7 +66,7 @@ s32 func_8003FE08(void *arg0);
 void func_80040184(s16 *state);
 s32 func_800401FC(FileLoader *arg0);
 s32 func_80040304(FileLoader *r);
-void func_800404B4(void);
+void Background_InitSprites(void);
 u8 *func_800406D4(void);
 
 char D_800741B4[] = { 0, 0, 0, 0 };
@@ -498,7 +498,7 @@ char *func_80040398(s32 arg0) {
     return D_800741B8[i];
 }
 
-s32 func_800403D0(s32 n) {
+s32 Background_Load(s32 n) {
     s32 i;
 
     D_800741F0 = 0;
@@ -508,24 +508,24 @@ s32 func_800403D0(s32 n) {
         n -= 0x100;
     }
     if (n < 0) {
-        g_scene.unk_0C = 0;
+        g_scene.bg = 0;
     } else {
-        g_scene.unk_0C = n;
+        g_scene.bg = n;
     }
     if (n >= 10) {
-        g_scene.unk_0C = 9;
+        g_scene.bg = 9;
     }
     for (i = 0; i < 10; i++) {
-        if (File_Load((void *)RAM_PTR(0x801C9000), D_800741B8[g_scene.unk_0C]) >= 0) {
+        if (File_Load((void *)RAM_PTR(0x801C9000), D_800741B8[g_scene.bg]) >= 0) {
             break;
         }
     }
     func_80040BBC((u32 *)RAM_PTR(0x801C9000));
-    func_800404B4();
+    Background_InitSprites();
     return 1;
 }
 
-void func_800404B4(void) {
+void Background_InitSprites(void) {
     s16 i;
     s16 j;
     s16 x;
@@ -573,7 +573,7 @@ u8 *func_800406D4(void) {
     return ((u8 *)&D_8013C780);
 }
 
-void func_800406E0(void) {
+void Background_Draw(void) {
     s32 i;
     SprtPair *p = &D_801857B8[g_db_index];
 
@@ -607,20 +607,20 @@ static inline s32 load_font(s32 n) {
         n -= 0x100;
     }
     if (n < 0) {
-        g_scene.unk_0C = 0;
+        g_scene.bg = 0;
     } else {
-        g_scene.unk_0C = n;
+        g_scene.bg = n;
     }
     if (n >= 10) {
-        g_scene.unk_0C = 9;
+        g_scene.bg = 9;
     }
     for (i = 0; i < 10; i++) {
-        if (File_Load((void *)RAM_PTR(0x801C9000), D_800741B8[g_scene.unk_0C]) >= 0) {
+        if (File_Load((void *)RAM_PTR(0x801C9000), D_800741B8[g_scene.bg]) >= 0) {
             break;
         }
     }
     func_80040BBC((u32 *)RAM_PTR(0x801C9000));
-    func_800404B4();
+    Background_InitSprites();
     return 1;
 }
 

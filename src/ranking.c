@@ -51,7 +51,7 @@ typedef struct {
     s16 pad_06;
     u8 flags;
 } RankAnim;
-void func_800406E0(void);
+void Background_Draw(void);
 char *func_800295B8(u32 val);
 typedef struct {
     char s[4];
@@ -119,7 +119,7 @@ void func_80044630(s32 arg0) {
         func_80044F94();
         break;
     case 1:
-        func_800403D0(func_80044854((s16)D_80171198[0].time) | 0x100);
+        Background_Load(func_80044854((s16)D_80171198[0].time) | 0x100);
         break;
     case 2:
         func_800448C8();
@@ -433,7 +433,7 @@ s32 func_800453F8(void) {
         func_8004626C();
     } else {
         func_800452C8();
-        func_800406E0();
+        Background_Draw();
     }
     switch (s->state) {
     case 0:
@@ -746,7 +746,7 @@ void func_8004626C(void) {
         }
     }
     Ot_AddPrim(D_8013C7D8 + 1, &D_8013D878[g_db_index]);
-    func_800406E0();
+    Background_Draw();
 }
 
 void func_80046524(u16 x, u16 y, u8 *str, u8 color) {

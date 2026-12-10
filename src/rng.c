@@ -13,14 +13,14 @@ void func_8001E7E4(void);
 
 void Game_Init(void);
 
-void func_8001ABDC(void);
-void func_8001AC1C();
-void func_8001B1B4();
-void func_8001B3B8();
+void Game_RunScene(void);
+void Game_SceneInit();
+void Game_ScenePlay();
+void Game_SceneVs();
 
-void (*D_800721F8[])(void) = { func_8001ABDC };
+void (*D_800721F8[])(void) = { Game_RunScene };
 
-void (*D_800721FC[])(void) = { func_8001AC1C, func_8001B1B4, func_8001B3B8 };
+void (*g_game_scenes[])(void) = { Game_SceneInit, Game_ScenePlay, Game_SceneVs };
 
 s32 Rng_Next(s32 *seed, s32 advance) {
     s32 val = *seed;
@@ -61,7 +61,7 @@ void Game_Init(void) {
     Task_Create(func_8001DB70, 0);
     Task_Create(func_8001DA04, 0);
     *(s32 *)&g_scene = 0;
-    g_scene.unk_0C = 0;
+    g_scene.bg = 0;
     g_scene.unk_10 = 0;
     g_scene.unk_14 = 0;
     g_scene.unk_22 = 0;
@@ -79,6 +79,6 @@ void Game_Init(void) {
     g_mode_flags &= ~1;
 }
 
-void func_8001ABDC(void) {
-    D_800721FC[g_scene.unk_01]();
+void Game_RunScene(void) {
+    g_game_scenes[g_scene.scene]();
 }

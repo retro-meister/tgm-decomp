@@ -107,7 +107,7 @@ typedef struct {
 } TimLoadEntry;
 void func_80031558(void);
 void Game_ThreadMain(void);
-void func_8003AB60(void);
+void GameCommon_Reset(void);
 typedef struct {
     u8 pad_00[0x94];
     u32 sr;
@@ -117,8 +117,8 @@ void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void Tim_LoadAt(u32 *addr, TimPos *pos);
 SprtPair g_logo_sprites[2];
-void func_800404B4(void);
-void func_800406E0(void);
+void Background_InitSprites(void);
+void Background_Draw(void);
 extern Object g_objects[0x6A];
 Object **g_object_free_top;
 s16 g_object_free_count;
@@ -168,17 +168,17 @@ void Item_XRay();
 void Item_ExchangeField();
 void Item_PressField(PlayerTask *task);
 void Item_ColorDrill(DropTask *task);
-void func_80031C40();
-void func_8003AB88();
-void func_8003B078();
-void func_8003B6B4();
-void func_8003C168();
-void func_8003C768();
-void func_8003D0F0();
-void func_8003DCDC();
-void func_8003E028();
-void func_8003E330();
-void func_8003E86C();
+void Effect_Debris();
+void Effect_ItemActivate();
+void Effect_ItemCharge();
+void Effect_ChallengerImpact();
+void Effect_TriangleBurst();
+void Effect_Ring();
+void Effect_Burst();
+void Effect_SecretGrade();
+void Effect_Bravo();
+void Effect_Combo();
+void Effect_GradeUp();
 
 void (*g_item_funcs[])(PlayerState *) = {
     (void *)0x0000000C, Item_DeathBlock, Item_NegaField, Item_SpinField, Item_DelFieldUp, Item_DelFieldDown,
@@ -202,8 +202,8 @@ s16 D_80074A78[16] = {
 };
 
 void (*g_object_funcs[])(Object *obj) = {
-    func_80031C40, func_8003AB88, func_8003B078, func_8003B6B4, func_8003C168, func_8003C768,
-    func_8003D0F0, func_8003DCDC, func_8003E028, func_8003E330, func_8003E86C,
+    Effect_Debris, Effect_ItemActivate, Effect_ItemCharge, Effect_ChallengerImpact, Effect_TriangleBurst, Effect_Ring,
+    Effect_Burst, Effect_SecretGrade, Effect_Bravo, Effect_Combo, Effect_GradeUp,
 };
 
 void func_8004DBC4(s16 x, s16 y, s16 z) {
@@ -742,7 +742,7 @@ void func_8004F038(void) {
 
 void func_8004F090(void) {
     func_8004EF04();
-    func_8003AB60();
+    GameCommon_Reset();
 }
 
 void func_8004F0B8(void) {
@@ -969,11 +969,11 @@ void func_8004FAE8(void) {
         }
     }
     func_80040BBC((void *)RAM_PTR(0x801C9000));
-    func_800404B4();
+    Background_InitSprites();
 }
 
 void func_8004FB54(s32 i) {
-    func_800406E0();
+    Background_Draw();
 }
 
 void Str_FromBits(char *buf, s32 value, s32 bits) {

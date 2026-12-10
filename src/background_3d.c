@@ -16,10 +16,10 @@ void Matrix_ScalePercent(s32 x, s32 y, s32 z);
 MATRIX D_80179788;
 #define SCRATCH_MTX ((MATRIX *)HW_PTR(0x1F800200))
 extern u16 g_pad_repeat[2];
-void func_8002F218(void);
-void func_8002F408(void);
-void func_8002F5A0(void);
-void func_8002F6B8(void *obj, s32 idx, u16 *angles);
+void Bg3D_Load(void);
+void Bg3D_Draw(void);
+void Bg3D_DrawFloaters(void);
+void Bg3D_DrawBobbing(void *obj, s32 idx, u16 *angles);
 
 u8 D_800727DC[][3] = {
     { 0xC8, 0x78, 0x50 },
@@ -71,12 +71,12 @@ BgTim *D_80072A04[] = { D_800727F4, D_80072824, D_80072878, D_800728D8, D_800729
 
 void *D_80072A20[] = { (void *)RAM_PTR(0x801D8C70), (void *)RAM_PTR(0x801D9690), (void *)RAM_PTR(0x801DA024), (void *)RAM_PTR(0x801DAA44) };
 
-void func_8002F184(void) {
+void Bg3D_ThreadMain(void) {
     for (;;) {
         while (g_mode_flags_latched & 0x40) {
             Task_Yield();
         }
-        func_8002F218();
+        Bg3D_Load();
         for (;;) {
             do {
                 Task_Yield();
@@ -84,22 +84,22 @@ void func_8002F184(void) {
             if (g_mode_flags_latched & 0x40) {
                 break;
             }
-            func_8002F408();
+            Bg3D_Draw();
         }
     }
 }
 
-void func_8002F218(void) {
+void Bg3D_Load(void) {
     BgTim *tim;
     s32 *p;
     s32 i;
 
-    File_Load((void *)RAM_PTR(0x801C9000), D_800727F4[g_scene.unk_0C]);
-    for (tim = D_80072A04[g_scene.unk_0C]; (i = tim->offset) >= 0; tim++) {
+    File_Load((void *)RAM_PTR(0x801C9000), D_800727F4[g_scene.bg]);
+    for (tim = D_80072A04[g_scene.bg]; (i = tim->offset) >= 0; tim++) {
         Tim_Upload(i + RAM_PTR(0x801C9000), tim->x, tim->y, (tim->cy << 6) | (((u16)tim->cx >> 4) & 0x3F));
     }
-    setRGB0(&DB_BUF[0].draw, D_800727DC[g_scene.unk_0C][0], D_800727DC[g_scene.unk_0C][1], D_800727DC[g_scene.unk_0C][2]);
-    setRGB0(&DB_BUF[1].draw, D_800727DC[g_scene.unk_0C][0], D_800727DC[g_scene.unk_0C][1], D_800727DC[g_scene.unk_0C][2]);
+    setRGB0(&DB_BUF[0].draw, D_800727DC[g_scene.bg][0], D_800727DC[g_scene.bg][1], D_800727DC[g_scene.bg][2]);
+    setRGB0(&DB_BUF[1].draw, D_800727DC[g_scene.bg][0], D_800727DC[g_scene.bg][1], D_800727DC[g_scene.bg][2]);
 
     p = &D_80179478;
     i = 0x41;
@@ -107,7 +107,7 @@ void func_8002F218(void) {
         *p++ = 0;
     } while (--i != 0);
 
-    switch (g_scene.unk_0C) {
+    switch (g_scene.bg) {
     case 1:
         D_8017947C[0] = -0x800;
         D_8017947C[2] = -0x200;
@@ -121,7 +121,7 @@ void func_8002F218(void) {
     }
 }
 
-void func_8002F408(void) {
+void Bg3D_Draw(void) {
     func_80031010(NULL);
     func_80031210(0, -40, -400);
     Matrix_ScalePercent(200, 200, 200);
@@ -129,13 +129,13 @@ void func_8002F408(void) {
     CompMatrix(D_801C2150, D_801C1218, D_801C2148);
     SetRotMatrix(D_801C2148);
     SetTransMatrix(D_801C2148);
-    switch (g_scene.unk_0C) {
+    switch (g_scene.bg) {
     case 0:
         Model_Draw(RAM_PTR(0x801CEEC4), &g_db->ot[0x40], g_db_index);
         break;
     case 1:
         Model_Draw(RAM_PTR(0x801CF564), &g_db->ot[0x40], g_db_index);
-        func_8002F5A0();
+        Bg3D_DrawFloaters();
         break;
     case 2:
         Model_Draw(RAM_PTR(0x801CB604), &g_db->ot[0x40], g_db_index);
@@ -148,8 +148,8 @@ void func_8002F408(void) {
         break;
     case 5:
         Model_Draw(RAM_PTR(0x801CDB04), &g_db->ot[0x40], g_db_index);
-        func_8002F6B8(RAM_PTR(0x801D8C40), 0, D_8017947C);
-        func_8002F6B8(RAM_PTR(0x801DBBD8), 1, D_8017947C);
+        Bg3D_DrawBobbing(RAM_PTR(0x801D8C40), 0, D_8017947C);
+        Bg3D_DrawBobbing(RAM_PTR(0x801DBBD8), 1, D_8017947C);
         break;
     case 6:
         Model_Draw(RAM_PTR(0x801CF284), &g_db->ot[0x40], g_db_index);
@@ -157,7 +157,7 @@ void func_8002F408(void) {
     }
 }
 
-void func_8002F5A0(void) {
+void Bg3D_DrawFloaters(void) {
     MATRIX *m = (MATRIX *)HW_PTR(0x1F800200);
     s32 i;
 
@@ -171,7 +171,7 @@ void func_8002F5A0(void) {
     }
 }
 
-void func_8002F6B8(void *obj, s32 idx, u16 *angles) {
+void Bg3D_DrawBobbing(void *obj, s32 idx, u16 *angles) {
     *SCRATCH_MTX = D_80179788;
     if (!(g_mode_flags_latched & 3)) {
         angles[idx] = (angles[idx] + 0x80) & 0xFFF;
@@ -185,7 +185,7 @@ void func_8002F6B8(void *obj, s32 idx, u16 *angles) {
 void func_8002F7D0(void) {
 }
 
-s32 func_8002F7D8(s32 pad, s32 val, s32 min, s32 max) {
+s32 Pad_StepValue(s32 pad, s32 val, s32 min, s32 max) {
     u16 btn = g_pad_repeat[pad & 1];
 
     if (pad & 2) {

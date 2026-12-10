@@ -47,7 +47,7 @@ void func_80031210(s32 x, s32 y, s32 z);
 void func_80031CCC(CubeObj *o);
 void func_80032328(CubeObj *o);
 
-void func_80031C40(Task *task) {
+void Effect_Debris(Task *task) {
     switch (task->state) {
     case 0:
         func_80031CCC(task);

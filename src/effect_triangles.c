@@ -41,7 +41,7 @@ typedef struct {
 void func_8003C1F4(Task8003C1F4 *t);
 void func_8003C40C(Task *task);
 
-void func_8003C168(Task *task) {
+void Effect_TriangleBurst(Task *task) {
     switch (task->state) {
     case 0:
         func_8003C1F4(task);

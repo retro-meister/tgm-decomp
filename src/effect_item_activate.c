@@ -38,7 +38,7 @@ u8 D_80074164[][3] = {
     { 0x13, 0, 0 },
 };
 
-void func_8003AB88(Task *task) {
+void Effect_ItemActivate(Task *task) {
     switch (task->state) {
     case 0:
         func_8003AC14(task);

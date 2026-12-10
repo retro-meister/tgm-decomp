@@ -29,7 +29,7 @@ u16 func_80051E48(s32 arg0, s32 arg1);
 void func_8003DD68(SprtTask *t);
 void func_8003DE44(SprtTask *t);
 
-void func_8003DCDC(Task *task) {
+void Effect_SecretGrade(Task *task) {
     switch (task->state) {
     case 0:
         func_8003DD68(task);

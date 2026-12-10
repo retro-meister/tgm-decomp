@@ -42,7 +42,7 @@ typedef struct {
 void func_8003E8F8(Task3E8F8 *task);
 void func_8003EA44(Task8003EA44 *t);
 
-void func_8003E86C(Task *task) {
+void Effect_GradeUp(Task *task) {
     switch (task->state) {
     case 0:
         func_8003E8F8(task);

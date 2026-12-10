@@ -38,8 +38,8 @@
       }
     },
     {
-      "name": "func_8001AC1C",
-      "target_path": "build/objdiff/func_8001AC1C.target.o",
+      "name": "Game_SceneInit",
+      "target_path": "build/objdiff/Game_SceneInit.target.o",
       "base_path": "build/split/objects/src/game.c.o",
       "metadata": {
         "complete": true
@@ -126,9 +126,9 @@
       }
     },
     {
-      "name": "func_8002F184",
-      "target_path": "build/objdiff/func_8002F184.target.o",
-      "base_path": "build/split/objects/src/code_8002F184.c.o",
+      "name": "Bg3D_ThreadMain",
+      "target_path": "build/objdiff/Bg3D_ThreadMain.target.o",
+      "base_path": "build/split/objects/src/background_3d.c.o",
       "metadata": {
         "complete": true
       }
@@ -166,8 +166,8 @@
       }
     },
     {
-      "name": "func_80031C40",
-      "target_path": "build/objdiff/func_80031C40.target.o",
+      "name": "Effect_Debris",
+      "target_path": "build/objdiff/Effect_Debris.target.o",
       "base_path": "build/split/objects/src/effect_debris.c.o",
       "metadata": {
         "complete": true
@@ -190,89 +190,89 @@
       }
     },
     {
-      "name": "func_8003A74C",
-      "target_path": "build/objdiff/func_8003A74C.target.o",
-      "base_path": "build/split/objects/src/code_8003A74C.c.o",
+      "name": "GameCommon_Init",
+      "target_path": "build/objdiff/GameCommon_Init.target.o",
+      "base_path": "build/split/objects/src/game_common.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003AB88",
-      "target_path": "build/objdiff/func_8003AB88.target.o",
-      "base_path": "build/split/objects/src/effect_8003AB88.c.o",
+      "name": "Effect_ItemActivate",
+      "target_path": "build/objdiff/Effect_ItemActivate.target.o",
+      "base_path": "build/split/objects/src/effect_item_activate.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003B078",
-      "target_path": "build/objdiff/func_8003B078.target.o",
-      "base_path": "build/split/objects/src/effect_8003B078.c.o",
+      "name": "Effect_ItemCharge",
+      "target_path": "build/objdiff/Effect_ItemCharge.target.o",
+      "base_path": "build/split/objects/src/effect_item_charge.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003B6B4",
-      "target_path": "build/objdiff/func_8003B6B4.target.o",
-      "base_path": "build/split/objects/src/effect_8003B6B4.c.o",
+      "name": "Effect_ChallengerImpact",
+      "target_path": "build/objdiff/Effect_ChallengerImpact.target.o",
+      "base_path": "build/split/objects/src/effect_challenger_impact.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003C168",
-      "target_path": "build/objdiff/func_8003C168.target.o",
-      "base_path": "build/split/objects/src/effect_8003C168.c.o",
+      "name": "Effect_TriangleBurst",
+      "target_path": "build/objdiff/Effect_TriangleBurst.target.o",
+      "base_path": "build/split/objects/src/effect_triangles.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003C768",
-      "target_path": "build/objdiff/func_8003C768.target.o",
+      "name": "Effect_Ring",
+      "target_path": "build/objdiff/Effect_Ring.target.o",
       "base_path": "build/split/objects/src/effect_ring.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003D0F0",
-      "target_path": "build/objdiff/func_8003D0F0.target.o",
+      "name": "Effect_Burst",
+      "target_path": "build/objdiff/Effect_Burst.target.o",
       "base_path": "build/split/objects/src/effect_burst.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003DCDC",
-      "target_path": "build/objdiff/func_8003DCDC.target.o",
-      "base_path": "build/split/objects/src/effect_sprite.c.o",
+      "name": "Effect_SecretGrade",
+      "target_path": "build/objdiff/Effect_SecretGrade.target.o",
+      "base_path": "build/split/objects/src/effect_secret_grade.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003E028",
-      "target_path": "build/objdiff/func_8003E028.target.o",
+      "name": "Effect_Bravo",
+      "target_path": "build/objdiff/Effect_Bravo.target.o",
       "base_path": "build/split/objects/src/effect_bravo.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003E330",
-      "target_path": "build/objdiff/func_8003E330.target.o",
+      "name": "Effect_Combo",
+      "target_path": "build/objdiff/Effect_Combo.target.o",
       "base_path": "build/split/objects/src/effect_combo.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003E86C",
-      "target_path": "build/objdiff/func_8003E86C.target.o",
-      "base_path": "build/split/objects/src/effect_8003E86C.c.o",
+      "name": "Effect_GradeUp",
+      "target_path": "build/objdiff/Effect_GradeUp.target.o",
+      "base_path": "build/split/objects/src/effect_grade_up.c.o",
       "metadata": {
         "complete": true
       }

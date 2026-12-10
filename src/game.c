@@ -1,11 +1,11 @@
 #include "game.h"
-void func_800406E0(void);
+void Background_Draw(void);
 
 SprtSet D_80170370;
 void Players_Init(void);
-void func_8003A74C(SprtSet *h);
+void GameCommon_Init(SprtSet *h);
 void func_800155B4(void);
-void func_8003A8B0(SprtSet *h);
+void GameCommon_Update(SprtSet *h);
 void Object_UpdateAll(void);
 void Task_Init(void);
 void Thread_Exec(void (*fn)(void));
@@ -37,14 +37,14 @@ u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
 s32 rand(void);
 
-void func_8001AC1C(void) {
+void Game_SceneInit(void) {
     PlayerState *p;
     s32 i;
     s32 j;
 
-    g_scene.unk_01 = 1;
+    g_scene.scene = 1;
     Players_Init();
-    func_8003A74C(&D_80170370);
+    GameCommon_Init(&D_80170370);
     if (g_mode_flags_latched & 0x200) {
         g_players[0].mode = 2;
         p = &g_players[0];
@@ -108,7 +108,7 @@ void func_8001AC1C(void) {
     }
     g_scene.unk_22 = 0;
     g_scene.unk_20 = 0;
-    D_801C0068.unk_06 = g_scene.unk_0C = 0;
+    D_801C0068.unk_06 = g_scene.bg = 0;
     g_scene.bgm_level = 0xFF;
     g_mode_flags |= 0x800;
     g_mode_flags |= 0x20;
@@ -196,7 +196,7 @@ void func_8001AF84(void) {
     }
 }
 
-void func_8001B1B4(void) {
+void Game_ScenePlay(void) {
     PlayerState *p1 = &g_players[0];
     PlayerState *p2 = &g_players[1];
     u8 state = g_scene.state;
@@ -207,7 +207,7 @@ void func_8001B1B4(void) {
         Player_Update(p2);
         Object_UpdateAll();
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         func_8001AF84();
         if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(g_mode_flags_latched & 3)) {
             if ((p1->flags & 0x120001) == 1) {
@@ -218,7 +218,7 @@ void func_8001B1B4(void) {
             }
         }
         if ((p1->flags & 4) || (p2->flags & 4)) {
-            g_scene.unk_01 = 2;
+            g_scene.scene = 2;
             g_scene.state = 0;
             g_mode_flags |= 1;
             Music_Queue(0);
@@ -233,7 +233,7 @@ void func_8001B1B4(void) {
         break;
     case 1:
         g_scene.state = 0;
-        func_800403D0(-1);
+        Background_Load(-1);
         Task_Init();
         g_cur_thread->state[0] = 0;
         D_801C0068.unk_08 = state;
@@ -243,7 +243,7 @@ void func_8001B1B4(void) {
     }
 }
 
-void func_8001B3B8(void) {
+void Game_SceneVs(void) {
     VsPrims *vs = VS;
     PlayerState *p1 = &g_players[0];
     PlayerState *p2 = &g_players[1];
@@ -421,7 +421,7 @@ void func_8001B3B8(void) {
             break;
         }
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         break;
     case 2:
         g_scene.unk_18[0] = -0xAF000;
@@ -430,10 +430,10 @@ void func_8001B3B8(void) {
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             g_scene.state++;
             SetDispMask(1);
-            func_8003A74C(&D_80170370);
+            GameCommon_Init(&D_80170370);
             ItemTask_Init();
             Object_InitPool();
-            func_800406E0();
+            Background_Draw();
             g_scene.timer = 60;
             g_mode_flags |= 8;
             g_mode_flags &= ~0x8000;
@@ -472,7 +472,7 @@ void func_8001B3B8(void) {
                 Sound_Play(0, 0x20, -1);
             }
         } else {
-            func_8003A8B0(&D_80170370);
+            GameCommon_Update(&D_80170370);
         }
         Player_Update(p1);
         Player_Update(p2);
@@ -483,7 +483,7 @@ void func_8001B3B8(void) {
         i += (0x40 - i) >> 2;
         setRGB0(&vs->f4[g_db_index], i, i, i);
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         if (--g_scene.timer == 0) {
             g_scene.timer = 70;
             setUV4(&vs->ft4[0][0], 0, 0xAA, 0xB2, 0xAA, 0, 0xD1, 0xB2, 0xD1);
@@ -525,7 +525,7 @@ void func_8001B3B8(void) {
         }
         g_mode_flags |= 1;
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         if (--g_scene.timer == 0) {
             g_scene.timer = 30;
             setUV4(&vs->ft4[1][0], 0, 0x57, 0x7C, 0x57, 0, 0x86, 0x7C, 0x86);
@@ -563,7 +563,7 @@ void func_8001B3B8(void) {
             SetSemiTrans(&vs->ft4[1][g_db_index], 1);
         }
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         if (--g_scene.timer == 0) {
             g_scene.state++;
             g_mode_flags &= ~1;
@@ -602,7 +602,7 @@ void func_8001B3B8(void) {
         ItemTask_UpdateAll();
         Object_UpdateAll();
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         if (!(p1->flags & 1) || !(p2->flags & 1)) {
             g_scene.timer = 200;
             g_scene.unk_0A = 0;
@@ -738,7 +738,7 @@ void func_8001B3B8(void) {
         Player_Update(p2);
         Object_UpdateAll();
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         if (g_scene.timer == 0) {
             i = func_800491D0();
             if (g_scene.wins[0] >= i || g_scene.wins[1] >= i) {
@@ -828,7 +828,7 @@ void func_8001B3B8(void) {
         Player_Update(p2);
         Object_UpdateAll();
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         if (p1->flags & 0x8000) {
             p2->mode = 2;
             g_scene.unk_20 -= g_scene.timer;
@@ -852,7 +852,7 @@ void func_8001B3B8(void) {
             }
         }
         if (g_scene.timer == 100) {
-            g_scene.unk_01 = 1;
+            g_scene.scene = 1;
             g_scene.state = 0;
             g_scene.bgm_level = 99;
             p1->flags &= ~8;
@@ -869,12 +869,12 @@ void func_8001B3B8(void) {
         break;
     case 99:
         func_800155B4();
-        func_8003A8B0(&D_80170370);
+        GameCommon_Update(&D_80170370);
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             g_scene.state = 2;
             func_800396E4();
             func_80039728(1, 0, 20);
-            func_8003A74C(&D_80170370);
+            GameCommon_Init(&D_80170370);
             for (i = 0, val = 0x80; i < 5; i++) {
                 SetPolyFT4(&vs->ft4[i][0]);
                 SetSemiTrans(&vs->ft4[i][0], 0);

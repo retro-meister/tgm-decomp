@@ -49,7 +49,7 @@ typedef struct {
 void func_8003E3BC(Task8003E3BC *t);
 void func_8003E554(Task3E554 *task);
 
-void func_8003E330(Task *task) {
+void Effect_Combo(Task *task) {
     switch (task->state) {
     case 0:
         func_8003E3BC(task);

@@ -7,10 +7,10 @@ void func_80028F10(u8 mode);
 void func_800296A4(u8 mode);
 void func_8002A7D4(u8 mode);
 void func_80047BE4(void);
-void func_800406E0(void);
+void Background_Draw(void);
 void func_8002882C(void);
 
-void func_8003A74C(SprtSet *h) {
+void GameCommon_Init(SprtSet *h) {
     s32 i;
     SPRT *s;
 
@@ -21,7 +21,7 @@ void func_8003A74C(SprtSet *h) {
         h->spr[1][i] = h->spr[0][i];
     }
     s = h->spr[0];
-    switch (g_scene.unk_0C) {
+    switch (g_scene.bg) {
     case 0:
         s->x0 = 0x84;
         break;
@@ -40,7 +40,7 @@ void func_8003A74C(SprtSet *h) {
     SetDrawTPage(&h->tpage[1], 1, 1, 0x58);
 }
 
-void func_8003A8B0(SprtSet *h) {
+void GameCommon_Update(SprtSet *h) {
     u8 buf[0x40];
     PlayerState *p1;
     PlayerState *p2;
@@ -79,15 +79,15 @@ void func_8003A8B0(SprtSet *h) {
                 Grade_CheckGm(p2);
             }
             if (id != 0) {
-                if (!(p1->flags & 0x100000) && !(p2->flags & 0x100000) && id != g_scene.unk_0C) {
-                    func_800403D0(id);
+                if (!(p1->flags & 0x100000) && !(p2->flags & 0x100000) && id != g_scene.bg) {
+                    Background_Load(id);
                 }
             } else {
-                if ((p1->flags & 1) && !(p2->flags & 0x100001) && g_scene.unk_0C != p1->section) {
-                    func_800403D0(p1->section);
+                if ((p1->flags & 1) && !(p2->flags & 0x100001) && g_scene.bg != p1->section) {
+                    Background_Load(p1->section);
                 }
-                if ((p2->flags & 1) && !(p1->flags & 0x100001) && g_scene.unk_0C != p2->section) {
-                    func_800403D0(p2->section);
+                if ((p2->flags & 1) && !(p1->flags & 0x100001) && g_scene.bg != p2->section) {
+                    Background_Load(p2->section);
                 }
             }
         }
@@ -103,10 +103,10 @@ void func_8003A8B0(SprtSet *h) {
         }
     }
     func_80040788();
-    func_800406E0();
+    Background_Draw();
 }
 
-void func_8003AB60(void) {
-    func_800403D0(-1);
+void GameCommon_Reset(void) {
+    Background_Load(-1);
     func_8002882C();
 }

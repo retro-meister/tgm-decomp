@@ -30,7 +30,7 @@ typedef struct {
 void func_8003E0B4(Obj *obj);
 void func_8003E0D0(Task8003E0D0 *t);
 
-void func_8003E028(Task *task) {
+void Effect_Bravo(Task *task) {
     switch (task->state) {
     case 0:
         func_8003E0B4(task);

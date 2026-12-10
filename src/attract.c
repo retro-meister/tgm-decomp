@@ -25,8 +25,8 @@ void SetSprt(SPRT *p);
 s32 Logo_Load(void);
 void func_8004FAE8(void);
 void Logo_Draw(s32 i);
-void func_800406E0(void);
-void func_800404B4(void);
+void Background_Draw(void);
+void Background_InitSprites(void);
 extern char **D_8007A4B0[];
 extern char **D_8007A4D8[];
 typedef union {
@@ -517,7 +517,7 @@ s32 func_80033070(void) {
         case 0:
             g_cur_thread->state[2]++;
             func_800396E4();
-            func_800403D0(-1);
+            Background_Load(-1);
             D_801C0068.unk_13 = (D_801C0068.unk_13 + 1) % 4;
             break;
         case 1:
@@ -646,7 +646,7 @@ void func_800334A4(void) {
             g_cur_thread->state[2]++;
             func_800396E4();
         }
-        func_800406E0();
+        Background_Draw();
         break;
     case 2:
         if (--g_cur_thread->work[2] == 0) {
@@ -655,11 +655,11 @@ void func_800334A4(void) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
-        func_800406E0();
+        Background_Draw();
         break;
     case 3:
         if (--g_cur_thread->work[2] != 0) {
-            func_800406E0();
+            Background_Draw();
         } else {
             g_cur_thread->state[2] = 0;
             g_cur_thread->work[3] = 0;
@@ -681,7 +681,7 @@ void func_80033630(void) {
         }
     }
     func_80040BBC((void *)RAM_PTR(0x801C9000));
-    func_800404B4();
+    Background_InitSprites();
 }
 
 void func_8003369C(void) {
@@ -2158,7 +2158,7 @@ s32 func_8003936C(void) {
             func_800396E4();
         }
         func_800452C8();
-        func_800406E0();
+        Background_Draw();
         break;
     case 2:
         if (func_800453F8() == 0) {
