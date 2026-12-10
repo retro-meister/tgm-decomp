@@ -414,6 +414,17 @@ static void spu_tick(short* out) {
     }
 }
 
+static int output_gain = 0x10000; // 16.16
+
+void Psyz_SpuSetOutputGain(float gain) {
+    if (gain < 0.0f) {
+        gain = 0.0f;
+    } else if (gain > 1.0f) {
+        gain = 1.0f;
+    }
+    output_gain = (int)(gain * 0x10000 + 0.5f);
+}
+
 void Psyz_SpuPullSamples(short* out, int num_frames) {
     if (!spu.initialized) {
         memset(out, 0, num_frames * 2 * sizeof(short));
@@ -421,5 +432,10 @@ void Psyz_SpuPullSamples(short* out, int num_frames) {
     }
     for (int i = 0; i < num_frames; i++) {
         spu_tick(&out[i * 2]);
+    }
+    if (output_gain != 0x10000) {
+        for (int i = 0; i < num_frames * 2; i++) {
+            out[i] = (short)((out[i] * output_gain) >> 16);
+        }
     }
 }

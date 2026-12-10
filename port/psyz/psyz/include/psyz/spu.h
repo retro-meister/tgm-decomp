@@ -139,6 +139,16 @@ unsigned char* Psyz_SpuGetRam(void);
  */
 void Psyz_SpuPullSamples(short* out, int numFrames);
 
+/**
+ * @brief Scale the SPU's output, as a board's analog mix would
+ *
+ * Applies to every frame Psyz_SpuPullSamples generates from now on. 1.0 (the
+ * default) leaves it as the SPU produces it.
+ *
+ * @param gain Linear gain, 0.0 to 1.0
+ */
+void Psyz_SpuSetOutputGain(float gain);
+
 #ifdef __cplusplus
 }
 #endif
