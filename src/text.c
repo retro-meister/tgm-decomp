@@ -300,7 +300,7 @@ void Item_SpinField(PlayerTask *task) {
             if (p->index != 0) {
                 acc = -acc;
             }
-            other->unk_78[1] = acc >> 16;
+            other->field_rot[1] = acc >> 16;
         }
         task->unk_02--;
         break;
@@ -313,10 +313,10 @@ void Item_SpinField(PlayerTask *task) {
     case 3:
         p->active_item = 0;
         for (i = 0; i < 3; i++) {
-            other->unk_88[i] = 0;
-            other->unk_78[i] = 0;
-            other->unk_90[i] = 0;
-            other->unk_80[i] = 0;
+            other->field_pivot_rot[i] = 0;
+            other->field_rot[i] = 0;
+            other->field_pivot[i] = 0;
+            other->field_offset[i] = 0;
         }
         ItemTask_End(task);
         break;
@@ -443,10 +443,10 @@ void Item_Shotgun(PlayerTask *task) {
         if (++task->unk_02 >= 21) {
             task->unk_02 = 50;
             task->step++;
-            other->unk_80[1] = 0;
+            other->field_offset[1] = 0;
             break;
         }
-        other->unk_80[1] = (task->unk_02 & 2) ? 3 : -3;
+        other->field_offset[1] = (task->unk_02 & 2) ? 3 : -3;
         k = w->list[task->unk_02];
         if (k != 0) {
             obj = Object_Alloc();

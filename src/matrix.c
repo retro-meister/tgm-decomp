@@ -138,9 +138,9 @@ void func_80031330(void *arg)
     MulRotMatrix0(g_matrix_work, g_matrix);
 }
 
-void func_80031384(void *arg)
+void Matrix_RotateZYX(void *angles)
 {
-    RotMatrixZYX(arg, g_matrix_work);
+    RotMatrixZYX(angles, g_matrix_work);
     SetRotMatrix(g_matrix);
     MulRotMatrix0(g_matrix_work, g_matrix);
 }

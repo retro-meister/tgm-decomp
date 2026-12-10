@@ -264,8 +264,8 @@ void Game_SceneVs(void) {
         g_scene.wins[0] = 0;
         g_scene.unk_22 = 0;
         g_scene.unk_20 = 0;
-        p1->unk_78[1] = 0;
-        p2->unk_78[1] = 0;
+        p1->field_rot[1] = 0;
+        p2->field_rot[1] = 0;
         g_scene.state++;
         g_mode_flags &= ~0x2000;
         VsHud_ClearNextItem(-1);
@@ -832,12 +832,12 @@ void Game_SceneVs(void) {
         if (p1->flags & 0x8000) {
             p2->mode = 2;
             g_scene.unk_20 -= g_scene.timer;
-            p1->unk_78[1] += 0x40;
+            p1->field_rot[1] += 0x40;
         }
         if (p2->flags & 0x8000) {
             p1->mode = 2;
             g_scene.unk_22 -= g_scene.timer;
-            p2->unk_78[1] += 0x40;
+            p2->field_rot[1] += 0x40;
         }
         if (g_scene.timer == 0) {
             Sound_Play(0, 0xF, -1);

@@ -37,7 +37,7 @@ typedef struct {
     u8 unk_26;
     u8 unk_27;
     s16 timer;
-    s16 unk_2A;
+    s16 sub_timer;
     u8 pad_2C[0x04];
     u32 flags;
     u8 index;
@@ -61,14 +61,14 @@ typedef struct {
     u16 section;
     u8 gm_checks;
     u8 pad_69[0x03];
-    s32 unk_6C;
+    s32 lock_flash;
     u32 next_grade_score;
-    s16 unk_74;
+    s16 clear_score;
     u16 piece_count;
-    s16 unk_78[4];
-    s16 unk_80[4];
-    s16 unk_88[4];
-    s16 unk_90[4];
+    s16 field_rot[4];
+    s16 field_offset[4];
+    s16 field_pivot_rot[4];
+    s16 field_pivot[4];
     s16 item;
     s16 next_piece;
     s16 piece;
@@ -78,7 +78,7 @@ typedef struct {
     u16 danger_blocks;
     u8 garbage_count;
     u8 active_item;
-    s32 unk_AC;
+    s32 transform_piece;
     u8 pad_B0[0x0C];
     s16 field[22][12]; /* +0xBC: 10x20 playfield with 1-cell border */
     s16 garbage[8][10];

@@ -230,23 +230,23 @@ void Item_Field180(PlayerTask *task) {
                 }
             }
         }
-        other->unk_88[2] = 0;
+        other->field_pivot_rot[2] = 0;
         task->step++;
         break;
     case 3:
         if ((p->flags & 0x10000000) || (other->flags & 0x10000000)) {
-            other->unk_90[1] = -0x9A;
-            other->unk_80[1] = 0x9A;
-            other->unk_88[2] += 0x40;
-            if (other->unk_88[2] >= 0x800) {
+            other->field_pivot[1] = -0x9A;
+            other->field_offset[1] = 0x9A;
+            other->field_pivot_rot[2] += 0x40;
+            if (other->field_pivot_rot[2] >= 0x800) {
                 task->unk_04 = 20;
                 task->step++;
             }
         } else {
-            other->unk_90[1] = 0x9A;
-            other->unk_80[1] = -0x9A;
-            other->unk_88[2] -= 0x40;
-            if (other->unk_88[2] <= -0x800) {
+            other->field_pivot[1] = 0x9A;
+            other->field_offset[1] = -0x9A;
+            other->field_pivot_rot[2] -= 0x40;
+            if (other->field_pivot_rot[2] <= -0x800) {
                 task->unk_04 = 20;
                 task->step++;
             }
@@ -259,14 +259,14 @@ void Item_Field180(PlayerTask *task) {
         }
         break;
     case 5:
-        other->unk_80[1] -= 8;
+        other->field_offset[1] -= 8;
         if (--task->unk_04 == 0) {
             task->unk_04 = 2;
             task->step++;
         }
         break;
     case 6:
-        other->unk_80[1] += 16;
+        other->field_offset[1] += 16;
         if (--task->unk_04 == 0) {
             task->step++;
         }
@@ -311,10 +311,10 @@ void Item_Field180(PlayerTask *task) {
         }
         *(Field *)other->field = s->field;
         for (i = 0; i < 3; i++) {
-            other->unk_88[i] = 0;
-            other->unk_78[i] = 0;
-            other->unk_90[i] = 0;
-            other->unk_80[i] = 0;
+            other->field_pivot_rot[i] = 0;
+            other->field_rot[i] = 0;
+            other->field_pivot[i] = 0;
+            other->field_offset[i] = 0;
         }
         task->unk_02 = 50;
         task->step++;
@@ -328,10 +328,10 @@ void Item_Field180(PlayerTask *task) {
     case 11:
         p->active_item = 0;
         for (i = 0; i < 3; i++) {
-            other->unk_88[i] = 0;
-            other->unk_78[i] = 0;
-            other->unk_90[i] = 0;
-            other->unk_80[i] = 0;
+            other->field_pivot_rot[i] = 0;
+            other->field_rot[i] = 0;
+            other->field_pivot[i] = 0;
+            other->field_offset[i] = 0;
         }
         other->flags &= ~8;
         other->flags &= ~0x2000;
@@ -1364,10 +1364,10 @@ s32 ItemTask_ShouldStop(PlayerTask *task) {
     }
     if (!(p->flags & 1) || (g_mode_flags_latched & 0x40)) {
         for (i = 0; i < 3; i++) {
-            p->unk_88[i] = 0;
-            p->unk_78[i] = 0;
-            p->unk_90[i] = 0;
-            p->unk_80[i] = 0;
+            p->field_pivot_rot[i] = 0;
+            p->field_rot[i] = 0;
+            p->field_pivot[i] = 0;
+            p->field_offset[i] = 0;
         }
         p->active_item = 0;
         ItemTask_End(task);

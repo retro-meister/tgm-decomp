@@ -267,14 +267,14 @@ void Item_FreeFall(PlayerTask *task) {
         }
         break;
     case 5:
-        p->unk_80[1] += 8;
+        p->field_offset[1] += 8;
         if (--task->timer[1] == 0) {
             task->timer[1] = 2;
             task->step++;
         }
         break;
     case 6:
-        p->unk_80[1] -= 16;
+        p->field_offset[1] -= 16;
         if (--task->timer[1] == 0) {
             Sound_Play(0, 3, -1);
             task->timer[1] = 12;
@@ -314,7 +314,7 @@ void Item_FreeFall(PlayerTask *task) {
         break;
     case 8:
         if (--task->timer[1] == 0) {
-            p->unk_80[1] = 0;
+            p->field_offset[1] = 0;
             task->timer[1] = 16;
             task->step++;
         }
@@ -379,7 +379,7 @@ void Item_FreeFall(PlayerTask *task) {
             *hit = 0;
             p->active_item = 0;
             for (i = 0; i < 3; i++) {
-                p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
+                p->field_offset[i] = p->field_pivot[i] = p->field_rot[i] = p->field_pivot_rot[i] = 0;
             }
             p->flags &= ~8;
             ItemTask_End(task);

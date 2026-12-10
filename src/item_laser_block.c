@@ -397,10 +397,10 @@ void Item_LaserBlock(PlayerTask *task) {
         break;
     case 6:
         for (i = 0; i < 3; i++) {
-            other->unk_88[i] = 0;
-            other->unk_78[i] = 0;
-            other->unk_90[i] = 0;
-            other->unk_80[i] = 0;
+            other->field_pivot_rot[i] = 0;
+            other->field_rot[i] = 0;
+            other->field_pivot[i] = 0;
+            other->field_offset[i] = 0;
         }
         other->flags &= ~8;
         other->flags &= ~0x2000;

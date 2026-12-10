@@ -85,15 +85,15 @@ void Item_MovFieldRight(PlayerTask *task) {
         p->flags &= ~0x2000000;
         break;
     case 4:
-        p->unk_80[0] -= 4;
-        if (p->unk_80[0] < -48) {
+        p->field_offset[0] -= 4;
+        if (p->field_offset[0] < -48) {
             task->timer[0] = 10;
             task->step++;
         }
         break;
     case 6:
-        p->unk_80[0] += 32;
-        if (p->unk_80[0] >= 16) {
+        p->field_offset[0] += 32;
+        if (p->field_offset[0] >= 16) {
             task->step++;
         }
         break;
@@ -124,9 +124,9 @@ void Item_MovFieldRight(PlayerTask *task) {
         task->step++;
         break;
     case 8:
-        p->unk_80[0] -= 2;
-        if (p->unk_80[0] <= 0) {
-            p->unk_80[0] = 0;
+        p->field_offset[0] -= 2;
+        if (p->field_offset[0] <= 0) {
+            p->field_offset[0] = 0;
             task->timer[0] = 20;
             task->step++;
         }
@@ -150,7 +150,7 @@ void Item_MovFieldRight(PlayerTask *task) {
         p->active_item = 0;
         *hit = 0;
         for (i = 0; i < 3; i++) {
-            task->timer[i] = p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
+            task->timer[i] = p->field_offset[i] = p->field_pivot[i] = p->field_rot[i] = p->field_pivot_rot[i] = 0;
         }
         p->flags &= ~8;
         ItemTask_End(task);
@@ -208,15 +208,15 @@ void Item_MovFieldLeft(PlayerTask *task) {
         p->flags &= ~0x2000000;
         break;
     case 4:
-        p->unk_80[0] += 4;
-        if (p->unk_80[0] > 48) {
+        p->field_offset[0] += 4;
+        if (p->field_offset[0] > 48) {
             task->timer[0] = 10;
             task->step++;
         }
         break;
     case 6:
-        p->unk_80[0] -= 32;
-        if (p->unk_80[0] < -15) {
+        p->field_offset[0] -= 32;
+        if (p->field_offset[0] < -15) {
             task->step++;
         }
         break;
@@ -247,9 +247,9 @@ void Item_MovFieldLeft(PlayerTask *task) {
         task->step++;
         break;
     case 8:
-        p->unk_80[0] += 2;
-        if (p->unk_80[0] >= 0) {
-            p->unk_80[0] = 0;
+        p->field_offset[0] += 2;
+        if (p->field_offset[0] >= 0) {
+            p->field_offset[0] = 0;
             task->timer[0] = 20;
             task->step++;
         }
@@ -273,7 +273,7 @@ void Item_MovFieldLeft(PlayerTask *task) {
         p->active_item = 0;
         *hit = 0;
         for (i = 0; i < 3; i++) {
-            task->timer[i] = p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
+            task->timer[i] = p->field_offset[i] = p->field_pivot[i] = p->field_rot[i] = p->field_pivot_rot[i] = 0;
         }
         p->flags &= ~8;
         ItemTask_End(task);

@@ -24,9 +24,9 @@ typedef struct {
 } Task8003E3BC;
 typedef struct {
     u8 pad_00[0x50];
-    u32 unk_50;
+    u32 combo;
     u8 pad_54[0x20];
-    u16 unk_74;
+    u16 clear_score;
 } Unk3E554Owner;
 typedef struct {
     Unk3E554Owner *owner;
@@ -134,10 +134,10 @@ void Effect_ComboUpdate(Task3E554 *task) {
 
     work = &task->work;
     ot = &g_db->ot[1];
-    if (work->owner->unk_50 < 2) {
-        sprintf(buf, "%d", work->owner->unk_74);
+    if (work->owner->combo < 2) {
+        sprintf(buf, "%d", work->owner->clear_score);
     } else {
-        sprintf(buf, "%dx%d", work->owner->unk_74, work->owner->unk_50);
+        sprintf(buf, "%dx%d", work->owner->clear_score, work->owner->combo);
     }
     left = task->x;
     w = strlen(buf) * 4 - 40;

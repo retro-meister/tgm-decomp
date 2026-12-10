@@ -49,11 +49,11 @@ void Item_Transform(PlayerTask *task) {
         if (task->wait == 0) {
             other->next_piece = (other->next_piece & 0xFF0F) | 0x40;
             k = (other->piece & 0xF) - 2;
-            other->unk_AC = rand() % 6;
-            if (other->unk_AC == k) {
+            other->transform_piece = rand() % 6;
+            if (other->transform_piece == k) {
                 k = 6;
             }
-            other->unk_AC = k + 2;
+            other->transform_piece = k + 2;
             task->count = 1;
             other->flags &= ~8;
             task->step++;
@@ -64,11 +64,11 @@ void Item_Transform(PlayerTask *task) {
             task->step++;
         }
         k = (other->piece & 0xF) - 2;
-        other->unk_AC = rand() % 6;
-        if (other->unk_AC == k) {
-            other->unk_AC = 6;
+        other->transform_piece = rand() % 6;
+        if (other->transform_piece == k) {
+            other->transform_piece = 6;
         }
-        other->unk_AC += 2;
+        other->transform_piece += 2;
         if (task->count < 3 && (other->next_piece & 0xF0) != 0x40) {
             task->count++;
             other->next_piece = (other->next_piece & 0xFF0F) | 0x40;
@@ -79,11 +79,11 @@ void Item_Transform(PlayerTask *task) {
             task->step++;
         } else {
             k = (other->piece & 0xF) - 2;
-            other->unk_AC = rand() % 6;
-            if (other->unk_AC == k) {
-                other->unk_AC = 6;
+            other->transform_piece = rand() % 6;
+            if (other->transform_piece == k) {
+                other->transform_piece = 6;
             }
-            other->unk_AC += 2;
+            other->transform_piece += 2;
         }
         break;
     case 4:

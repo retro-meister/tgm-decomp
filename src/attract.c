@@ -1153,13 +1153,13 @@ s32 Demo_Tutorial1(void) {
             }
             break;
         case 4:
-            p1->unk_6C = 1;
+            p1->lock_flash = 1;
             demo_text(3);
             if (g_cur_thread->work[5] == 0) {
                 g_cur_thread->state[3]++;
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
-                p1->unk_6C = 0;
+                p1->lock_flash = 0;
             } else {
                 g_cur_thread->work[5]--;
             }
@@ -1565,13 +1565,13 @@ s32 Demo_Tutorial2(void) {
             }
             break;
         case 4:
-            p->unk_6C = 1;
+            p->lock_flash = 1;
             draw_text(g_sys.region == 0 ? g_demo_captions_ja[3] : g_demo_captions_en[3]);
             if (g_cur_thread->work[5] == 0) {
                 g_cur_thread->state[3]++;
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
-                p->unk_6C = 0;
+                p->lock_flash = 0;
             } else {
                 g_cur_thread->work[5]--;
             }

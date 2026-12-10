@@ -95,7 +95,7 @@ Panel g_piece_ghost_model[2];
 void Matrix_Load(MATRIX *m);
 void Matrix_Translate(s32 x, s32 y, s32 z);
 void Matrix_ScalePercent(s32 x, s32 y, s32 z);
-void func_80031384(void *arg);
+void Matrix_RotateZYX(void *arg);
 #define SCRATCH_ROT ((SVECTOR *)HW_PTR(0x1F800020))
 WellModel g_well_models[2];
 DR_TPAGE g_well_tpages[2][2];
@@ -229,10 +229,10 @@ void Players_Init(void) {
         p->index = n;
         *(s32 *)&p->mode = 0;
         Player_Reset(p);
-        p->unk_78[0] = p->unk_78[1] = p->unk_78[2] = 0;
-        p->unk_80[0] = p->unk_80[1] = p->unk_80[2] = 0;
-        p->unk_88[0] = p->unk_88[1] = p->unk_88[2] = 0;
-        p->unk_90[0] = p->unk_90[1] = p->unk_90[2] = 0;
+        p->field_rot[0] = p->field_rot[1] = p->field_rot[2] = 0;
+        p->field_offset[0] = p->field_offset[1] = p->field_offset[2] = 0;
+        p->field_pivot_rot[0] = p->field_pivot_rot[1] = p->field_pivot_rot[2] = 0;
+        p->field_pivot[0] = p->field_pivot[1] = p->field_pivot[2] = 0;
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || i == 21 || j == 0 || j == 11) {
@@ -267,8 +267,8 @@ void Player_Reset(PlayerState *p) {
     p->field_scale_y = 100;
     p->item_bag = 0xFFFFF;
     p->next_piece &= ~0x100;
-    p->unk_6C = 0;
-    p->unk_74 = 0;
+    p->lock_flash = 0;
+    p->clear_score = 0;
     p->clear_rows = 0;
     p->time = 0;
     p->grade_time = 0;
@@ -310,18 +310,18 @@ void Player_Reset(PlayerState *p) {
     p->triples = 0;
     p->doubles = 0;
     VsHud_ClearNextItem(p->index);
-    p->unk_78[2] = 0;
-    p->unk_78[1] = 0;
-    p->unk_78[0] = 0;
-    p->unk_80[2] = 0;
-    p->unk_80[1] = 0;
-    p->unk_80[0] = 0;
-    p->unk_88[2] = 0;
-    p->unk_88[1] = 0;
-    p->unk_88[0] = 0;
-    p->unk_90[2] = 0;
-    p->unk_90[1] = 0;
-    p->unk_90[0] = 0;
+    p->field_rot[2] = 0;
+    p->field_rot[1] = 0;
+    p->field_rot[0] = 0;
+    p->field_offset[2] = 0;
+    p->field_offset[1] = 0;
+    p->field_offset[0] = 0;
+    p->field_pivot_rot[2] = 0;
+    p->field_pivot_rot[1] = 0;
+    p->field_pivot_rot[0] = 0;
+    p->field_pivot[2] = 0;
+    p->field_pivot[1] = 0;
+    p->field_pivot[0] = 0;
     for (i = 0; i < 22; i++) {
         for (j = 0; j < 12; j++) {
             if (i == 0 || j == 0 || j == 11) {
@@ -377,8 +377,8 @@ void Player_ResetStats(PlayerState *p) {
     p->field_scale_x = 100;
     p->field_scale_y = 100;
     p->next_piece &= ~0x100;
-    p->unk_6C = 0;
-    p->unk_74 = 0;
+    p->lock_flash = 0;
+    p->clear_score = 0;
     p->clear_rows = 0;
     p->time = 0;
     p->grade_time = 0;
@@ -395,10 +395,10 @@ void Player_ResetStats(PlayerState *p) {
     p->unk_390 = 0;
     p->bravos = 0;
     p->doubles = p->triples = p->tetrises = 0;
-    p->unk_78[0] = p->unk_78[1] = p->unk_78[2] = 0;
-    p->unk_80[0] = p->unk_80[1] = p->unk_80[2] = 0;
-    p->unk_88[0] = p->unk_88[1] = p->unk_88[2] = 0;
-    p->unk_90[0] = p->unk_90[1] = p->unk_90[2] = 0;
+    p->field_rot[0] = p->field_rot[1] = p->field_rot[2] = 0;
+    p->field_offset[0] = p->field_offset[1] = p->field_offset[2] = 0;
+    p->field_pivot_rot[0] = p->field_pivot_rot[1] = p->field_pivot_rot[2] = 0;
+    p->field_pivot[0] = p->field_pivot[1] = p->field_pivot[2] = 0;
     for (i = 0; i < 22; i++) {
         for (j = 0; j < 12; j++) {
             if (i == 0 || j == 0 || j == 11) {
@@ -666,7 +666,7 @@ void Player_UpdateGreyOut(PlayerState *p) {
     case 0:
         p->phase = 1;
         p->timer = 1;
-        p->unk_2A = 4;
+        p->sub_timer = 4;
         for (i = 0; i < 6; i++) {
             g_code_progress[i][id] = 0;
         }
@@ -678,10 +678,10 @@ void Player_UpdateGreyOut(PlayerState *p) {
                 p->field[r][i] = 1;
             }
         }
-        p->unk_2A = 4;
+        p->sub_timer = 4;
         break;
     case 2:
-        if (--p->unk_2A == 0) {
+        if (--p->sub_timer == 0) {
             if (++p->timer >= 22) {
                 p->phase = 0;
                 p->mode++;
@@ -706,8 +706,8 @@ void Player_UpdateWaiting(PlayerState *p) {
     if (p->flags & 8) {
         return;
     }
-    p->unk_78[1] += 12;
-    p->unk_78[1] %= 0x1000;
+    p->field_rot[1] += 12;
+    p->field_rot[1] %= 0x1000;
     if (g_mode_flags_latched & 0x100) {
         Player_CheckCodes(p);
     } else if (!(g_mode_flags_latched & 0x800)) {
@@ -1136,7 +1136,7 @@ void Player_UpdatePlay(PlayerState *p) {
                         if ((p->piece & 0xF0) == 0x40) {
                             i = p->piece;
                             p->piece &= 0xFFF0;
-                            p->piece |= p->unk_AC;
+                            p->piece |= p->transform_piece;
                             if (Piece_CheckRotation(p, p->x.w.hi, p->y.w.hi, p->rot) != 0) {
                                 p->piece = i;
                             }
@@ -1154,7 +1154,7 @@ void Player_UpdatePlay(PlayerState *p) {
                         if ((p->piece & 0xF0) == 0x40) {
                             i = p->piece;
                             p->piece &= 0xFFF0;
-                            p->piece |= p->unk_AC;
+                            p->piece |= p->transform_piece;
                             if (Piece_CheckRotation(p, p->x.w.hi, p->y.w.hi, p->rot) != 0) {
                                 p->piece = i;
                             }
@@ -1240,8 +1240,8 @@ void Player_UpdatePlay(PlayerState *p) {
             }
         }
         if (p->lock_delay <= 0) {
-            if (p->unk_6C == 0) {
-                p->unk_6C = 1;
+            if (p->lock_flash == 0) {
+                p->lock_flash = 1;
             }
             p->phase = 0x1E;
         }
@@ -1251,11 +1251,11 @@ void Player_UpdatePlay(PlayerState *p) {
             p->mode = 2;
             break;
         }
-        if (p->unk_6C > 0) {
+        if (p->lock_flash > 0) {
             break;
         }
-        if (p->unk_6C == -1) {
-            p->unk_6C = 0;
+        if (p->lock_flash == -1) {
+            p->lock_flash = 0;
         }
         if (g_mode_flags_latched & 8) {
             for (i = 1; i < 21; i++) {
@@ -1330,7 +1330,7 @@ void Player_UpdatePlay(PlayerState *p) {
             }
             row = (i + g_soft_drop_frames[p->index]) * cleared * p->combo;
         }
-        p->unk_74 = (i + g_soft_drop_frames[p->index]) * cleared;
+        p->clear_score = (i + g_soft_drop_frames[p->index]) * cleared;
         if (p->flags & 0x40000) {
             if (cleared == 0) {
                 p->flags &= ~0x40000;
@@ -1508,7 +1508,7 @@ void Player_UpdatePlay(PlayerState *p) {
         lines = p->clear_rows;
         p->phase = 0x3C;
         p->timer = 0x19;
-        p->unk_2A = 0;
+        p->sub_timer = 0;
         p->unk_3A = 0;
         if (lines != 0) {
             i = 1;
@@ -1570,7 +1570,7 @@ void Player_UpdatePlay(PlayerState *p) {
         }
         if (p->timer == 0) {
             p->phase = 0x64;
-            p->unk_2A = 0;
+            p->sub_timer = 0;
             p->flags &= ~0x20;
             if (!(p->flags & 0x100000)) {
                 if (p->level < g_section_levels[9]) {
@@ -1654,7 +1654,7 @@ void Player_UpdatePlay(PlayerState *p) {
     case 0x6E:
         p->timer = 1;
         p->phase++;
-        p->unk_2A = 4;
+        p->sub_timer = 4;
         if (!(g_mode_flags_latched & 0x100)) {
             SOUND_CLEAR_800();
         }
@@ -1676,7 +1676,7 @@ void Player_UpdatePlay(PlayerState *p) {
                     p->field[i][j] = 1;
                 }
             }
-            p->unk_2A = 4;
+            p->sub_timer = 4;
         }
         break;
     case 0x70:
@@ -1689,9 +1689,9 @@ void Player_UpdatePlay(PlayerState *p) {
                 SOUND_CLEAR_800();
             }
             if (g_pad_history[0].u.p[p->index] & 0x800) {
-                p->unk_2A = 1;
+                p->sub_timer = 1;
             }
-            if (--p->unk_2A == 0) {
+            if (--p->sub_timer == 0) {
                 if (++p->timer >= 0x16) {
                     p->phase++;
                     p->timer = 400;
@@ -1978,16 +1978,16 @@ void Field_SetupView(PlayerState *p) {
             break;
         }
     }
-    Matrix_Translate(p->unk_90[0], p->unk_90[1], p->unk_90[2]);
-    func_80031384(p->unk_88);
-    Matrix_Translate(p->unk_80[0], p->unk_80[1], p->unk_80[2]);
-    rot->vx = p->unk_78[0];
-    rot->vy = p->unk_78[1];
-    rot->vz = p->unk_78[2];
+    Matrix_Translate(p->field_pivot[0], p->field_pivot[1], p->field_pivot[2]);
+    Matrix_RotateZYX(p->field_pivot_rot);
+    Matrix_Translate(p->field_offset[0], p->field_offset[1], p->field_offset[2]);
+    rot->vx = p->field_rot[0];
+    rot->vy = p->field_rot[1];
+    rot->vz = p->field_rot[2];
     if (p->flags & 0x10000000) {
         rot->vz += 0x800;
     }
-    func_80031384(rot);
+    Matrix_RotateZYX(rot);
     Matrix_ScalePercent(p->field_scale_x, p->field_scale_y, 100);
     CompMatrix(g_view_matrix, g_matrix, &p->mat);
 }
@@ -2198,7 +2198,7 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
                 }
                 ft->clut = clut;
                 if (p->flags & 0x10000000) {
-                    if (p->unk_88[2] != 0x800) {
+                    if (p->field_pivot_rot[2] != 0x800) {
                         ft->u0 = u - 1;
                         ft->v0 = v - 1;
                         ft->u1 = u + 7;
@@ -2218,7 +2218,7 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
                         ft->v3 = v + 8;
                     }
                 } else {
-                    if (p->unk_88[2] == -0x800) {
+                    if (p->field_pivot_rot[2] == -0x800) {
                         ft->u0 = u - 1;
                         ft->v0 = v - 1;
                         ft->u1 = u + 7;
@@ -2866,7 +2866,7 @@ void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p) {
     s32 j;
 
     if (pc->flags & 0x400) {
-        p->unk_6C = 0;
+        p->lock_flash = 0;
         return;
     }
     cell = model->cells;
@@ -2879,12 +2879,12 @@ void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p) {
         y0 += 14;
     }
     y1 = y0 + 14;
-    if (p->unk_6C > 0) {
-        if (p->unk_6C < 4) {
-            p->unk_6C++;
+    if (p->lock_flash > 0) {
+        if (p->lock_flash < 4) {
+            p->lock_flash++;
         } else {
             Sound_Play(0, 0, -1);
-            p->unk_6C = -1;
+            p->lock_flash = -1;
         }
     }
     pal = p->index * 3;
@@ -2951,7 +2951,7 @@ void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p) {
                 cell->v[3].vy = y0;
                 cell->v[3].vz = 5;
                 ft = &cell->prim[g_db_index];
-                if (p->unk_6C > 0) {
+                if (p->lock_flash > 0) {
                     ft->clut = flash;
                     ft->r0 = ft->g0 = ft->b0 = 0xFF;
                 } else {
@@ -2959,7 +2959,7 @@ void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p) {
                     ft->r0 = ft->g0 = ft->b0 = p->lock_delay * 3 + 0x46;
                 }
                 if (p->flags & 0x10000000) {
-                    if (p->unk_88[2] != 0x800) {
+                    if (p->field_pivot_rot[2] != 0x800) {
                         ft->u0 = u - 1;
                         ft->v0 = v - 1;
                         ft->u1 = u + 7;
@@ -2979,7 +2979,7 @@ void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p) {
                         ft->v3 = v + 8;
                     }
                 } else {
-                    if (p->unk_88[2] == -0x800) {
+                    if (p->field_pivot_rot[2] == -0x800) {
                         ft->u0 = u - 1;
                         ft->v0 = v - 1;
                         ft->u1 = u + 7;
@@ -3191,7 +3191,7 @@ void Piece_DrawNext(Piece *pc, PieceModel *model, PlayerState *p) {
                 ft->clut = clut;
                 ft->r0 = ft->g0 = ft->b0 = 0x80;
                 if (p->flags & 0x10000000) {
-                    if (p->unk_88[2] != 0x800) {
+                    if (p->field_pivot_rot[2] != 0x800) {
                         ft->u0 = u - 1;
                         ft->v0 = v - 1;
                         ft->u1 = u + 7;
@@ -3211,7 +3211,7 @@ void Piece_DrawNext(Piece *pc, PieceModel *model, PlayerState *p) {
                         ft->v3 = v + 8;
                     }
                 } else {
-                    if (p->unk_88[2] == -0x800) {
+                    if (p->field_pivot_rot[2] == -0x800) {
                         ft->u0 = u - 1;
                         ft->v0 = v - 1;
                         ft->u1 = u + 7;
