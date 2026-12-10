@@ -20,6 +20,15 @@ typedef unsigned int u32;
 #define TRUE 1
 #endif
 
+/* Shift-JIS text written as UTF-8. tools/sjis.py converts it before either
+   compiler runs; this definition is only seen by editors and code browsers,
+   and by a port build configured before the file used SJIS (re-run cmake). */
+#if defined(__psyz) && !defined(__INTELLISENSE__)
+#define SJIS(s) SJIS_text_not_converted_rerun_cmake
+#else
+#define SJIS(s) s
+#endif
+
 #ifndef FALSE
 #define FALSE 0
 #endif

@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 from common import ROOT, TOOLCHAINS, compiler_dir, maspsx_script, require_local, target_compiler
+from sjis import expand as expand_sjis
 
 
 @lru_cache(maxsize=1)
@@ -184,7 +185,15 @@ def compile_c(
         dep_path = Path(depfile)
         dep_path.parent.mkdir(parents=True, exist_ok=True)
         cpp_cmd.extend(["-MD", str(dep_path)])
-    cpp_cmd.append(str(source_path))
+    # Japanese text is UTF-8 in SJIS(...); cpp gets the Shift-JIS bytes on stdin instead
+    raw = (ROOT / source_path).read_bytes()
+    cpp_input = None
+    if b"SJIS(" in raw or not raw.isascii():
+        name = source_path.as_posix()
+        cpp_input = f'#line 1 "{name}"\n{expand_sjis(raw.decode("utf-8"), name)}'.encode("ascii")
+        cpp_cmd.append("-")
+    else:
+        cpp_cmd.append(str(source_path))
 
     cc1_flags = list(opt_flags) if opt_flags is not None else list(TOOLCHAINS["compiler_flags"])
     if dump_rtl:
@@ -213,7 +222,7 @@ def compile_c(
         "-",
     ]
 
-    cpp_proc = subprocess.run(cpp_cmd, cwd=ROOT, capture_output=True)
+    cpp_proc = subprocess.run(cpp_cmd, input=cpp_input, cwd=ROOT, capture_output=True)
     if cpp_proc.returncode != 0:
         sys.stderr.write(cpp_proc.stderr.decode("utf-8", errors="replace"))
         raise subprocess.CalledProcessError(cpp_proc.returncode, cpp_cmd)

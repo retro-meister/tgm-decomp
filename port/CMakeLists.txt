@@ -32,6 +32,28 @@ target_compile_options(sevenzip_dec PRIVATE -w)
 file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../src/*.c)
 list(FILTER GAME_SOURCES EXCLUDE REGEX "/test/(flash_rom|rom_writer|cd)\\.c$")
 
+# Japanese text is UTF-8 inside SJIS(...); tools/sjis.py turns those files into
+# copies with the Shift-JIS bytes, which are compiled instead.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+get_filename_component(REPO_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/.. ABSOLUTE)
+foreach(source IN LISTS GAME_SOURCES)
+    file(STRINGS ${source} uses_sjis REGEX "SJIS\\(" LIMIT_COUNT 1)
+    if(NOT uses_sjis)
+        continue()
+    endif()
+    file(RELATIVE_PATH relative ${REPO_ROOT} ${source})
+    set(staged ${CMAKE_CURRENT_BINARY_DIR}/sjis/${relative})
+    add_custom_command(OUTPUT ${staged}
+        COMMAND Python3::Interpreter ${REPO_ROOT}/tools/sjis.py ${relative} ${staged}
+        WORKING_DIRECTORY ${REPO_ROOT}
+        DEPENDS ${source} ${REPO_ROOT}/tools/sjis.py
+        VERBATIM)
+    get_filename_component(source_dir ${source} DIRECTORY)
+    set_source_files_properties(${staged} PROPERTIES INCLUDE_DIRECTORIES ${source_dir})
+    list(REMOVE_ITEM GAME_SOURCES ${source})
+    list(APPEND GAME_SOURCES ${staged})
+endforeach()
+
 file(GLOB PORT_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c)
 
 add_executable(tgmj ${GAME_SOURCES} ${PORT_SOURCES} src/coro_switch.S)
