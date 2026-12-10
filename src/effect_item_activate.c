@@ -71,11 +71,11 @@ void Effect_ItemActivateInit(Task *task) {
     Sound_Play(0, 4, -1);
     SetRotMatrix(owner);
     SetTransMatrix(owner);
-    D_80185BC8->vx = (task->unk_AA - 6) * 0xE + 7;
-    D_80185BC8->vy = task->unk_AE * 0xE + 7;
-    D_80185BC8->vz = 5;
+    g_scratch_svec->vx = (task->unk_AA - 6) * 0xE + 7;
+    g_scratch_svec->vy = task->unk_AE * 0xE + 7;
+    g_scratch_svec->vz = 5;
     sv = (SVECTOR *)HW_PTR(0x1F800000);
-    gte_ldv0(D_80185BC8);
+    gte_ldv0(g_scratch_svec);
     gte_rtps();
     gte_stsxy((u32 *)sv);
     task->unk_AA = sv->vx;

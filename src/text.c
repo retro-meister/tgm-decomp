@@ -12,7 +12,7 @@ DR_TPAGE g_text_large_tpage[2];
 u16 g_text_top_count[2];
 u16 g_text_count[2];
 u16 g_text_large_count[2];
-u16 D_801C3994;
+u16 g_text_top_tpage_id;
 u16 g_text_cluts[16];
 u16 g_text_large_cluts[16];
 u16 GetClut(s32 x, s32 y);
@@ -91,7 +91,7 @@ void Text_Init(void) {
     g_text_large_count[0] = g_text_large_count[1] = 0;
     g_text_count[0] = g_text_count[1] = 0;
     g_text_top_count[0] = g_text_top_count[1] = 0;
-    D_801C3994 = 15;
+    g_text_top_tpage_id = 15;
     for (i = 0; i < 16; i++) {
         g_text_cluts[i] = GetClut(0x3E0, i);
     }
@@ -111,8 +111,8 @@ void Text_Init(void) {
         SetShadeTex(p1, 1);
         p0->r0 = p0->g0 = p0->b0 = p1->r0 = p1->g0 = p1->b0 = 0x80;
     }
-    SetDrawTPage(&g_text_top_tpage[0], 0, 1, D_801C3994);
-    SetDrawTPage(&g_text_top_tpage[1], 0, 1, D_801C3994);
+    SetDrawTPage(&g_text_top_tpage[0], 0, 1, g_text_top_tpage_id);
+    SetDrawTPage(&g_text_top_tpage[1], 0, 1, g_text_top_tpage_id);
     p0 = g_text_buf[0].small;
     p1 = g_text_buf[1].small;
     for (i = 0; i < 768; i++, p0++, p1++) {
@@ -122,8 +122,8 @@ void Text_Init(void) {
         SetShadeTex(p1, 1);
         p0->r0 = p0->g0 = p0->b0 = p1->r0 = p1->g0 = p1->b0 = 0x80;
     }
-    SetDrawTPage(&g_text_tpage[0], 0, 1, D_801C3994);
-    SetDrawTPage(&g_text_tpage[1], 0, 1, D_801C3994);
+    SetDrawTPage(&g_text_tpage[0], 0, 1, g_text_top_tpage_id);
+    SetDrawTPage(&g_text_tpage[1], 0, 1, g_text_top_tpage_id);
     s0 = g_text_buf[0].large;
     s1 = g_text_buf[1].large;
     for (i = 0; i < 512; i++, s0++, s1++) {
@@ -134,8 +134,8 @@ void Text_Init(void) {
         s0->w = s0->h = s1->w = s1->h = 12;
         s0->r0 = s0->g0 = s0->b0 = s1->r0 = s1->g0 = s1->b0 = 0x80;
     }
-    SetDrawTPage(&g_text_large_tpage[0], 0, 1, D_801C3994);
-    SetDrawTPage(&g_text_large_tpage[1], 0, 1, D_801C3994);
+    SetDrawTPage(&g_text_large_tpage[0], 0, 1, g_text_top_tpage_id);
+    SetDrawTPage(&g_text_large_tpage[1], 0, 1, g_text_top_tpage_id);
 }
 
 void Text_PrintTop(s32 x, s32 y, u8 *str, s32 color) {

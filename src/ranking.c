@@ -26,7 +26,7 @@ typedef struct {
     s16 u, v;
     s16 x, y;
 } SprDef;
-HudShades D_80170698[2];
+HudShades g_ranking_shades[2];
 SPRT D_8013C7E8[2][96];
 u16 D_8013D6E8[2];
 SPRT D_8013D6F8[2][8];
@@ -42,7 +42,7 @@ u16 Tex_GetClutRow(s32 x, s32 y);
 u16 GetClut(s32 arg0, s32 arg1);
 s32 ZnEepromRead(void *buf, s32 size, s32 addr);
 s32 ZnEepromWrite(void *buf, s32 size, s32 offset);
-OT_TYPE *D_8013C7D8;
+OT_TYPE *g_ranking_ot;
 u8 g_ranking_anim[16];
 typedef struct {
     s16 state;
@@ -158,7 +158,7 @@ void Ranking_InitSprites(void) {
     }
 
     for (i = 0; i < 2; i++) {
-        h = &D_80170698[i];
+        h = &g_ranking_shades[i];
         SetDrawTPage(&h->tpage[0], 0, 1, D_8013D868);
         SetDrawTPage(&h->tpage[1], 0, 1, D_8013D868);
 
@@ -378,17 +378,17 @@ void Ranking_FlushText(void) {
 
     s = D_8013C7E8[g_db_index];
     i = D_8013D6E8[g_db_index];
-    D_8013C7D8 = &g_db->ot[0x44];
-    h = &D_80170698[g_db_index];
+    g_ranking_ot = &g_db->ot[0x44];
+    h = &g_ranking_shades[g_db_index];
     while (i-- > 0) {
-        Ot_AddPrim(D_8013C7D8, s++);
+        Ot_AddPrim(g_ranking_ot, s++);
     }
     i = D_8013D838[g_db_index];
     s = D_8013D6F8[g_db_index];
     while (i-- > 0) {
-        Ot_AddPrim(D_8013C7D8, s++);
+        Ot_AddPrim(g_ranking_ot, s++);
     }
-    Ot_AddPrim(D_8013C7D8, &h->tpage[0]);
+    Ot_AddPrim(g_ranking_ot, &h->tpage[0]);
     D_8013D6E8[g_db_index] = 0;
     D_8013D838[g_db_index] = 0;
 }
@@ -403,18 +403,18 @@ void Ranking_DrawFrame(void) {
     s16 i;
     s16 j;
 
-    D_8013C7D8 = &g_db->ot[0x44];
-    h = &D_80170698[g_db_index];
-    Ot_AddPrim(D_8013C7D8, &h->spr[0]);
-    Ot_AddPrim(D_8013C7D8, &h->spr[1]);
-    Ot_AddPrim(D_8013C7D8, &h->bg[0]);
-    Ot_AddPrim(D_8013C7D8, &h->bg[1]);
+    g_ranking_ot = &g_db->ot[0x44];
+    h = &g_ranking_shades[g_db_index];
+    Ot_AddPrim(g_ranking_ot, &h->spr[0]);
+    Ot_AddPrim(g_ranking_ot, &h->spr[1]);
+    Ot_AddPrim(g_ranking_ot, &h->bg[0]);
+    Ot_AddPrim(g_ranking_ot, &h->bg[1]);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 3; j++) {
-            Ot_AddPrim(D_8013C7D8, &h->row[i][j]);
+            Ot_AddPrim(g_ranking_ot, &h->row[i][j]);
         }
     }
-    Ot_AddPrim(D_8013C7D8, &h->tpage[1]);
+    Ot_AddPrim(g_ranking_ot, &h->tpage[1]);
 }
 
 s32 Ranking_Update(void) {
@@ -427,7 +427,7 @@ s32 Ranking_Update(void) {
     s32 k;
     s16 t;
 
-    h = &D_80170698[g_db_index];
+    h = &g_ranking_shades[g_db_index];
     s = &g_ranking_anim;
     if (s->state >= 5) {
         Ranking_Draw();
@@ -438,7 +438,7 @@ s32 Ranking_Update(void) {
     switch (s->state) {
     case 0:
         for (j = 0; j < 2; j++) {
-            h = &D_80170698[j];
+            h = &g_ranking_shades[j];
             for (i = 0; i < 6; i++) {
                 p = &h->shadeB[i];
                 SetSemiTrans(p, 1);
@@ -480,7 +480,7 @@ s32 Ranking_Update(void) {
             }
         }
         if (D_800747BC[0].x - s->timer * 3 == g_ranking_pos[0].x) {
-            D_80170698[g_db_index ^ 1] = D_80170698[g_db_index];
+            g_ranking_shades[g_db_index ^ 1] = g_ranking_shades[g_db_index];
             Sound_Play(0, 3, -1);
             s->timer = 40;
             s->state++;
@@ -534,7 +534,7 @@ s32 Ranking_Update(void) {
         if (s->flags == 0xFF) {
             s->flags = 0;
             s->pos = 30;
-            D_80170698[g_db_index ^ 1] = D_80170698[g_db_index];
+            g_ranking_shades[g_db_index ^ 1] = g_ranking_shades[g_db_index];
             s->state++;
         }
         break;
@@ -573,7 +573,7 @@ s32 Ranking_Update(void) {
             p->b3 = b;
         }
         if (a <= 0 && b <= 0) {
-            D_80170698[g_db_index ^ 1] = D_80170698[g_db_index];
+            g_ranking_shades[g_db_index ^ 1] = g_ranking_shades[g_db_index];
             s->timer = 0;
             s->pos = 0;
             s->state++;
@@ -583,15 +583,15 @@ s32 Ranking_Update(void) {
     default:
         return 0;
     }
-    D_8013C7D8 = &g_db->ot[0x42];
+    g_ranking_ot = &g_db->ot[0x42];
     if (s->state != 0) {
         for (i = 0; i < 6; i++) {
-            Ot_AddPrim(D_8013C7D8, &h->shadeB[i]);
+            Ot_AddPrim(g_ranking_ot, &h->shadeB[i]);
         }
         if (s->state >= 5) {
-            Ot_AddPrim(D_8013C7D8, &D_8013D8A8[g_db_index]);
+            Ot_AddPrim(g_ranking_ot, &D_8013D8A8[g_db_index]);
         } else {
-            Ot_AddPrim(D_8013C7D8, &D_8013D898[g_db_index]);
+            Ot_AddPrim(g_ranking_ot, &D_8013D898[g_db_index]);
         }
     } else {
         s->state++;
@@ -682,14 +682,14 @@ s32 Ranking_FilterName(char *name) {
 }
 
 void Ranking_Draw(void) {
-    HudShades *h = &D_80170698[g_db_index];
+    HudShades *h = &g_ranking_shades[g_db_index];
     POLY_G4 *p;
     s32 i;
     s32 hit;
 
     Ranking_DrawFrame();
     Ranking_DrawEntries();
-    D_8013C7D8 = &g_db->ot[0x44];
+    g_ranking_ot = &g_db->ot[0x44];
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
@@ -714,10 +714,10 @@ void Ranking_Draw(void) {
             p->b2 = 0;
             p->r3 = 0;
             p->b3 = 0;
-            Ot_AddPrim(D_8013C7D8 + 1, p);
+            Ot_AddPrim(g_ranking_ot + 1, p);
         }
     }
-    Ot_AddPrim(D_8013C7D8 + 1, &D_8013D888[g_db_index]);
+    Ot_AddPrim(g_ranking_ot + 1, &D_8013D888[g_db_index]);
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
@@ -742,10 +742,10 @@ void Ranking_Draw(void) {
             p->r3 = 0x80;
             p->g3 = 0x80;
             p->b3 = 0x80;
-            Ot_AddPrim(D_8013C7D8 + 1, p);
+            Ot_AddPrim(g_ranking_ot + 1, p);
         }
     }
-    Ot_AddPrim(D_8013C7D8 + 1, &D_8013D878[g_db_index]);
+    Ot_AddPrim(g_ranking_ot + 1, &D_8013D878[g_db_index]);
     Background_Draw();
 }
 
@@ -922,7 +922,7 @@ void Ranking_DrawBravos(void) {
 
     count = 0;
     g = &D_8013D8C8[g_db_index];
-    D_8013C7D8 = &g_db->ot[0x44];
+    g_ranking_ot = &g_db->ot[0x44];
     for (i = 0; i < 6; i++) {
         if (i < 3) {
             val = g_ranking[i].bravos;
@@ -937,12 +937,12 @@ void Ranking_DrawBravos(void) {
             Status_PrintSmall((u16)(x + 0x94), (u16)(y + 4), buf, NULL);
             s->x0 = x + 0x87;
             s->y0 = y + 1;
-            Ot_AddPrim(D_8013C7D8, s);
+            Ot_AddPrim(g_ranking_ot, s);
             count++;
         }
     }
     if (count != 0) {
-        Ot_AddPrim(D_8013C7D8, &g->tpage);
+        Ot_AddPrim(g_ranking_ot, &g->tpage);
     }
 }
 

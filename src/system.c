@@ -7,7 +7,7 @@ PadSlot g_pad_history[4];
 extern u16 g_pad_changed[2];
 u16 g_pad_hold_frames[2];
 extern u16 g_pad_repeat[2];
-extern u16 D_80172248;
+extern u16 g_vblank_ticks;
 extern volatile u16 g_vblank_count;
 void ZnBiosB60(void);
 void Coin_Update(void);
@@ -107,7 +107,7 @@ u16 g_pad_bit_map[] = {
     0x0020, 0x0060, 2, 0x0042, 0x0022, 0x0062,
 };
 
-u8 D_8007425C[2][4] = { { 0, 0, 0, 0 }, { 0, 1, 0, 0 } };
+u8 g_credit_pool_map[2][4] = { { 0, 0, 0, 0 }, { 0, 1, 0, 0 } };
 
 void VBlank_Handler(void) {
     PadSlot *p;
@@ -147,8 +147,8 @@ void VBlank_Handler(void) {
         g_pad_repeat[1] = 0;
     }
 
-    D_80172248++;
-    if (D_80172248 == 0) {
+    g_vblank_ticks++;
+    if (g_vblank_ticks == 0) {
         ZnBiosB60();
     }
     Coin_Update();
@@ -340,30 +340,30 @@ void Item_DelFieldUp(PlayerTask *task) {
     case 4:
         SetRotMatrix(&p->mat);
         SetTransMatrix(&p->mat);
-        D_80185BC8 += 0;
+        g_scratch_svec += 0;
         k = g_db_index;
-        D_80185BC8->vz = 5;
-        D_80185BC8->vy = w->top * 14;
-        D_80185BC8->vx = -70;
-        gte_ldv0(D_80185BC8);
+        g_scratch_svec->vz = 5;
+        g_scratch_svec->vy = w->top * 14;
+        g_scratch_svec->vx = -70;
+        gte_ldv0(g_scratch_svec);
         gte_rtps();
         f = &w->f4[k];
         gte_stsxy(&f->x0);
         f2 = &w->f4[k + 2];
         gte_stsxy(&f2->x2);
         gte_stszotz(&z0);
-        D_80185BC8->vx = 70;
-        gte_ldv0(D_80185BC8);
+        g_scratch_svec->vx = 70;
+        gte_ldv0(g_scratch_svec);
         gte_rtps();
         gte_stsxy(&f->x1);
-        D_80185BC8->vy += w->count * 14;
-        gte_ldv0(D_80185BC8);
+        g_scratch_svec->vy += w->count * 14;
+        gte_ldv0(g_scratch_svec);
         gte_rtps();
         gte_stsxy(&f->x2);
         gte_stsxy(&f2->x0);
         gte_stszotz(&z1);
-        D_80185BC8->vx = -70;
-        gte_ldv0(D_80185BC8);
+        g_scratch_svec->vx = -70;
+        gte_ldv0(g_scratch_svec);
         gte_rtps();
         gte_stsxy(&f2->x1);
         z1 = (z1 + z0) / 2;
@@ -414,14 +414,14 @@ void Item_DelFieldUp(PlayerTask *task) {
     }
 }
 
-TextEntry D_80074264[] = {
+TextEntry g_region_title_japan[] = {
     { 98, 80, 0x00, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x00, "    9 8 0 7 1 0    " },
     { 194, 128, 0x00, "     J A P A N     " },
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_80074284[] = {
+TextEntry g_region_title_japan_pub[] = {
     { 98, 80, 0x00, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x00, "    9 8 0 7 1 0    " },
     { 194, 128, 0x00, "     J A P A N     " },
@@ -429,7 +429,7 @@ TextEntry D_80074284[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry D_800742AC[] = {
+SpawnEntry g_region_warning_japan[] = {
     { 104, 32, 0x00, "                WARNING                    " },
     { 104, 64, 0x00, "This game is for use in Japan only.        " },
     { 104, 80, 0x00, "Sales, export or operation outside this    " },
@@ -442,14 +442,14 @@ SpawnEntry D_800742AC[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_800742FC[] = {
+TextEntry g_region_title_usa[] = {
     { 98, 80, 0x02, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x02, "    9 8 0 7 1 0    " },
     { 196, 128, 0x02, "       U S A       " },
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_8007431C[] = {
+TextEntry g_region_title_usa_pub[] = {
     { 98, 80, 0x02, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x02, "    9 8 0 7 1 0    " },
     { 196, 128, 0x02, "       U S A       " },
@@ -457,7 +457,7 @@ TextEntry D_8007431C[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry D_80074344[] = {
+SpawnEntry g_region_warning_usa[] = {
     { 104, 32, 0x02, "                WARNING                   " },
     { 104, 64, 0x02, "This game is for use in the United States " },
     { 104, 80, 0x02, "of America and Canada only.               " },
@@ -471,14 +471,14 @@ SpawnEntry D_80074344[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_8007439C[] = {
+TextEntry g_region_title_asia[] = {
     { 98, 80, 0x01, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x01, "    9 8 0 7 1 0    " },
     { 195, 128, 0x01, "      A S I A      " },
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry D_800743BC[] = {
+SpawnEntry g_region_warning_asia[] = {
     { 104, 32, 0x01, "                WARNING                   " },
     { 104, 64, 0x01, "This game is for use in the south-east    " },
     { 104, 80, 0x01, "Asian countries only.                     " },
@@ -492,14 +492,14 @@ SpawnEntry D_800743BC[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_80074414[] = {
+TextEntry g_region_title_euro[] = {
     { 98, 80, 0x04, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x04, "    9 8 0 7 1 0    " },
     { 195, 128, 0x04, "      E U R O      " },
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry D_80074434[] = {
+SpawnEntry g_region_warning_euro[] = {
     { 104, 32, 0x04, "                WARNING                    " },
     { 104, 64, 0x04, "This game is for use in all countries      " },
     { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
@@ -514,14 +514,14 @@ SpawnEntry D_80074434[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_80074494[] = {
+TextEntry g_region_title_hispanic[] = {
     { 98, 80, 0x06, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x06, "    9 8 0 7 1 0    " },
     { 191, 128, 0x06, "  H I S P A N I C  " },
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry D_800744B4[] = {
+SpawnEntry g_region_warning_hispanic[] = {
     { 104, 32, 0x06, "                WARNING                 " },
     { 72, 64, 0x06, "This game is for use in the Western Hemisphere" },
     { 72, 80, 0x06, "countries except the United States of America," },
@@ -536,14 +536,14 @@ SpawnEntry D_800744B4[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_80074514[] = {
+TextEntry g_region_title_brazil[] = {
     { 98, 80, 0x03, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x03, "    9 8 0 7 1 0    " },
     { 193, 128, 0x03, "    B R A Z I L    " },
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry D_80074534[] = {
+SpawnEntry g_region_warning_brazil[] = {
     { 104, 32, 0x03, "                WARNING                   " },
     { 104, 64, 0x03, "This game is for use in the Federative    " },
     { 104, 80, 0x03, "Republic of Brazil only.                  " },
@@ -557,14 +557,14 @@ SpawnEntry D_80074534[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_8007458C[] = {
+TextEntry g_region_title_nigata[] = {
     { 98, 80, 0x04, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x04, "    9 8 0 7 1 0    " },
     { 193, 128, 0x04, "    N I G A T A    " },
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry D_800745AC[] = {
+SpawnEntry g_region_warning_nigata[] = {
     { 104, 32, 0x04, "                WARNING                    " },
     { 104, 64, 0x04, "This game is for use in all countries      " },
     { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
@@ -579,14 +579,14 @@ SpawnEntry D_800745AC[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry D_8007460C[] = {
+TextEntry g_region_title_odawara[] = {
     { 98, 80, 0x04, " T E T R I S   T H E   G R A N D  M A S T E R " },
     { 193, 104, 0x04, "    9 8 0 7 1 0    " },
     { 192, 128, 0x04, "   O D A W A R A   " },
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry D_8007462C[] = {
+SpawnEntry g_region_warning_odawara[] = {
     { 104, 32, 0x04, "                WARNING                    " },
     { 104, 64, 0x04, "This game is for use in all countries      " },
     { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
@@ -602,12 +602,12 @@ SpawnEntry D_8007462C[] = {
 };
 
 TextEntry *g_region_titles[10] = {
-    D_80074264, D_800742FC, D_8007439C, D_80074414, D_80074494,
-    D_80074514, D_8007458C, D_8007460C, D_80074284, D_8007431C,
+    g_region_title_japan, g_region_title_usa, g_region_title_asia, g_region_title_euro, g_region_title_hispanic,
+    g_region_title_brazil, g_region_title_nigata, g_region_title_odawara, g_region_title_japan_pub, g_region_title_usa_pub,
 };
 
 SpawnEntry *g_region_warnings[8] = {
-    D_800742AC, D_80074344, D_800743BC, D_80074434, D_800744B4, D_80074534, D_800745AC, D_8007462C,
+    g_region_warning_japan, g_region_warning_usa, g_region_warning_asia, g_region_warning_euro, g_region_warning_hispanic, g_region_warning_brazil, g_region_warning_nigata, g_region_warning_odawara,
 };
 
 void Coin_ThreadMain(void) {
@@ -639,8 +639,8 @@ void Coin_ThreadMain(void) {
             g_game_settings = 0;
             Eeprom_Load();
             sel = g_system_settings;
-            g_sys.credit_pool[0] = D_8007425C[0][(sel >> 8) & 3];
-            g_sys.credit_pool[1] = D_8007425C[1][(sel >> 8) & 3];
+            g_sys.credit_pool[0] = g_credit_pool_map[0][(sel >> 8) & 3];
+            g_sys.credit_pool[1] = g_credit_pool_map[1][(sel >> 8) & 3];
             if ((sel & 0x1F) == 0x11) {
                 g_coin.flags = COIN_FLAGS | 3;
                 ZnCoinOutClear2(2);

@@ -1143,3 +1143,35 @@ g_grade_kanji_streams = 0x8013e188;
 // Named symbols (tools/rename.py)
 g_font_large_image = 0x80074b08;
 g_font_image = 0x80078db0;
+
+// Named symbols (tools/rename.py)
+g_credit_pool_map = 0x8007425c;
+g_region_title_japan = 0x80074264;
+g_region_title_japan_pub = 0x80074284;
+g_region_warning_japan = 0x800742ac;
+g_region_title_usa = 0x800742fc;
+g_region_title_usa_pub = 0x8007431c;
+g_region_warning_usa = 0x80074344;
+g_region_title_asia = 0x8007439c;
+g_region_warning_asia = 0x800743bc;
+g_region_title_euro = 0x80074414;
+g_region_warning_euro = 0x80074434;
+g_region_title_hispanic = 0x80074494;
+g_region_warning_hispanic = 0x800744b4;
+g_region_title_brazil = 0x80074514;
+g_region_warning_brazil = 0x80074534;
+g_region_title_nigata = 0x8007458c;
+g_region_warning_nigata = 0x800745ac;
+g_region_title_odawara = 0x8007460c;
+g_region_warning_odawara = 0x8007462c;
+g_ranking_ot = 0x8013c7d8;
+g_common_sprites = 0x80170370;
+g_ranking_shades = 0x80170698;
+g_vblank_ticks = 0x80172248;
+g_rcnt_sample = 0x80172360;
+g_hud_sprite_count = 0x80172804;
+g_scratch_sxy0 = 0x80176924;
+g_scratch_sxy1 = 0x80176928;
+g_scratch_sxy2 = 0x8017692c;
+g_scratch_svec = 0x80185bc8;
+g_text_top_tpage_id = 0x801c3994;

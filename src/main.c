@@ -7,7 +7,7 @@ typedef struct {
 
 extern volatile u16 g_vblank_count;
 u8 D_801859BA;
-RCntSample D_80172360;
+RCntSample g_rcnt_sample;
 extern u16 g_frame_count;
 s32 D_80172270;
 extern s32 D_80176920;
@@ -85,13 +85,13 @@ int main(void) {
         Ranking_FlushText();
         Status_Flush();
         Transition_Update();
-        D_80172360.cur = GetRCnt(0xF2000001);
+        g_rcnt_sample.cur = GetRCnt(0xF2000001);
         if (g_sys.unk_01 == 0) {
             if (g_vblank_count == 0) {
                 D_801859BA = 0;
                 while (g_vblank_count == 0) {
                     if (DrawSync(1) > 0) {
-                        D_80172360.wait = GetRCnt(0xF2000001);
+                        g_rcnt_sample.wait = GetRCnt(0xF2000001);
                     }
                 }
             } else {
@@ -99,7 +99,7 @@ int main(void) {
                 vs = g_vblank_count;
                 while (g_vblank_count == vs) {
                     if (DrawSync(1) > 0) {
-                        D_80172360.wait = GetRCnt(0xF2000001);
+                        g_rcnt_sample.wait = GetRCnt(0xF2000001);
                     }
                 }
             }
@@ -108,14 +108,14 @@ int main(void) {
             D_801859BA = 0;
             while (g_vblank_count == 0) {
                 if (DrawSync(1) > 0) {
-                    D_80172360.wait = GetRCnt(0xF2000001);
+                    g_rcnt_sample.wait = GetRCnt(0xF2000001);
                 }
             }
             if (DrawSync(1) > 0) {
                 D_801859BA = 1;
                 while (g_vblank_count == 1) {
                     if (DrawSync(1) > 0) {
-                        D_80172360.wait = GetRCnt(0xF2000001);
+                        g_rcnt_sample.wait = GetRCnt(0xF2000001);
                     }
                 }
             }
@@ -124,7 +124,7 @@ int main(void) {
             vs = g_vblank_count;
             while (g_vblank_count == vs) {
                 if (DrawSync(1) > 0) {
-                    D_80172360.wait = GetRCnt(0xF2000001);
+                    g_rcnt_sample.wait = GetRCnt(0xF2000001);
                 }
             }
         }

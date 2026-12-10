@@ -1,7 +1,7 @@
 #include "game.h"
 void Background_Draw(void);
 
-SprtSet D_80170370;
+SprtSet g_common_sprites;
 void Players_Init(void);
 void GameCommon_Init(SprtSet *h);
 void Field_DrawAll(void);
@@ -44,7 +44,7 @@ void Game_SceneInit(void) {
 
     g_scene.scene = 1;
     Players_Init();
-    GameCommon_Init(&D_80170370);
+    GameCommon_Init(&g_common_sprites);
     if (g_mode_flags_latched & 0x200) {
         g_players[0].mode = 2;
         p = &g_players[0];
@@ -207,7 +207,7 @@ void Game_ScenePlay(void) {
         Player_Update(p2);
         Object_UpdateAll();
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         Game_UpdateMusic();
         if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(g_mode_flags_latched & 3)) {
             if ((p1->flags & 0x120001) == 1) {
@@ -421,7 +421,7 @@ void Game_SceneVs(void) {
             break;
         }
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         break;
     case 2:
         g_scene.unk_18[0] = -0xAF000;
@@ -430,7 +430,7 @@ void Game_SceneVs(void) {
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             g_scene.state++;
             SetDispMask(1);
-            GameCommon_Init(&D_80170370);
+            GameCommon_Init(&g_common_sprites);
             ItemTask_Init();
             Object_InitPool();
             Background_Draw();
@@ -472,7 +472,7 @@ void Game_SceneVs(void) {
                 Sound_Play(0, 0x20, -1);
             }
         } else {
-            GameCommon_Update(&D_80170370);
+            GameCommon_Update(&g_common_sprites);
         }
         Player_Update(p1);
         Player_Update(p2);
@@ -483,7 +483,7 @@ void Game_SceneVs(void) {
         i += (0x40 - i) >> 2;
         setRGB0(&vs->f4[g_db_index], i, i, i);
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         if (--g_scene.timer == 0) {
             g_scene.timer = 70;
             setUV4(&vs->ft4[0][0], 0, 0xAA, 0xB2, 0xAA, 0, 0xD1, 0xB2, 0xD1);
@@ -525,7 +525,7 @@ void Game_SceneVs(void) {
         }
         g_mode_flags |= 1;
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         if (--g_scene.timer == 0) {
             g_scene.timer = 30;
             setUV4(&vs->ft4[1][0], 0, 0x57, 0x7C, 0x57, 0, 0x86, 0x7C, 0x86);
@@ -563,7 +563,7 @@ void Game_SceneVs(void) {
             SetSemiTrans(&vs->ft4[1][g_db_index], 1);
         }
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         if (--g_scene.timer == 0) {
             g_scene.state++;
             g_mode_flags &= ~1;
@@ -602,7 +602,7 @@ void Game_SceneVs(void) {
         ItemTask_UpdateAll();
         Object_UpdateAll();
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         if (!(p1->flags & 1) || !(p2->flags & 1)) {
             g_scene.timer = 200;
             g_scene.unk_0A = 0;
@@ -738,7 +738,7 @@ void Game_SceneVs(void) {
         Player_Update(p2);
         Object_UpdateAll();
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         if (g_scene.timer == 0) {
             i = Vs_GetWinsNeeded();
             if (g_scene.wins[0] >= i || g_scene.wins[1] >= i) {
@@ -828,7 +828,7 @@ void Game_SceneVs(void) {
         Player_Update(p2);
         Object_UpdateAll();
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         if (p1->flags & 0x8000) {
             p2->mode = 2;
             g_scene.unk_20 -= g_scene.timer;
@@ -869,12 +869,12 @@ void Game_SceneVs(void) {
         break;
     case 99:
         Field_DrawAll();
-        GameCommon_Update(&D_80170370);
+        GameCommon_Update(&g_common_sprites);
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             g_scene.state = 2;
             Transition_Reset();
             Transition_Start(1, 0, 20);
-            GameCommon_Init(&D_80170370);
+            GameCommon_Init(&g_common_sprites);
             for (i = 0, val = 0x80; i < 5; i++) {
                 SetPolyFT4(&vs->ft4[i][0]);
                 SetSemiTrans(&vs->ft4[i][0], 0);

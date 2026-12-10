@@ -1,11 +1,11 @@
 #include "game.h"
-s32 D_80172804;
+s32 g_hud_sprite_count;
 HudPrims g_hud;
 
 u16 Tex_GetClut(s32 id);
 s32 Tex_GetTPage(s32 id);
 extern s32 g_db_index;
-u16 D_80172248;
+u16 g_vblank_ticks;
 u8 D_8017036C;
 
 void Hud_Update(void);
@@ -79,7 +79,7 @@ void Hud_Update(void) {
 }
 
 void Hud_DrawFreePlay(s32 player) {
-    s32 t = D_80172248 & 0x7F;
+    s32 t = g_vblank_ticks & 0x7F;
     s32 flag = g_game_settings & 8;
     s32 mask;
     PlayerHud *hud = g_hud.hud;
@@ -105,7 +105,7 @@ void Hud_DrawFreePlay(s32 player) {
                 Hud_PrintFooterStub("", 0xE4);
             }
             if (player == 0 && t < 0x60) {
-                if (D_80172248 & 0x80) {
+                if (g_vblank_ticks & 0x80) {
                     (hud[player].spr[0] + g_db_index)->u0 = 0;
                     (hud[player].spr[0] + g_db_index)->v0 = 0x90;
                     (hud[player].spr[0] + g_db_index)->w = 0x4C;
@@ -174,7 +174,7 @@ void Hud_DrawFreePlay(s32 player) {
                     Ot_AddPrim(g_db->ot, &hud[player].spr[0][g_db_index]);
                 }
             } else if (t < 0x60) {
-                if (D_80172248 & 0x80) {
+                if (g_vblank_ticks & 0x80) {
                     (hud[player].spr[0] + g_db_index)->u0 = 0;
                     (hud[player].spr[0] + g_db_index)->v0 = 0x90;
                     (hud[player].spr[0] + g_db_index)->w = 0x4C;
@@ -233,7 +233,7 @@ void Hud_DrawFreePlay(s32 player) {
 }
 
 void Hud_DrawSeparateCoins(s32 player) {
-    s32 t = D_80172248 & 0x7F;
+    s32 t = g_vblank_ticks & 0x7F;
     s32 flag = g_game_settings & 8;
     HudPrims *h = &g_hud;
     CoinState *cs;
@@ -254,50 +254,50 @@ void Hud_DrawSeparateCoins(s32 player) {
                         other = !player;
                         if (cs->credits[other] == 0 && cs->coins[other] == 0) {
                             if (player == 0) {
-                                for (i = 0; i < D_80172804; i++) {
+                                for (i = 0; i < g_hud_sprite_count; i++) {
                                     Ot_AddPrim(g_db->ot, &h->hud[player].spr[i][g_db_index]);
                                 }
                             }
                         } else {
                             if (player != 0) {
-                                for (i = 0; i < D_80172804; i++) {
+                                for (i = 0; i < g_hud_sprite_count; i++) {
                                     h->hud[player].spr[i][g_db_index].x0 += 0x5C;
                                 }
                             } else {
-                                for (i = 0; i < D_80172804; i++) {
+                                for (i = 0; i < g_hud_sprite_count; i++) {
                                     h->hud[player].spr[i][g_db_index].x0 -= 0x5C;
                                 }
                             }
-                            for (i = 0; i < D_80172804; i++) {
+                            for (i = 0; i < g_hud_sprite_count; i++) {
                                 Ot_AddPrim(g_db->ot, &h->hud[player].spr[i][g_db_index]);
                             }
                         }
                     }
                 } else if (t < 0x60) {
                     if (player != 0) {
-                        for (i = 0; i < D_80172804; i++) {
+                        for (i = 0; i < g_hud_sprite_count; i++) {
                             h->hud[player].spr[i][g_db_index].x0 += 0x5C;
                         }
                     } else {
-                        for (i = 0; i < D_80172804; i++) {
+                        for (i = 0; i < g_hud_sprite_count; i++) {
                             h->hud[player].spr[i][g_db_index].x0 -= 0x5C;
                         }
                     }
-                    for (i = 0; i < D_80172804; i++) {
+                    for (i = 0; i < g_hud_sprite_count; i++) {
                         Ot_AddPrim(g_db->ot, &h->hud[player].spr[i][g_db_index]);
                     }
                 }
             } else {
                 if (player != 0) {
-                    for (i = 0; i < D_80172804; i++) {
+                    for (i = 0; i < g_hud_sprite_count; i++) {
                         h->hud[player].spr[i][g_db_index].x0 += 0x5C;
                     }
                 } else {
-                    for (i = 0; i < D_80172804; i++) {
+                    for (i = 0; i < g_hud_sprite_count; i++) {
                         h->hud[player].spr[i][g_db_index].x0 -= 0x5C;
                     }
                 }
-                for (i = 0; i < D_80172804; i++) {
+                for (i = 0; i < g_hud_sprite_count; i++) {
                     Ot_AddPrim(g_db->ot, &h->hud[player].spr[i][g_db_index]);
                 }
                 if (t < 0x60) {
@@ -399,7 +399,7 @@ void Hud_DrawSeparateCoins(s32 player) {
                         Ot_AddPrim(g_db->ot, &h->hud[player].spr[1][g_db_index]);
                         Ot_AddPrim(g_db->ot, &h->hud[player].spr[2][g_db_index]);
                     } else {
-                        for (i = 0; i < D_80172804; i++) {
+                        for (i = 0; i < g_hud_sprite_count; i++) {
                             Ot_AddPrim(g_db->ot, &h->hud[player].spr[i][g_db_index]);
                         }
                     }
@@ -410,7 +410,7 @@ void Hud_DrawSeparateCoins(s32 player) {
 }
 
 void Hud_DrawSharedCoins(s32 player) {
-    s32 t = D_80172248 & 0x7F;
+    s32 t = g_vblank_ticks & 0x7F;
     s32 flag = (g_game_settings >> 3) & 1;
     PlayerHud *hud = g_hud.hud;
     CoinState *cs;
@@ -427,20 +427,20 @@ void Hud_DrawSharedCoins(s32 player) {
             if (cs->credits[0] == 0) {
                 if (cs->coins[0] == 0) {
                     if (t < 0x60 && player == 0) {
-                        for (i = 0; i < D_80172804; i++) {
+                        for (i = 0; i < g_hud_sprite_count; i++) {
                             Ot_AddPrim(g_db->ot, &hud->spr[i][g_db_index]);
                         }
                     }
                 } else {
                     if (t < 0x60 && player == 0) {
-                        for (i = 0; i < D_80172804; i++) {
+                        for (i = 0; i < g_hud_sprite_count; i++) {
                             Ot_AddPrim(g_db->ot, &hud->spr[i][g_db_index]);
                         }
                     }
                 }
             } else {
                 if (player == 0) {
-                    for (i = 0; i < D_80172804; i++) {
+                    for (i = 0; i < g_hud_sprite_count; i++) {
                         Ot_AddPrim(g_db->ot, &hud->spr[i][g_db_index]);
                     }
                 }
@@ -544,7 +544,7 @@ void Hud_DrawSharedCoins(s32 player) {
                         Ot_AddPrim(g_db->ot, &hud[player].spr[1][g_db_index]);
                         Ot_AddPrim(g_db->ot, &hud[player].spr[2][g_db_index]);
                     } else {
-                        for (i = 0; i < D_80172804; i++) {
+                        for (i = 0; i < g_hud_sprite_count; i++) {
                             Ot_AddPrim(g_db->ot, &hud[player].spr[i][g_db_index]);
                         }
                     }
@@ -587,7 +587,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
     case 1:
         cs = HUD_COIN_STATE(h);
         if (cs->credits[pool] == 0 && cs->coins[pool] == 0) {
-            D_80172804 = 1;
+            g_hud_sprite_count = 1;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xD9;
@@ -607,7 +607,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] == 1) {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0x74;
@@ -635,7 +635,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[1] + g_db_index)->w = 0xA;
             (h->hud[player].spr[1] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0x74;
@@ -669,7 +669,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             cs = HUD_COIN_STATE(h);
             n = cs->coins[pool] & 1;
             if (cs->coins[pool] == 0) {
-                D_80172804 = 3;
+                g_hud_sprite_count = 3;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -701,7 +701,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             }
             n = 2 - n;
             if (n == 0) {
-                D_80172804 = 3;
+                g_hud_sprite_count = 3;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -730,7 +730,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
                 (h->hud[player].spr[2] + g_db_index)->w = 0x2F;
                 (h->hud[player].spr[2] + g_db_index)->h = 0xC;
             } else if (n == 1) {
-                D_80172804 = 4;
+                g_hud_sprite_count = 4;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -767,7 +767,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
                 (h->hud[player].spr[3] + g_db_index)->w = 0x26;
                 (h->hud[player].spr[3] + g_db_index)->h = 0xC;
             } else {
-                D_80172804 = 4;
+                g_hud_sprite_count = 4;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -809,7 +809,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
         cs = HUD_COIN_STATE(h);
         n = cs->coins[pool] & 1;
         if (cs->credits[pool] == 0 && cs->coins[pool] == 0) {
-            D_80172804 = 3;
+            g_hud_sprite_count = 3;
             (h->hud[player].spr[0] + g_db_index)->x0 = 0x67;
             (h->hud[player].spr[0] + g_db_index)->y0 = 0xA8;
             (h->hud[player].spr[1] + g_db_index)->x0 = 0x9D;
@@ -831,7 +831,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] < 2) {
-            D_80172804 = 7;
+            g_hud_sprite_count = 7;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -875,7 +875,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[13] + g_db_index)->w = 0xA;
             (h->hud[player].spr[13] + g_db_index)->h = 0xC;
         } else if (g_coin.credits[pool] == 9) {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -889,7 +889,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[8] + g_db_index)->w = 0xA;
             (h->hud[player].spr[8] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 7;
+            g_hud_sprite_count = 7;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -937,13 +937,13 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
         case 0:
         case 2:
             if (player == 0) {
-                for (i = 0; i < D_80172804; i++) {
+                for (i = 0; i < g_hud_sprite_count; i++) {
                     Ot_AddPrim(g_db->ot, &h->hud[pool].spr[i + 7][g_db_index]);
                 }
             }
             break;
         case 1:
-            for (i = 0; i < D_80172804; i++) {
+            for (i = 0; i < g_hud_sprite_count; i++) {
                 if (pool != 0) {
                     h->hud[pool].spr[i + 7][g_db_index].x0 += 0x50;
                 } else {
@@ -954,12 +954,12 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] != 0) {
-            D_80172804 = 0;
+            g_hud_sprite_count = 0;
             break;
         }
         n = 2 - n;
         if (n == 0) {
-            D_80172804 = 3;
+            g_hud_sprite_count = 3;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0xA8;
@@ -989,7 +989,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[2] + g_db_index)->h = 0xC;
         }
         if (n == 1) {
-            D_80172804 = 4;
+            g_hud_sprite_count = 4;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0x99;
@@ -1026,7 +1026,7 @@ void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[3] + g_db_index)->w = 0x26;
             (h->hud[player].spr[3] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 4;
+            g_hud_sprite_count = 4;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0x99;
@@ -1079,7 +1079,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
     case 2:
         cs = HUD_COIN_STATE(h);
         if (cs->credits[pool] == 0 && cs->coins[pool] == 0) {
-            D_80172804 = 1;
+            g_hud_sprite_count = 1;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xD9;
@@ -1099,7 +1099,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] == 1) {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0x74;
@@ -1127,7 +1127,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[1] + g_db_index)->w = 0xA;
             (h->hud[player].spr[1] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0x74;
@@ -1161,7 +1161,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             cs = HUD_COIN_STATE(h);
             n = cs->coins[pool] & 1;
             if (cs->coins[pool] == 0) {
-                D_80172804 = 3;
+                g_hud_sprite_count = 3;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -1193,7 +1193,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             }
             n = 2 - n;
             if (n == 0) {
-                D_80172804 = 3;
+                g_hud_sprite_count = 3;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -1222,7 +1222,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
                 (h->hud[player].spr[2] + g_db_index)->w = 0x2F;
                 (h->hud[player].spr[2] + g_db_index)->h = 0xC;
             } else if (n == 1) {
-                D_80172804 = 4;
+                g_hud_sprite_count = 4;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -1259,7 +1259,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
                 (h->hud[player].spr[3] + g_db_index)->w = 0x26;
                 (h->hud[player].spr[3] + g_db_index)->h = 0xC;
             } else {
-                D_80172804 = 4;
+                g_hud_sprite_count = 4;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -1301,7 +1301,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
         cs = HUD_COIN_STATE(h);
         n = cs->coins[pool] & 1;
         if (cs->credits[pool] == 0 && cs->coins[pool] == 0) {
-            D_80172804 = 3;
+            g_hud_sprite_count = 3;
             (h->hud[player].spr[0] + g_db_index)->x0 = 0x67;
             (h->hud[player].spr[0] + g_db_index)->y0 = 0xA8;
             (h->hud[player].spr[1] + g_db_index)->x0 = 0x9D;
@@ -1323,7 +1323,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] < 2) {
-            D_80172804 = 7;
+            g_hud_sprite_count = 7;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -1367,7 +1367,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[13] + g_db_index)->w = 0xA;
             (h->hud[player].spr[13] + g_db_index)->h = 0xC;
         } else if (g_coin.credits[pool] == 9) {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -1381,7 +1381,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[8] + g_db_index)->w = 0xA;
             (h->hud[player].spr[8] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 7;
+            g_hud_sprite_count = 7;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -1429,13 +1429,13 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
         case 0:
         case 2:
             if (player == 0) {
-                for (i = 0; i < D_80172804; i++) {
+                for (i = 0; i < g_hud_sprite_count; i++) {
                     Ot_AddPrim(g_db->ot, &h->hud[pool].spr[i + 7][g_db_index]);
                 }
             }
             break;
         case 1:
-            for (i = 0; i < D_80172804; i++) {
+            for (i = 0; i < g_hud_sprite_count; i++) {
                 if (pool != 0) {
                     h->hud[pool].spr[i + 7][g_db_index].x0 += 0x50;
                 } else {
@@ -1446,12 +1446,12 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] != 0) {
-            D_80172804 = 0;
+            g_hud_sprite_count = 0;
             break;
         }
         n = 2 - n;
         if (n == 0) {
-            D_80172804 = 3;
+            g_hud_sprite_count = 3;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0x99;
@@ -1481,7 +1481,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[2] + g_db_index)->h = 0xC;
         }
         if (n == 1) {
-            D_80172804 = 4;
+            g_hud_sprite_count = 4;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0x99;
@@ -1518,7 +1518,7 @@ void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[3] + g_db_index)->w = 0x26;
             (h->hud[player].spr[3] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 4;
+            g_hud_sprite_count = 4;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0x99;
@@ -1584,7 +1584,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
     case 7:
     case 8:
         if (g_coin.credits[pool] == 0 && g_coin.coins[pool] == 0) {
-            D_80172804 = 1;
+            g_hud_sprite_count = 1;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xD9;
@@ -1604,7 +1604,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] == 1) {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0x74;
@@ -1632,7 +1632,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[1] + g_db_index)->w = 0xA;
             (h->hud[player].spr[1] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             if (split != 0) {
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0x74;
@@ -1672,7 +1672,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
         if (split != 0) {
                 n = g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7);
             if (g_coin.coins[pool] == 0) {
-                D_80172804 = 3;
+                g_hud_sprite_count = 3;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -1704,7 +1704,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             }
             n = ((g_system_settings & 0x1F) - 7) - n;
             if (n == 0) {
-                D_80172804 = 3;
+                g_hud_sprite_count = 3;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -1733,7 +1733,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
                 (h->hud[player].spr[2] + g_db_index)->w = 0x2E;
                 (h->hud[player].spr[2] + g_db_index)->h = 0xC;
             } else if (n == 1) {
-                D_80172804 = 4;
+                g_hud_sprite_count = 4;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -1770,7 +1770,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
                 (h->hud[player].spr[3] + g_db_index)->w = 0x26;
                 (h->hud[player].spr[3] + g_db_index)->h = 0xC;
             } else {
-                D_80172804 = 4;
+                g_hud_sprite_count = 4;
                 if (player != 0) {
                     (h->hud[player].spr[0] + g_db_index)->x0 = 0xEC;
                     (h->hud[player].spr[0] + g_db_index)->y0 = 0x63;
@@ -1811,7 +1811,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
         }
         n = g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7);
         if (g_coin.credits[pool] == 0 && g_coin.coins[pool] == 0) {
-            D_80172804 = 3;
+            g_hud_sprite_count = 3;
             (h->hud[player].spr[0] + g_db_index)->x0 = 0x67;
             (h->hud[player].spr[0] + g_db_index)->y0 = 0xA8;
             (h->hud[player].spr[1] + g_db_index)->x0 = 0x9D;
@@ -1833,7 +1833,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] < 2) {
-            D_80172804 = 7;
+            g_hud_sprite_count = 7;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -1877,7 +1877,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[13] + g_db_index)->w = 0xA;
             (h->hud[player].spr[13] + g_db_index)->h = 0xC;
         } else if (g_coin.credits[pool] == 9) {
-            D_80172804 = 2;
+            g_hud_sprite_count = 2;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -1891,7 +1891,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[8] + g_db_index)->w = 0xA;
             (h->hud[player].spr[8] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 7;
+            g_hud_sprite_count = 7;
             (h->hud[player].spr[7] + g_db_index)->x0 = 0x5C;
             (h->hud[player].spr[7] + g_db_index)->y0 = 0xD6;
             (h->hud[player].spr[8] + g_db_index)->x0 = 0xA5;
@@ -1939,13 +1939,13 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
         case 0:
         case 2:
             if (player == 0) {
-                for (i = 0; i < D_80172804; i++) {
+                for (i = 0; i < g_hud_sprite_count; i++) {
                     Ot_AddPrim(g_db->ot, &h->hud[pool].spr[i + 7][g_db_index]);
                 }
             }
             break;
         case 1:
-            for (i = 0; i < D_80172804; i++) {
+            for (i = 0; i < g_hud_sprite_count; i++) {
                 if (pool != 0) {
                     h->hud[pool].spr[i + 7][g_db_index].x0 += 0x50;
                 } else {
@@ -1956,12 +1956,12 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             break;
         }
         if (g_coin.credits[pool] != 0) {
-            D_80172804 = 0;
+            g_hud_sprite_count = 0;
             break;
         }
         n = ((g_system_settings & 0x1F) - 7) - n;
         if (n == 0) {
-            D_80172804 = 3;
+            g_hud_sprite_count = 3;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0xA8;
@@ -1991,7 +1991,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[2] + g_db_index)->h = 0xC;
         }
         if (n == 1) {
-            D_80172804 = 4;
+            g_hud_sprite_count = 4;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0x99;
@@ -2028,7 +2028,7 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[3] + g_db_index)->w = 0x25;
             (h->hud[player].spr[3] + g_db_index)->h = 0xC;
         } else {
-            D_80172804 = 4;
+            g_hud_sprite_count = 4;
             if (((g_system_settings >> 8) & 3) == 1) {
                 (h->hud[player].spr[0] + g_db_index)->x0 = 0x88;
                 (h->hud[player].spr[0] + g_db_index)->y0 = 0x99;

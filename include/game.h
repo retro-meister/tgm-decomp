@@ -457,9 +457,9 @@ void Hud_DrawCreditsBrazil(s32 arg0, s32 arg1, s32 arg2);
 
 extern u8 g_hud_digit_uv[][2];
 
-extern s32 D_80172804;
+extern s32 g_hud_sprite_count;
 
-extern SVECTOR *D_80185BC8;
+extern SVECTOR *g_scratch_svec;
 
 typedef struct {
     u32 id;

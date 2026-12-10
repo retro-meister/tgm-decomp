@@ -9,7 +9,7 @@ u16 Task_Create(void (*fn)(void), s32 arg1, u16 *done);
 s32 g_play_count;
 char D_801711F8[16];
 u16 g_pad_repeat[2];
-SVECTOR *D_80185BC8;
+SVECTOR *g_scratch_svec;
 void Str_FromInt(char *buf, s32 x, s32 len);
 void Task_Sleep(s32 arg0);
 void SetTile(TILE *p);
@@ -256,11 +256,11 @@ void Debug_FieldEdit(s16 *done) {
             break;
         }
         if (mode != 3) {
-            D_80185BC8->vz = 5;
-            D_80185BC8->vy = y * 14 + 7;
-            D_80185BC8->vx = (x - 6) * 14 + 7;
+            g_scratch_svec->vz = 5;
+            g_scratch_svec->vy = y * 14 + 7;
+            g_scratch_svec->vx = (x - 6) * 14 + 7;
             t = &cursor[g_db_index];
-            gte_ldv0(D_80185BC8);
+            gte_ldv0(g_scratch_svec);
             gte_rtps();
             gte_stsxy(&t->x0);
             if (g_mode_flags_latched & 0x100) {

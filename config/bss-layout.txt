@@ -52,7 +52,7 @@ var g_bg_loader
 gap 0x3c
 var g_bg_vs_fade_state
 gap 0x7
-var D_8013C7D8
+var g_ranking_ot
 gap 0xc
 var D_8013C7E8
 var D_8013D6E8
@@ -158,12 +158,12 @@ var D_8017029C
 var g_ranking
 var D_8017036C
 gap 0x3
-var D_80170370
+var g_common_sprites
 gap 0x4
 var g_camera_view
 gap 0x4
 var D_80170690
-var D_80170698
+var g_ranking_shades
 var D_80170BE8
 var D_80170BEC
 var D_80170BF0
@@ -210,7 +210,7 @@ var D_80171248
 var D_8017124C
 var D_80171250
 var D_80171254
-var D_80172248
+var g_vblank_ticks
 gap 0x6
 var D_80172250
 var D_80172268
@@ -223,7 +223,7 @@ var g_scene
 var g_code_progress
 var g_vblank_count
 gap 0x6
-var D_80172360
+var g_rcnt_sample
 gap 0xc
 var D_80172370
 var g_lcg_seed
@@ -231,7 +231,7 @@ var D_80172376
 gap 0x1
 var g_coin
 var g_hud
-var D_80172804
+var g_hud_sprite_count
 var g_text_top_tpage
 var D_80172818
 var g_rom_directory
@@ -247,9 +247,9 @@ var D_80176898
 var D_801768DA
 var D_801768E0
 var D_80176920
-var D_80176924
-var D_80176928
-var D_8017692C
+var g_scratch_sxy0
+var g_scratch_sxy1
+var g_scratch_sxy2
 var D_80176930
 gap 0x3
 var D_80176934
@@ -340,7 +340,7 @@ var D_80185A4C
 var D_80185A4E
 var D_80185A50
 var D_80185A52
-var D_80185BC8
+var g_scratch_svec
 var D_80185BCC
 var D_80185BD0
 var D_80185BD4
@@ -395,7 +395,7 @@ var D_801C3980
 var D_801C3984
 var D_801C3988
 var D_801C398C
-var D_801C3994
+var g_text_top_tpage_id
 gap 0x2
 var D_801C3998
 var D_801C3A18

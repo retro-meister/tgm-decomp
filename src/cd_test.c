@@ -17,7 +17,7 @@ s32 CdControl(u8 com, u8 *param, u8 *result);
 CdlLOC *CdIntToPos(s32 i, CdlLOC *p);
 s32 CdPosToInt(CdlLOC *p);
 s32 CdRead2(s32 mode);
-extern u16 D_80172248;
+extern u16 g_vblank_ticks;
 
 s32 CdTest_EditMode(s32 bits);
 s32 CdTest_EditChannel(s32 value);
@@ -287,7 +287,7 @@ void CdTest_EditName(char *name, s32 len) {
         Text_Print(0x98 - len * 4, 0x40, "[", 5);
         Text_Print(0xA0 - len * 4, 0x40, name, 0);
         Text_Print(len * 4 + 0xA0, 0x40, "]", 5);
-        if (D_80172248 & 8) {
+        if (g_vblank_ticks & 8) {
             Text_Print(pos * 8 + (0xA0 - len * 4), 0x42, "_", 2);
             if (row < 4) {
                 Text_Print(col * 16 + 0x4C, row * 16 + 0x70, ">", 2);
