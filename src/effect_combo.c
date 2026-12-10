@@ -46,16 +46,16 @@ typedef struct {
     Work3E554 work;
 } Task3E554;
 
-void func_8003E3BC(Task8003E3BC *t);
-void func_8003E554(Task3E554 *task);
+void Effect_ComboInit(Task8003E3BC *t);
+void Effect_ComboUpdate(Task3E554 *task);
 
 void Effect_Combo(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003E3BC(task);
+        Effect_ComboInit(task);
         break;
     case 1:
-        func_8003E554(task);
+        Effect_ComboUpdate(task);
         break;
     case 2:
         task->state++;
@@ -66,7 +66,7 @@ void Effect_Combo(Task *task) {
     }
 }
 
-void func_8003E3BC(Task8003E3BC *t) {
+void Effect_ComboInit(Task8003E3BC *t) {
     Work8003E3BC *w;
     PlayerState *owner;
     POLY_G4 *p;
@@ -122,7 +122,7 @@ void func_8003E3BC(Task8003E3BC *t) {
     t->unk_0E = y;
 }
 
-void func_8003E554(Task3E554 *task) {
+void Effect_ComboUpdate(Task3E554 *task) {
     char buf[16];
     Work3E554 *work;
     POLY_G4 *poly;

@@ -47,16 +47,16 @@ typedef struct {
 } Scratch;
 extern u16 g_frame_count;
 
-void func_8003D17C(Task *task);
-void func_8003D4B0(BurstTask *t);
+void Effect_FireworkInit(Task *task);
+void Effect_FireworkUpdate(BurstTask *t);
 
 void Effect_Firework(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003D17C(task);
+        Effect_FireworkInit(task);
         break;
     case 1:
-        func_8003D4B0(task);
+        Effect_FireworkUpdate(task);
         break;
     case 2:
         task->state++;
@@ -67,7 +67,7 @@ void Effect_Firework(Task *task) {
     }
 }
 
-void func_8003D17C(Task *task) {
+void Effect_FireworkInit(Task *task) {
     Work3D17C *work = (Work3D17C *)&task->owner;
     s32 i;
     s32 j;
@@ -122,7 +122,7 @@ void func_8003D17C(Task *task) {
     }
 }
 
-void func_8003D4B0(BurstTask *t) {
+void Effect_FireworkUpdate(BurstTask *t) {
     BurstWork *w;
     Scratch *sp;
     s16 tick;

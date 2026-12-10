@@ -25,16 +25,16 @@ typedef struct {
     RingPrims prims;
 } RingEffect;
 
-void func_8003C7F4(RingEffect *t);
-void func_8003CA6C(RingEffect *e);
+void Effect_RingInit(RingEffect *t);
+void Effect_RingUpdate(RingEffect *e);
 
 void Effect_Ring(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003C7F4(task);
+        Effect_RingInit(task);
         break;
     case 1:
-        func_8003CA6C(task);
+        Effect_RingUpdate(task);
         break;
     case 2:
         task->state++;
@@ -45,7 +45,7 @@ void Effect_Ring(Task *task) {
     }
 }
 
-void func_8003C7F4(RingEffect *t) {
+void Effect_RingInit(RingEffect *t) {
     RingPrims *w;
     SVECTOR *sv;
     s32 i;
@@ -84,7 +84,7 @@ void func_8003C7F4(RingEffect *t) {
     Sound_Play(0, 0xD, -1);
 }
 
-void func_8003CA6C(RingEffect *e) {
+void Effect_RingUpdate(RingEffect *e) {
     RingPrims *p;
     s32 tick;
     s32 ang;

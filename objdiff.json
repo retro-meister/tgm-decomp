@@ -406,8 +406,8 @@
       }
     },
     {
-      "name": "func_80051370",
-      "target_path": "build/objdiff/func_80051370.target.o",
+      "name": "Text_LoadLargeFont",
+      "target_path": "build/objdiff/Text_LoadLargeFont.target.o",
       "base_path": "build/split/objects/src/gfx_data.c.o",
       "metadata": {
         "complete": true

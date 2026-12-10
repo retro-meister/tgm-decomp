@@ -31,16 +31,16 @@ typedef struct {
     PlayerState *owner;
 } Task3B328;
 s32 rand(void);
-void func_8003B104(Task *task);
-void func_8003B328(Task3B328 *task);
+void Effect_ItemChargeInit(Task *task);
+void Effect_ItemChargeUpdate(Task3B328 *task);
 
 void Effect_ItemCharge(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003B104(task);
+        Effect_ItemChargeInit(task);
         break;
     case 1:
-        func_8003B328(task);
+        Effect_ItemChargeUpdate(task);
         break;
     case 2:
         task->state++;
@@ -51,7 +51,7 @@ void Effect_ItemCharge(Task *task) {
     }
 }
 
-void func_8003B104(Task *task) {
+void Effect_ItemChargeInit(Task *task) {
     Work3B104 *work = (Work3B104 *)&task->owner;
     Unk3B104 *item;
     SVECTOR *sv = (SVECTOR *)HW_PTR(0x1F800000);
@@ -94,7 +94,7 @@ void func_8003B104(Task *task) {
     Sound_Play(0, 0xD, -1);
 }
 
-void func_8003B328(Task3B328 *task) {
+void Effect_ItemChargeUpdate(Task3B328 *task) {
     Work3B104 *work = (Work3B104 *)&task->owner;
     Unk3B104 *item;
     s16 cx;

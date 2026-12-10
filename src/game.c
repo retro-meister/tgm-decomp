@@ -116,7 +116,7 @@ void Game_SceneInit(void) {
     g_mode_flags &= ~0x400000;
 }
 
-void func_8001AF84(void) {
+void Game_UpdateMusic(void) {
     s32 level = 0;
     PlayerState *p1 = &g_players[0];
     PlayerState *p2 = &g_players[1];
@@ -208,7 +208,7 @@ void Game_ScenePlay(void) {
         Object_UpdateAll();
         Field_DrawAll();
         GameCommon_Update(&D_80170370);
-        func_8001AF84();
+        Game_UpdateMusic();
         if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(g_mode_flags_latched & 3)) {
             if ((p1->flags & 0x120001) == 1) {
                 p1->time++;

@@ -26,16 +26,16 @@ typedef struct {
 s32 Tex_GetTPage(s32 id);
 u16 Tex_GetClutRow(s32 id, s32 row);
 
-void func_8003DD68(SprtTask *t);
-void func_8003DE44(SprtTask *t);
+void Effect_SecretGradeInit(SprtTask *t);
+void Effect_SecretGradeUpdate(SprtTask *t);
 
 void Effect_SecretGrade(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003DD68(task);
+        Effect_SecretGradeInit(task);
         break;
     case 1:
-        func_8003DE44(task);
+        Effect_SecretGradeUpdate(task);
         break;
     case 2:
         task->state++;
@@ -46,7 +46,7 @@ void Effect_SecretGrade(Task *task) {
     }
 }
 
-void func_8003DD68(SprtTask *t) {
+void Effect_SecretGradeInit(SprtTask *t) {
     s32 i;
     SprtWork *w;
     SPRT *s;
@@ -69,7 +69,7 @@ void func_8003DD68(SprtTask *t) {
     w->tpage[1] = w->tpage[0];
 }
 
-void func_8003DE44(SprtTask *t) {
+void Effect_SecretGradeUpdate(SprtTask *t) {
     SprtWork *w;
     SPRT *s;
     OT_TYPE *ot;

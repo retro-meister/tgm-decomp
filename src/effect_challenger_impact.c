@@ -34,16 +34,16 @@ typedef struct {
     POLY_FT4 poly[2];
 } Flare;
 
-void func_8003B740(Task *task);
-void func_8003B900(Task *task);
+void Effect_ChallengerImpactInit(Task *task);
+void Effect_ChallengerImpactUpdate(Task *task);
 
 void Effect_ChallengerImpact(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003B740(task);
+        Effect_ChallengerImpactInit(task);
         break;
     case 1:
-        func_8003B900(task);
+        Effect_ChallengerImpactUpdate(task);
         break;
     case 2:
         task->state++;
@@ -54,7 +54,7 @@ void Effect_ChallengerImpact(Task *task) {
     }
 }
 
-void func_8003B740(Task *task) {
+void Effect_ChallengerImpactInit(Task *task) {
     Work3B740 *work = (Work3B740 *)&task->owner;
     Unk3B740A *a;
     Unk3B740B *b;
@@ -93,7 +93,7 @@ void func_8003B740(Task *task) {
     work->tpage[1] = work->tpage[0];
 }
 
-void func_8003B900(Task *task) {
+void Effect_ChallengerImpactUpdate(Task *task) {
     Work3B740 *work = (Work3B740 *)&task->owner;
     Spark *a;
     Flare *b;

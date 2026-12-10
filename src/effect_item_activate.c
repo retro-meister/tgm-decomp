@@ -8,8 +8,8 @@ typedef struct {
 } Work3AE0C;
 void SetPolyG3(POLY_G3 *p);
 
-void func_8003AC14(Task *task);
-void func_8003AE0C(Task *task);
+void Effect_ItemActivateInit(Task *task);
+void Effect_ItemActivateUpdate(Task *task);
 
 u8 D_80074164[][3] = {
     { 0xC0, 0, 0 },
@@ -41,10 +41,10 @@ u8 D_80074164[][3] = {
 void Effect_ItemActivate(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003AC14(task);
+        Effect_ItemActivateInit(task);
         break;
     case 1:
-        func_8003AE0C(task);
+        Effect_ItemActivateUpdate(task);
         break;
     case 2:
         task->state++;
@@ -55,7 +55,7 @@ void Effect_ItemActivate(Task *task) {
     }
 }
 
-void func_8003AC14(Task *task) {
+void Effect_ItemActivateInit(Task *task) {
     Work3AE0C *work = (Work3AE0C *)&task->owner;
     PlayerState *owner = work->owner;
     SVECTOR *sv;
@@ -97,7 +97,7 @@ void func_8003AC14(Task *task) {
     work->tpage[1] = work->tpage[0];
 }
 
-void func_8003AE0C(Task *task) {
+void Effect_ItemActivateUpdate(Task *task) {
     Work3AE0C *work = (Work3AE0C *)&task->owner;
     s16 cx = task->unk_AA;
     s16 cy = task->unk_AE;

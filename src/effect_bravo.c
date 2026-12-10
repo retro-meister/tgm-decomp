@@ -27,16 +27,16 @@ typedef struct {
     PlayerState *owner;
 } Task8003E0D0;
 
-void func_8003E0B4(Obj *obj);
-void func_8003E0D0(Task8003E0D0 *t);
+void Effect_BravoInit(Obj *obj);
+void Effect_BravoUpdate(Task8003E0D0 *t);
 
 void Effect_Bravo(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003E0B4(task);
+        Effect_BravoInit(task);
         break;
     case 1:
-        func_8003E0D0(task);
+        Effect_BravoUpdate(task);
         break;
     case 2:
         task->state++;
@@ -47,13 +47,13 @@ void Effect_Bravo(Task *task) {
     }
 }
 
-void func_8003E0B4(Obj *obj) {
+void Effect_BravoInit(Obj *obj) {
     obj->timer = 200;
     obj->count = 0;
     obj->state++;
 }
 
-void func_8003E0D0(Task8003E0D0 *t) {
+void Effect_BravoUpdate(Task8003E0D0 *t) {
     PlayerState *owner;
     Object *obj;
     s16 x;

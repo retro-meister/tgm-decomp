@@ -44,16 +44,16 @@ s32 rcos(s32 a);
 void Matrix_Load(MATRIX *m);
 void Matrix_Translate(s32 x, s32 y, s32 z);
 
-void func_80031CCC(CubeObj *o);
-void func_80032328(CubeObj *o);
+void Effect_DebrisInit(CubeObj *o);
+void Effect_DebrisUpdate(CubeObj *o);
 
 void Effect_Debris(Task *task) {
     switch (task->state) {
     case 0:
-        func_80031CCC(task);
+        Effect_DebrisInit(task);
         break;
     case 1:
-        func_80032328(task);
+        Effect_DebrisUpdate(task);
         break;
     case 2:
         task->state++;
@@ -64,7 +64,7 @@ void Effect_Debris(Task *task) {
     }
 }
 
-void func_80031CCC(CubeObj *o) {
+void Effect_DebrisInit(CubeObj *o) {
     CubeWork *w;
     MATRIX *src;
     CubeFace *f;
@@ -226,7 +226,7 @@ void func_80031CCC(CubeObj *o) {
     w->rot = 0;
 }
 
-void func_80032328(CubeObj *o) {
+void Effect_DebrisUpdate(CubeObj *o) {
     CubeWork *w = &o->work;
     s32 n = 14;
 

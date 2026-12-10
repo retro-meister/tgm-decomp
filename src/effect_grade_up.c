@@ -39,16 +39,16 @@ typedef struct {
     Work8003EA44 work;
 } Task8003EA44;
 
-void func_8003E8F8(Task3E8F8 *task);
-void func_8003EA44(Task8003EA44 *t);
+void Effect_GradeUpInit(Task3E8F8 *task);
+void Effect_GradeUpUpdate(Task8003EA44 *t);
 
 void Effect_GradeUp(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003E8F8(task);
+        Effect_GradeUpInit(task);
         break;
     case 1:
-        func_8003EA44(task);
+        Effect_GradeUpUpdate(task);
         break;
     case 2:
         task->state++;
@@ -59,7 +59,7 @@ void Effect_GradeUp(Task *task) {
     }
 }
 
-void func_8003E8F8(Task3E8F8 *task) {
+void Effect_GradeUpInit(Task3E8F8 *task) {
     EffectWork3E8F8 *work;
     POLY_FT4 *p;
     s32 x;
@@ -101,7 +101,7 @@ void func_8003E8F8(Task3E8F8 *task) {
     }
 }
 
-void func_8003EA44(Task8003EA44 *t) {
+void Effect_GradeUpUpdate(Task8003EA44 *t) {
     Work8003EA44 *w;
     POLY_FT4 *p;
     OT_TYPE *ot;

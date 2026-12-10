@@ -38,16 +38,16 @@ typedef struct {
     Point p[32];
 } Scratch;
 
-void func_8003C1F4(Task8003C1F4 *t);
-void func_8003C40C(Task *task);
+void Effect_TriangleBurstInit(Task8003C1F4 *t);
+void Effect_TriangleBurstUpdate(Task *task);
 
 void Effect_TriangleBurst(Task *task) {
     switch (task->state) {
     case 0:
-        func_8003C1F4(task);
+        Effect_TriangleBurstInit(task);
         break;
     case 1:
-        func_8003C40C(task);
+        Effect_TriangleBurstUpdate(task);
         break;
     case 2:
         task->state++;
@@ -58,7 +58,7 @@ void Effect_TriangleBurst(Task *task) {
     }
 }
 
-void func_8003C1F4(Task8003C1F4 *t) {
+void Effect_TriangleBurstInit(Task8003C1F4 *t) {
     Work8003C1F4 *w;
     SVECTOR *sv;
     s32 i;
@@ -93,7 +93,7 @@ void func_8003C1F4(Task8003C1F4 *t) {
     Sound_Play(0, 0xD, -1);
 }
 
-void func_8003C40C(Task *task) {
+void Effect_TriangleBurstUpdate(Task *task) {
     s16 tick;
     Work3C40C *work;
     Scratch *pt;
