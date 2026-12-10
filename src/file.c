@@ -49,12 +49,12 @@ s32 CdReadSync(s32 mode, u8 *result);
 u8 g_cd_mode;
 SprtPair g_bg_sprites[2];
 typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    u8 *unk_04;
-    u8 *unk_08;
-    s16 unk_0C;
-    char *unk_10;
+    s16 state;
+    s16 page;
+    u8 *buf;
+    u8 *dst;
+    s16 index;
+    char *filename;
 } BgLoader;
 BgLoader g_bg_loader;
 u8 g_bg_vs_fade_state;
@@ -561,12 +561,12 @@ void Background_InitSprites(void) {
 
 void Background_StartLoad(s16 state, s16 n) {
     char buf[64];
-    g_bg_loader.unk_00 = state;
-    g_bg_loader.unk_0C = n;
-    g_bg_loader.unk_04 = RAM_PTR(0x801C9000);
-    g_bg_loader.unk_08 = RAM_PTR(0x801C9000);
-    g_bg_loader.unk_02 = g_bg_page ^ 1;
-    g_bg_loader.unk_10 = g_bg_files[n];
+    g_bg_loader.state = state;
+    g_bg_loader.index = n;
+    g_bg_loader.buf = RAM_PTR(0x801C9000);
+    g_bg_loader.dst = RAM_PTR(0x801C9000);
+    g_bg_loader.page = g_bg_page ^ 1;
+    g_bg_loader.filename = g_bg_files[n];
 }
 
 u8 *Background_GetLoader(void) {

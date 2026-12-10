@@ -101,9 +101,9 @@ typedef void (*ChannelFunc)(Channel *);
 void VsHud_DrawItemQueue(Channel *node);
 typedef struct {
     char name[0x12];
-    s16 unk_12;
-    s16 unk_14;
-    s16 unk_16;
+    s16 x;
+    s16 y;
+    s16 clut;
 } TimLoadEntry;
 void Matrix_InitScratch(void);
 void Game_ThreadMain(void);
@@ -707,7 +707,7 @@ void Game_LoadTextures(void) {
     p = g_game_textures;
     while (p->name[0] != 0) {
         if (File_Load((void *)RAM_PTR(0x801C9000), p->name) > 0) {
-            Tim_Upload((void *)RAM_PTR(0x801C9000), p->unk_12, p->unk_14, p->unk_16);
+            Tim_Upload((void *)RAM_PTR(0x801C9000), p->x, p->y, p->clut);
         }
         p++;
     }
