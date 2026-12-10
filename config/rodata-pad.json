@@ -2,36 +2,36 @@
   "src/test/io.c": {
     "ELECTRIC COUNTER  (1P SHOT2)": "730000"
   },
-  "src/eeprom.c": {
+  "src/sys/eeprom.c": {
     "IN  EEPROM...": "6b65"
   },
   "src/effect/combo.c": {
     "%dx%d": "000c"
   },
-  "src/system.c": {
+  "src/sys/system.c": {
     "NGNG": "784c56"
   },
-  "src/ranking.c": {
+  "src/screen/ranking.c": {
     "#$%&'.!?*_": "61"
   },
   "src/item/laser_block.c": {
     "%s %s": "5f73"
   },
-  "src/task.c": {
+  "src/sys/task.c": {
     "ROULETTE!!": "74",
     "TIM/Q.TIM": "3031"
   },
-  "src/name_entry.c": {
+  "src/screen/name_entry.c": {
     "%c": "5f",
     "To fill tight spots,\\n": "2044"
   },
-  "src/staff_roll.c": {
+  "src/screen/staff_roll.c": {
     "EXCELLENT": "7753"
   },
   "src/data/rom_file_table.c": {
     "MAIN.BIN": "202047"
   },
-  "src/file.c": {
+  "src/sys/file.c": {
     "TIM/TBG00.TIM": "0c00"
   }
 }
