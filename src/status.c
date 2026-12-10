@@ -44,7 +44,7 @@ typedef struct {
     u16 level;
     u8 pad_64[2];
     u16 section;
-} Unk8002A2E8;
+} SectionView;
 extern u32 g_gm_time_limit;
 extern s32 g_grade_score_table[];
 POLY_G4 g_level_bar_prims[2][4];
@@ -57,7 +57,7 @@ void Status_LayoutLabels(u8 mode);
 char *Str_FromTime(u32 frames);
 void Status_DrawWinStreak(u8 mode, s32 alt);
 void Grade_CheckGmCheckpoints(PlayerState *p);
-s32 Section_Crossed(Unk8002A2E8 *p);
+s32 Section_Crossed(SectionView *p);
 s32 Grade_RequiredScore(s16 grade);
 void Grade_ShowPromotion(PlayerState *p);
 void Status_InitLevelBars(void);
@@ -936,7 +936,7 @@ void Grade_CheckGmCheckpoints(PlayerState *p) {
     }
 }
 
-s32 Section_Crossed(Unk8002A2E8 *p)
+s32 Section_Crossed(SectionView *p)
 {
     s32 i;
 

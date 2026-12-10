@@ -8,7 +8,7 @@ typedef struct {
     s16 cx;
     s16 cy;
     POLY_G3 poly[8][2];
-} Work3D17C;
+} FireworkWork;
 void SetLineG2(LINE_G2 *p);
 void SetPolyG3(POLY_G3 *p);
 typedef struct {
@@ -68,7 +68,7 @@ void Effect_Firework(Task *task) {
 }
 
 void Effect_FireworkInit(Task *task) {
-    Work3D17C *work = (Work3D17C *)&task->owner;
+    FireworkWork *work = (FireworkWork *)&task->owner;
     s32 i;
     s32 j;
 

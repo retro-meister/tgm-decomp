@@ -60,20 +60,20 @@ typedef struct {
     s16 unk_04;
     s16 y;
     u8 pad_08[8];
-} Unk8004E908Item;
+} DrillTrailPoint;
 typedef struct {
-    Unk8004E908Item items[4];
+    DrillTrailPoint items[4];
     POLY_FT4 poly[4][2];
-} Unk8004E908Work;
+} DrillTrailWork;
 typedef struct {
     u8 pad_00[0x0C];
     union {
-        Unk8004E908Work work;
+        DrillTrailWork work;
         TaskWork pad;
     } u;
     PlayerState *player;
-} Unk8004E908Task;
-TASK_LAYOUT(Unk8004E908Task, player);
+} DrillTrailTask;
+TASK_LAYOUT(DrillTrailTask, player);
 void Field_SetupView(PlayerState *p);
 typedef struct Channel {
     union {
@@ -134,14 +134,14 @@ typedef struct {
 } TimPixel;
 typedef struct {
     u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
+    u16 mode;
+    u16 w;
+    u16 h;
     u16 data[1];
-} Unk80050090;
+} RawImage;
 void Task_Yield(void);
 
-void ColorDrill_DrawTrail(Unk8004E908Task *task);
+void ColorDrill_DrawTrail(DrillTrailTask *task);
 void ColorDrill_DrawRoulette(DropTask *task);
 void ItemTask_End(u8 *task);
 void ClutFade_StopAll(void);
@@ -526,9 +526,9 @@ void Item_ColorDrill(DropTask *task) {
     }
 }
 
-void ColorDrill_DrawTrail(Unk8004E908Task *task) {
+void ColorDrill_DrawTrail(DrillTrailTask *task) {
     PlayerState *other;
-    Unk8004E908Work *work;
+    DrillTrailWork *work;
     SVECTOR *v;
     s32 i;
     s16 x;
@@ -1135,8 +1135,8 @@ u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut) {
     return tpage;
 }
 
-u16 Image_Upload(Unk80050090 *img, s16 x, s16 y) {
-    u16 ret = LoadTPage(img->data, img->unk_02, 0, x, y, img->unk_04, img->unk_06);
+u16 Image_Upload(RawImage *img, s16 x, s16 y) {
+    u16 ret = LoadTPage(img->data, img->mode, 0, x, y, img->w, img->h);
     DrawSync(0);
     return ret;
 }

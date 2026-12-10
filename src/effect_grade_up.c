@@ -11,14 +11,14 @@ typedef struct {
     s16 unk_0A;
     u8 pad_0C[0xAC];
     PlayerState *owner;
-} Task3E8F8;
+} GradeUpInitTask;
 typedef struct {
     PlayerState *owner;
     POLY_FT4 poly[2];
     s16 unk_54;
     s16 unk_56;
     s16 unk_58;
-} EffectWork3E8F8;
+} GradeUpInitWork;
 u16 Tex_GetTPage(s32 id);
 u16 Tex_GetClutRow(s32 id, s32 row);
 typedef struct {
@@ -28,7 +28,7 @@ typedef struct {
     s16 unk_56;
     s16 unk_58;
     s16 unk_5A;
-} Work8003EA44;
+} GradeUpWork;
 typedef struct {
     u8 active;
     u8 unk_01;
@@ -36,11 +36,11 @@ typedef struct {
     u8 arg;
     u8 state;
     u8 pad_05[0xB3];
-    Work8003EA44 work;
-} Task8003EA44;
+    GradeUpWork work;
+} GradeUpTask;
 
-void Effect_GradeUpInit(Task3E8F8 *task);
-void Effect_GradeUpUpdate(Task8003EA44 *t);
+void Effect_GradeUpInit(GradeUpInitTask *task);
+void Effect_GradeUpUpdate(GradeUpTask *t);
 
 void Effect_GradeUp(Task *task) {
     switch (task->state) {
@@ -59,14 +59,14 @@ void Effect_GradeUp(Task *task) {
     }
 }
 
-void Effect_GradeUpInit(Task3E8F8 *task) {
-    EffectWork3E8F8 *work;
+void Effect_GradeUpInit(GradeUpInitTask *task) {
+    GradeUpInitWork *work;
     POLY_FT4 *p;
     s32 x;
     s32 y;
     s32 i;
 
-    work = (EffectWork3E8F8 *)&task->owner;
+    work = (GradeUpInitWork *)&task->owner;
     work->unk_54 = 0x50;
     work->unk_58 = 0;
     work->unk_56 = -1;
@@ -101,8 +101,8 @@ void Effect_GradeUpInit(Task3E8F8 *task) {
     }
 }
 
-void Effect_GradeUpUpdate(Task8003EA44 *t) {
-    Work8003EA44 *w;
+void Effect_GradeUpUpdate(GradeUpTask *t) {
+    GradeUpWork *w;
     POLY_FT4 *p;
     OT_TYPE *ot;
 

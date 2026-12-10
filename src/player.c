@@ -118,9 +118,9 @@ s32 rand(void);
 typedef struct {
     s16 x;
     s16 y;
-    u16 unk_4;
-    u16 unk_6;
-} Unk18DD8;
+    u16 piece;
+    u16 rot;
+} ActivePiece;
 typedef struct {
     s16 x;
     s16 y;
@@ -177,7 +177,7 @@ void Well_Draw(PlayerState *p, PrimHeader *model);
 void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p);
 void Piece_DrawNext(Piece *pc, PieceModel *model, PlayerState *p);
 void Piece_DrawGhost(Piece *pc, PieceModel *model, PlayerState *p);
-void Piece_GetActive(PlayerState *p, Unk18DD8 *out);
+void Piece_GetActive(PlayerState *p, ActivePiece *out);
 void Piece_GetNext(PlayerState *obj, Vec *v);
 void Piece_GetGhost(PlayerState *p, RECT *r);
 s32 Piece_Collides(PlayerState *p, s16 x, s16 y, s16 rot);
@@ -3537,14 +3537,14 @@ void Piece_DrawGhost(Piece *pc, PieceModel *model, PlayerState *p) {
     Model_Draw(model, &g_db->ot[5], g_db_index);
 }
 
-void Piece_GetActive(PlayerState *p, Unk18DD8 *out) {
+void Piece_GetActive(PlayerState *p, ActivePiece *out) {
     s32 col = p->x.w.hi - 6;
     s32 row = p->y.w.hi;
 
     out->x = col * 14;
     out->y = row * 14;
-    out->unk_4 = p->piece;
-    out->unk_6 = p->rot;
+    out->piece = p->piece;
+    out->rot = p->rot;
     SetRotMatrix(&p->mat);
     SetTransMatrix(&p->mat);
 }

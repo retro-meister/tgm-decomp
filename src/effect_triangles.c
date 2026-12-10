@@ -7,7 +7,7 @@ typedef struct {
     s16 cx;
     s16 cy;
     s16 angles[32];
-} Work8003C1F4;
+} TriangleBurstInitWork;
 typedef struct {
     u8 active;
     u8 unk_01;
@@ -18,8 +18,8 @@ typedef struct {
     u16 unk_08;
     u16 unk_0A;
     u8 pad_0C[0xAC];
-    Work8003C1F4 work;
-} Task8003C1F4;
+    TriangleBurstInitWork work;
+} TriangleBurstInitTask;
 s32 rand(void);
 void SetPolyG3(POLY_G3 *p);
 typedef struct {
@@ -29,7 +29,7 @@ typedef struct {
     s16 cx;
     s16 cy;
     s16 ang[32];
-} Work3C40C;
+} TriangleBurstWork;
 typedef struct {
     s16 x;
     s16 y;
@@ -38,7 +38,7 @@ typedef struct {
     Point p[32];
 } Scratch;
 
-void Effect_TriangleBurstInit(Task8003C1F4 *t);
+void Effect_TriangleBurstInit(TriangleBurstInitTask *t);
 void Effect_TriangleBurstUpdate(Task *task);
 
 void Effect_TriangleBurst(Task *task) {
@@ -58,8 +58,8 @@ void Effect_TriangleBurst(Task *task) {
     }
 }
 
-void Effect_TriangleBurstInit(Task8003C1F4 *t) {
-    Work8003C1F4 *w;
+void Effect_TriangleBurstInit(TriangleBurstInitTask *t) {
+    TriangleBurstInitWork *w;
     SVECTOR *sv;
     s32 i;
 
@@ -95,7 +95,7 @@ void Effect_TriangleBurstInit(Task8003C1F4 *t) {
 
 void Effect_TriangleBurstUpdate(Task *task) {
     s16 tick;
-    Work3C40C *work;
+    TriangleBurstWork *work;
     Scratch *pt;
     s16 cx;
     s16 cy;
@@ -111,7 +111,7 @@ void Effect_TriangleBurstUpdate(Task *task) {
     ang = 0;
     i = 0;
     pt = (Scratch *)HW_PTR(0x1F800000);
-    work = (Work3C40C *)&task->owner;
+    work = (TriangleBurstWork *)&task->owner;
     cx = work->cx;
     cy = work->cy;
     tick = 0;

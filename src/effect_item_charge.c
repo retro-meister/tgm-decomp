@@ -8,14 +8,14 @@ typedef struct {
     s32 x;
     s32 y;
     POLY_FT4 poly[2];
-} Unk3B104;
+} ChargeParticle;
 typedef struct {
     PlayerState *owner;
     s16 x;
     s16 y;
-    Unk3B104 item[16];
+    ChargeParticle item[16];
     DR_TPAGE tpage[2];
-} Work3B104;
+} ItemChargeWork;
 typedef struct {
     u8 active;
     u8 unk_01;
@@ -29,10 +29,10 @@ typedef struct {
     s16 unk_0E;
     u8 pad_10[0xA8];
     PlayerState *owner;
-} Task3B328;
+} ItemChargeTask;
 s32 rand(void);
 void Effect_ItemChargeInit(Task *task);
-void Effect_ItemChargeUpdate(Task3B328 *task);
+void Effect_ItemChargeUpdate(ItemChargeTask *task);
 
 void Effect_ItemCharge(Task *task) {
     switch (task->state) {
@@ -52,8 +52,8 @@ void Effect_ItemCharge(Task *task) {
 }
 
 void Effect_ItemChargeInit(Task *task) {
-    Work3B104 *work = (Work3B104 *)&task->owner;
-    Unk3B104 *item;
+    ItemChargeWork *work = (ItemChargeWork *)&task->owner;
+    ChargeParticle *item;
     SVECTOR *sv = (SVECTOR *)HW_PTR(0x1F800000);
     s32 i;
 
@@ -94,9 +94,9 @@ void Effect_ItemChargeInit(Task *task) {
     Sound_Play(0, 0xD, -1);
 }
 
-void Effect_ItemChargeUpdate(Task3B328 *task) {
-    Work3B104 *work = (Work3B104 *)&task->owner;
-    Unk3B104 *item;
+void Effect_ItemChargeUpdate(ItemChargeTask *task) {
+    ItemChargeWork *work = (ItemChargeWork *)&task->owner;
+    ChargeParticle *item;
     s16 cx;
     s16 cy;
     s32 i;

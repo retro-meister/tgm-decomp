@@ -6,7 +6,7 @@ typedef struct {
     DR_TPAGE tpage[2];
     s16 unk_5C;
     s16 unk_5E;
-} Work8003E3BC;
+} ComboInitWork;
 typedef struct {
     u8 active;
     u8 unk_01;
@@ -20,20 +20,20 @@ typedef struct {
     s16 unk_0C;
     s16 unk_0E;
     u8 pad_10[0xA8];
-    Work8003E3BC work;
-} Task8003E3BC;
+    ComboInitWork work;
+} ComboInitTask;
 typedef struct {
     u8 pad_00[0x50];
     u32 combo;
     u8 pad_54[0x20];
     u16 clear_score;
-} Unk3E554Owner;
+} ComboOwner;
 typedef struct {
-    Unk3E554Owner *owner;
+    ComboOwner *owner;
     POLY_G4 poly[2];
     DR_TPAGE tpage[2];
     s16 alpha;
-} Work3E554;
+} ComboWork;
 typedef struct {
     u8 pad_00[4];
     u8 state;
@@ -43,11 +43,11 @@ typedef struct {
     s16 x;
     s16 y;
     u8 pad_10[0xA8];
-    Work3E554 work;
-} Task3E554;
+    ComboWork work;
+} ComboTask;
 
-void Effect_ComboInit(Task8003E3BC *t);
-void Effect_ComboUpdate(Task3E554 *task);
+void Effect_ComboInit(ComboInitTask *t);
+void Effect_ComboUpdate(ComboTask *task);
 
 void Effect_Combo(Task *task) {
     switch (task->state) {
@@ -66,8 +66,8 @@ void Effect_Combo(Task *task) {
     }
 }
 
-void Effect_ComboInit(Task8003E3BC *t) {
-    Work8003E3BC *w;
+void Effect_ComboInit(ComboInitTask *t) {
+    ComboInitWork *w;
     PlayerState *owner;
     POLY_G4 *p;
     s16 x;
@@ -122,9 +122,9 @@ void Effect_ComboInit(Task8003E3BC *t) {
     t->unk_0E = y;
 }
 
-void Effect_ComboUpdate(Task3E554 *task) {
+void Effect_ComboUpdate(ComboTask *task) {
     char buf[16];
-    Work3E554 *work;
+    ComboWork *work;
     POLY_G4 *poly;
     OT_TYPE *ot;
     s32 x;

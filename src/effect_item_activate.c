@@ -5,7 +5,7 @@ typedef struct {
     PlayerState *owner;
     POLY_G3 poly[32][2];
     DR_TPAGE tpage[2];
-} Work3AE0C;
+} ItemActivateWork;
 void SetPolyG3(POLY_G3 *p);
 
 void Effect_ItemActivateInit(Task *task);
@@ -56,7 +56,7 @@ void Effect_ItemActivate(Task *task) {
 }
 
 void Effect_ItemActivateInit(Task *task) {
-    Work3AE0C *work = (Work3AE0C *)&task->owner;
+    ItemActivateWork *work = (ItemActivateWork *)&task->owner;
     PlayerState *owner = work->owner;
     SVECTOR *sv;
     s32 i;
@@ -98,7 +98,7 @@ void Effect_ItemActivateInit(Task *task) {
 }
 
 void Effect_ItemActivateUpdate(Task *task) {
-    Work3AE0C *work = (Work3AE0C *)&task->owner;
+    ItemActivateWork *work = (ItemActivateWork *)&task->owner;
     s16 cx = task->pos_x;
     s16 cy = task->pos_y;
     s16 r = task->unk_08;

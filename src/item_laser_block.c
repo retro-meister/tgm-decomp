@@ -20,7 +20,7 @@ typedef struct {
     u8 unk_35F;
     u8 unk_360;
     u8 unk_361;
-} Work4C7D0;
+} LaserBlockWork;
 struct PlayerTask {
     u8 active;
     u8 type;
@@ -30,14 +30,14 @@ struct PlayerTask {
     u8 step;
     u8 pad_09[3];
     union {
-        Work4C7D0 work;
+        LaserBlockWork work;
         TaskWork pad;
     } u;
     PlayerState *player;
 };
 TASK_LAYOUT(PlayerTask, player);
 void Sound_PlayScaled(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
-void LaserBlock_DrawBeam(Work4C7D0 *w, MATRIX *m);
+void LaserBlock_DrawBeam(LaserBlockWork *w, MATRIX *m);
 void Poly_DarkenG4(POLY_G4 *poly, s16 amount);
 s16 LaserBlock_GetColumn(PlayerState *p);
 
@@ -129,7 +129,7 @@ void Item_HardBlock(PlayerTask *task) {
 void Item_LaserBlock(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    Work4C7D0 *w = &task->u.work;
+    LaserBlockWork *w = &task->u.work;
     s32 i;
     s32 buf;
     s32 z0;
@@ -410,7 +410,7 @@ void Item_LaserBlock(PlayerTask *task) {
     }
 }
 
-void LaserBlock_DrawBeam(Work4C7D0 *w, MATRIX *m) {
+void LaserBlock_DrawBeam(LaserBlockWork *w, MATRIX *m) {
     LINE_F3 *l0;
     LINE_F3 *l1;
     s32 z0;

@@ -19,8 +19,8 @@ SfxEntry *g_sfx_tables[8];
 typedef struct {
     s16 unk_0;
     s16 pad[6];
-} Unk8013C728;
-Unk8013C728 g_sfx_echoes[2];
+} SfxEchoSlot;
+SfxEchoSlot g_sfx_echoes[2];
 typedef struct {
     s16 timer;
     s16 vab;

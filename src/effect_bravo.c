@@ -25,10 +25,10 @@ typedef struct {
     s16 pos_y;
     u8 pad_B0[0x08];
     PlayerState *owner;
-} Task8003E0D0;
+} BravoTask;
 
 void Effect_BravoInit(Obj *obj);
-void Effect_BravoUpdate(Task8003E0D0 *t);
+void Effect_BravoUpdate(BravoTask *t);
 
 void Effect_Bravo(Task *task) {
     switch (task->state) {
@@ -53,7 +53,7 @@ void Effect_BravoInit(Obj *obj) {
     obj->state++;
 }
 
-void Effect_BravoUpdate(Task8003E0D0 *t) {
+void Effect_BravoUpdate(BravoTask *t) {
     PlayerState *owner;
     Object *obj;
     s16 x;

@@ -124,16 +124,16 @@ void Matrix_ScalePercent(s32 x, s32 y, s32 z) {
     ScaleMatrix(g_matrix, &v);
 }
 
-void func_800312DC(void *arg)
+void Matrix_RotateXYZ(void *angles)
 {
-    RotMatrix(arg, g_matrix_work);
+    RotMatrix(angles, g_matrix_work);
     SetRotMatrix(g_matrix);
     MulRotMatrix0(g_matrix_work, g_matrix);
 }
 
-void func_80031330(void *arg)
+void Matrix_RotateYXZ(void *angles)
 {
-    RotMatrixYXZ(arg, g_matrix_work);
+    RotMatrixYXZ(angles, g_matrix_work);
     SetRotMatrix(g_matrix);
     MulRotMatrix0(g_matrix_work, g_matrix);
 }

@@ -8,9 +8,9 @@ void Tim_LoadAt(u32 *addr, TimPos *pos);
 typedef struct {
     u16 x;
     u16 y;
-    s16 unk_04;
-    s16 unk_06;
-} Unk8007A0F0;
+    s16 cx;
+    s16 cy;
+} TexPage;
 u16 GetClut(s32 a, s32 b);
 NameEntry *g_name_entries[4];
 typedef struct {
@@ -68,17 +68,17 @@ void Tex_LoadAll(void) {
 }
 
 u16 Tex_GetTPage(s32 id) {
-    s16 x = ((Unk8007A0F0 *)&g_tex_pages)[id].x;
-    s16 y = ((Unk8007A0F0 *)&g_tex_pages)[id].y;
+    s16 x = ((TexPage *)&g_tex_pages)[id].x;
+    s16 y = ((TexPage *)&g_tex_pages)[id].y;
     return ((0 & 3) << 7) | ((1 & 3) << 5) | ((y & 0x100) >> 4) | ((x & 0x3FF) >> 6) | ((y & 0x200) << 2);
 }
 
 u16 Tex_GetClut(s32 id) {
-    return GetClut(((Unk8007A0F0 *)&g_tex_pages)[id].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[id].unk_06);
+    return GetClut(((TexPage *)&g_tex_pages)[id].cx, ((TexPage *)&g_tex_pages)[id].cy);
 }
 
 u16 Tex_GetClutRow(s32 id, s32 row) {
-    return GetClut(((Unk8007A0F0 *)&g_tex_pages)[id].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[id].unk_06 + row);
+    return GetClut(((TexPage *)&g_tex_pages)[id].cx, ((TexPage *)&g_tex_pages)[id].cy + row);
 }
 
 NameEntry *NameEntry_Get(s32 player) {

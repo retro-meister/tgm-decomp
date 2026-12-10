@@ -66,7 +66,7 @@ typedef struct {
     POLY_G4 poly1[2];
     POLY_G4 poly2[2];
     u8 pad_D8[0x1B0];
-} Unk8013DC48;
+} VsGauge;
 typedef struct {
     POLY_G4 bar[3][2];
     POLY_G4 frame[2];
@@ -675,7 +675,7 @@ void VsHud_ResetGauges(void) {
     s32 i;
     s32 j;
     POLY_G4 *p;
-    Unk8013DC48 *s;
+    VsGauge *s;
 
     memset(g_vs_gauge_state, 0, sizeof(g_vs_gauge_state));
 

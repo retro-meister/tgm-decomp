@@ -6,7 +6,7 @@ typedef struct {
     s16 lines;
     s16 pad_62;
     s16 hit;
-} Work8004387C;
+} DelFieldDownWork;
 typedef struct {
     u8 active;
     u8 type;
@@ -14,17 +14,17 @@ typedef struct {
     u8 step;
     u8 pad_09[3];
     union {
-        Work8004387C w;
+        DelFieldDownWork w;
         TaskWork pad;
     } u;
     PlayerState *player;
-} Task8004387C;
-TASK_LAYOUT(Task8004387C, player);
+} DelFieldDownTask;
+TASK_LAYOUT(DelFieldDownTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
-s32 ItemTask_ShouldStop(Task8004387C *);
+s32 ItemTask_ShouldStop(DelFieldDownTask *);
 s32 Item_IsAttackActive(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
-void ItemTask_End(Task8004387C *);
+void ItemTask_End(DelFieldDownTask *);
 typedef struct {
     u8 active;
     u8 type;
@@ -40,10 +40,10 @@ typedef struct {
 TASK_LAYOUT(PlayerTask, player);
 s32 Field_Collapse(PlayerState *p);
 
-void Item_DelFieldDown(Task8004387C *task) {
+void Item_DelFieldDown(DelFieldDownTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
-    Work8004387C *w = &task->u.w;
+    DelFieldDownWork *w = &task->u.w;
     s32 i;
     s32 j;
     s32 z0;

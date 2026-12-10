@@ -8,19 +8,19 @@ void SetColorMatrix(MATRIX *);
 typedef struct {
     s32 unk_00;
     u8 pad_04[0x28];
-    s32 unk_2C;
-    s32 unk_30;
-    s32 unk_34;
+    s32 scale_x;
+    s32 scale_y;
+    s32 scale_z;
     u8 pad_38[4];
-    s32 unk_3C;
-    s32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
-    s32 unk_4C;
-    s32 unk_50;
-    s32 unk_54;
+    s32 vpx;
+    s32 vpy;
+    s32 vpz;
+    s32 vrx;
+    s32 vry;
+    s32 vrz;
+    s32 rz;
     s32 unk_58;
-} Unk80040E60;
+} CameraViewSetup;
 typedef struct {
     u8 pad_00[0x0C];
     MATRIX mat;
@@ -51,7 +51,7 @@ typedef struct {
     u8 pad_2C[0x30];
     MATRIX rot;
     SVECTOR ang;
-} Camera412E0;
+} RefViewCamera;
 MATRIX D_80185828;
 typedef struct {
     MATRIX m;
@@ -116,18 +116,18 @@ void Display_Init(s32 width, s32 height, s32 proj) {
     g_db = &DB_BUF[0];
 }
 
-void CameraView_Init(Unk80040E60 *cam) {
-    cam->unk_34 = 0x1000;
-    cam->unk_30 = 0x1000;
-    cam->unk_2C = 0x1000;
+void CameraView_Init(CameraViewSetup *cam) {
+    cam->scale_z = 0x1000;
+    cam->scale_y = 0x1000;
+    cam->scale_x = 0x1000;
     cam->unk_00 = 0;
-    cam->unk_48 = 0;
-    cam->unk_4C = 0;
-    cam->unk_50 = 0;
-    cam->unk_3C = 0;
-    cam->unk_40 = 0;
-    cam->unk_44 = 0;
-    cam->unk_54 = 0;
+    cam->vrx = 0;
+    cam->vry = 0;
+    cam->vrz = 0;
+    cam->vpx = 0;
+    cam->vpy = 0;
+    cam->vpz = 0;
+    cam->rz = 0;
     cam->unk_58 = 0x4000;
     CameraView_Update(cam);
 }
@@ -190,7 +190,7 @@ void CameraView_Update(CameraView *cam) {
     }
 }
 
-void Camera_SetRefView(Camera412E0 *cam) {
+void Camera_SetRefView(RefViewCamera *cam) {
     GsRVIEW2 *view;
     s32 dx;
     s32 dy;

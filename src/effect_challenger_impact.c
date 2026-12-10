@@ -4,19 +4,19 @@ typedef struct {
     u8 unk_00;
     u8 pad_01[7];
     LINE_G2 line[2];
-} Unk3B740A;
+} ImpactLine;
 typedef struct {
     u8 unk_00;
     u8 unk_01;
     u8 pad_02[6];
     POLY_FT4 poly[2];
-} Unk3B740B;
+} ImpactShard;
 typedef struct {
     PlayerState *owner;
-    Unk3B740A a[27];
-    Unk3B740B b[8];
+    ImpactLine a[27];
+    ImpactShard b[8];
     DR_TPAGE tpage[2];
-} Work3B740;
+} ChallengerImpactWork;
 void SetLineG2(LINE_G2 *p);
 typedef struct {
     u8 state;
@@ -55,9 +55,9 @@ void Effect_ChallengerImpact(Task *task) {
 }
 
 void Effect_ChallengerImpactInit(Task *task) {
-    Work3B740 *work = (Work3B740 *)&task->owner;
-    Unk3B740A *a;
-    Unk3B740B *b;
+    ChallengerImpactWork *work = (ChallengerImpactWork *)&task->owner;
+    ImpactLine *a;
+    ImpactShard *b;
     s32 i;
 
     task->state++;
@@ -94,7 +94,7 @@ void Effect_ChallengerImpactInit(Task *task) {
 }
 
 void Effect_ChallengerImpactUpdate(Task *task) {
-    Work3B740 *work = (Work3B740 *)&task->owner;
+    ChallengerImpactWork *work = (ChallengerImpactWork *)&task->owner;
     Spark *a;
     Flare *b;
     s32 i;
