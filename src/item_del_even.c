@@ -24,7 +24,7 @@ typedef struct {
 } PlayerTask;
 TASK_LAYOUT(PlayerTask, player);
 
-void func_80019FD0(PlayerState *p);
+void Field_ClearItemBlocks(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
@@ -50,7 +50,7 @@ void Item_DelEven(PlayerTask *task) {
         task->step++;
         break;
     case 1:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(p->flags & 0x20) && p->active_item == 0) {
             if (func_80049FD8(other)) {
                 w->hit = 1;

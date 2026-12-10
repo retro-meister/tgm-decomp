@@ -22,7 +22,7 @@ typedef struct {
 s32 g_db_index;
 extern u16 g_frame_count;
 Object g_objects[0x6A];
-void func_80010630(PlayerState *p);
+void Player_ResetStats(PlayerState *p);
 void Player_Update(PlayerState *p);
 void Camera_Init(void);
 void Transition_Reset(void);
@@ -272,11 +272,11 @@ void Game_SceneVs(void) {
         Sound_KeyOff(6);
         Sound_KeyOff(7);
         if (g_mode_flags_latched & 0x1000) {
-            func_80010630(p1);
+            Player_ResetStats(p1);
             g_scene.unk_18[0] = -0x676000;
             g_scene.unk_18[1] = 0;
         } else {
-            func_80010630(p2);
+            Player_ResetStats(p2);
             g_scene.unk_18[0] = 0;
             g_scene.unk_18[1] = 0x676000;
         }

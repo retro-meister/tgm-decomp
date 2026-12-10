@@ -9,7 +9,7 @@ typedef struct {
     Field field;
 } SavedField;
 typedef struct PlayerTask PlayerTask;
-void func_80019FD0(PlayerState *p);
+void Field_ClearItemBlocks(PlayerState *p);
 void ItemTask_End(PlayerTask *task);
 typedef struct {
     SPRT sprt[2][3];
@@ -210,7 +210,7 @@ void Item_Field180(PlayerTask *task) {
 
     switch (task->step) {
     case 0:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
             p->active_item = 9;
             other->flags |= 0x2008;
@@ -1050,7 +1050,7 @@ void Item_ExchangeField(PlayerTask *task) {
 
     switch (task->step) {
     case 0:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0 && func_80049F24(other) == 0) {
             p->active_item = 0x11;
             for (i = 0; i < 2; i++) {
@@ -1143,7 +1143,7 @@ void Item_NegaField(PlayerTask *task) {
 
     switch (task->step) {
     case 0:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
             p->active_item = 2;
             other->flags |= 0x2008;

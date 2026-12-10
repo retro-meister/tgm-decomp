@@ -5,9 +5,9 @@ SysConfig g_sys;
 s32 g_mode_flags_latched;
 u16 g_system_settings;
 u16 g_pad_pressed[2];
-void func_800209C0(s32 arg0, s32 arg1);
+void Coin_UseCredit(s32 player, s32 pool);
 
-s32 func_8001D920(s32 player) {
+s32 Player_CheckStart(s32 player) {
     s32 flags = g_mode_flags_latched;
     s32 mask;
     s32 mode;
@@ -24,7 +24,7 @@ s32 func_8001D920(s32 player) {
         if (mode == 0x11 || g_coin.credits[player] != 0) {
             if ((g_pad_pressed[player] & 0x800) && !(flags & mask)) {
                 if (mode != 0x11) {
-                    func_800209C0(player, g_sys.credit_pool[player]);
+                    Coin_UseCredit(player, g_sys.credit_pool[player]);
                 } else {
                     g_coin.freeplay_counter++;
                 }

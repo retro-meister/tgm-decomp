@@ -1189,18 +1189,18 @@ void func_80020940(s32 arg0) {
     }
 }
 
-void func_800209C0(s32 player, s32 id) {
+void Coin_UseCredit(s32 player, s32 pool) {
     switch (g_sys.region) {
     case 4:
         switch (g_system_settings & 0x1F) {
         case 0:
         case 1:
-            g_coin.credits[id]--;
+            g_coin.credits[pool]--;
             break;
         case 2:
-            g_coin.credits[id]--;
-            if (g_coin.coins[id] >= 2) {
-                g_coin.coins[id] -= 2;
+            g_coin.credits[pool]--;
+            if (g_coin.coins[pool] >= 2) {
+                g_coin.coins[pool] -= 2;
             }
             break;
         }
@@ -1210,12 +1210,12 @@ void func_800209C0(s32 player, s32 id) {
         case 0:
         case 1:
         case 2:
-            g_coin.credits[id]--;
+            g_coin.credits[pool]--;
             break;
         case 3:
-            g_coin.credits[id]--;
-            if (g_coin.coins[id] >= 2) {
-                g_coin.coins[id] -= 2;
+            g_coin.credits[pool]--;
+            if (g_coin.coins[pool] >= 2) {
+                g_coin.coins[pool] -= 2;
             }
             break;
         }
@@ -1231,7 +1231,7 @@ void func_800209C0(s32 player, s32 id) {
         case 6:
         case 7:
         case 8:
-            g_coin.credits[id]--;
+            g_coin.credits[pool]--;
             break;
         case 9:
         case 10:
@@ -1241,9 +1241,9 @@ void func_800209C0(s32 player, s32 id) {
         case 14:
         case 15:
         case 16:
-            g_coin.credits[id]--;
-            if (g_coin.coins[id] >= (g_system_settings & 0x1F) - 7) {
-                g_coin.coins[id] -= ((s16)g_system_settings & 0x1F) - 7;
+            g_coin.credits[pool]--;
+            if (g_coin.coins[pool] >= (g_system_settings & 0x1F) - 7) {
+                g_coin.coins[pool] -= ((s16)g_system_settings & 0x1F) - 7;
             }
             break;
         case 17:

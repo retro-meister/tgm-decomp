@@ -429,7 +429,7 @@ s32 rcos(s32 a);
 void Task_Yield(void);
 s32 ZnSystemRead(void);
 void Player_UpdatePlay(PlayerState *p);
-void func_800209C0(s32 player, s32 id);
+void Coin_UseCredit(s32 player, s32 id);
 void func_80020454(s32 both);
 void Coin_SaveCounters(void);
 void Bg3D_DrawFloaters(void);

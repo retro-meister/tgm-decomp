@@ -18,7 +18,7 @@ u16 g_text_large_cluts[16];
 u16 GetClut(s32 x, s32 y);
 void SetSprt8(SPRT_8 *p);
 typedef struct PlayerTask PlayerTask;
-void func_80019FD0(PlayerState *p);
+void Field_ClearItemBlocks(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 void ItemTask_End(PlayerTask *task);
 typedef struct {
@@ -278,7 +278,7 @@ void Item_SpinField(PlayerTask *task) {
 
     switch (task->step) {
     case 0:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
             p->active_item = 3;
             task->unk_02 = 323;
@@ -335,7 +335,7 @@ void Item_XRay(PlayerTask *task) {
 
     switch (task->step) {
     case 0:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
             p->active_item = 0x10;
             other->flags |= 0x10000;
@@ -397,7 +397,7 @@ void Item_Shotgun(PlayerTask *task) {
 
     switch (task->step) {
     case 0:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
             p->active_item = 10;
             other->flags |= 0x2008;

@@ -1,6 +1,6 @@
 #include "game.h"
 
-void func_800209C0(s32 arg0, s32 arg1);
+void Coin_UseCredit(s32 player, s32 pool);
 void Coin_SaveCounters(void);
 void SetDispMask(s32 arg0);
 typedef struct {
@@ -73,7 +73,7 @@ void Players_Init(void);
 void Player_Update(PlayerState *p);
 void Player_Reset(PlayerState *p);
 void Field_DrawAll(void);
-void func_8001A0FC(void);
+void Field_InitAllPrims(void);
 void Player_ClearSecretModes(PlayerState *p);
 void Camera_Init(void);
 void Matrix_InitScratch(void);
@@ -269,7 +269,7 @@ s32 Attract_CheckStart(s32 player) {
             g_cur_thread->state[0] = 1;
         }
     } else if (g_coin.credits[player] != 0 && (g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
-        func_800209C0(player, g_sys.credit_pool[player]);
+        Coin_UseCredit(player, g_sys.credit_pool[player]);
         Coin_SaveCounters();
         return 1;
     }
@@ -986,7 +986,7 @@ s32 Demo_Tutorial1(void) {
         Matrix_InitScratch();
         g_mode_flags &= ~0x10000;
         Object_InitPool();
-        func_8001A0FC();
+        Field_InitAllPrims();
         Players_Init();
         Game_LoadTextures();
         Transition_Reset();
@@ -1356,7 +1356,7 @@ s32 Demo_Tutorial2(void) {
         g_cur_thread->state[2]++;
         Matrix_InitScratch();
         Object_InitPool();
-        func_8001A0FC();
+        Field_InitAllPrims();
         Players_Init();
         Game_LoadTextures();
         Transition_Reset();
@@ -1715,7 +1715,7 @@ void Demo_S3Player(void) {
         g_cur_thread->state[2] = 1;
         Matrix_InitScratch();
         Object_InitPool();
-        func_8001A0FC();
+        Field_InitAllPrims();
         g_cur_thread->unk_68 = g_random_seed;
         g_random_seed = 0x1B60;
         Players_Init();
@@ -1934,7 +1934,7 @@ void Demo_GmPlayer(void) {
         g_cur_thread->state[2] = 1;
         Matrix_InitScratch();
         Object_InitPool();
-        func_8001A0FC();
+        Field_InitAllPrims();
         g_cur_thread->unk_68 = g_random_seed;
         g_random_seed = 0x1B60;
         Players_Init();

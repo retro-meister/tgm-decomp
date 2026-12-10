@@ -23,7 +23,7 @@ typedef struct {
     PlayerState *player;
 } PlayerTask;
 TASK_LAYOUT(PlayerTask, player);
-void func_80019FD0(PlayerState *p);
+void Field_ClearItemBlocks(PlayerState *p);
 s32 func_80049E64(PlayerTask *);
 typedef struct {
     Fixed x;
@@ -228,7 +228,7 @@ void Item_PressField(PlayerTask *task) {
 
     switch (task->step) {
     case 0:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
             p->active_item = 0x12;
             w->x = 100;
@@ -306,7 +306,7 @@ void Item_ColorDrill(DropTask *task) {
 
     switch (task->step) {
     case 0:
-        func_80019FD0(p);
+        Field_ClearItemBlocks(p);
         if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
             p->active_item = 0x13;
             other->flags |= 0x2008;
