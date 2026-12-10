@@ -132,7 +132,7 @@ extern Object g_objects[0x6A];
 Object **g_object_free_top;
 s16 g_object_free_count;
 Object *g_object_free_list[0x6A];
-s32 D_80179760;
+s32 CChannel;
 typedef struct {
     u32 size;
     s16 x;

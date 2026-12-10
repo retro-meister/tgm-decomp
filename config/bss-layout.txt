@@ -77,84 +77,84 @@ var g_vs_gauges
 var g_vs_gauge_state
 gap 0x4
 var g_grade_kanji_streams
-var g_task_pool_index
-var g_task_pool_count
-var g_task_sched_sp
-var g_task_current
-var g_task_active
-var g_task_free
-var g_task_pool_mem
+asm g_task_pool_index 0x2
+asm g_task_pool_count 0x2
+asm g_task_sched_sp 0x4
+asm g_task_current 0x4
+asm g_task_active 0x14
+asm g_task_free 0x14
+asm g_task_pool_mem 0x220cc
 var g_name_entries
 var g_name_entry_sprites
 var g_ending_states
 gap 0x8
 var g_staff_roll_sprites
-var D_801612E0
-var D_801612F0
-var D_80161300
-var D_80161320
-var D_80161B20
-var D_8016BB20
-var D_8016BB22
-var D_8016BB28
-var D_8016DB30
-var D_8016DB58
-var D_8016DB78
-var D_8016DC80
-var D_8016DC84
-var D_8016DC88
-var D_8016DC8C
-var D_8016DC90
-var D_8016DCA0
-var D_8016DCA4
-var D_8016DCA5
-var D_8016DCA6
-var D_8016DCA8
-var D_8016DCAA
-var D_8016DCAC
-var D_8016DCAE
-var D_8016DCC0
-var D_8016DCD0
-var D_8016DCE0
-var D_8016DCE4
-var D_8016DCEC
-var D_8016DCF0
-var jtbl_8016DCF8
-var jtbl_8016DCFC
-var D_8016DD00
-var D_8016DD04
-var D_8016DD10
-var D_8016DD28
-var D_8016DE30
-var D_8016DE38
-var D_8016DE40
-var D_8016DE48
-var D_8016DE4C
-var D_8016DE50
-var D_8016DE60
-var D_8016DE61
-var D_8016DE62
-var D_8016DE64
-var D_8016DE68
-var D_8016E43C
-var D_8016E460
-var D_8016E464
-var D_8016E468
-var D_8016E46C
-var D_8016FA60
-var D_80170260
-var D_80170264
-var D_80170270
-var D_80170280
-var D_80170282
+asm D_801612E0 0x10
+asm GsOUT_PACKET_P 0x10
+asm D_80161300 0x20
+asm D_80161320 0x800
+asm D_80161B20 0xa000
+asm D_8016BB20 0x2
+asm D_8016BB22 0x6
+asm D_8016BB28 0x2008
+asm D_8016DB30 0x28
+asm D_8016DB58 0x20
+asm D_8016DB78 0x108
+asm D_8016DC80 0x4
+asm D_8016DC84 0x4
+asm D_8016DC88 0x4
+asm D_8016DC8C 0x4
+asm D_8016DC90 0x10
+asm D_8016DCA0 0x4
+asm D_8016DCA4 0x1
+asm D_8016DCA5 0x1
+asm D_8016DCA6 0x2
+asm D_8016DCA8 0x2
+asm D_8016DCAA 0x2
+asm D_8016DCAC 0x2
+asm D_8016DCAE 0x12
+asm D_8016DCC0 0x10
+asm D_8016DCD0 0x10
+asm D_8016DCE0 0x4
+asm D_8016DCE4 0x8
+asm D_8016DCEC 0x4
+asm D_8016DCF0 0x8
+asm jtbl_8016DCF8 0x4
+asm jtbl_8016DCFC 0x4
+asm D_8016DD00 0x4
+asm D_8016DD04 0xc
+asm D_8016DD10 0x18
+asm D_8016DD28 0x108
+asm D_8016DE30 0x8
+asm D_8016DE38 0x8
+asm D_8016DE40 0x8
+asm D_8016DE48 0x4
+asm D_8016DE4C 0x4
+asm D_8016DE50 0x10
+asm D_8016DE60 0x1
+asm D_8016DE61 0x1
+asm D_8016DE62 0x2
+asm D_8016DE64 0x4
+asm D_8016DE68 0x5d4
+asm D_8016E43C 0x24
+asm D_8016E460 0x4
+asm D_8016E464 0x4
+asm D_8016E468 0x4
+asm D_8016E46C 0x15f4
+asm D_8016FA60 0x800
+asm D_80170260 0x4
+asm D_80170264 0xc
+asm D_80170270 0x10
+asm D_80170280 0x2
+asm D_80170282 0x2
 var g_scratch_vec_unused0
-var D_80170288
-var D_8017028A
-var D_8017028C
+asm D_80170288 0x2
+asm D_8017028A 0x2
+asm D_8017028C 0x4
 var g_view_scale
-var D_80170294
+asm D_80170294 0x4
 var g_matrix_translate
-var D_8017029C
+asm Stframe_no 0x94
 var g_ranking
 var g_hud_show_in_attract
 gap 0x3
@@ -162,59 +162,55 @@ var g_common_sprites
 gap 0x4
 var g_camera_view
 gap 0x4
-var D_80170690
+asm PSDOFSX 0x8
 var g_ranking_shades
-var D_80170BE8
-var D_80170BEC
-var D_80170BF0
-var D_80170BF4
-var D_80170BF8
-var D_80170C7C
+asm SsFCALL 0x94
+asm PSDOFSY 0x4
 var g_view_color
 gap 0x4
-var D_80170C88
-var D_80170C8A
-var D_80170C8C
-var D_80170C8E
-var D_80170C90
-var D_80170C92
-var D_80170C94
-var D_80170C96
-var D_80170C98
-var D_80170C9A
-var D_80170C9C
-var D_80170C9E
-var D_80170CA0
-var D_80170CA5
-var D_80170CA6
-var D_80170CA8
-var D_80170CAA
-var D_80170CAC
-var D_80170CAE
-var D_80170CB2
-var D_80170CB4
-var D_80170CB6
-var D_80170CB8
-var D_80170CBA
+asm D_80170C88 0x2
+asm D_80170C8A 0x2
+asm D_80170C8C 0x2
+asm D_80170C8E 0x2
+asm D_80170C90 0x2
+asm D_80170C92 0x2
+asm D_80170C94 0x2
+asm D_80170C96 0x2
+asm D_80170C98 0x2
+asm D_80170C9A 0x2
+asm D_80170C9C 0x2
+asm D_80170C9E 0x2
+asm D_80170CA0 0x5
+asm D_80170CA5 0x1
+asm D_80170CA6 0x2
+asm D_80170CA8 0x2
+asm D_80170CAA 0x2
+asm D_80170CAC 0x2
+asm D_80170CAE 0x4
+asm D_80170CB2 0x2
+asm D_80170CB4 0x2
+asm D_80170CB6 0x2
+asm D_80170CB8 0x2
+asm D_80170CBA 0x4de
 var g_ranking_today
 var g_cur_thread
 var g_play_count
 gap 0x4
-var D_801711E0
+asm D_801711E0 0x18
 var g_debug_edit_label
 gap 0x30
-var D_80171238
-var D_8017123C
-var D_80171240
-var D_80171248
-var D_8017124C
-var D_80171250
-var D_80171254
+asm Stsector_offset 0x4
+asm StRgb24 0x4
+asm StMode 0x8
+asm D_80171248 0x4
+asm D_8017124C 0x4
+asm D_80171250 0x4
+asm D_80171254 0xff4
 var g_vblank_ticks
 gap 0x6
-var D_80172250
-var D_80172268
-var D_8017226C
+asm D_80172250 0x18
+asm PSDBASEX 0x4
+asm PSDBASEY 0x4
 var g_vblank_event
 gap 0x84
 var g_item_task_head
@@ -225,7 +221,7 @@ var g_vblank_count
 gap 0x6
 var g_rcnt_sample
 gap 0xc
-var D_80172370
+asm POSITION 0x4
 var g_lcg_seed
 var g_attract_unused_a
 gap 0x1
@@ -233,19 +229,19 @@ var g_coin
 var g_hud
 var g_hud_sprite_count
 var g_text_top_tpage
-var D_80172818
+asm StFunc1 0x8
 var g_rom_directory
-var D_80176820
-var D_80176828
-var D_80176868
-var D_80176888
+asm StFunc2 0x8
+asm _svm_vab_pg 0x40
+asm GsWSMATRIX_ORG 0x20
+asm StCdIntrFlag 0x4
 var g_pause_state
 gap 0x3
 var g_object_free_top
 gap 0x4
-var D_80176898
-var D_801768DA
-var D_801768E0
+asm _svm_vab_vh 0x42
+asm _svm_damper 0x6
+asm _svm_vab_tn 0x40
 var g_debug_switch_prev
 var g_scratch_sxy0
 var g_scratch_sxy1
@@ -255,48 +251,44 @@ gap 0x3
 var g_debug_switch
 var g_players
 var g_text_tpage
-var D_80177498
-var _spu_RQ
+asm GsLIGHTWSMATRIX 0x20
+asm _spu_RQ 0x14
 gap 0x4
 var g_clut_fades
-var D_80179350
-var D_80179368
-var D_8017936C
+asm StCHANNEL 0x18
+asm StStartFrame 0x4
+asm D_8017936C 0x4
 var g_text_large_tpage
-var D_80179380
-var D_80179388
-var D_80179394
-var D_801793E0
-var D_801793E4
-var D_801793F1
+asm GsDRAWENV 0x60
+asm GsDISPENV 0x18
 var g_logo_sprites
-var D_80179468
-var D_8017946C
-var D_8017946E
+asm _snd_ev_flag 0x4
+asm kMaxPrograms 0x2
+asm GsORGOFSX 0x6
 var g_random_seed
-var D_80179476
+asm GsORGOFSY 0x2
 var g_bg3d_unused
 var g_bg3d_bob_angles
-var D_80179580
-var D_801795A0
-var D_801795A8
+asm _LC 0x20
+asm _svm_pg 0x8
+asm _svm_vh 0x4
 var g_object_free_count
 gap 0x2
-var D_801795B0
+asm _svm_tn 0x8
 var g_object_free_list
-var D_80179760
+var CChannel
 var g_field_opacity
 gap 0x2
 var g_db
 var g_frame_count
-var D_8017976E
+asm D_8017976E 0x2
 var g_db_index
-var D_80179774
+asm HWD0 0x4
 var g_vs_play_time
-var D_8017977C
-var D_80179780
+asm PadIdentifier 0x4
+asm VWD0 0x8
 var GsIDMATRIX
-var D_801797A8
+asm StFinalSector 0x8
 var g_text_buf
 var g_view_angles
 gap 0x4
@@ -313,58 +305,58 @@ var g_camera_fov
 var g_drill_color
 var g_frame_sync_state
 gap 0x1
-var D_801859BC
+asm GsCLIP3far 0x4
 var GsIDMATRIX2
-var D_801859E0
-var D_801859E4
-var D_801859E8
+asm D_801859E0 0x4
+asm D_801859E4 0x4
+asm CLIP2 0x8
 var g_system_settings
 gap 0x6
 var g_text_cluts
 gap 0x1
-var D_80185A19
-var D_80185A1A
-var D_80185A1D
-var D_80185A1F
-var D_80185A22
-var D_80185A23
-var D_80185A2C
-var D_80185A2E
-var D_80185A30
-var D_80185A32
-var D_80185A34
-var D_80185A38
-var D_80185A48
-var D_80185A4A
-var D_80185A4C
-var D_80185A4E
-var D_80185A50
-var D_80185A52
+asm D_80185A19 0x1
+asm D_80185A1A 0x3
+asm D_80185A1D 0x2
+asm D_80185A1F 0x3
+asm D_80185A22 0x1
+asm D_80185A23 0x9
+asm D_80185A2C 0x2
+asm D_80185A2E 0x2
+asm D_80185A30 0x2
+asm D_80185A32 0x2
+asm D_80185A34 0x4
+asm _svm_vab_used 0x10
+asm D_80185A48 0x2
+asm D_80185A4A 0x2
+asm D_80185A4C 0x2
+asm D_80185A4E 0x2
+asm D_80185A50 0x2
+asm D_80185A52 0x176
 var g_scratch_svec
 var g_scratch_vec_unused1
-var D_80185BD0
+asm D_80185BD0 0x4
 var g_scratch_vec_unused2
 var g_display_unused_b
 gap 0x7
 var g_objects
-var D_801C0058
+asm StEmu_Idx 0x4
 var g_mode_flags
 var g_item_task_tail
-var D_801C0064
+asm D_801C0064 0x4
 var g_sys
 gap 0x4
-var D_801C0080
-var D_801C009C
-var D_801C00A0
-var D_801C00A4
-var D_801C00A8
-var D_801C00AC
-var D_801C00B0
+asm D_801C0080 0x1c
+asm D_801C009C 0x4
+asm D_801C00A0 0x4
+asm D_801C00A4 0x4
+asm D_801C00A8 0x4
+asm D_801C00AC 0x4
+asm D_801C00B0 0xa0
 var g_vs_play_count
 gap 0x4
 var g_transition
 gap 0x1004
-var D_801C11F8
+asm D_801C11F8 0x4
 var g_light_color_matrix
 var g_matrix_identity
 var g_game_settings
@@ -384,53 +376,53 @@ var g_matrix_work
 var g_scratch_matrix_unused
 var g_view_matrix
 gap 0x4
-var D_801C2158
-var D_801C215C
-var D_801C2160
-var D_801C2164
+asm D_801C2158 0x4
+asm D_801C215C 0x4
+asm D_801C2160 0x4
+asm D_801C2164 0x17f4
 var g_text_top_count
 gap 0x4
 var g_text_large_cluts
-var D_801C3980
-var D_801C3984
-var D_801C3988
-var D_801C398C
+asm VBLANK_MINUS 0x4
+asm StRingIdx1 0x4
+asm StRingIdx2 0x4
+asm StRingIdx3 0x8
 var g_text_top_tpage_id
 gap 0x2
-var D_801C3998
-var D_801C3A18
-var D_801C3A1C
+asm DSTACK 0x80
+asm GsLIGHT_MODE 0x4
+asm GsCLIP3near 0x4
 var g_display_unused_a
 gap 0x7
-var D_801C3A28
-var D_801C3AA8
+asm _ss_score 0x80
+asm D_801C3AA8 0x800
 var g_play_time
-var D_801C42AC
-var D_801C42B0
-var D_801C42B4
-var D_801C42B8
-var D_801C42BC
-var D_801C42C0
+asm D_801C42AC 0x4
+asm StEmu_Addr 0x4
+asm D_801C42B4 0x4
+asm PSDCNT 0x4
+asm PSDIDX 0x4
+asm StEndFrame 0x4
 var g_item_task_free
 gap 0x2
 var g_pad_changed
-var D_801C42CC
+asm PSDGPU 0x4
 var g_item_tasks
-var D_801C5B60
-var D_801C5B64
-var D_801C5B68
-var D_801C5B70
+asm StSTART_FLAG 0x4
+asm StRingBase 0x4
+asm StRingAddr 0x8
+asm D_801C5B70 0x40
 var g_attract_unused_b
 gap 0x3
 var g_text_count
-var D_801C5BB8
-var D_801C5BC0
+asm D_801C5BB8 0x8
+asm D_801C5BC0 0x40
 var g_vab_ids
 var g_debug_pads
 gap 0x40
-var D_801C5C58
-var D_801C5C98
+asm D_801C5C58 0x40
+asm StRingSize 0x4
 var g_text_large_count
 var g_camera_height
-var D_801C5CA2
-var D_801C5CA4
+asm D_801C5CA2 0x2
+asm D_801C5CA4 0x4

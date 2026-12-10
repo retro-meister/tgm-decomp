@@ -20,3 +20,13 @@ D_80177330 = _spu_RQ - 0x188
 // Plain constants splat named: crt0's KSEG0 bit for the heap, an I/O register
 D_80000004 = 0x80000004
 D_1FAF0001 = 0x1FAF0001
+
+// Fields of SDK structs in .bss the asm addresses directly
+D_80170BEC = SsFCALL + 0x4
+D_80170BF0 = SsFCALL + 0x8
+D_80170BF4 = SsFCALL + 0xc
+D_80170BF8 = SsFCALL + 0x10
+D_80179388 = GsDRAWENV + 0x8
+D_80179394 = GsDRAWENV + 0x14
+D_801793E4 = GsDISPENV + 0x4
+D_801793F1 = GsDISPENV + 0x11

@@ -25,7 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = [
     "src/**/*.c",
     "include/*.h",
-    "asm/*.s",
     "config/symbol-offsets.txt",
     "port/src/*.c",
     "port/src/*.h",

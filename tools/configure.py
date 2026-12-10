@@ -10,7 +10,6 @@ from split import load_splat_config, load_symbols, split, target_units
 
 # Objects main.ld doesn't list: the .bss of the SDK and of the hand-written task
 # allocator (placed by config/bss-layout.txt)
-EXTRA_ASM = ["asm/sdk_bss.s", "asm/task_bss.s"]
 LD_OBJ_RE = re.compile(r"^\s*(build/split/[^\s(]+\.o)\s*\(", re.MULTILINE)
 
 
@@ -84,7 +83,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         "  description = PINS $out",
         "",
         "rule ld",
-        f"  command = $ld -EL -Map $map -T $pins -T {ninja_escape(ld_path.relative_to(ROOT))} $extra -o $out",
+        f"  command = $ld -EL -Map $map -T $pins -T {ninja_escape(ld_path.relative_to(ROOT))} -o $out",
         "  description = LD $out",
         "",
         "rule objcopy",
@@ -140,13 +139,6 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         else:
             raise ValueError(f"Unhandled object in linker script: {obj_rel}")
 
-    extra_objs = []
-    for src_rel in EXTRA_ASM:
-        obj_rel = f"build/{Path(src_rel).as_posix()}.o"
-        lines.append(f"build {ninja_escape(obj_rel)}: as {ninja_escape(src_rel)}")
-        link_inputs.append(obj_rel)
-        extra_objs.append(obj_rel)
-
     elf_out = f"build/{target}.elf"
     map_out = f"build/{target}.map"
     bin_out = f"build/{target}"
@@ -169,7 +161,6 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         f"build {ninja_escape(elf_out)}: ld {' '.join(ninja_escape(x) for x in link_inputs)} | {ninja_escape(pins_out)} {ninja_escape(ld_path.relative_to(ROOT).as_posix())}",
         f"  map = {ninja_escape(map_out)}",
         f"  pins = {ninja_escape(pins_out)}",
-        f"  extra = {' '.join(ninja_escape(x) for x in extra_objs)}",
         "",
         f"build {ninja_escape(bin_out)}: objcopy {ninja_escape(elf_out)}",
         "",
@@ -266,7 +257,11 @@ def apply_shift_padding(folder):
 
 
 def apply_bss_layout(folder):
-    """Link the C-defined .bss variables in config/bss-layout.txt order (see tools/bss_tu.py)."""
+    """Lay out .bss in config/bss-layout.txt order (see tools/bss_tu.py).
+
+    `var NAME` places a variable defined in C, `asm NAME SIZE` defines a variable that only
+    the SDK or hand-written asm uses, `gap SIZE` skips space, `alias NAME BASE OFF` names an
+    address inside a variable."""
     layout = ROOT / "config" / "bss-layout.txt"
     if not layout.is_file():
         return
@@ -280,13 +275,17 @@ def apply_bss_layout(folder):
         elif parts[0] == "var":
             body.append(f"        *(.bss.{parts[1]});")
             names.add(parts[1])
+        elif parts[0] == "asm":
+            body.append(f"        {parts[1]} = .;")
+            body.append(f"        . += {parts[2]};")
+            names.add(parts[1])
         elif parts[0] == "alias":
             body.append(f"        {parts[1]} = {parts[2]} + {parts[3]};")
             names.add(parts[1])
     ld_path = folder / "main.ld"
     text = ld_path.read_text(encoding="utf-8")
     text = text.replace(".main_bss (NOLOAD) : SUBALIGN(4)", ".main_bss (NOLOAD) : SUBALIGN(1)")
-    text = re.sub(r"        /\* config/bss-layout\.txt \*/\n(?:        (?:\. \+=|\*\(\.bss\.|\w+ = \w+ \+)[^\n]*\n)*", "", text)
+    text = re.sub(r"        /\* config/bss-layout\.txt \*/\n(?:        (?:\. \+=|\*\(\.bss\.|\w+ = (?:\w+ \+|\.;))[^\n]*\n)*", "", text)
     marker = "        main_BSS_START = .;\n"
     if marker not in text:
         raise ValueError("main.ld has no main_BSS_START")
