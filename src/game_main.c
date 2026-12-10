@@ -62,7 +62,7 @@ void Game_Init(void) {
     Task_Create(func_8001DA04, 0);
     *(s32 *)&g_scene = 0;
     g_scene.bg = 0;
-    g_scene.unk_10 = 0;
+    g_scene.win_streak = 0;
     g_scene.unk_14 = 0;
     g_scene.unk_22 = 0;
     g_scene.unk_20 = 0;

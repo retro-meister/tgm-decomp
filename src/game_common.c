@@ -3,12 +3,12 @@
 void SetSprt(SPRT *p);
 void Grade_CheckGm(PlayerState *p);
 s32 Section_Update(void);
-void func_80028F10(u8 mode);
-void func_800296A4(u8 mode);
-void func_8002A7D4(u8 mode);
+void Status_DrawValues(u8 mode);
+void Status_DrawPanel(u8 mode);
+void Status_DrawLevel(u8 mode);
 void func_80047BE4(void);
 void Background_Draw(void);
-void func_8002882C(void);
+void Status_Init(void);
 
 void GameCommon_Init(SprtSet *h) {
     s32 i;
@@ -93,10 +93,10 @@ void GameCommon_Update(SprtSet *h) {
         }
     }
     if (!(g_mode_flags_latched & 0x10)) {
-        func_80028F10(mode);
-        func_800296A4(mode);
+        Status_DrawValues(mode);
+        Status_DrawPanel(mode);
         if (!(g_mode_flags_latched & 8)) {
-            func_8002A7D4(mode);
+            Status_DrawLevel(mode);
         }
         if (g_mode_flags_latched & 8) {
             func_80047BE4();
@@ -108,5 +108,5 @@ void GameCommon_Update(SprtSet *h) {
 
 void GameCommon_Reset(void) {
     Background_Load(-1);
-    func_8002882C();
+    Status_Init();
 }

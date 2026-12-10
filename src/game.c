@@ -750,22 +750,22 @@ void Game_SceneVs(void) {
                         g_mode_flags &= ~0x400;
                         g_players[1].phase = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || (g_mode_flags_latched & 0x1000)) {
-                            g_scene.unk_10 = 1;
+                        if (g_scene.win_streak == 0 || (g_mode_flags_latched & 0x1000)) {
+                            g_scene.win_streak = 1;
                             g_mode_flags &= ~0x1000;
-                        } else if (g_scene.unk_10 < 99) {
-                            g_scene.unk_10++;
+                        } else if (g_scene.win_streak < 99) {
+                            g_scene.win_streak++;
                         }
                         p1->mode = 2;
                     } else {
                         g_mode_flags &= ~0x200;
                         g_players[0].phase = 0x71;
                         p1->flags = (p1->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || !(g_mode_flags_latched & 0x1000)) {
-                            g_scene.unk_10 = 1;
+                        if (g_scene.win_streak == 0 || !(g_mode_flags_latched & 0x1000)) {
+                            g_scene.win_streak = 1;
                             g_mode_flags |= 0x1000;
-                        } else if (g_scene.unk_10 < 99) {
-                            g_scene.unk_10++;
+                        } else if (g_scene.win_streak < 99) {
+                            g_scene.win_streak++;
                         }
                         p2->mode = 2;
                     }
@@ -782,20 +782,20 @@ void Game_SceneVs(void) {
                             g_mode_flags &= ~0x200;
                             p1->flags = (p1->flags & ~1) | 0x8000;
                         }
-                        if (g_scene.unk_10 == 0) {
-                            g_scene.unk_10 = 1;
-                        } else if (g_scene.unk_10 < 99) {
-                            g_scene.unk_10++;
+                        if (g_scene.win_streak == 0) {
+                            g_scene.win_streak = 1;
+                        } else if (g_scene.win_streak < 99) {
+                            g_scene.win_streak++;
                         }
                     } else {
                         g_mode_flags &= ~0x400;
                         g_players[1].phase = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || (g_mode_flags_latched & 0x1000)) {
-                            g_scene.unk_10 = 1;
+                        if (g_scene.win_streak == 0 || (g_mode_flags_latched & 0x1000)) {
+                            g_scene.win_streak = 1;
                             g_mode_flags &= ~0x1000;
-                        } else if (g_scene.unk_10 < 99) {
-                            g_scene.unk_10++;
+                        } else if (g_scene.win_streak < 99) {
+                            g_scene.win_streak++;
                         }
                         p1->mode = 2;
                     }
@@ -803,11 +803,11 @@ void Game_SceneVs(void) {
                     g_mode_flags &= ~0x200;
                     g_players[0].phase = 0x71;
                     p1->flags = (p1->flags & ~1) | 0x8000;
-                    if (g_scene.unk_10 == 0 || !(g_mode_flags_latched & 0x1000)) {
-                        g_scene.unk_10 = 1;
+                    if (g_scene.win_streak == 0 || !(g_mode_flags_latched & 0x1000)) {
+                        g_scene.win_streak = 1;
                         g_mode_flags |= 0x1000;
-                    } else if (g_scene.unk_10 < 99) {
-                        g_scene.unk_10++;
+                    } else if (g_scene.win_streak < 99) {
+                        g_scene.win_streak++;
                     }
                     p2->mode = 2;
                 }

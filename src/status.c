@@ -1,5 +1,5 @@
 #include "game.h"
-TextPrims D_801C1220[2];
+TextPrims g_status_text[2];
 u16 D_8012B048;
 
 typedef struct {
@@ -11,11 +11,11 @@ typedef struct {
     DR_TPAGE tpage1;
     DR_TPAGE tpage2;
 } Panel;
-Panel D_8012B058[2];
+Panel g_status_prims[2];
 u16 D_8012B04A;
-u16 D_8012B050[2];
+u16 g_status_small_count[2];
 extern s32 g_gravity_table[];
-u16 D_8012B054[2];
+u16 g_status_big_count[2];
 typedef struct {
     s16 w;
     s16 h;
@@ -30,7 +30,7 @@ typedef struct {
     s16 y;
 } PanelPos;
 s16 D_8012B04C;
-char D_8012B038[16];
+char g_time_str[16];
 u16 GetClut(s32 x, s32 y);
 extern u8 g_gm_check1_section;
 extern u8 g_gm_check1_grade;
@@ -53,14 +53,14 @@ typedef struct {
     u16 x;
     u16 y;
 } HudPos;
-void func_80028D50(u8 arg0);
-char *func_800295B8(u32 frames);
-void func_80029BD4(u8 mode, s32 alt);
+void Status_LayoutLabels(u8 arg0);
+char *Str_FromTime(u32 frames);
+void Status_DrawWinStreak(u8 mode, s32 alt);
 void Grade_CheckGmCheckpoints(PlayerState *p);
 s32 Section_Crossed(Unk8002A2E8 *p);
 s32 Grade_RequiredScore(s16 grade);
 void Grade_ShowPromotion(PlayerState *p);
-void func_8002A63C(void);
+void Status_InitLevelBars(void);
 
 SprDef D_80072244[10] = {
     { 20, 8, 0, 68 },
@@ -235,29 +235,29 @@ HudPos D_800724DC[][2][3] = {
 
 s16 D_80072548 = 0;
 
-void func_800283A8(void) {
+void Status_Flush(void) {
     SPRT *p;
     s32 n;
     OT_TYPE *ot;
 
-    p = D_801C1220[g_db_index].small;
-    n = D_8012B050[g_db_index];
+    p = g_status_text[g_db_index].small;
+    n = g_status_small_count[g_db_index];
     ot = &g_db->ot[0x44];
     while (n-- > 0) {
         Ot_AddPrim(ot, p++);
     }
-    Ot_AddPrim(ot, &D_8012B058[g_db_index].tpage0);
-    n = D_8012B054[g_db_index];
-    p = D_801C1220[g_db_index].big;
+    Ot_AddPrim(ot, &g_status_prims[g_db_index].tpage0);
+    n = g_status_big_count[g_db_index];
+    p = g_status_text[g_db_index].big;
     while (n-- > 0) {
         Ot_AddPrim(ot, p++);
     }
-    Ot_AddPrim(ot, &D_8012B058[g_db_index].tpage1);
-    D_8012B054[g_db_index] = 0;
-    D_8012B050[g_db_index] = 0;
+    Ot_AddPrim(ot, &g_status_prims[g_db_index].tpage1);
+    g_status_big_count[g_db_index] = 0;
+    g_status_small_count[g_db_index] = 0;
 }
 
-void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
+void Status_PrintSmall(s32 x, s32 y, u8 *str, PlayerState *ps) {
     SPRT *p;
     s16 cx;
     s16 cy;
@@ -265,7 +265,7 @@ void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
 
     cx = x;
     cy = y;
-    p = &D_801C1220[g_db_index].small[D_8012B050[g_db_index]];
+    p = &g_status_text[g_db_index].small[g_status_small_count[g_db_index]];
     left = x;
     while (*str != 0) {
         if (*str == '\n') {
@@ -289,7 +289,7 @@ void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
                     }
                 }
                 p++;
-                D_8012B050[g_db_index]++;
+                g_status_small_count[g_db_index]++;
             }
             str++;
             cx += 8;
@@ -297,7 +297,7 @@ void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
     }
 }
 
-void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
+void Status_PrintBig(s32 x, s32 y, u8 *str, PlayerState *ps) {
     SPRT *p;
     s16 cx;
     s16 cy;
@@ -305,7 +305,7 @@ void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
 
     cx = x;
     cy = y;
-    p = &D_801C1220[g_db_index].big[D_8012B054[g_db_index]];
+    p = &g_status_text[g_db_index].big[g_status_big_count[g_db_index]];
     left = x;
     while (*str != 0) {
         if (*str == '\n') {
@@ -332,7 +332,7 @@ void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
                     }
                 }
                 p++;
-                D_8012B054[g_db_index]++;
+                g_status_big_count[g_db_index]++;
             }
             if (*str == ':') {
                 cx += 8;
@@ -344,7 +344,7 @@ void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
     }
 }
 
-void func_8002882C(void) {
+void Status_Init(void) {
     RECT rect;
     TIM_IMAGE tim;
     SPRT *a;
@@ -354,10 +354,10 @@ void func_8002882C(void) {
 
     D_8012B048 = Tex_GetTPage(0);
     D_8012B04A = Tex_GetClutRow(0, 0);
-    memset(D_801C1220, 0, sizeof(D_801C1220));
+    memset(g_status_text, 0, sizeof(g_status_text));
 
-    a = D_801C1220[0].small;
-    b = D_801C1220[1].small;
+    a = g_status_text[0].small;
+    b = g_status_text[1].small;
     for (i = 0; i < 32; i++, a++, b++) {
         SetSprt(a);
         SetSprt(b);
@@ -370,8 +370,8 @@ void func_8002882C(void) {
         a->clut = b->clut = D_8012B04A;
     }
 
-    a = D_801C1220[0].big;
-    b = D_801C1220[1].big;
+    a = g_status_text[0].big;
+    b = g_status_text[1].big;
     for (i = 0; i < 32; i++, a++, b++) {
         SetSprt(a);
         SetSprt(b);
@@ -385,10 +385,10 @@ void func_8002882C(void) {
     }
 
     for (j = 0; j < 2; j++) {
-        D_8012B050[j] = 0;
-        D_8012B054[j] = 0;
-        a = D_8012B058[j].a;
-        b = D_8012B058[j].b;
+        g_status_small_count[j] = 0;
+        g_status_big_count[j] = 0;
+        a = g_status_prims[j].a;
+        b = g_status_prims[j].b;
         for (i = 0; i < 10; i++, a++, b++) {
             SetSprt(a);
             SetSprt(b);
@@ -407,7 +407,7 @@ void func_8002882C(void) {
     }
 
     for (j = 0; j < 2; j++) {
-        a = &D_8012B058[j].c;
+        a = &g_status_prims[j].c;
         SetSprt(a);
         SetShadeTex(a, 1);
         a->w = 0x14;
@@ -419,8 +419,8 @@ void func_8002882C(void) {
     }
 
     for (j = 0; j < 2; j++) {
-        a = &D_8012B058[j].d[0];
-        b = &D_8012B058[j].d[1];
+        a = &g_status_prims[j].d[0];
+        b = &g_status_prims[j].d[1];
         SetSprt(a);
         SetSprt(b);
         SetShadeTex(a, 1);
@@ -436,14 +436,14 @@ void func_8002882C(void) {
         b->clut = Tex_GetClutRow(0, 0);
     }
 
-    func_80028D50(0);
-    func_8002A63C();
-    SetDrawTPage(&D_8012B058[0].tpage0, 0, 1, D_8012B048);
-    SetDrawTPage(&D_8012B058[1].tpage0, 0, 1, D_8012B048);
-    SetDrawTPage(&D_8012B058[0].tpage1, 0, 1, D_8012B048);
-    SetDrawTPage(&D_8012B058[1].tpage1, 0, 1, D_8012B048);
-    SetDrawTPage(&D_8012B058[0].tpage2, 0, 1, D_8012B048);
-    SetDrawTPage(&D_8012B058[1].tpage2, 0, 1, D_8012B048);
+    Status_LayoutLabels(0);
+    Status_InitLevelBars();
+    SetDrawTPage(&g_status_prims[0].tpage0, 0, 1, D_8012B048);
+    SetDrawTPage(&g_status_prims[1].tpage0, 0, 1, D_8012B048);
+    SetDrawTPage(&g_status_prims[0].tpage1, 0, 1, D_8012B048);
+    SetDrawTPage(&g_status_prims[1].tpage1, 0, 1, D_8012B048);
+    SetDrawTPage(&g_status_prims[0].tpage2, 0, 1, D_8012B048);
+    SetDrawTPage(&g_status_prims[1].tpage2, 0, 1, D_8012B048);
 
     for (i = 0; i < 10; i++) {
         if (File_Load((u32 *)RAM_PTR(0x801C9000), "TIM/COL.TIM") >= 0) {
@@ -457,7 +457,7 @@ void func_8002882C(void) {
     LoadImage(tim.crect, tim.caddr);
 }
 
-void func_80028D50(u8 arg0) {
+void Status_LayoutLabels(u8 arg0) {
     s32 j;
     s32 i;
     PanelPos *p1;
@@ -471,8 +471,8 @@ void func_80028D50(u8 arg0) {
         if (arg0 == 0 && (g_mode_flags_latched & 0x400)) {
             p1 = D_80072294[arg0][1];
         }
-        a = D_8012B058[j].a;
-        b = D_8012B058[j].b;
+        a = g_status_prims[j].a;
+        b = g_status_prims[j].b;
         for (i = 0; i < 10; i++, a++, b++, p1++, p2++) {
             if (p1->active != 0) {
                 if (i == 0 && (g_players[0].flags & 0x10000000)) {
@@ -497,7 +497,7 @@ void func_80028D50(u8 arg0) {
     D_8012B04C = arg0;
 }
 
-void func_80028F10(u8 arg0) {
+void Status_DrawValues(u8 arg0) {
     char buf1[64];
     char buf2[64];
     PlayerState *p1;
@@ -515,8 +515,8 @@ void func_80028F10(u8 arg0) {
         p1 = p2;
         pos1 = D_800723FC[0][1];
     }
-    if (g_scene.unk_10 != 0) {
-        func_80029BD4(arg0, ((u32)g_mode_flags_latched >> 12) & 1);
+    if (g_scene.win_streak != 0) {
+        Status_DrawWinStreak(arg0, ((u32)g_mode_flags_latched >> 12) & 1);
     }
     for (i = 0; i < 4; i++, pos1++, pos2++) {
         switch (i) {
@@ -541,42 +541,42 @@ void func_80028F10(u8 arg0) {
             sprintf(buf2, "%d", p2->score);
             break;
         case 3:
-            strcpy(buf1, func_800295B8(p1->time));
-            strcpy(buf2, func_800295B8(p2->time));
+            strcpy(buf1, Str_FromTime(p1->time));
+            strcpy(buf2, Str_FromTime(p2->time));
             break;
         }
         if (pos1->active != 0) {
             if (i == 3) {
                 if (p1->flags & 0x10000000) {
-                    func_80028688((u16)pos1->x, (u16)(pos1->y - 0xBB), buf1, p1);
+                    Status_PrintBig((u16)pos1->x, (u16)(pos1->y - 0xBB), buf1, p1);
                 } else {
-                    func_80028688((u16)pos1->x, (u16)(pos1->y + 0xA), buf1, p1);
+                    Status_PrintBig((u16)pos1->x, (u16)(pos1->y + 0xA), buf1, p1);
                 }
             } else {
                 if (arg0 == 0 && (g_mode_flags_latched & 0x200)) {
                     x = (u16)pos1->x - strlen(buf1) * 8;
-                    func_80028518((u16)x, (u16)(pos1->y + 0xA), buf1, p1);
+                    Status_PrintSmall((u16)x, (u16)(pos1->y + 0xA), buf1, p1);
                 } else {
-                    func_80028518((u16)pos1->x, (u16)(pos1->y + 0xA), buf1, p1);
+                    Status_PrintSmall((u16)pos1->x, (u16)(pos1->y + 0xA), buf1, p1);
                 }
             }
         }
         if (arg0 != 0 && pos2->active != 0) {
             if (i == 3) {
                 if (p2->flags & 0x10000000) {
-                    func_80028688((u16)pos2->x, (u16)(pos2->y - 0xBB), buf2, p2);
+                    Status_PrintBig((u16)pos2->x, (u16)(pos2->y - 0xBB), buf2, p2);
                 } else {
-                    func_80028688((u16)pos2->x, (u16)(pos2->y + 0xA), buf2, p2);
+                    Status_PrintBig((u16)pos2->x, (u16)(pos2->y + 0xA), buf2, p2);
                 }
             } else {
                 x = (u16)pos2->x - strlen(buf2) * 8;
-                func_80028518((u16)x, (u16)(pos2->y + 0xA), buf2, p2);
+                Status_PrintSmall((u16)x, (u16)(pos2->y + 0xA), buf2, p2);
             }
         }
     }
 }
 
-void func_800292E4(u8 arg0) {
+void Status_DrawBravos(u8 arg0) {
     char buf[8];
     s16 i;
     s16 x;
@@ -600,7 +600,7 @@ void func_800292E4(u8 arg0) {
             }
         }
         if (i < 2) {
-            s = &D_8012B058[g_db_index].d[0];
+            s = &g_status_prims[g_db_index].d[0];
             s->x0 = pos->x;
             s->y0 = pos->y;
             Ot_AddPrim(ot, s);
@@ -611,35 +611,35 @@ void func_800292E4(u8 arg0) {
             } else {
                 x = pos->x + s->w + 2;
             }
-            func_80028518((u16)x, (u16)(pos->y + 6), buf, p);
+            Status_PrintSmall((u16)x, (u16)(pos->y + 6), buf, p);
         }
     } else {
         pos = &D_800724A4[0];
         sprintf(buf, "%d", 2);
         pos2 = &D_800724A4[1];
         if (p->bravos != 0) {
-            s = &D_8012B058[g_db_index].d[0];
+            s = &g_status_prims[g_db_index].d[0];
             s->x0 = pos->x;
             s->y0 = pos->y;
             Ot_AddPrim(ot, s);
             sprintf(buf, "%d", p->bravos);
             x = pos->x + s->w + 2;
-            func_80028518((u16)x, (u16)(pos->y + 6), buf, p);
+            Status_PrintSmall((u16)x, (u16)(pos->y + 6), buf, p);
         }
         if (p2->bravos != 0) {
-            s = &D_8012B058[g_db_index].d[1];
+            s = &g_status_prims[g_db_index].d[1];
             s->x0 = pos2->x;
             s->y0 = pos2->y;
             Ot_AddPrim(ot, s);
             sprintf(buf, "%d", p2->bravos);
             w = strlen(buf) * 8 + 1;
             x = pos2->x - w;
-            func_80028518((u16)x, (u16)(pos2->y + 6), buf, p2);
+            Status_PrintSmall((u16)x, (u16)(pos2->y + 6), buf, p2);
         }
     }
 }
 
-char *func_800295B8(u32 frames) {
+char *Str_FromTime(u32 frames) {
     s32 cs;
 
     frames %= 216000;
@@ -647,11 +647,11 @@ char *func_800295B8(u32 frames) {
     if (cs != 0) {
         cs = cs * 5 / 3;
     }
-    sprintf(D_8012B038, "%02d:%02d:%02d", frames / 3600, frames % 3600 / 60, cs);
-    return D_8012B038;
+    sprintf(g_time_str, "%02d:%02d:%02d", frames / 3600, frames % 3600 / 60, cs);
+    return g_time_str;
 }
 
-void func_800296A4(u8 arg0) {
+void Status_DrawPanel(u8 arg0) {
     PanelPos *pos1;
     PanelPos *pos2;
     SPRT *a;
@@ -666,22 +666,22 @@ void func_800296A4(u8 arg0) {
     s32 off;
 
     ot = &g_db->ot[0x48];
-    func_80028D50(arg0);
+    Status_LayoutLabels(arg0);
     pos1 = D_80072294[0][arg0 << 1];
     pos2 = D_80072294[0][(arg0 << 1) + 1];
-    a = D_8012B058[g_db_index].a;
+    a = g_status_prims[g_db_index].a;
     p = &g_players[0];
     p2 = p + 1;
-    b = D_8012B058[g_db_index].b;
+    b = g_status_prims[g_db_index].b;
     if (arg0 == 0 && (g_mode_flags_latched & 0x400)) {
         p = p2;
         pos1 = D_80072294[0][1];
     }
-    if (g_scene.unk_10 != 0) {
-        Ot_AddPrim(ot, &D_8012B058[g_db_index].c);
+    if (g_scene.win_streak != 0) {
+        Ot_AddPrim(ot, &g_status_prims[g_db_index].c);
     }
     if (!(g_mode_flags_latched & 8)) {
-        func_800292E4(arg0);
+        Status_DrawBravos(arg0);
     }
     for (i = 0; i < 10; i++, a++, b++, pos1++, pos2++) {
         if (pos1->active != 0) {
@@ -751,10 +751,10 @@ void func_800296A4(u8 arg0) {
             Ot_AddPrim(ot, b);
         }
     }
-    Ot_AddPrim(ot, &D_8012B058[g_db_index].tpage2);
+    Ot_AddPrim(ot, &g_status_prims[g_db_index].tpage2);
 }
 
-void func_80029BD4(u8 mode, s32 alt) {
+void Status_DrawWinStreak(u8 mode, s32 alt) {
     char buf[8];
     PanelPos *pos;
     SPRT *s;
@@ -769,10 +769,10 @@ void func_80029BD4(u8 mode, s32 alt) {
     }
     pos = &D_800724B0[mode][alt];
     for (i = 0; i < 2; i++) {
-        s = &D_8012B058[i].c;
+        s = &g_status_prims[i].c;
         s->x0 = pos->x;
         s->y0 = pos->y;
-        if (g_scene.unk_10 >= 2) {
+        if (g_scene.win_streak >= 2) {
             s->u0 = 0x50;
             s->v0 = 0x44;
         } else {
@@ -780,13 +780,13 @@ void func_80029BD4(u8 mode, s32 alt) {
             s->v0 = 0x44;
         }
     }
-    sprintf(buf, "%d", g_scene.unk_10);
+    sprintf(buf, "%d", g_scene.win_streak);
     if (mode != 0) {
         x = pos->x - 3 - strlen(buf) * 8;
-        func_80028518((u16)x, (u16)(pos->y - 3), buf, NULL);
+        Status_PrintSmall((u16)x, (u16)(pos->y - 3), buf, NULL);
     } else {
         x = pos->x - 3 - strlen(buf) * 10;
-        func_80028688((u16)x, (u16)(pos->y - 7), buf, NULL);
+        Status_PrintBig((u16)x, (u16)(pos->y - 7), buf, NULL);
     }
 }
 
@@ -1030,7 +1030,7 @@ void Grade_ShowPromotion(PlayerState *p) {
     }
 }
 
-void func_8002A63C(void) {
+void Status_InitLevelBars(void) {
     s16 i;
     s16 j;
     POLY_G4 *p;
@@ -1092,7 +1092,7 @@ static inline s16 clamp(s16 v) {
     return v;
 }
 
-void func_8002A7D4(u8 arg0) {
+void Status_DrawLevel(u8 arg0) {
     HudPos *pos[2];
     char buf[8];
     PlayerState *ps0;
@@ -1197,13 +1197,13 @@ void func_8002A7D4(u8 arg0) {
             x = pos[i][0].x;
             y = pos[i][0].y;
             sprintf(buf, "%3d", ps->level);
-            func_80028518(x, y, buf, ps);
+            Status_PrintSmall(x, y, buf, ps);
         }
         if (pos[i][2].enable != 0) {
             x = pos[i][2].x;
             y = pos[i][2].y;
             sprintf(buf, "%3d", lim);
-            func_80028518(x, y, buf, ps);
+            Status_PrintSmall(x, y, buf, ps);
         }
     }
 }

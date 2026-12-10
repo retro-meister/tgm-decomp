@@ -52,7 +52,7 @@ typedef struct {
     u8 flags;
 } RankAnim;
 void Background_Draw(void);
-char *func_800295B8(u32 val);
+char *Str_FromTime(u32 val);
 typedef struct {
     char s[4];
 } Name4;
@@ -629,7 +629,7 @@ void func_80045CD0(void) {
         } else {
             func_80046524(D_800747A4[i].x + 0x6E, D_800747A4[i].y + 1, "?", 0);
         }
-        func_80046524(D_800747A4[i].x + 0xB1, D_800747A4[i].y + 1, func_800295B8(D_80170330[i].score), 0);
+        func_80046524(D_800747A4[i].x + 0xB1, D_800747A4[i].y + 1, Str_FromTime(D_80170330[i].score), 0);
     }
     for (i = 0; i < 3; i++) {
         sprintf(buf, "%d", i + 1);
@@ -655,7 +655,7 @@ void func_80045CD0(void) {
         } else {
             func_80046524(D_800747A4[i + 3].x + 0x6E, D_800747A4[i + 3].y + 1, "?", 0);
         }
-        func_80046524(D_800747A4[i + 3].x + 0xB1, D_800747A4[i + 3].y + 1, func_800295B8(D_80171198[i].score), 0);
+        func_80046524(D_800747A4[i + 3].x + 0xB1, D_800747A4[i + 3].y + 1, Str_FromTime(D_80171198[i].score), 0);
     }
     func_80046AF8();
 }
@@ -934,7 +934,7 @@ void func_80046AF8(void) {
             x = D_800747A4[i].x;
             y = D_800747A4[i].y;
             sprintf(buf, "%d", val);
-            func_80028518((u16)(x + 0x94), (u16)(y + 4), buf, NULL);
+            Status_PrintSmall((u16)(x + 0x94), (u16)(y + 4), buf, NULL);
             s->x0 = x + 0x87;
             s->y0 = y + 1;
             Ot_AddPrim(D_8013C7D8, s);

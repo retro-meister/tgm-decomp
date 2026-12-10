@@ -249,7 +249,7 @@ typedef struct {
 
 /* Confirmed globals */
 extern ClutFade g_clut_fades[];
-extern TextPrims D_801C1220[2];
+extern TextPrims g_status_text[2];
 extern MatrixStack *g_matrix_stack;
 typedef struct {
     u8 unk_00;
@@ -263,7 +263,7 @@ typedef struct {
     u8 bg;
     u8 round;
     u8 wins[2];
-    u8 unk_10;
+    u8 win_streak;
     u8 bgm_level;
     u8 pad_12[0x02];
     s32 unk_14;
@@ -386,14 +386,14 @@ extern s16 D_801C5CA0;
 
 extern u16 D_8012B048;
 extern u16 D_8012B04A;
-extern u16 D_8012B050[2];
-extern u16 D_8012B054[2];
+extern u16 g_status_small_count[2];
+extern u16 g_status_big_count[2];
 extern SVECTOR *D_801857B0;
 extern MATRIX *D_801C2150;
 extern s32 g_gravity_table[];
 extern u8 g_item_weights[10][19];
 extern u8 D_80124B60[];
-extern s32 D_80172328[6][2];
+extern s32 g_code_progress[6][2];
 extern u8 D_80176930;
 extern u8 D_80179764[2];
 extern s32 D_800741F4;
@@ -469,7 +469,7 @@ u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut);
 
 /* Functions called from more than one file. */
 void Matrix_Rotate(s32 angle, u8 axis);
-void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps);
+void Status_PrintSmall(s32 x, s32 y, u8 *str, PlayerState *ps);
 s32 func_800491AC(void);
 void func_8004FB54(s32 i);
 void Text_PrintLarge(s32 x, s32 y, u8 *str, s32 color);

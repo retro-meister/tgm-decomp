@@ -9,19 +9,19 @@ u8 D_80179764[2];
 u16 g_random_seed;
 PlayerState g_players[2];
 u8 D_80176930;
-s32 D_80172328[6][2];
+s32 g_code_progress[6][2];
 SceneState g_scene;
 u8 D_80124B60[16];
 
 void Player_Reset(PlayerState *p);
 u8 g_soft_drop_frames[8];
 s32 Grade_RequiredScore(s16 grade);
-extern u16 D_80073DF8[];
-extern u16 D_80073E10[];
-extern u16 D_80073E24[];
-extern u16 D_80073E48[];
-extern u16 D_80073E58[];
-extern u16 D_80073E68[];
+extern u16 g_code_20g[];
+extern u16 g_code_big[];
+extern u16 g_code_uki[];
+extern u16 g_code_reverse[];
+extern u16 g_code_mono[];
+extern u16 g_code_tls[];
 extern s32 D_801711D8;
 s32 D_801C0150;
 s32 Player_NoSecretModes(PlayerState *p);
@@ -453,70 +453,70 @@ void func_8001085C(PlayerState *p) {
     if ((g_system_settings & 0x1F) == 0x11 || g_coin.credits[c] != 0) {
         x = g_pad_pressed[id] & 0xF0FA;
         if (x != 0) {
-            if (x == D_80073DF8[D_80172328[0][id]]) {
-                D_80172328[0][id]++;
+            if (x == g_code_20g[g_code_progress[0][id]]) {
+                g_code_progress[0][id]++;
             } else {
-                D_80172328[0][id] = 0;
+                g_code_progress[0][id] = 0;
             }
         }
-        if (D_80073DF8[D_80172328[0][id]] == 0xFFFF) {
+        if (g_code_20g[g_code_progress[0][id]] == 0xFFFF) {
             g_mode_flags |= 0x10000;
         }
         x = g_pad_pressed[id] & 0xF0FA;
         if (x != 0) {
-            if (x == D_80073E10[D_80172328[1][id]]) {
-                D_80172328[1][id]++;
+            if (x == g_code_big[g_code_progress[1][id]]) {
+                g_code_progress[1][id]++;
             } else {
-                D_80172328[1][id] = 0;
+                g_code_progress[1][id] = 0;
             }
         }
-        if (D_80073E10[D_80172328[1][id]] == 0xFFFF) {
+        if (g_code_big[g_code_progress[1][id]] == 0xFFFF) {
             g_mode_flags |= 0x40000;
         }
         if (g_sys.region != 2) {
             x = g_pad_pressed[id] & 0xF0FA;
             if (x != 0) {
-                if (x == D_80073E24[D_80172328[2][id]]) {
-                    D_80172328[2][id]++;
+                if (x == g_code_uki[g_code_progress[2][id]]) {
+                    g_code_progress[2][id]++;
                 } else {
-                    D_80172328[2][id] = 0;
+                    g_code_progress[2][id] = 0;
                 }
             }
-            if (D_80073E24[D_80172328[2][id]] == 0xFFFF) {
+            if (g_code_uki[g_code_progress[2][id]] == 0xFFFF) {
                 g_mode_flags |= 0x80000;
             }
         }
         x = g_pad_pressed[id] & 0xF0FA;
         if (x != 0) {
-            if (x == D_80073E48[D_80172328[3][id]]) {
-                D_80172328[3][id]++;
+            if (x == g_code_reverse[g_code_progress[3][id]]) {
+                g_code_progress[3][id]++;
             } else {
-                D_80172328[3][id] = 0;
+                g_code_progress[3][id] = 0;
             }
         }
-        if (D_80073E48[D_80172328[3][id]] == 0xFFFF) {
+        if (g_code_reverse[g_code_progress[3][id]] == 0xFFFF) {
             g_mode_flags |= 0x100000;
         }
         x = g_pad_pressed[id] & 0xF0FA;
         if (x != 0) {
-            if (x == D_80073E58[D_80172328[4][id]]) {
-                D_80172328[4][id]++;
+            if (x == g_code_mono[g_code_progress[4][id]]) {
+                g_code_progress[4][id]++;
             } else {
-                D_80172328[4][id] = 0;
+                g_code_progress[4][id] = 0;
             }
         }
-        if (D_80073E58[D_80172328[4][id]] == 0xFFFF) {
+        if (g_code_mono[g_code_progress[4][id]] == 0xFFFF) {
             g_mode_flags |= 0x200000;
         }
         x = g_pad_pressed[id] & 0xF0FA;
         if (x != 0) {
-            if (x == D_80073E68[D_80172328[5][id]]) {
-                D_80172328[5][id]++;
+            if (x == g_code_tls[g_code_progress[5][id]]) {
+                g_code_progress[5][id]++;
             } else {
-                D_80172328[5][id] = 0;
+                g_code_progress[5][id] = 0;
             }
         }
-        if (D_80073E68[D_80172328[5][id]] == 0xFFFF) {
+        if (g_code_tls[g_code_progress[5][id]] == 0xFFFF) {
             g_mode_flags |= 0x800000;
         }
     }
@@ -611,7 +611,7 @@ void func_80010DBC(PlayerState *p) {
                 }
                 return;
             }
-            g_scene.unk_10 = 0;
+            g_scene.win_streak = 0;
         }
     } else {
         if (g_mode_flags_latched & 0x10000) {
@@ -668,7 +668,7 @@ void func_80011248(PlayerState *p) {
         p->timer = 1;
         p->unk_2A = 4;
         for (i = 0; i < 6; i++) {
-            D_80172328[i][id] = 0;
+            g_code_progress[i][id] = 0;
         }
     case 1:
         r = p->timer;
@@ -1800,7 +1800,7 @@ void Player_UpdatePlay(PlayerState *p) {
                 p->mode = 1;
                 p->phase = 0;
                 for (i = 0; i < 6; i++) {
-                    D_80172328[i][p->index] = 0;
+                    g_code_progress[i][p->index] = 0;
                 }
                 p->level = 0;
                 if (p->index == 0) {

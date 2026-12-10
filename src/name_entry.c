@@ -66,7 +66,7 @@ typedef struct {
     s16 x;
     s16 y;
 } Pos2D;
-char *func_800295B8(u32 val);
+char *Str_FromTime(u32 val);
 
 void func_800526CC(NameEntry *e, PlayerState *arg1);
 void func_800527B0(NameEntry *n, PlayerState *p);
@@ -524,7 +524,7 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
     Ot_AddPrim(ot, &hud->tpage[p->index]);
 
     pos = &D_8007A178[mode + p->index][0];
-    strcpy(buf, func_800295B8(p->grade_time));
+    strcpy(buf, Str_FromTime(p->grade_time));
     func_80046524(pos->x, 158, buf, 0xFF);
 }
 

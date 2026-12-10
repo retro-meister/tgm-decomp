@@ -14,14 +14,14 @@ var D_80124B70
 var D_8012AF70
 var D_8012B010
 var g_soft_drop_frames
-var D_8012B038
+var g_time_str
 var D_8012B048
 var D_8012B04A
 var D_8012B04C
 gap 0x2
-var D_8012B050
-var D_8012B054
-var D_8012B058
+var g_status_small_count
+var g_status_big_count
+var g_status_prims
 gap 0x8
 var D_8012B428
 var D_8012B548
@@ -220,7 +220,7 @@ gap 0x84
 var D_801722F8
 gap 0x4
 var g_scene
-var D_80172328
+var g_code_progress
 var g_vblank_count
 gap 0x6
 var D_80172360
@@ -376,7 +376,7 @@ var g_pad_repeat
 var D_801C1214
 var g_matrix
 gap 0x4
-var D_801C1220
+var g_status_text
 var g_pad_pressed
 var D_801C2124
 var g_pad_history
