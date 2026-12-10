@@ -272,7 +272,7 @@ typedef struct {
 
 typedef struct {
     u8 region;
-    u8 wait_for_draw;
+    u8 allow_slowdown;
     u8 test_mode;
     u8 attract;
     u8 pad_04;
