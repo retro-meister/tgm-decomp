@@ -51,7 +51,7 @@ void ZnCoinOutClear2(s32);
 void func_800513CC(void);
 void func_80051370(void);
 void Transition_Reset(void);
-void func_80051D44(void);
+void Tex_LoadAll(void);
 void Ranking_Init(s32);
 void Hud_ThreadMain(void);
 void Attract_ThreadMain(void);
@@ -726,7 +726,7 @@ void Coin_ThreadMain(void) {
             break;
         case 3:
             func_80043358();
-            func_80051D44();
+            Tex_LoadAll();
             Ranking_Init(0);
             Ranking_Init(2);
             setRGB0(&DB_BUF[0].draw, 0, 0, 0);

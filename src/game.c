@@ -127,7 +127,7 @@ void func_8001AF84(void) {
         if (p1->flags & 0x100000) {
             level = 50;
         }
-        if (p1->phase > 112 && ((Unk594 *)p1->unk_594)->unk_13 != 0) {
+        if (p1->phase > 112 && p1->name_entry->active != 0) {
             level = 40;
         }
         if (p1->phase > 114) {
@@ -138,7 +138,7 @@ void func_8001AF84(void) {
         if (p2->flags & 0x100000) {
             level = 50;
         }
-        if (p2->phase > 112 && ((Unk594 *)p2->unk_594)->unk_13 != 0) {
+        if (p2->phase > 112 && p2->name_entry->active != 0) {
             level = 40;
         }
         if (p2->phase > 114) {

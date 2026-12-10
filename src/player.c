@@ -56,9 +56,9 @@ void func_8002F078(void);
 void Sound_KeyOff(s16 voice);
 Channel *ItemTask_Alloc(void);
 u16 Tex_GetTPage(s32 id);
-Unk594 *func_80051E80(s32 arg0);
-u8 func_80051EB4(PlayerState *p);
-s32 func_80051F98(Unk594 *s, PlayerState *p);
+NameEntry *NameEntry_Get(s32 player);
+u8 Ranking_FindPlaces(PlayerState *p);
+s32 NameEntry_Update(NameEntry *e, PlayerState *p);
 void Ending_Update(PlayerState *p);
 #define SOUND_CLEAR_800() do { g_mode_flags &= ~0x800; } while (0)
 typedef struct {
@@ -279,7 +279,7 @@ void Player_Reset(PlayerState *p) {
     p->active_item = 0;
     p->item_counter = 0;
     p->piece &= ~0x100;
-    p->unk_594->unk_13 = 0;
+    p->name_entry->active = 0;
     p->seed = g_random_seed;
     i = (u16)Rng_Next(&p->seed, 1) % 7;
     j = 1;
@@ -389,7 +389,7 @@ void func_80010630(PlayerState *p) {
     p->active_item = 0;
     p->item = 0;
     p->piece &= ~0x100;
-    p->unk_594->unk_13 = 0;
+    p->name_entry->active = 0;
     p->unk_388 = 0;
     p->state = 0;
     p->unk_390 = 0;
@@ -1708,16 +1708,16 @@ void Player_UpdatePlay(PlayerState *p) {
     case 0x71:
         if (!(p->flags & 0x100000)) {
             p->phase++;
-            p->unk_594 = func_80051E80(p->index);
-            memset(p->unk_594, 0, 0x1A);
+            p->name_entry = NameEntry_Get(p->index);
+            memset(p->name_entry, 0, 0x1A);
             if (Player_NoSecretModes(p) != 0) {
-                rank = func_80051EB4(p);
-                p->unk_594->unk_14 = rank;
+                rank = Ranking_FindPlaces(p);
+                p->name_entry->rank = rank;
                 if (rank != 0) {
-                    p->unk_594->unk_13 = 1;
+                    p->name_entry->active = 1;
                 }
             } else {
-                p->unk_594->unk_13 = 0;
+                p->name_entry->active = 0;
             }
             if (!(g_mode_flags_latched & 0x100)) {
                 SOUND_CLEAR_800();
@@ -1728,7 +1728,7 @@ void Player_UpdatePlay(PlayerState *p) {
         if (!(g_mode_flags_latched & 0x100)) {
             SOUND_CLEAR_800();
         }
-        if (p->unk_594->unk_13 != 0 && func_80051F98(p->unk_594, p) != 0) {
+        if (p->name_entry->active != 0 && NameEntry_Update(p->name_entry, p) != 0) {
             break;
         }
         p->phase++;

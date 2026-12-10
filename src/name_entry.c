@@ -1,7 +1,7 @@
 #include "game.h"
 
 
-extern char *D_8007A0E4[3];
+extern char *g_tex_files[3];
 extern TimPos g_tex_pages[3];
 void StaffRoll_Init(void);
 void Tim_LoadAt(u32 *addr, TimPos *pos);
@@ -12,7 +12,7 @@ typedef struct {
     s16 unk_06;
 } Unk8007A0F0;
 u16 GetClut(s32 a, s32 b);
-Unk594 *D_80160290[4];
+NameEntry *g_name_entries[4];
 typedef struct {
     u8 grade;
     char name[7];
@@ -26,22 +26,7 @@ typedef struct {
 } RankTable;
 extern RankTable g_ranking;
 extern RankTable g_ranking_today;
-extern u8 D_8007A108[2][3];
-typedef struct {
-    u8 state;
-    u8 pad_01[0x3];
-    s16 timer;
-    s16 holdL;
-    s16 holdR;
-    s16 rptL;
-    s16 rptR;
-    char name[5];
-    u8 unk_13;
-    u8 rank;
-    u8 pad_15;
-    s16 cursor;
-    s16 idx;
-} NameEntry;
+extern u8 g_ranking_place_bits[2][3];
 s32 Ranking_SetShaded(s32 value);
 void Ranking_Save(void);
 typedef struct {
@@ -56,30 +41,26 @@ typedef struct {
 typedef struct {
     SPRT sprt[2][13];
     DR_TPAGE tpage[2];
-} Unk801602A0;
-Unk801602A0 D_801602A0[2];
-typedef struct {
-    u8 pad_00[0x14];
-    u8 unk_14;
-} Unk52D1CArg0;
+} NameEntrySprites;
+NameEntrySprites g_name_entry_sprites[2];
 typedef struct {
     s16 x;
     s16 y;
 } Pos2D;
 char *Str_FromTime(u32 val);
 
-void func_800526CC(NameEntry *e, PlayerState *arg1);
-void func_800527B0(NameEntry *n, PlayerState *p);
-void func_80052A88(NameEntry *entry, u8 player);
-void func_80052BF8(s32 arg0);
-void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p);
+void NameEntry_Sanitize(NameEntry *e, PlayerState *p);
+void Ranking_Insert(NameEntry *n, PlayerState *p);
+void NameEntry_DrawName(NameEntry *entry, u8 player);
+void NameEntry_InitSprites(s32 player);
+void NameEntry_DrawPanel(NameEntry *e, PlayerState *p);
 
-void func_80051D44(void) {
+void Tex_LoadAll(void) {
     s32 i;
 
     StaffRoll_Init();
     for (i = 0; i < 3;) {
-        if (File_Load((void *)RAM_PTR(0x801C9000), D_8007A0E4[i]) >= 0) {
+        if (File_Load((void *)RAM_PTR(0x801C9000), g_tex_files[i]) >= 0) {
             Tim_LoadAt((u32 *)RAM_PTR(0x801C9000), &g_tex_pages[i]);
             i++;
         }
@@ -100,13 +81,13 @@ u16 Tex_GetClutRow(s32 id, s32 row) {
     return GetClut(((Unk8007A0F0 *)&g_tex_pages)[id].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[id].unk_06 + row);
 }
 
-Unk594 *func_80051E80(s32 arg0) {
-    D_80160290[0] = (Unk594 *)RAM_PTR(0x801DC000);
-    D_80160290[1] = (Unk594 *)RAM_PTR(0x801DC022);
-    return D_80160290[arg0];
+NameEntry *NameEntry_Get(s32 player) {
+    g_name_entries[0] = (NameEntry *)RAM_PTR(0x801DC000);
+    g_name_entries[1] = (NameEntry *)RAM_PTR(0x801DC022);
+    return g_name_entries[player];
 }
 
-u8 func_80051EB4(PlayerState *p) {
+u8 Ranking_FindPlaces(PlayerState *p) {
     u8 flags;
     s32 i;
     RankEntry *e;
@@ -114,7 +95,7 @@ u8 func_80051EB4(PlayerState *p) {
     u32 grade;
 
     flags = 0;
-    for (i = 0, grade = p->grade, f = D_8007A108[0], e = g_ranking.e; i < 3; f++, i++, e++) {
+    for (i = 0, grade = p->grade, f = g_ranking_place_bits[0], e = g_ranking.e; i < 3; f++, i++, e++) {
         if (e->grade < grade) {
             flags |= *f;
             break;
@@ -124,7 +105,7 @@ u8 func_80051EB4(PlayerState *p) {
             break;
         }
     }
-    for (i = 0, grade = p->grade, f = D_8007A108[1], e = g_ranking_today.e; i < 3; f++, i++, e++) {
+    for (i = 0, grade = p->grade, f = g_ranking_place_bits[1], e = g_ranking_today.e; i < 3; f++, i++, e++) {
         if (e->grade < grade) {
             flags |= *f;
             break;
@@ -137,13 +118,13 @@ u8 func_80051EB4(PlayerState *p) {
     return flags;
 }
 
-char *D_8007A0E4[3] = { "TIM/T_FONT1.TIM", "TIM/T_FONT2.TIM", "TIM/T_FONT3.TIM" };
+char *g_tex_files[3] = { "TIM/T_FONT1.TIM", "TIM/T_FONT2.TIM", "TIM/T_FONT3.TIM" };
 
 TimPos g_tex_pages[3] = { { 384, 0, 0, 487 }, { 448, 0, 64, 487 }, { 512, 0, 128, 487 } };
 
-u8 D_8007A108[2][3] = { { 1, 2, 4 }, { 0x10, 0x20, 0x40 } };
+u8 g_ranking_place_bits[2][3] = { { 1, 2, 4 }, { 0x10, 0x20, 0x40 } };
 
-SprtSpec D_8007A110[13] = {
+SprtSpec g_name_entry_sprite_specs[13] = {
     { 62, 16, 0, 98 },
     { 32, 16, 80, 98 },
     { 24, 8, 120, 98 },
@@ -159,7 +140,7 @@ SprtSpec D_8007A110[13] = {
     { 75, 2, 74, 128 },
 };
 
-Pos2D D_8007A178[4][7] = {
+Pos2D g_name_entry_layout[4][7] = {
     {
         { 122, 44 },
         { 122, 64 },
@@ -190,25 +171,25 @@ Pos2D D_8007A178[4][7] = {
     },
 };
 
-char *D_8007A1E8[48] = {
+char *g_name_chars[48] = {
     "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
     "T", "U", "V", "W", "X", "Y", "Z", "#", "$", "%", "&", "'", ".", "!", "?", "*", "_", "0", "1",
     "2", "3", "4", "5", "6", "7", "8", "9", "y", "z",
 };
 
-char *D_8007A2A8 = "ARK";
+char *g_name_default = "ARK";
 
-char *D_8007A2AC[] = {
+char *g_name_banned[] = {
     " ", "  ", "   ", "A", "AA", "AAA", "666", "AHO", "ASS", "AUM", "DIE", "ETA", "FUC", "FUK",
     "HIV", "IRA", "KKK", "OSI", "PEE", "PIS", "PLO", "SEX", "end",
 };
 
-u8 D_8007A308[7] = { 0, 6, 1, 0x0A, 2, 0x0B, 0x0C };
+u8 g_name_entry_slots[7] = { 0, 6, 1, 0x0A, 2, 0x0B, 0x0C };
 
-s32 func_80051F98(NameEntry *e, PlayerState *p) {
+s32 NameEntry_Update(NameEntry *e, PlayerState *p) {
     if (e->state != 0) {
-        func_80052D1C(e, p);
-        func_80052A88(e, p->index);
+        NameEntry_DrawPanel(e, p);
+        NameEntry_DrawName(e, p->index);
         if (e->state == 1) {
             if (--e->timer == 0) {
                 e->name[e->cursor] = 'y';
@@ -220,15 +201,15 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
     case 0:
         Ranking_SetShaded(0);
         if (g_mode_flags_latched & 8) {
-            e->unk_13 = 0;
+            e->active = 0;
             return 0;
         }
         Sound_Play(0, 9, -1);
-        func_80052BF8(p->index);
+        NameEntry_InitSprites(p->index);
         e->timer = 1800;
         *(Str2 *)e->name = *(Str2 *)"A";
-        e->holdL = !e->holdR;
-        e->rptL = !e->rptR;
+        e->hold_right = !e->hold_left;
+        e->repeat_right = !e->repeat_left;
         e->cursor = 0;
         e->idx = 0;
         e->state++;
@@ -245,7 +226,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                         e->name[e->cursor] = 0;
                         if (--e->cursor == 0) {
                             e->idx = 0;
-                            e->name[e->cursor] = *D_8007A1E8[0];
+                            e->name[e->cursor] = *g_name_chars[0];
                         }
                     }
                 } else if (e->cursor < 3) {
@@ -253,9 +234,9 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                 }
                 if (e->cursor == 3) {
                     e->idx = 46;
-                    e->name[e->cursor] = *D_8007A1E8[46];
+                    e->name[e->cursor] = *g_name_chars[46];
                 } else {
-                    e->name[e->cursor] = *D_8007A1E8[e->idx];
+                    e->name[e->cursor] = *g_name_chars[e->idx];
                 }
                 e->name[e->cursor + 1] = 0;
             }
@@ -269,24 +250,24 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
             }
         }
         if (g_pad_history[0].u.p[p->index] & 0x2000) {
-            if (e->holdL < 30) {
-                e->holdL++;
+            if (e->hold_right < 30) {
+                e->hold_right++;
             }
         } else {
-            e->holdL = 0;
+            e->hold_right = 0;
         }
-        if ((g_pad_history[0].u.p[p->index] & 0x2000) && e->holdL >= 30) {
-            if (e->rptL < 5) {
-                e->rptL++;
+        if ((g_pad_history[0].u.p[p->index] & 0x2000) && e->hold_right >= 30) {
+            if (e->repeat_right < 5) {
+                e->repeat_right++;
             }
         }
         if ((g_pad_pressed[p->index] & 0x2000) ||
-            ((g_pad_history[0].u.p[p->index] & 0x2000) && e->holdL >= 30)) {
-            if ((g_pad_history[0].u.p[p->index] & 0x2000) && e->holdL >= 30) {
-                if (e->rptL < 5) {
+            ((g_pad_history[0].u.p[p->index] & 0x2000) && e->hold_right >= 30)) {
+            if ((g_pad_history[0].u.p[p->index] & 0x2000) && e->hold_right >= 30) {
+                if (e->repeat_right < 5) {
                     break;
                 }
-                e->rptL = 0;
+                e->repeat_right = 0;
             }
             if (e->cursor == 3) {
                 e->idx = (e->idx == 47) ? 46 : 47;
@@ -298,28 +279,28 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                     e->idx = 0;
                 }
             }
-            e->name[e->cursor] = *D_8007A1E8[e->idx];
+            e->name[e->cursor] = *g_name_chars[e->idx];
             e->name[e->cursor + 1] = 0;
         }
         if (g_pad_history[0].u.p[p->index] & 0x8000) {
-            if (e->holdR < 30) {
-                e->holdR++;
+            if (e->hold_left < 30) {
+                e->hold_left++;
             }
         } else {
-            e->holdR = 0;
+            e->hold_left = 0;
         }
-        if ((g_pad_history[0].u.p[p->index] & 0x8000) && e->holdR >= 30) {
-            if (e->rptR < 5) {
-                e->rptR++;
+        if ((g_pad_history[0].u.p[p->index] & 0x8000) && e->hold_left >= 30) {
+            if (e->repeat_left < 5) {
+                e->repeat_left++;
             }
         }
         if ((g_pad_pressed[p->index] & 0x8000) ||
-            ((g_pad_history[0].u.p[p->index] & 0x8000) && e->holdR >= 30)) {
-            if ((g_pad_history[0].u.p[p->index] & 0x8000) && e->holdR >= 30) {
-                if (e->rptR < 5) {
+            ((g_pad_history[0].u.p[p->index] & 0x8000) && e->hold_left >= 30)) {
+            if ((g_pad_history[0].u.p[p->index] & 0x8000) && e->hold_left >= 30) {
+                if (e->repeat_left < 5) {
                     break;
                 }
-                e->rptR = 0;
+                e->repeat_left = 0;
             }
             if (e->cursor == 3) {
                 e->idx = (e->idx == 47) ? 46 : 47;
@@ -331,23 +312,23 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                     e->idx = 46;
                 }
             }
-            e->name[e->cursor] = *D_8007A1E8[e->idx];
+            e->name[e->cursor] = *g_name_chars[e->idx];
             e->name[e->cursor + 1] = 0;
         }
         break;
     case 2:
-        func_800526CC(e, p);
-        func_800527B0(e, p);
+        NameEntry_Sanitize(e, p);
+        Ranking_Insert(e, p);
         e->state++;
         break;
     case 3:
         Ranking_Save();
-        e->holdL = 120;
+        e->hold_right = 120;
         e->state++;
         break;
     case 4:
-        if (--e->holdL == 0) {
-            e->unk_13 = 0;
+        if (--e->hold_right == 0) {
+            e->active = 0;
             return 0;
         }
         break;
@@ -355,7 +336,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
     return 1;
 }
 
-void func_800526CC(NameEntry *e, PlayerState *arg1) {
+void NameEntry_Sanitize(NameEntry *e, PlayerState *p) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -367,18 +348,18 @@ void func_800526CC(NameEntry *e, PlayerState *arg1) {
             e->name[i] = ' ';
         }
     }
-    for (i = 0; strncmp(D_8007A2AC[i], "end", 3) != 0; i++) {
-        if (strncmp(D_8007A2AC[i], e->name, 3) == 0) {
-            strcpy(e->name, D_8007A2A8);
+    for (i = 0; strncmp(g_name_banned[i], "end", 3) != 0; i++) {
+        if (strncmp(g_name_banned[i], e->name, 3) == 0) {
+            strcpy(e->name, g_name_default);
             break;
         }
     }
     if (strlen(e->name) == 0) {
-        strcpy(e->name, D_8007A2A8);
+        strcpy(e->name, g_name_default);
     }
 }
 
-void func_800527B0(NameEntry *n, PlayerState *p) {
+void Ranking_Insert(NameEntry *n, PlayerState *p) {
     RankTable tmp;
     s32 i;
     u8 pos;
@@ -419,7 +400,7 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
     }
 }
 
-void func_80052A88(NameEntry *entry, u8 player) {
+void NameEntry_DrawName(NameEntry *entry, u8 player) {
     char buf[8];
     u16 timer;
     s32 x;
@@ -434,11 +415,11 @@ void func_80052A88(NameEntry *entry, u8 player) {
     if (entry->state == 1) {
         timer = entry->timer;
     } else {
-        timer = entry->holdL;
+        timer = entry->hold_right;
     }
 
     mode = ((g_mode_flags_latched & 0x100) != 0) ? 2 : 0;
-    pos = &D_8007A178[mode + player][4];
+    pos = &g_name_entry_layout[mode + player][4];
     x = pos->x + 25;
     y = pos->y - 3;
 
@@ -460,19 +441,19 @@ void func_80052A88(NameEntry *entry, u8 player) {
     }
 }
 
-void func_80052BF8(s32 arg0) {
+void NameEntry_InitSprites(s32 player) {
     s32 i;
     s32 j;
-    Unk801602A0 *p;
+    NameEntrySprites *p;
     SPRT *sp;
     SprtSpec *spec;
 
     for (i = 0; i < 2; i++) {
-        p = &D_801602A0[i];
-        SetDrawTPage(&p->tpage[arg0], 0, 1, Tex_GetTPage(1));
+        p = &g_name_entry_sprites[i];
+        SetDrawTPage(&p->tpage[player], 0, 1, Tex_GetTPage(1));
         for (j = 0; j < 13; j++) {
-            spec = &D_8007A110[j];
-            sp = &p->sprt[arg0][j];
+            spec = &g_name_entry_sprite_specs[j];
+            sp = &p->sprt[player][j];
             SetSprt(sp);
             SetShadeTex(sp, 1);
             sp->w = spec->w;
@@ -487,43 +468,43 @@ void func_80052BF8(s32 arg0) {
     }
 }
 
-void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
+void NameEntry_DrawPanel(NameEntry *e, PlayerState *p) {
     char buf[64];
     s32 i;
     s32 mode;
     OT_TYPE *ot;
-    Unk801602A0 *hud;
+    NameEntrySprites *hud;
     Pos2D *pos;
     SPRT *sp;
 
     ot = &g_db->ot[1];
     mode = ((g_mode_flags_latched & 0x100) != 0) ? 2 : 0;
-    hud = &D_801602A0[g_db_index];
+    hud = &g_name_entry_sprites[g_db_index];
 
     for (i = 0; i < 7; i++) {
-        pos = &D_8007A178[mode + p->index][i];
+        pos = &g_name_entry_layout[mode + p->index][i];
         if (i == 1) {
-            if (arg0->unk_14 & 7) {
-                D_8007A308[1] = ((arg0->unk_14 & 7) >> 1) + 3;
+            if (e->rank & 7) {
+                g_name_entry_slots[1] = ((e->rank & 7) >> 1) + 3;
             } else {
-                D_8007A308[1] = 6;
+                g_name_entry_slots[1] = 6;
             }
         }
         if (i == 3) {
-            if (arg0->unk_14 & 0x70) {
-                D_8007A308[3] = ((arg0->unk_14 & 0x70) >> 5) + 7;
+            if (e->rank & 0x70) {
+                g_name_entry_slots[3] = ((e->rank & 0x70) >> 5) + 7;
             } else {
-                D_8007A308[3] = 10;
+                g_name_entry_slots[3] = 10;
             }
         }
-        sp = &hud->sprt[p->index][D_8007A308[i]];
+        sp = &hud->sprt[p->index][g_name_entry_slots[i]];
         sp->x0 = pos->x;
         sp->y0 = pos->y;
         Ot_AddPrim(ot, sp);
     }
     Ot_AddPrim(ot, &hud->tpage[p->index]);
 
-    pos = &D_8007A178[mode + p->index][0];
+    pos = &g_name_entry_layout[mode + p->index][0];
     strcpy(buf, Str_FromTime(p->grade_time));
     Ranking_Print(pos->x, 158, buf, 0xFF);
 }

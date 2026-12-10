@@ -12,11 +12,21 @@ typedef union {
     } w;
 } Fixed;
 
-typedef struct Unk594 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u8 unk_14;
-} Unk594;
+typedef struct NameEntry {
+    u8 state;
+    u8 pad_01[0x3];
+    s16 timer;
+    s16 hold_right;
+    s16 hold_left;
+    s16 repeat_right;
+    s16 repeat_left;
+    char name[5];
+    u8 active;
+    u8 rank;
+    u8 pad_15;
+    s16 cursor;
+    s16 idx;
+} NameEntry;
 
 /* Core per-player gameplay state (fields filled in as functions are matched). */
 typedef struct {
@@ -79,7 +89,7 @@ typedef struct {
     s32 state;
     s32 unk_390;
     u8 pad_394[0x200];
-    struct Unk594 *unk_594;
+    struct NameEntry *name_entry;
     s32 doubles;
     s32 triples;
     s32 tetrises;

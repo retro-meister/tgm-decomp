@@ -84,8 +84,8 @@ var D_8013E198
 var D_8013E19C
 var D_8013E1B0
 var D_8013E1C4
-var D_80160290
-var D_801602A0
+var g_name_entries
+var g_name_entry_sprites
 var D_801606D0
 gap 0x8
 var D_801606E0

@@ -3,15 +3,15 @@
 #include "game.h"
 
 /* The attract-mode demo starts a player (Player_Reset) before any real game
- * has given that player a ranking record, and clears unk_594->unk_13 through
+ * has given that player a ranking record, and clears name_entry->active through
  * the still-NULL pointer. On the board that writes a zero byte to address
  * 0x13, in the BIOS's low RAM. Here it gets a record of its own until the
  * game assigns the real one. */
-static Unk594 unassigned_record[2];
+static NameEntry unassigned_record[2];
 
 void PortQuirksInit(void) {
-    g_players[0].unk_594 = &unassigned_record[0];
-    g_players[1].unk_594 = &unassigned_record[1];
+    g_players[0].name_entry = &unassigned_record[0];
+    g_players[1].name_entry = &unassigned_record[1];
 }
 
 #include <string.h>
