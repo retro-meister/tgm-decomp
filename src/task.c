@@ -781,7 +781,7 @@ void ClutFade_StopAll(void) {
     }
 }
 
-void func_8004F2E4(u32 index, s16 x, u32 *data, s32 w) {
+void Clut_LoadRow(u32 index, s16 x, u32 *data, s32 w) {
     RECT rect;
     index &= 0xFFFF;
     rect.x = x + (index & 0x3F) * 16;
@@ -1118,11 +1118,11 @@ u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut) {
     if (flags & 8) {
         switch (mode) {
         case 0:
-            func_8004F2E4(clut, 0, tim->clut_data, (clut_size - 12) / 2);
+            Clut_LoadRow(clut, 0, tim->clut_data, (clut_size - 12) / 2);
             tpage = LoadTPage(pix->data, 0, 0, x, y, pix->w * 4, pix->h);
             break;
         case 1:
-            func_8004F2E4(clut, 0, tim->clut_data, (clut_size - 12) / 2);
+            Clut_LoadRow(clut, 0, tim->clut_data, (clut_size - 12) / 2);
             tpage = LoadTPage(pix->data, 1, 0, x, y, pix->w * 2, pix->h);
             break;
         case 2:

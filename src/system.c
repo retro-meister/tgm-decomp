@@ -50,7 +50,7 @@ void ZnCoinOutSet2(s32);
 void ZnCoinOutClear2(s32);
 void func_800513CC(void);
 void func_80051370(void);
-void func_800396E4(void);
+void Transition_Reset(void);
 void func_80051D44(void);
 void func_80044630(s32);
 void func_80020DCC(void);
@@ -666,7 +666,7 @@ void Coin_ThreadMain(void) {
             D_801C5BB0 = 0;
             func_800513CC();
             func_80051370();
-            func_800396E4();
+            Transition_Reset();
             g_cur_thread->state[0]++;
             setRGB0(&DB_BUF[0].draw, 0, 0, 0);
             setRGB0(&DB_BUF[1].draw, 0, 0, 0);

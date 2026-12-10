@@ -480,7 +480,7 @@ void func_8002CA34(void) {
         mat.t[1] = 0;
         mat.t[0] = 0;
         sprintf((char *)HW_PTR(0x1F800000), "%04X, %04X, %04X", (u16)out.vx, (u16)out.vy, (u16)out.vz);
-        func_8004AC00(0x20, 0x30, (char *)HW_PTR(0x1F800000), 0);
+        Text_PrintTop(0x20, 0x30, (char *)HW_PTR(0x1F800000), 0);
         pos.vy = 0x18;
         pos.vx = 0;
         pos.vz = -0x38;

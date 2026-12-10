@@ -1,7 +1,7 @@
 #include "game.h"
 
 extern u16 D_801C5C10[4];
-void func_800396E4(void);
+void Transition_Reset(void);
 void Sound_StopAll(void);
 void Thread_Stop(s32);
 void ZnCoinOutClear2(s32);
@@ -82,7 +82,7 @@ void func_8002ACF4(void) {
         DB_BUF[0].draw.isbg = DB_BUF[1].draw.isbg = 1;
         DB_BUF[0].draw.dtd = DB_BUF[1].draw.dtd = 1;
         SetDispMask(1);
-        func_800396E4();
+        Transition_Reset();
         Music_Queue(0);
         Sound_StopAll();
         D_801C0068.unk_01 = 1;

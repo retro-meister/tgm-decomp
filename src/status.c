@@ -22,8 +22,8 @@ typedef struct {
     s16 u;
     s16 v;
 } SprDef;
-u16 func_80051DCC(s32 a);
-u16 func_80051E48(s32 a, s32 b);
+u16 Tex_GetTPage(s32 a);
+u16 Tex_GetClutRow(s32 a, s32 b);
 typedef struct {
     u16 active;
     s16 x;
@@ -352,8 +352,8 @@ void func_8002882C(void) {
     s32 i;
     s32 j;
 
-    D_8012B048 = func_80051DCC(0);
-    D_8012B04A = func_80051E48(0, 0);
+    D_8012B048 = Tex_GetTPage(0);
+    D_8012B04A = Tex_GetClutRow(0, 0);
     memset(D_801C1220, 0, sizeof(D_801C1220));
 
     a = D_801C1220[0].small;
@@ -432,8 +432,8 @@ void func_8002882C(void) {
         b->v0 = 0xCF;
         a->r0 = a->g0 = a->b0 = 0x80;
         b->r0 = b->g0 = b->b0 = 0x80;
-        a->clut = func_80051E48(0, 0);
-        b->clut = func_80051E48(0, 0);
+        a->clut = Tex_GetClutRow(0, 0);
+        b->clut = Tex_GetClutRow(0, 0);
     }
 
     func_80028D50(0);
@@ -702,7 +702,7 @@ void func_800296A4(u8 arg0) {
                         v += 0x1A;
                         a->clut = ((m + 0x1E7) << 6) | 0xC;
                     } else {
-                        a->clut = func_80051E48(0, m);
+                        a->clut = Tex_GetClutRow(0, m);
                     }
                     if (p->flags & 0x800000) {
                         a->clut = ((m + 0x1E7) << 6) | 0xC;
@@ -735,7 +735,7 @@ void func_800296A4(u8 arg0) {
                         v += 0x1A;
                         b->clut = ((m + 0x1E7) << 6) | 0xC;
                     } else {
-                        b->clut = func_80051E48(0, m);
+                        b->clut = Tex_GetClutRow(0, m);
                     }
                     if (p2->flags & 0x800000) {
                         b->clut = ((m + 0x1E7) << 6) | 0xC;

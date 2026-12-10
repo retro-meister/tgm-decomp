@@ -411,10 +411,10 @@ s32 func_80053C6C(PlayerState *p) {
                 c = s->timer < 181;
                 if (!c && (s->timer & 2)) {
                     do {
-                        func_8004AE68(x, y2, D_8007A6D8[0], 15);
+                        Text_PrintLarge(x, y2, D_8007A6D8[0], 15);
                     } while (0);
                 } else {
-                    func_8004AE68(x, y2, D_8007A6D8[0], 8);
+                    Text_PrintLarge(x, y2, D_8007A6D8[0], 8);
                 }
             } else {
                 y2 = y;

@@ -232,7 +232,7 @@ gap 0x1
 var g_coin
 var D_80172394
 var D_80172804
-var D_80172808
+var g_text_top_tpage
 var D_80172818
 var g_rom_directory
 var D_80176820
@@ -254,7 +254,7 @@ var D_80176930
 gap 0x3
 var D_80176934
 var g_players
-var D_80177488
+var g_text_tpage
 var D_80177498
 var _spu_RQ
 gap 0x4
@@ -262,7 +262,7 @@ var g_clut_fades
 var D_80179350
 var D_80179368
 var D_8017936C
-var D_80179370
+var g_text_large_tpage
 var D_80179380
 var D_80179388
 var D_80179394
@@ -297,7 +297,7 @@ var D_8017977C
 var D_80179780
 var D_80179788
 var D_801797A8
-var D_801797B0
+var g_text_buf
 var D_801857B0
 gap 0x4
 var D_801857B8
@@ -320,7 +320,7 @@ var D_801859E4
 var D_801859E8
 var g_system_settings
 gap 0x6
-var D_801859F8
+var g_text_cluts
 gap 0x1
 var D_80185A19
 var D_80185A1A
@@ -362,7 +362,7 @@ var D_801C00AC
 var D_801C00B0
 var D_801C0150
 gap 0x4
-var D_801C0158
+var g_transition
 gap 0x1004
 var D_801C11F8
 var D_801C11FC
@@ -388,9 +388,9 @@ var D_801C2158
 var D_801C215C
 var D_801C2160
 var D_801C2164
-var D_801C3958
+var g_text_top_count
 gap 0x4
-var D_801C3960
+var g_text_large_cluts
 var D_801C3980
 var D_801C3984
 var D_801C3988
@@ -422,7 +422,7 @@ var D_801C5B68
 var D_801C5B70
 var D_801C5BB0
 gap 0x3
-var D_801C5BB4
+var g_text_count
 var D_801C5BB8
 var D_801C5BC0
 var g_vab_ids
@@ -430,7 +430,7 @@ var D_801C5C10
 gap 0x40
 var D_801C5C58
 var D_801C5C98
-var D_801C5C9C
+var g_text_large_count
 var D_801C5CA0
 var D_801C5CA2
 var D_801C5CA4

@@ -25,16 +25,16 @@ Object g_objects[0x6A];
 void func_80010630(PlayerState *p);
 void Player_Update(PlayerState *p);
 void func_8001E7E4(void);
-void func_800396E4(void);
-s32 func_80039728(u8 type, u8 arg, s16 timer);
+void Transition_Reset(void);
+s32 Transition_Start(u8 type, u8 arg, s16 timer);
 void Sound_KeyOff(s16 arg0);
 void Sound_StopAll(void);
 void func_800477A0(void);
 void ItemTask_Init(void);
 void ItemTask_UpdateAll(void);
 void Object_InitPool(void);
-u16 func_80051DCC(s32 arg0);
-u16 func_80051E10(s32 arg0);
+u16 Tex_GetTPage(s32 arg0);
+u16 Tex_GetClut(s32 arg0);
 s32 rand(void);
 
 void Game_SceneInit(void) {
@@ -285,8 +285,8 @@ void Game_SceneVs(void) {
             SetPolyFT4(&vs->ft4[i][0]);
             SetSemiTrans(&vs->ft4[i][0], 0);
             setRGB0(&vs->ft4[i][0], val, val, val);
-            vs->ft4[i][0].tpage = func_80051DCC(2);
-            vs->ft4[i][0].clut = func_80051E10(0);
+            vs->ft4[i][0].tpage = Tex_GetTPage(2);
+            vs->ft4[i][0].clut = Tex_GetClut(0);
             vs->ft4[i][1] = vs->ft4[i][0];
         }
         f = &vs->f4[0];
@@ -297,8 +297,8 @@ void Game_SceneVs(void) {
         vs->f4[1] = vs->f4[0];
         SetDrawTPage(&vs->tpage[0], 1, 0, 0x40);
         vs->tpage[1] = vs->tpage[0];
-        vs->ft4[4][0].tpage = func_80051DCC(0);
-        vs->ft4[4][0].clut = func_80051E10(0);
+        vs->ft4[4][0].tpage = Tex_GetTPage(0);
+        vs->ft4[4][0].clut = Tex_GetClut(0);
         setXY4(&vs->ft4[4][0], 0x27, 0x71, 0x119, 0x71, 0x27, 0x80, 0x119, 0x80);
         setUV4(&vs->ft4[4][0], 0, 0x5E, 0xF2, 0x5E, 0, 0x6D, 0xF2, 0x6D);
         setRGB0(&vs->ft4[4][0], 0x80, 0x80, 0x80);
@@ -620,13 +620,13 @@ void Game_SceneVs(void) {
                 SetSemiTrans(&vs->ft4[0][0], 0);
                 setUV4(&vs->ft4[0][0], 0xA0, 0x4A, 0xD0, 0x4A, 0xA0, 0x55, 0xD0, 0x55);
                 setRGB0(&vs->ft4[0][0], 0x80, 0x80, 0x80);
-                vs->ft4[0][0].tpage = func_80051DCC(2);
+                vs->ft4[0][0].tpage = Tex_GetTPage(2);
                 vs->ft4[0][0].clut = 0x43E;
                 vs->ft4[0][1] = vs->ft4[0][0];
                 SetSemiTrans(&vs->ft4[1][0], 0);
                 setUV4(&vs->ft4[1][0], 0xA0, 0x4A, 0xD0, 0x4A, 0xA0, 0x55, 0xD0, 0x55);
                 setRGB0(&vs->ft4[1][0], 0x80, 0x80, 0x80);
-                vs->ft4[1][0].tpage = func_80051DCC(2);
+                vs->ft4[1][0].tpage = Tex_GetTPage(2);
                 vs->ft4[0][0].clut = 0x43E;
                 vs->ft4[1][1] = vs->ft4[1][0];
                 break;
@@ -641,13 +641,13 @@ void Game_SceneVs(void) {
             SetSemiTrans(&vs->ft4[0][0], 0);
             setRGB0(&vs->ft4[0][0], 0x80, 0x80, 0x80);
             setUV4(&vs->ft4[0][0], 0x50, 0x24, 0x76, 0x24, 0x50, 0x30, 0x76, 0x30);
-            vs->ft4[0][0].tpage = func_80051DCC(2);
+            vs->ft4[0][0].tpage = Tex_GetTPage(2);
             vs->ft4[0][0].clut = 0x43E;
             vs->ft4[0][1] = vs->ft4[0][0];
             SetSemiTrans(&vs->ft4[1][0], 0);
             setRGB0(&vs->ft4[1][0], 0x80, 0x80, 0x80);
             setUV4(&vs->ft4[1][0], 0xA0, 0x24, 0xCD, 0x24, 0xA0, 0x30, 0xCD, 0x30);
-            vs->ft4[1][0].tpage = func_80051DCC(2);
+            vs->ft4[1][0].tpage = Tex_GetTPage(2);
             vs->ft4[0][0].clut = 0x43E;
             vs->ft4[1][1] = vs->ft4[1][0];
         }
@@ -815,8 +815,8 @@ void Game_SceneVs(void) {
             } else {
                 g_scene.state = 99;
                 g_scene.round++;
-                func_800396E4();
-                func_80039728(0, 0, 20);
+                Transition_Reset();
+                Transition_Start(0, 0, 20);
                 p1->mode = 2;
                 p2->mode = 2;
                 g_mode_flags = (g_mode_flags | 1) & ~0x400000;
@@ -872,8 +872,8 @@ void Game_SceneVs(void) {
         GameCommon_Update(&D_80170370);
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             g_scene.state = 2;
-            func_800396E4();
-            func_80039728(1, 0, 20);
+            Transition_Reset();
+            Transition_Start(1, 0, 20);
             GameCommon_Init(&D_80170370);
             for (i = 0, val = 0x80; i < 5; i++) {
                 SetPolyFT4(&vs->ft4[i][0]);
@@ -881,8 +881,8 @@ void Game_SceneVs(void) {
                 vs->ft4[i][0].r0 = val;
                 vs->ft4[i][0].g0 = val;
                 vs->ft4[i][0].b0 = val;
-                vs->ft4[i][0].tpage = func_80051DCC(2);
-                vs->ft4[i][0].clut = func_80051E10(0);
+                vs->ft4[i][0].tpage = Tex_GetTPage(2);
+                vs->ft4[i][0].clut = Tex_GetClut(0);
                 vs->ft4[i][1] = vs->ft4[i][0];
             }
             f = vs->f4;

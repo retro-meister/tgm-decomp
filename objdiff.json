@@ -182,8 +182,8 @@
       }
     },
     {
-      "name": "func_800396DC",
-      "target_path": "build/objdiff/func_800396DC.target.o",
+      "name": "Transition_None",
+      "target_path": "build/objdiff/Transition_None.target.o",
       "base_path": "build/split/objects/src/transition.c.o",
       "metadata": {
         "complete": true
@@ -350,8 +350,8 @@
       }
     },
     {
-      "name": "func_8004A710",
-      "target_path": "build/objdiff/func_8004A710.target.o",
+      "name": "Text_Flush",
+      "target_path": "build/objdiff/Text_Flush.target.o",
       "base_path": "build/split/objects/src/text.c.o",
       "metadata": {
         "complete": true

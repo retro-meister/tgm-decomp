@@ -16,8 +16,8 @@ typedef struct {
     DR_TPAGE tpage[2][3];
 } SprtSet2x3;
 SprtSet2x3 D_80185850[2];
-u16 func_80051DCC(s32);
-u16 func_80051E10(s32 arg0);
+u16 Tex_GetTPage(s32);
+u16 Tex_GetClut(s32 arg0);
 typedef struct {
     SPRT sprt[2];
     DR_TPAGE tpage[2];
@@ -60,7 +60,7 @@ u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void SetPolyG4(POLY_G4 *p);
 void SetSemiTrans(void *p, s32 abe);
 void SetSprt(SPRT *p);
-u16 func_80051E48(s32 a, s32 b);
+u16 Tex_GetClutRow(s32 a, s32 b);
 typedef struct {
     POLY_G4 poly0[2];
     POLY_G4 poly1[2];
@@ -358,10 +358,10 @@ void func_800477D0(void) {
         p = &D_80185850[i];
         for (j = 0; j < 2; j++) {
             for (k = 0; k < 3; k++) {
-                SetDrawTPage(&p->tpage[j][k], 1, 0, func_80051DCC(2) & 0xFFFF);
+                SetDrawTPage(&p->tpage[j][k], 1, 0, Tex_GetTPage(2) & 0xFFFF);
                 s = &p->sprt[j][k];
                 SetSprt(s);
-                p->sprt[j][k].clut = func_80051E10(2);
+                p->sprt[j][k].clut = Tex_GetClut(2);
                 y = k * 10 + 0x20;
                 s->x0 = D_80074804[j];
                 s->y0 = y;
@@ -388,10 +388,10 @@ void func_800479A0(void) {
     for (i = 0; i < 2; i++) {
         p2 = &D_8013D9C8[i];
         for (j = 0; j < 2; j++) {
-            SetDrawTPage(&p2->tpage[j], 1, 0, func_80051DCC(2) & 0xFFFF);
+            SetDrawTPage(&p2->tpage[j], 1, 0, Tex_GetTPage(2) & 0xFFFF);
             s = &p2->sprt[j];
             SetSprt(s);
-            s->clut = func_80051E10(2);
+            s->clut = Tex_GetClut(2);
             s->x0 = D_8007481C[j];
             s->y0 = 0xD;
             s->r0 = 0x80;
@@ -405,11 +405,11 @@ void func_800479A0(void) {
     for (i = 0; i < 2; i++) {
         p6 = &D_8013DA48[i];
         for (j = 0; j < 2; j++) {
-            SetDrawTPage(&p6->tpage[j], 1, 0, func_80051DCC(2) & 0xFFFF);
+            SetDrawTPage(&p6->tpage[j], 1, 0, Tex_GetTPage(2) & 0xFFFF);
             for (k = 0; k < 6; k++) {
                 SetSprt(&p6->sprt[j][k]);
                 s = &p6->sprt[j][k];
-                s->clut = func_80051E10(2);
+                s->clut = Tex_GetClut(2);
                 s->x0 = 0;
                 s->y0 = 0;
                 s->r0 = 0x80;
@@ -449,7 +449,7 @@ void func_80047BE4(void) {
                 Ot_AddPrim(ot, &p->sprt[x][y]);
                 Ot_AddPrim(ot, &p->tpage[x][y]);
             } else {
-                p->sprt[x][y].clut = func_80051E10(2);
+                p->sprt[x][y].clut = Tex_GetClut(2);
                 setRGB0(&p->sprt[x][y], 0x80, 0x80, 0x80);
                 Ot_AddPrim(ot, &p->sprt[x][y]);
                 Ot_AddPrim(ot, &p->tpage[x][y]);
@@ -608,11 +608,11 @@ void func_80047EF0(void) {
             ln->x1 = x + 3;
             ln->y1 = y;
 
-            SetDrawTPage(&g->tpage0[j], 1, 0, func_80051DCC(0));
+            SetDrawTPage(&g->tpage0[j], 1, 0, Tex_GetTPage(0));
 
             sp = &g->icon[j][0];
             SetSprt(sp);
-            sp->clut = func_80051E48(0, 0);
+            sp->clut = Tex_GetClutRow(0, 0);
             sp->w = 0x14;
             sp->h = 0xE;
             sp->r0 = 0x80;
@@ -634,7 +634,7 @@ void func_80047EF0(void) {
 
             sp = &g->icon[j][1];
             SetSprt(sp);
-            sp->clut = func_80051E48(0, 0);
+            sp->clut = Tex_GetClutRow(0, 0);
             sp->u0 = 0x38;
             sp->v0 = 0xDF;
             sp->w = 4;
@@ -652,7 +652,7 @@ void func_80047EF0(void) {
 
             sp = &g->icon[j][2];
             SetSprt(sp);
-            sp->clut = func_80051E48(0, 0);
+            sp->clut = Tex_GetClutRow(0, 0);
             sp->u0 = 0x30;
             sp->v0 = 0xDF;
             sp->w = 4;

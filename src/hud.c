@@ -2,8 +2,8 @@
 s32 D_80172804;
 HudPrims D_80172394;
 
-u16 func_80051E10(s32 arg0);
-s32 func_80051DCC(s32 arg0);
+u16 Tex_GetClut(s32 arg0);
+s32 Tex_GetTPage(s32 arg0);
 extern s32 g_db_index;
 u16 D_80172248;
 u8 D_8017036C;
@@ -47,11 +47,11 @@ void func_80020DCC(void) {
             s->r0 = 0x80;
             s->g0 = 0x80;
             s->b0 = 0x80;
-            h->hud[i].spr[j][0].clut = func_80051E10(0);
+            h->hud[i].spr[j][0].clut = Tex_GetClut(0);
             h->hud[i].spr[j][1] = h->hud[i].spr[j][0];
         }
     }
-    SetDrawTPage(&h->tpage[0], 1, 0, func_80051DCC(0));
+    SetDrawTPage(&h->tpage[0], 1, 0, Tex_GetTPage(0));
     h->tpage[1] = h->tpage[0];
     while (1) {
         func_80020F30();

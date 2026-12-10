@@ -18,7 +18,7 @@ extern u8 g_vab_body[];
 void File_InitDirectory(void);
 void Display_Init(s32, s32, s32);
 void Thread_InitAll(void);
-void func_8004A8E0(void);
+void Text_Init(void);
 void Coin_ThreadMain(void);
 void func_8002AC54(void);
 void Sound_Init(void);
@@ -33,10 +33,10 @@ void ExitCriticalSection(void);
 void func_8004F090(void);
 void Music_Update(void);
 void Thread_Schedule(void);
-void func_8004A710(void);
+void Text_Flush(void);
 void func_8004512C(void);
 void func_800283A8(void);
-void func_80039768(void);
+void Transition_Update(void);
 void Display_Flip(void);
 
 int main(void) {
@@ -53,7 +53,7 @@ int main(void) {
     D_80176920 = 0;
     Display_Init(320, 240, 800);
     Thread_InitAll();
-    func_8004A8E0();
+    Text_Init();
     Thread_Start(0, Coin_ThreadMain);
     Thread_Start(2, func_8002AC54);
     Sound_Init();
@@ -81,10 +81,10 @@ int main(void) {
         ResetRCnt(0xF2000001);
         Music_Update();
         Thread_Schedule();
-        func_8004A710();
+        Text_Flush();
         func_8004512C();
         func_800283A8();
-        func_80039768();
+        Transition_Update();
         D_80172360.cur = GetRCnt(0xF2000001);
         if (D_801C0068.unk_01 == 0) {
             if (g_vblank_count == 0) {

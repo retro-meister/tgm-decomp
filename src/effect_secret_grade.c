@@ -23,8 +23,8 @@ typedef struct {
     u8 pad_B0[0x08];
     SprtWork work;
 } SprtTask;
-s32 func_80051DCC(s32 arg0);
-u16 func_80051E48(s32 arg0, s32 arg1);
+s32 Tex_GetTPage(s32 arg0);
+u16 Tex_GetClutRow(s32 arg0, s32 arg1);
 
 void func_8003DD68(SprtTask *t);
 void func_8003DE44(SprtTask *t);
@@ -65,7 +65,7 @@ void func_8003DD68(SprtTask *t) {
         s->g0 = 0x80;
         s->b0 = 0x80;
     }
-    SetDrawTPage(&w->tpage[0], 0, 1, func_80051DCC(0) & 0xFFFF);
+    SetDrawTPage(&w->tpage[0], 0, 1, Tex_GetTPage(0) & 0xFFFF);
     w->tpage[1] = w->tpage[0];
 }
 
@@ -101,7 +101,7 @@ void func_8003DE44(SprtTask *t) {
     if (arg >= 9) {
         s->clut = ((mod + 0x1E7) << 6) | 0xC;
     } else {
-        s->clut = func_80051E48(0, mod);
+        s->clut = Tex_GetClutRow(0, mod);
     }
     s->x0 = x;
     s->y0 = y;

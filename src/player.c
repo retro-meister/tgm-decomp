@@ -55,7 +55,7 @@ void func_8002EF7C(void);
 void func_8002F078(void);
 void Sound_KeyOff(s16 arg0);
 Channel *ItemTask_Alloc(void);
-u16 func_80051DCC(s32 arg0);
+u16 Tex_GetTPage(s32 arg0);
 Unk594 *func_80051E80(s32 arg0);
 u8 func_80051EB4(PlayerState *p);
 s32 func_80051F98(Unk594 *s, PlayerState *p);
@@ -808,7 +808,7 @@ void Player_UpdatePlay(PlayerState *p) {
         SetPolyFT4(&w->poly[p->index][g_db_index]);
         SetSemiTrans(&w->poly[p->index][g_db_index], 1);
         setUV4(&w->poly[p->index][g_db_index], 0, 0xD3, 0x64, 0xD3, 0, 0xE6, 0x64, 0xE6);
-        w->poly[p->index][g_db_index].tpage = func_80051DCC(2);
+        w->poly[p->index][g_db_index].tpage = Tex_GetTPage(2);
         w->poly[p->index][g_db_index].clut = 0x7A48;
         setRGB0(&w->poly[p->index][g_db_index], p->timer * 5, p->timer * 5, p->timer * 5);
         if (g_mode_flags_latched & 0x100) {
@@ -860,7 +860,7 @@ void Player_UpdatePlay(PlayerState *p) {
         } else {
             setXY4(&w->poly2[p->index][g_db_index], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
         }
-        w->poly2[p->index][g_db_index].tpage = func_80051DCC(2);
+        w->poly2[p->index][g_db_index].tpage = Tex_GetTPage(2);
         w->poly2[p->index][g_db_index].clut = 0x7A48;
         Ot_AddPrim(&g_db->ot[2], &w->poly2[p->index][g_db_index]);
         if (p->timer >= 0x1F) {
@@ -904,7 +904,7 @@ void Player_UpdatePlay(PlayerState *p) {
         SetPolyFT4(&w->poly[p->index][g_db_index]);
         SetSemiTrans(&w->poly[p->index][g_db_index], 1);
         setUV4(&w->poly[p->index][g_db_index], 0x70, 0xD3, 0x9E, 0xD3, 0x70, 0xE3, 0x9E, 0xE3);
-        w->poly[p->index][g_db_index].tpage = func_80051DCC(2);
+        w->poly[p->index][g_db_index].tpage = Tex_GetTPage(2);
         w->poly[p->index][g_db_index].clut = 0x7A48;
         setRGB0(&w->poly[p->index][g_db_index], p->timer * 5, p->timer * 5, p->timer * 5);
         if (g_mode_flags_latched & 0x100) {
@@ -1772,7 +1772,7 @@ void Player_UpdatePlay(PlayerState *p) {
                 setXY4(&D_8012AF70[i][0], j, 0x72, j + 0x5D, 0x72, j, 0x7E, j + 0x5D, 0x7E);
                 setUV4(&D_8012AF70[i][0], 0x70, 0x6E, 0xCD, 0x6E, 0x70, 0x7A, 0xCD, 0x7A);
                 setRGB0(&D_8012AF70[i][0], 0x80, 0x80, 0x80);
-                D_8012AF70[i][0].tpage = func_80051DCC(0);
+                D_8012AF70[i][0].tpage = Tex_GetTPage(0);
                 D_8012AF70[i][0].clut = 0x43E;
                 D_8012AF70[i][1] = D_8012AF70[i][0];
                 p->flags |= 0x80000;

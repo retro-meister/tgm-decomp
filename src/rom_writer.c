@@ -29,7 +29,7 @@ s32 func_80054074(u8 arg0);
 s32 func_80054228(u32 dst, u32 src, u32 size);
 s16 func_8003FD9C(s32 arg0, s16 arg1);
 s32 func_8003FE08(s32 arg0);
-void func_800396E4(void);
+void Transition_Reset(void);
 
 void func_800303F0(void) {
     u32 i;
@@ -321,6 +321,6 @@ void func_800303F0(void) {
         for (i = 1; i < 7; i++) {
             g_cur_thread->state[i] = 0;
         }
-        func_800396E4();
+        Transition_Reset();
     }
 }

@@ -110,13 +110,13 @@ void func_8003E0D0(Task8003E0D0 *t) {
             x = 0x70;
         }
         if (t->unk_08 & 2) {
-            func_8004AE68(x + 0xC, 0x74, "BRAVO !!", 8);
+            Text_PrintLarge(x + 0xC, 0x74, "BRAVO !!", 8);
         } else {
-            func_8004AE68(x + 0xC, 0x74, "BRAVO !!", 0xF);
+            Text_PrintLarge(x + 0xC, 0x74, "BRAVO !!", 0xF);
         }
         if (t->arg != 0) {
-            func_8004AE68(x + 0x24, 0x88, "*", 8);
-            func_8004AE68(x + 0x30, 0x88, "4", 8);
+            Text_PrintLarge(x + 0x24, 0x88, "*", 8);
+            Text_PrintLarge(x + 0x30, 0x88, "4", 8);
         }
         break;
     case 2:

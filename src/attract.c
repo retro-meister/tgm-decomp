@@ -13,8 +13,8 @@ u8 D_8012B580;
 extern s32 D_801711D8;
 s32 Item_NoEffects(PlayerState *p);
 void func_8002EBA4(void);
-void func_800396E4(void);
-s32 func_80039728(u8, u8, s16);
+void Transition_Reset(void);
+s32 Transition_Start(u8, u8, s16);
 s32 File_Load(void *dst, char *name);
 void func_8003F8F0(u32 *, s32);
 void func_8004F038(void);
@@ -141,8 +141,8 @@ typedef struct {
     TILE tile3[2];
     TILE tile2[2];
 } TutorialWork;
-u16 func_80051DCC(s32 arg0);
-u16 func_80051E10(s32 arg0);
+u16 Tex_GetTPage(s32 arg0);
+u16 Tex_GetClut(s32 arg0);
 typedef struct {
     u8 data[0x208];
 } DemoData;
@@ -311,7 +311,7 @@ void func_800325D0(void) {
                 }
                 SetDispMask(0);
                 g_cur_thread->state[0] = 0x63;
-                func_800396E4();
+                Transition_Reset();
             } else if (func_80032464(1) != 0) {
                 g_mode_flags |= 0x1400;
                 if (Item_NoEffects(&g_players[1]) != 0) {
@@ -319,7 +319,7 @@ void func_800325D0(void) {
                 }
                 SetDispMask(0);
                 g_cur_thread->state[0] = 0x63;
-                func_800396E4();
+                Transition_Reset();
             }
             g_scene.unk_10 = 0;
         }
@@ -381,8 +381,8 @@ void func_800325D0(void) {
             SetDrawTPage(&w->tpage2[0], 1, 0, 0xB7);
             w->tpage2[1] = w->tpage2[0];
             D_801C0068.unk_06 = 0;
-            func_800396E4();
-            func_80039728(1, 0, 30);
+            Transition_Reset();
+            Transition_Start(1, 0, 30);
             SetDispMask(1);
             break;
         case 4:
@@ -516,7 +516,7 @@ s32 func_80033070(void) {
         switch (g_cur_thread->state[2]) {
         case 0:
             g_cur_thread->state[2]++;
-            func_800396E4();
+            Transition_Reset();
             Background_Load(-1);
             D_801C0068.unk_13 = (D_801C0068.unk_13 + 1) % 4;
             break;
@@ -586,8 +586,8 @@ void func_80033284(void) {
             g_cur_thread->work[2] = 240;
         }
         g_cur_thread->work[3] = 0;
-        func_800396E4();
-        func_80039728(1, 0, 60);
+        Transition_Reset();
+        Transition_Start(1, 0, 60);
         SetDispMask(1);
         break;
     case 2:
@@ -597,8 +597,8 @@ void func_80033284(void) {
         if (--g_cur_thread->work[2] == 0) {
             g_cur_thread->work[2] = 60;
             g_cur_thread->state[2]++;
-            func_800396E4();
-            func_80039728(0, 0, 60);
+            Transition_Reset();
+            Transition_Start(0, 0, 60);
         }
         if (D_80073E7C < 2) {
             Logo_Draw(D_80073E7C);
@@ -622,7 +622,7 @@ void func_80033284(void) {
                 g_cur_thread->work[3] = 0;
                 g_cur_thread->work[2] = 0;
                 g_cur_thread->state[1]++;
-                func_800396E4();
+                Transition_Reset();
             }
             SetDispMask(0);
         }
@@ -637,14 +637,14 @@ void func_800334A4(void) {
         g_cur_thread->work[2] = 180;
         g_cur_thread->work[3] = 0;
         g_cur_thread->state[2]++;
-        func_800396E4();
-        func_80039728(1, 0, 60);
+        Transition_Reset();
+        Transition_Start(1, 0, 60);
         SetDispMask(1);
     case 1:
         if (--g_cur_thread->work[2] == 0) {
             g_cur_thread->work[2] = 60;
             g_cur_thread->state[2]++;
-            func_800396E4();
+            Transition_Reset();
         }
         Background_Draw();
         break;
@@ -652,8 +652,8 @@ void func_800334A4(void) {
         if (--g_cur_thread->work[2] == 0) {
             g_cur_thread->work[2] = 60;
             g_cur_thread->state[2]++;
-            func_800396E4();
-            func_80039728(0, 0, 60);
+            Transition_Reset();
+            Transition_Start(0, 0, 60);
         }
         Background_Draw();
         break;
@@ -665,7 +665,7 @@ void func_800334A4(void) {
             g_cur_thread->work[3] = 0;
             g_cur_thread->work[2] = 0;
             g_cur_thread->state[1]++;
-            func_800396E4();
+            Transition_Reset();
             SetDispMask(0);
         }
         break;
@@ -699,8 +699,8 @@ void func_8003369C(void) {
         } else {
             g_cur_thread->work[2] = 60;
             g_cur_thread->state[2]++;
-            func_800396E4();
-            func_80039728(0, 0, 60);
+            Transition_Reset();
+            Transition_Start(0, 0, 60);
         }
         break;
     case 2:
@@ -709,7 +709,7 @@ void func_8003369C(void) {
             g_cur_thread->work[3] = 0;
             g_cur_thread->work[2] = 0;
             g_cur_thread->state[1]++;
-            func_800396E4();
+            Transition_Reset();
             SetDispMask(0);
         }
         break;
@@ -725,8 +725,8 @@ void func_800337DC(void) {
         g_cur_thread->work[3] = 0;
         g_cur_thread->state[2]++;
         SetDispMask(1);
-        func_800396E4();
-        func_80039728(1, 0, 30);
+        Transition_Reset();
+        Transition_Start(1, 0, 30);
         D_801C0068.unk_06 = 0;
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
@@ -764,8 +764,8 @@ void func_800337DC(void) {
         w->tpage2[1] = w->tpage2[0];
     case 1:
         if (--g_cur_thread->work[2] == 0) {
-            func_800396E4();
-            func_80039728(0, 0, 30);
+            Transition_Reset();
+            Transition_Start(0, 0, 30);
             g_cur_thread->work[2] = 30;
             g_cur_thread->state[2]++;
             D_801C0068.unk_06 = 1;
@@ -791,8 +791,8 @@ void func_800337DC(void) {
     case 3:
         g_cur_thread->work[2] = 360;
         g_cur_thread->state[2]++;
-        func_800396E4();
-        func_80039728(1, 0, 30);
+        Transition_Reset();
+        Transition_Start(1, 0, 30);
         SetDispMask(1);
         SetDrawTPage(&w->tpage[0], 1, 0, 0xBD);
         w->tpage[1] = w->tpage[0];
@@ -805,8 +805,8 @@ void func_800337DC(void) {
         break;
     case 4:
         if (--g_cur_thread->work[2] == 0) {
-            func_800396E4();
-            func_80039728(0, 0, 30);
+            Transition_Reset();
+            Transition_Start(0, 0, 30);
             g_cur_thread->work[2] = 30;
             g_cur_thread->state[2]++;
         }
@@ -989,8 +989,8 @@ s32 func_80034508(void) {
         func_8001A0FC();
         Players_Init();
         func_8004EF04();
-        func_800396E4();
-        func_80039728(1, 0, 30);
+        Transition_Reset();
+        Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
@@ -1175,8 +1175,8 @@ s32 func_80034508(void) {
             if (--g_cur_thread->work[5] == 0) {
                 g_cur_thread->work[5] = 20;
                 g_cur_thread->state[3]++;
-                func_800396E4();
-                func_80039728(0, 0, 20);
+                Transition_Reset();
+                Transition_Start(0, 0, 20);
             }
             break;
         case 7:
@@ -1218,8 +1218,8 @@ s32 func_80034508(void) {
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EE0;
         File_Load(g_players[0].field, "MAP01.DAT");
         p1->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
-        func_800396E4();
-        func_80039728(1, 0, 20);
+        Transition_Reset();
+        Transition_Start(1, 0, 20);
         SetDispMask(1);
         break;
     case 4:
@@ -1236,8 +1236,8 @@ s32 func_80034508(void) {
             DEMO_TIMER();
             if ((u16)p1->piece_count >= 3) {
                 DEMO_NEXT(20);
-                func_800396E4();
-                func_80039728(0, 0, 20);
+                Transition_Reset();
+                Transition_Start(0, 0, 20);
             }
             break;
         case 2:
@@ -1279,8 +1279,8 @@ s32 func_80034508(void) {
         File_Load(g_players[0].field, "MAP02.DAT");
         p1->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         p1->level = 140;
-        func_800396E4();
-        func_80039728(1, 0, 20);
+        Transition_Reset();
+        Transition_Start(1, 0, 20);
         SetDispMask(1);
         break;
     case 6:
@@ -1313,8 +1313,8 @@ s32 func_80034508(void) {
             DEMO_TIMER();
             if ((u16)p1->piece_count >= 5) {
                 DEMO_NEXT(60);
-                func_800396E4();
-                func_80039728(0, 0, 60);
+                Transition_Reset();
+                Transition_Start(0, 0, 60);
             }
             break;
         case 13:
@@ -1359,8 +1359,8 @@ s32 func_80036304(void) {
         func_8001A0FC();
         Players_Init();
         func_8004EF04();
-        func_800396E4();
-        func_80039728(1, 0, 30);
+        Transition_Reset();
+        Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
         func_8003F8F0((void *)RAM_PTR(0x801C9000), 0);
@@ -1493,8 +1493,8 @@ s32 func_80036304(void) {
         if (g_cur_thread->work[2] == 0) {
             g_cur_thread->work[2] = 60;
             g_cur_thread->state[2]++;
-            func_800396E4();
-            func_80039728(0, 0, 60);
+            Transition_Reset();
+            Transition_Start(0, 0, 60);
         }
         if (!(g_mode_flags_latched & 1) && g_players[0].phase < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
@@ -1590,8 +1590,8 @@ s32 func_80036304(void) {
             if (--g_cur_thread->work[5] == 0) {
                 g_cur_thread->work[5] = 20;
                 g_cur_thread->state[3]++;
-                func_800396E4();
-                func_80039728(0, 0, 20);
+                Transition_Reset();
+                Transition_Start(0, 0, 20);
             }
             break;
         case 7:
@@ -1624,8 +1624,8 @@ s32 func_80036304(void) {
 
         SetPolyFT4(&w->bar[0]);
         SetSemiTrans(&w->bar[0], 0);
-        w->bar[0].tpage = func_80051DCC(0);
-        w->bar[0].clut = func_80051E10(0);
+        w->bar[0].tpage = Tex_GetTPage(0);
+        w->bar[0].clut = Tex_GetClut(0);
         setRGB0(&w->bar[0], 0x80, 0x80, 0x80);
         setXYWH(&w->bar[0], 0x7E, 0x79, 0xB4, 7);
         setUVWH(&w->bar[0], 0x20, 0xCF, 0xB4, 7);
@@ -1639,8 +1639,8 @@ s32 func_80036304(void) {
         }
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F00;
         p->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
-        func_800396E4();
-        func_80039728(1, 0, 20);
+        Transition_Reset();
+        Transition_Start(1, 0, 20);
         SetDispMask(1);
         break;
     case 4:
@@ -1685,8 +1685,8 @@ s32 func_80036304(void) {
                 g_cur_thread->state[3]++;
                 g_mode_flags |= 1;
                 g_players[0].flags |= 8;
-                func_800396E4();
-                func_80039728(0, 0, 60);
+                Transition_Reset();
+                Transition_Start(0, 0, 60);
             }
             break;
         case 2:
@@ -1720,8 +1720,8 @@ void func_80037AAC(void) {
         g_random_seed = 0x1B60;
         Players_Init();
         func_8004EF04();
-        func_800396E4();
-        func_80039728(1, 0, 30);
+        Transition_Reset();
+        Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
@@ -1845,8 +1845,8 @@ void func_80037AAC(void) {
         *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
         File_Load(g_players[0].field, "MAPXX.DAT");
         p->next_piece = *(u8 *)RAM_PTR(0x80200000);
-        func_800396E4();
-        func_80039728(1, 0, 60);
+        Transition_Reset();
+        Transition_Start(1, 0, 60);
     case 2:
         g_mode_flags_latched = g_mode_flags |= 1;
         Player_Update(p);
@@ -1880,8 +1880,8 @@ void func_80037AAC(void) {
             break;
         }
         if (g_cur_thread->work[2] == 4940) {
-            func_800396E4();
-            func_80039728(0, 0, 60);
+            Transition_Reset();
+            Transition_Start(0, 0, 60);
         }
         if (p->phase >= 110) {
             p->flags |= 8;
@@ -1939,8 +1939,8 @@ void func_80038704(void) {
         g_random_seed = 0x1B60;
         Players_Init();
         func_8004EF04();
-        func_800396E4();
-        func_80039728(1, 0, 30);
+        Transition_Reset();
+        Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
@@ -2064,8 +2064,8 @@ void func_80038704(void) {
         *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
         File_Load(g_players[0].field, "MAPXX.DAT");
         p->next_piece = *(u8 *)RAM_PTR(0x80200000);
-        func_800396E4();
-        func_80039728(1, 0, 60);
+        Transition_Reset();
+        Transition_Start(1, 0, 60);
     case 2:
         g_mode_flags_latched = g_mode_flags |= 1;
         Player_Update(p);
@@ -2100,8 +2100,8 @@ void func_80038704(void) {
             break;
         }
         if (g_cur_thread->work[2] == 0x1130) {
-            func_800396E4();
-            func_80039728(0, 0, 60);
+            Transition_Reset();
+            Transition_Start(0, 0, 60);
         }
         if (p->phase >= 0x6E) {
             p->flags |= 8;
@@ -2148,14 +2148,14 @@ s32 func_8003936C(void) {
         g_cur_thread->work[2] = 60;
         g_cur_thread->work[3] = 0;
         g_cur_thread->state[2]++;
-        func_800396E4();
-        func_80039728(1, 0, 60);
+        Transition_Reset();
+        Transition_Start(1, 0, 60);
         SetDispMask(1);
     case 1:
         if (--g_cur_thread->work[2] == 0) {
             g_cur_thread->work[2] = 60;
             g_cur_thread->state[2]++;
-            func_800396E4();
+            Transition_Reset();
         }
         func_800452C8();
         Background_Draw();
@@ -2170,8 +2170,8 @@ s32 func_8003936C(void) {
         if (--g_cur_thread->work[2] == 0) {
             g_cur_thread->work[2] = 60;
             g_cur_thread->state[2]++;
-            func_800396E4();
-            func_80039728(0, 0, 60);
+            Transition_Reset();
+            Transition_Start(0, 0, 60);
         }
         func_8004626C();
         break;
@@ -2183,7 +2183,7 @@ s32 func_8003936C(void) {
             g_cur_thread->work[3] = 0;
             g_cur_thread->work[2] = 0;
             g_cur_thread->state[1]++;
-            func_800396E4();
+            Transition_Reset();
             SetDispMask(0);
         }
         break;

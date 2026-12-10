@@ -19,8 +19,8 @@ typedef struct {
     s16 unk_56;
     s16 unk_58;
 } EffectWork3E8F8;
-u16 func_80051DCC(s32 arg0);
-u16 func_80051E48(s32 arg0, s32 arg1);
+u16 Tex_GetTPage(s32 arg0);
+u16 Tex_GetClutRow(s32 arg0, s32 arg1);
 typedef struct {
     PlayerState *owner;
     POLY_FT4 poly[2];
@@ -96,8 +96,8 @@ void func_8003E8F8(Task3E8F8 *task) {
         p->u3 = 0x24;
         p->v3 = 0xB8;
         SetSemiTrans(p, 1);
-        p->tpage = func_80051DCC(1);
-        p->clut = func_80051E48(1, 0);
+        p->tpage = Tex_GetTPage(1);
+        p->clut = Tex_GetClutRow(1, 0);
     }
 }
 

@@ -1,20 +1,20 @@
 #include "game.h"
 
 typedef struct {
-    SPRT_8 unk_0000[128];
-    SPRT_8 unk_0800[768];
-    SPRT unk_3800[512];
+    SPRT_8 top[128];
+    SPRT_8 small[768];
+    SPRT large[512];
 } TextBuf;
-TextBuf D_801797B0[2];
-DR_TPAGE D_80172808[2];
-DR_TPAGE D_80177488[2];
-DR_TPAGE D_80179370[2];
-u16 D_801C3958[2];
-u16 D_801C5BB4[2];
-u16 D_801C5C9C[2];
+TextBuf g_text_buf[2];
+DR_TPAGE g_text_top_tpage[2];
+DR_TPAGE g_text_tpage[2];
+DR_TPAGE g_text_large_tpage[2];
+u16 g_text_top_count[2];
+u16 g_text_count[2];
+u16 g_text_large_count[2];
 u16 D_801C3994;
-u16 D_801859F8[16];
-u16 D_801C3960[16];
+u16 g_text_cluts[16];
+u16 g_text_large_cluts[16];
 u16 GetClut(s32 x, s32 y);
 void SetSprt8(SPRT_8 *p);
 typedef struct PlayerTask PlayerTask;
@@ -46,64 +46,64 @@ struct PlayerTask {
 TASK_LAYOUT(PlayerTask, player);
 #define SP_COL (*(s32 *)HW_PTR(0x1F800004))
 
-void func_8004A710(void) {
+void Text_Flush(void) {
     s32 n;
     SPRT_8 *sp8;
     SPRT *sp;
     OT_TYPE *ot1;
     OT_TYPE *ot2;
 
-    sp8 = D_801797B0[g_db_index].unk_0000;
-    n = D_801C3958[g_db_index];
+    sp8 = g_text_buf[g_db_index].top;
+    n = g_text_top_count[g_db_index];
     ot1 = &g_db->ot[0x404];
     ot2 = &g_db->ot[3];
     while (n-- > 0) {
         Ot_AddPrim(ot1, sp8++);
     }
-    Ot_AddPrim(ot1, &D_80172808[g_db_index]);
+    Ot_AddPrim(ot1, &g_text_top_tpage[g_db_index]);
 
-    n = D_801C5BB4[g_db_index];
-    sp8 = D_801797B0[g_db_index].unk_0800;
+    n = g_text_count[g_db_index];
+    sp8 = g_text_buf[g_db_index].small;
     while (n-- > 0) {
         Ot_AddPrim(ot2, sp8++);
     }
-    Ot_AddPrim(ot2, &D_80177488[g_db_index]);
+    Ot_AddPrim(ot2, &g_text_tpage[g_db_index]);
 
-    n = D_801C5C9C[g_db_index];
-    sp = D_801797B0[g_db_index].unk_3800;
+    n = g_text_large_count[g_db_index];
+    sp = g_text_buf[g_db_index].large;
     while (n-- > 0) {
         Ot_AddPrim(ot2, sp++);
     }
-    Ot_AddPrim(ot2, &D_80179370[g_db_index]);
+    Ot_AddPrim(ot2, &g_text_large_tpage[g_db_index]);
 
-    D_801C3958[g_db_index] = 0;
-    D_801C5BB4[g_db_index] = 0;
-    D_801C5C9C[g_db_index] = 0;
+    g_text_top_count[g_db_index] = 0;
+    g_text_count[g_db_index] = 0;
+    g_text_large_count[g_db_index] = 0;
 }
 
-void func_8004A8E0(void) {
+void Text_Init(void) {
     s32 i;
     SPRT_8 *p0;
     SPRT_8 *p1;
     SPRT *s0;
     SPRT *s1;
 
-    D_801C5C9C[0] = D_801C5C9C[1] = 0;
-    D_801C5BB4[0] = D_801C5BB4[1] = 0;
-    D_801C3958[0] = D_801C3958[1] = 0;
+    g_text_large_count[0] = g_text_large_count[1] = 0;
+    g_text_count[0] = g_text_count[1] = 0;
+    g_text_top_count[0] = g_text_top_count[1] = 0;
     D_801C3994 = 15;
     for (i = 0; i < 16; i++) {
-        D_801859F8[i] = GetClut(0x3E0, i);
+        g_text_cluts[i] = GetClut(0x3E0, i);
     }
     for (i = 0; i < 16; i++) {
         if (i == 8 || i == 15) {
-            D_801C3960[i] = GetClut(0x3E0, i == 8 ? 16 : 17);
+            g_text_large_cluts[i] = GetClut(0x3E0, i == 8 ? 16 : 17);
         } else {
-            D_801C3960[i] = GetClut(0x3E0, i);
+            g_text_large_cluts[i] = GetClut(0x3E0, i);
         }
     }
-    p0 = D_801797B0[0].unk_0000;
-    p1 = D_801797B0[1].unk_0000;
+    p0 = g_text_buf[0].top;
+    p1 = g_text_buf[1].top;
     for (i = 0; i < 128; i++, p0++, p1++) {
         SetSprt8(p0);
         SetSprt8(p1);
@@ -111,10 +111,10 @@ void func_8004A8E0(void) {
         SetShadeTex(p1, 1);
         p0->r0 = p0->g0 = p0->b0 = p1->r0 = p1->g0 = p1->b0 = 0x80;
     }
-    SetDrawTPage(&D_80172808[0], 0, 1, D_801C3994);
-    SetDrawTPage(&D_80172808[1], 0, 1, D_801C3994);
-    p0 = D_801797B0[0].unk_0800;
-    p1 = D_801797B0[1].unk_0800;
+    SetDrawTPage(&g_text_top_tpage[0], 0, 1, D_801C3994);
+    SetDrawTPage(&g_text_top_tpage[1], 0, 1, D_801C3994);
+    p0 = g_text_buf[0].small;
+    p1 = g_text_buf[1].small;
     for (i = 0; i < 768; i++, p0++, p1++) {
         SetSprt8(p0);
         SetSprt8(p1);
@@ -122,10 +122,10 @@ void func_8004A8E0(void) {
         SetShadeTex(p1, 1);
         p0->r0 = p0->g0 = p0->b0 = p1->r0 = p1->g0 = p1->b0 = 0x80;
     }
-    SetDrawTPage(&D_80177488[0], 0, 1, D_801C3994);
-    SetDrawTPage(&D_80177488[1], 0, 1, D_801C3994);
-    s0 = D_801797B0[0].unk_3800;
-    s1 = D_801797B0[1].unk_3800;
+    SetDrawTPage(&g_text_tpage[0], 0, 1, D_801C3994);
+    SetDrawTPage(&g_text_tpage[1], 0, 1, D_801C3994);
+    s0 = g_text_buf[0].large;
+    s1 = g_text_buf[1].large;
     for (i = 0; i < 512; i++, s0++, s1++) {
         SetSprt(s0);
         SetSprt(s1);
@@ -134,11 +134,11 @@ void func_8004A8E0(void) {
         s0->w = s0->h = s1->w = s1->h = 12;
         s0->r0 = s0->g0 = s0->b0 = s1->r0 = s1->g0 = s1->b0 = 0x80;
     }
-    SetDrawTPage(&D_80179370[0], 0, 1, D_801C3994);
-    SetDrawTPage(&D_80179370[1], 0, 1, D_801C3994);
+    SetDrawTPage(&g_text_large_tpage[0], 0, 1, D_801C3994);
+    SetDrawTPage(&g_text_large_tpage[1], 0, 1, D_801C3994);
 }
 
-void func_8004AC00(s32 x, s32 y, u8 *str, s32 color) {
+void Text_PrintTop(s32 x, s32 y, u8 *str, s32 color) {
     s16 cx;
     s16 cy;
     u8 col;
@@ -148,7 +148,7 @@ void func_8004AC00(s32 x, s32 y, u8 *str, s32 color) {
     cx = x;
     cy = y;
     col = color;
-    sp = &D_801797B0[g_db_index].unk_0000[D_801C3958[g_db_index]];
+    sp = &g_text_buf[g_db_index].top[g_text_top_count[g_db_index]];
     code = 0x75;
     {
         s16 sx = x;
@@ -170,9 +170,9 @@ void func_8004AC00(s32 x, s32 y, u8 *str, s32 color) {
                     sp->u0 = ((u32)*str << 28) >> 25;
                     sp->v0 = (*str >> 4) * 8;
                     sp->code = code;
-                    sp->clut = D_801859F8[col];
+                    sp->clut = g_text_cluts[col];
                     sp++;
-                    D_801C3958[g_db_index]++;
+                    g_text_top_count[g_db_index]++;
                 }
                 str++;
                 cx += 8;
@@ -193,7 +193,7 @@ void Text_Print(s32 x, s32 y, u8 *str, s32 color) {
     cy = y;
     col = color;
     code = 0x75;
-    sp = &D_801797B0[g_db_index].unk_0800[D_801C5BB4[g_db_index]];
+    sp = &g_text_buf[g_db_index].small[g_text_count[g_db_index]];
     sx = x;
     if (color & 0x80) {
         col = color & 0x7F;
@@ -211,8 +211,8 @@ void Text_Print(s32 x, s32 y, u8 *str, s32 color) {
                 sp->u0 = ((u32)*str << 28) >> 25;
                 sp->v0 = (*str >> 4) * 8;
                 sp->code = code;
-                sp->clut = D_801859F8[col];
-                D_801C5BB4[g_db_index]++;
+                sp->clut = g_text_cluts[col];
+                g_text_count[g_db_index]++;
                 sp++;
             }
             if (*str == ' ') {
@@ -225,7 +225,7 @@ void Text_Print(s32 x, s32 y, u8 *str, s32 color) {
     }
 }
 
-void func_8004AE68(s32 x, s32 y, u8 *str, s32 color) {
+void Text_PrintLarge(s32 x, s32 y, u8 *str, s32 color) {
     s16 cx;
     s16 cy;
     s16 sx;
@@ -237,7 +237,7 @@ void func_8004AE68(s32 x, s32 y, u8 *str, s32 color) {
     cy = y;
     col = color;
     code = 0x65;
-    sp = &D_801797B0[g_db_index].unk_3800[D_801C5C9C[g_db_index]];
+    sp = &g_text_buf[g_db_index].large[g_text_large_count[g_db_index]];
     sx = x;
     if (color & 0x80) {
         col = color & 0x7F;
@@ -256,9 +256,9 @@ void func_8004AE68(s32 x, s32 y, u8 *str, s32 color) {
                 sp->u0 = ((*str - 0x20) & 0xF) * 12;
                 sp->v0 = ((*str - 0x20) / 16) * 12 + 0x40;
                 sp->code = code;
-                sp->clut = D_801C3960[col];
+                sp->clut = g_text_large_cluts[col];
                 sp++;
-                D_801C5C9C[g_db_index]++;
+                g_text_large_count[g_db_index]++;
             }
             str++;
             cx += 9;

@@ -2,7 +2,7 @@
 
 
 extern char *D_8007A0E4[3];
-extern TimPos D_8007A0F0[3];
+extern TimPos g_tex_pages[3];
 void func_80052F18(void);
 void Tim_LoadAt(u32 *addr, TimPos *pos);
 typedef struct {
@@ -80,24 +80,24 @@ void func_80051D44(void) {
     func_80052F18();
     for (i = 0; i < 3;) {
         if (File_Load((void *)RAM_PTR(0x801C9000), D_8007A0E4[i]) >= 0) {
-            Tim_LoadAt((u32 *)RAM_PTR(0x801C9000), &D_8007A0F0[i]);
+            Tim_LoadAt((u32 *)RAM_PTR(0x801C9000), &g_tex_pages[i]);
             i++;
         }
     }
 }
 
-u16 func_80051DCC(s32 arg0) {
-    s16 x = ((Unk8007A0F0 *)&D_8007A0F0)[arg0].x;
-    s16 y = ((Unk8007A0F0 *)&D_8007A0F0)[arg0].y;
+u16 Tex_GetTPage(s32 arg0) {
+    s16 x = ((Unk8007A0F0 *)&g_tex_pages)[arg0].x;
+    s16 y = ((Unk8007A0F0 *)&g_tex_pages)[arg0].y;
     return ((0 & 3) << 7) | ((1 & 3) << 5) | ((y & 0x100) >> 4) | ((x & 0x3FF) >> 6) | ((y & 0x200) << 2);
 }
 
-u16 func_80051E10(s32 arg0) {
-    return GetClut(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06);
+u16 Tex_GetClut(s32 arg0) {
+    return GetClut(((Unk8007A0F0 *)&g_tex_pages)[arg0].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[arg0].unk_06);
 }
 
-u16 func_80051E48(s32 arg0, s32 arg1) {
-    return GetClut(((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_04, ((Unk8007A0F0 *)&D_8007A0F0)[arg0].unk_06 + arg1);
+u16 Tex_GetClutRow(s32 arg0, s32 arg1) {
+    return GetClut(((Unk8007A0F0 *)&g_tex_pages)[arg0].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[arg0].unk_06 + arg1);
 }
 
 Unk594 *func_80051E80(s32 arg0) {
@@ -139,7 +139,7 @@ u8 func_80051EB4(PlayerState *p) {
 
 char *D_8007A0E4[3] = { "TIM/T_FONT1.TIM", "TIM/T_FONT2.TIM", "TIM/T_FONT3.TIM" };
 
-TimPos D_8007A0F0[3] = { { 384, 0, 0, 487 }, { 448, 0, 64, 487 }, { 512, 0, 128, 487 } };
+TimPos g_tex_pages[3] = { { 384, 0, 0, 487 }, { 448, 0, 64, 487 }, { 512, 0, 128, 487 } };
 
 u8 D_8007A108[2][3] = { { 1, 2, 4 }, { 0x10, 0x20, 0x40 } };
 
@@ -469,7 +469,7 @@ void func_80052BF8(s32 arg0) {
 
     for (i = 0; i < 2; i++) {
         p = &D_801602A0[i];
-        SetDrawTPage(&p->tpage[arg0], 0, 1, func_80051DCC(1));
+        SetDrawTPage(&p->tpage[arg0], 0, 1, Tex_GetTPage(1));
         for (j = 0; j < 13; j++) {
             spec = &D_8007A110[j];
             sp = &p->sprt[arg0][j];
@@ -482,7 +482,7 @@ void func_80052BF8(s32 arg0) {
             sp->r0 = 0x80;
             sp->g0 = 0x80;
             sp->b0 = 0x80;
-            sp->clut = func_80051E48(0, 0);
+            sp->clut = Tex_GetClutRow(0, 0);
         }
     }
 }
