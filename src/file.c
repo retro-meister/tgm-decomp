@@ -89,7 +89,7 @@ s32 File_Load(void *dst, char *name) {
     }
     ret = func_8003F7C8(dst);
     func_8003F8E8();
-    if (D_801C0068.unk_12 == 0) {
+    if (g_sys.eeprom_busy == 0) {
         COUNTRY_ROM_ENTRY(void (*)(void *, char *))(dst, name);
     }
     return ret;
@@ -282,7 +282,7 @@ void File_InitDirectory(void) {
     for (i = 0; i < 0x200; i++) {
         ((Block32 *)&g_rom_directory)[i] = src[i];
     }
-    if (D_801C0068.unk_12 == 0) {
+    if (g_sys.eeprom_busy == 0) {
         COUNTRY_ROM_ENTRY(void (*)(s32, s32))(0, 0);
     }
 }
@@ -296,7 +296,7 @@ void func_8003FD40(void) {
 }
 
 void func_8003FD88(void) {
-    D_801C0068.region = *(u8 *)HW_PTR(0x1FBFFFFF);
+    g_sys.region = *(u8 *)HW_PTR(0x1FBFFFFF);
 }
 
 s16 func_8003FD9C(void *arg0, u16 arg1) {

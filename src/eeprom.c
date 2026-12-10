@@ -19,7 +19,7 @@ void Settings_Save(void) {
     u32 i;
     char *buf = (char *)HW_PTR(0x1F800100);
 
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     if (((u16)g_game_settings ^ (u16)g_cur_thread->work[1]) & 0x600) {
         func_80044630(-1);
         Ranking_Save();
@@ -86,7 +86,7 @@ void Settings_Save(void) {
     }
     g_cur_thread->state[2] = 3;
     g_cur_thread->state[3] = 0;
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void Settings_ShowSaving(void) {
@@ -105,7 +105,7 @@ void Settings_ShowSaving(void) {
 void func_8002EF7C(void) {
     u32 i;
 
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     for (i = 0; i < 3; i++) {
         if (ZnEepromWrite(&D_801711D8, 4, 0x40) == 4) {
             break;
@@ -131,7 +131,7 @@ void func_8002EF7C(void) {
 void func_8002F078(void) {
     u32 i;
 
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     for (i = 0; i < 3; i++) {
         if (ZnEepromWrite(&D_801C0150, 4, 0x50) == 4) {
             break;

@@ -74,7 +74,7 @@ typedef struct {
     PlayerState *player;
 } Unk8004E908Task;
 TASK_LAYOUT(Unk8004E908Task, player);
-void func_80015BCC(PlayerState *p);
+void Field_SetupView(PlayerState *p);
 typedef struct Channel {
     union {
         struct {
@@ -536,7 +536,7 @@ void func_8004E908(Unk8004E908Task *task) {
 
     other = task->player->other;
     work = &task->u.work;
-    func_80015BCC(other);
+    Field_SetupView(other);
     SetRotMatrix(&other->mat);
     SetTransMatrix(&other->mat);
 
@@ -575,7 +575,7 @@ void func_8004EAC8(DropTask *task) {
 
     other = task->player->other;
     work = &task->u.work;
-    func_80015BCC(other);
+    Field_SetupView(other);
     SetRotMatrix(&other->mat);
     SetTransMatrix(&other->mat);
 
@@ -731,8 +731,8 @@ void func_8004EF04(void) {
 
 void func_8004F038(void) {
     func_80031558();
-    D_801C0068.unk_03 = 0;
-    D_801C0068.unk_06 = 1;
+    g_sys.attract = 0;
+    g_sys.unk_06 = 1;
     Thread_Wait(1);
     Thread_Exec(Game_ThreadMain);
     while (1) {

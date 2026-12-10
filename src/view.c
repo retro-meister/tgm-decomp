@@ -29,9 +29,9 @@ s32 D_80072C78[] = { 0, 0 };
 
 void func_80031558(void) {
     D_801C2150 = (MATRIX *)HW_PTR(0x1F800100);
-    D_801C1218 = (MATRIX *)HW_PTR(0x1F800120);
-    D_801C2148 = (MATRIX *)HW_PTR(0x1F800140);
-    D_801C1200 = (MATRIX *)HW_PTR(0x1F800160);
+    g_matrix = (MATRIX *)HW_PTR(0x1F800120);
+    g_matrix_work = (MATRIX *)HW_PTR(0x1F800140);
+    g_matrix_identity = (MATRIX *)HW_PTR(0x1F800160);
     D_801C214C = (MATRIX *)HW_PTR(0x1F800180);
     D_801C1214 = (MATRIX *)HW_PTR(0x1F8001A0);
     D_801C11FC = (MATRIX *)HW_PTR(0x1F8001C0);
@@ -45,17 +45,17 @@ void func_80031558(void) {
     D_80176924 = (s32 *)HW_PTR(0x1F80023C);
     D_80176928 = (s32 *)HW_PTR(0x1F800240);
     D_8017692C = (s32 *)HW_PTR(0x1F800244);
-    D_80170298 = (MATRIX *)HW_PTR(0x1F800260);
+    g_matrix_translate = (MATRIX *)HW_PTR(0x1F800260);
     D_801C2124 = (MATRIX *)HW_PTR(0x1F800280);
-    D_80185848 = (MatrixStack *)HW_PTR(0x1F8002A0);
-    D_80185848->sp = 0;
+    g_matrix_stack = (MatrixStack *)HW_PTR(0x1F8002A0);
+    g_matrix_stack->sp = 0;
     D_80170290->vy = 0x1000;
     D_80170290->vz = 0x1000;
 
     {
         s32 i;
-        s32 *p = (s32 *)D_801C1200;
-        MATRIX *m = D_801C1200;
+        s32 *p = (s32 *)g_matrix_identity;
+        MATRIX *m = g_matrix_identity;
         for (i = 0; i < 8; i++) {
             *p++ = 0;
         }
@@ -63,7 +63,7 @@ void func_80031558(void) {
     }
     {
         s32 i;
-        MATRIX *m = D_80170298;
+        MATRIX *m = g_matrix_translate;
         s32 *p = (s32 *)m;
         for (i = 0; i < 8; i++) {
             *p++ = 0;
@@ -92,7 +92,7 @@ void func_800317AC(s32 fov, s32 dist) {
     a = (fov << 11) / 3600;
     SetGeomScreen(rcos(a) * 240 / (rsin(a) * 2));
     D_80170290->vx = (dist << 12) / 10;
-    src = (s32 *)D_801C1200;
+    src = (s32 *)g_matrix_identity;
     dst = (s32 *)D_801C2124;
     for (i = 8; i != 0; i--) {
         *dst++ = *src++;
@@ -112,7 +112,7 @@ void func_800318E4(s32 x0, s32 y0, s32 z0, s32 x1, s32 y1, s32 z1, s32 roll) {
     dx = x1 - x0;
     D_801857B0->vx = ratan2(y1 - y0, SquareRoot0(dx * dx + dz * dz));
     D_801857B0->vz = -((roll + 1800) << 12) / 3600;
-    src = (s32 *)D_801C1200;
+    src = (s32 *)g_matrix_identity;
     dst = (s32 *)D_801C2150;
     for (i = 8; i != 0; i--) {
         *dst++ = *src++;
@@ -120,10 +120,10 @@ void func_800318E4(s32 x0, s32 y0, s32 z0, s32 x1, s32 y1, s32 z1, s32 roll) {
     RotMatrixY(D_801857B0->vy, D_801C2150);
     RotMatrixX(D_801857B0->vx, D_801C2150);
     RotMatrixZ(D_801857B0->vz, D_801C2150);
-    *D_80170298->t = -x0;
-    D_80170298->t[1] = -y0;
-    D_80170298->t[2] = -z0;
-    CompMatrix(D_801C2150, D_80170298, D_801C2150);
+    *g_matrix_translate->t = -x0;
+    g_matrix_translate->t[1] = -y0;
+    g_matrix_translate->t[2] = -z0;
+    CompMatrix(D_801C2150, g_matrix_translate, D_801C2150);
     CompMatrix(D_801C2124, D_801C2150, D_801C2150);
 }
 

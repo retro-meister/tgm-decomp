@@ -4,7 +4,7 @@ void Background_Draw(void);
 SprtSet D_80170370;
 void Players_Init(void);
 void GameCommon_Init(SprtSet *h);
-void func_800155B4(void);
+void Field_DrawAll(void);
 void GameCommon_Update(SprtSet *h);
 void Object_UpdateAll(void);
 void Task_Init(void);
@@ -108,7 +108,7 @@ void Game_SceneInit(void) {
     }
     g_scene.unk_22 = 0;
     g_scene.unk_20 = 0;
-    D_801C0068.unk_06 = g_scene.bg = 0;
+    g_sys.unk_06 = g_scene.bg = 0;
     g_scene.bgm_level = 0xFF;
     g_mode_flags |= 0x800;
     g_mode_flags |= 0x20;
@@ -206,7 +206,7 @@ void Game_ScenePlay(void) {
         Player_Update(p1);
         Player_Update(p2);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         func_8001AF84();
         if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(g_mode_flags_latched & 3)) {
@@ -227,7 +227,7 @@ void Game_ScenePlay(void) {
         if (!(g_mode_flags_latched & 0x600)) {
             g_scene.state++;
             SetDispMask(0);
-            D_801C0068.unk_06 = 1;
+            g_sys.unk_06 = 1;
             Music_Queue(0);
         }
         break;
@@ -236,7 +236,7 @@ void Game_ScenePlay(void) {
         Background_Load(-1);
         Task_Init();
         g_cur_thread->state[0] = 0;
-        D_801C0068.unk_08 = state;
+        g_sys.unk_08 = state;
         Thread_Wait(1);
         Thread_Exec(func_800325D0);
         break;
@@ -305,7 +305,7 @@ void Game_SceneVs(void) {
         vs->ft4[4][1] = vs->ft4[4][0];
         vs->frame = 0;
         vs->dir = 0;
-        D_801C0068.unk_06 = 1;
+        g_sys.unk_06 = 1;
     case 1:
         switch (g_scene.sub) {
         case 0:
@@ -413,20 +413,20 @@ void Game_SceneVs(void) {
                 }
                 Ot_AddPrim(&g_db->ot[1], &vs->ft4[4][g_db_index]);
                 if (--g_scene.timer == 0) {
-                    D_801C0068.unk_06 = 0;
+                    g_sys.unk_06 = 0;
                     g_scene.state++;
                 }
             }
             Object_UpdateAll();
             break;
         }
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         break;
     case 2:
         g_scene.unk_18[0] = -0xAF000;
         g_scene.unk_18[1] = 0xAF000;
-        func_800155B4();
+        Field_DrawAll();
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             g_scene.state++;
             SetDispMask(1);
@@ -482,7 +482,7 @@ void Game_SceneVs(void) {
         i = vs->f4[g_db_index].r0;
         i += (0x40 - i) >> 2;
         setRGB0(&vs->f4[g_db_index], i, i, i);
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         if (--g_scene.timer == 0) {
             g_scene.timer = 70;
@@ -524,7 +524,7 @@ void Game_SceneVs(void) {
             SetSemiTrans(&vs->ft4[0][g_db_index], 0);
         }
         g_mode_flags |= 1;
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         if (--g_scene.timer == 0) {
             g_scene.timer = 30;
@@ -562,7 +562,7 @@ void Game_SceneVs(void) {
         if (i < 0x80) {
             SetSemiTrans(&vs->ft4[1][g_db_index], 1);
         }
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         if (--g_scene.timer == 0) {
             g_scene.state++;
@@ -601,7 +601,7 @@ void Game_SceneVs(void) {
         Player_Update(p2);
         ItemTask_UpdateAll();
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         if (!(p1->flags & 1) || !(p2->flags & 1)) {
             g_scene.timer = 200;
@@ -737,7 +737,7 @@ void Game_SceneVs(void) {
         Player_Update(p1);
         Player_Update(p2);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         if (g_scene.timer == 0) {
             i = func_800491D0();
@@ -827,7 +827,7 @@ void Game_SceneVs(void) {
         Player_Update(p1);
         Player_Update(p2);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         if (p1->flags & 0x8000) {
             p2->mode = 2;
@@ -868,7 +868,7 @@ void Game_SceneVs(void) {
         }
         break;
     case 99:
-        func_800155B4();
+        Field_DrawAll();
         GameCommon_Update(&D_80170370);
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             g_scene.state = 2;

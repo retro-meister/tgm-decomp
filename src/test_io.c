@@ -445,7 +445,7 @@ void func_8002C6F8(void) {
     Text_Print(0x98, 0x50, (char *)HW_PTR(0x1F800000), 0);
     sprintf((char *)HW_PTR(0x1F800000), "SERVICE  COUNTER    %06d", g_coin.unk_14);
     Text_Print(0x98, 0x60, (char *)HW_PTR(0x1F800000), 0);
-    if (D_801C0068.region != 4 && D_801C0068.region != 5) {
+    if (g_sys.region != 4 && g_sys.region != 5) {
         sprintf((char *)HW_PTR(0x1F800000), "FREEPLAY COUNTER    %06d", g_coin.unk_18);
         Text_Print(0x98, 0x70, (char *)HW_PTR(0x1F800000), 0);
     }

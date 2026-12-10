@@ -2,7 +2,7 @@
 #include "gtemac.h"
 #include "psyq.h"
 MATRIX *D_801C2150;
-MATRIX *D_801C1218;
+MATRIX *g_matrix;
 u32 g_mode_flags;
 u32 g_debug_flags;
 u8 D_80179764[2];
@@ -92,8 +92,8 @@ LINE_F2 D_80124B70[2][2][400];
 Panel D_80120FF0[2];
 Panel D_80122310[2];
 Panel D_80123630[2];
-void func_80031010(MATRIX *m);
-void func_80031210(s32 x, s32 y, s32 z);
+void Matrix_Load(MATRIX *m);
+void Matrix_Translate(s32 x, s32 y, s32 z);
 void Matrix_ScalePercent(s32 x, s32 y, s32 z);
 void func_80031384(void *arg);
 #define SCRATCH_ROT ((SVECTOR *)HW_PTR(0x1F800020))
@@ -170,16 +170,16 @@ void func_800113D8(PlayerState *p);
 void func_80011478(PlayerState *obj);
 void Player_StartGame(PlayerState *p);
 void Player_UpdatePlay(PlayerState *p);
-void func_80015BCC(PlayerState *p);
-void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line);
+void Field_SetupView(PlayerState *p);
+void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line);
 void func_80017060(PlayerState *p, PrimHeader *hdr);
 void func_800174B8(PlayerState *p, PrimHeader *model);
-void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p);
-void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p);
-void func_80018808(Piece *pc, PieceModel *model, PlayerState *p);
-void func_80018DD8(PlayerState *p, Unk18DD8 *out);
-void func_80018E4C(PlayerState *obj, Vec *v);
-void func_80018E98(PlayerState *p, RECT *r);
+void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p);
+void Piece_DrawNext(Piece *pc, PieceModel *model, PlayerState *p);
+void Piece_DrawGhost(Piece *pc, PieceModel *model, PlayerState *p);
+void Piece_GetActive(PlayerState *p, Unk18DD8 *out);
+void Piece_GetNext(PlayerState *obj, Vec *v);
+void Piece_GetGhost(PlayerState *p, RECT *r);
 s32 Piece_Collides(PlayerState *p, s16 x, s16 y, s16 rot);
 s32 Piece_CheckRotation(PlayerState *p, s16 x, s16 y, s16 rot);
 void Piece_Lock(PlayerState *p);
@@ -473,7 +473,7 @@ void func_8001085C(PlayerState *p) {
         if (D_80073E10[D_80172328[1][id]] == 0xFFFF) {
             g_mode_flags |= 0x40000;
         }
-        if (D_801C0068.region != 2) {
+        if (g_sys.region != 2) {
             x = g_pad_pressed[id] & 0xF0FA;
             if (x != 0) {
                 if (x == D_80073E24[D_80172328[2][id]]) {
@@ -567,7 +567,7 @@ void func_80010DBC(PlayerState *p) {
     if (!(g_mode_flags_latched & 0x100)) {
         if (g_mode_flags_latched & 0x800) {
             if (g_mode_flags_latched & mask) {
-                D_801C0068.unk_06 = 1;
+                g_sys.unk_06 = 1;
                 g_random_seed = (u16)(g_random_seed + 1) + rand();
                 o->flags |= 0x10;
                 p->flags |= 4;
@@ -791,7 +791,7 @@ void Player_UpdatePlay(PlayerState *p) {
     other = p->other;
     switch (p->phase) {
     case 0:
-        if ((g_mode_flags_latched & 8) || D_801C0068.unk_03 != 0) {
+        if ((g_mode_flags_latched & 8) || g_sys.attract != 0) {
             p->phase = 10;
             p->flags &= ~0x20000;
         } else {
@@ -1400,7 +1400,7 @@ void Player_UpdatePlay(PlayerState *p) {
             }
         }
         if ((!(g_debug_flags & 2) || !(g_pad_history[0].u.p[p->index] & 2)) && !(p->flags & 0x100000)) {
-            if (D_801C0068.unk_03 == 0) {
+            if (g_sys.attract == 0) {
                 if (Field_IsEmpty(p) != 0) {
                     if (g_mode_flags_latched & 8) {
                         if (cleared >= 2) {
@@ -1449,7 +1449,7 @@ void Player_UpdatePlay(PlayerState *p) {
                 } else {
                     p->score += row;
                 }
-            } else if (D_801C0068.unk_13 != 1 && D_801C0068.unk_13 != 3) {
+            } else if (g_sys.demo_index != 1 && g_sys.demo_index != 3) {
                 if (Field_IsEmpty(p) != 0) {
                     p->bravos++;
                     p->score += row * 4;
@@ -1580,7 +1580,7 @@ void Player_UpdatePlay(PlayerState *p) {
             if ((g_mode_flags_latched & 8) && p->level >= 200) {
                 p->level = 199;
             }
-            if (D_801C0068.unk_03 == 0) {
+            if (g_sys.attract == 0) {
                 Field_UpdateDanger(p);
             }
         }
@@ -1848,139 +1848,139 @@ void Player_UpdatePlay(PlayerState *p) {
     }
 }
 
-void func_800155B4(void) {
+void Field_DrawAll(void) {
     Piece pc;
     s32 i;
     PlayerState *p;
 
-    if (D_801C0068.unk_03 != 0) {
+    if (g_sys.attract != 0) {
         p = &g_players[0];
-        func_80015BCC(p);
+        Field_SetupView(p);
         if (p->flags & 1) {
-            func_80018DD8(p, &pc);
-            func_80017B74(&pc, &D_80120FF0[0], p);
-            func_80018E4C(p, &pc);
-            func_800181F4(&pc, &D_80122310[0], p);
+            Piece_GetActive(p, &pc);
+            Piece_DrawActive(&pc, &D_80120FF0[0], p);
+            Piece_GetNext(p, &pc);
+            Piece_DrawNext(&pc, &D_80122310[0], p);
         }
-        func_80016084(p, &D_800E8370[0], &D_800F3F00[0], D_80124B70[0][g_db_index]);
+        Field_Draw(p, &D_800E8370[0], &D_800F3F00[0], D_80124B70[0][g_db_index]);
     } else if (g_mode_flags_latched & 0x100) {
         for (i = 0; i < 2; i++) {
             p = &g_players[i];
-            func_80015BCC(p);
+            Field_SetupView(p);
             if (p->flags & 1) {
-                func_80018DD8(p, &pc);
-                func_80017B74(&pc, &D_80120FF0[i], p);
-                func_80018E4C(p, &pc);
-                func_800181F4(&pc, &D_80122310[i], p);
+                Piece_GetActive(p, &pc);
+                Piece_DrawActive(&pc, &D_80120FF0[i], p);
+                Piece_GetNext(p, &pc);
+                Piece_DrawNext(&pc, &D_80122310[i], p);
                 if ((p->flags & 0x410000) == 0x400000) {
-                    func_80018E98(p, &pc);
-                    func_80018808(&pc, &D_80123630[i], p);
+                    Piece_GetGhost(p, &pc);
+                    Piece_DrawGhost(&pc, &D_80123630[i], p);
                 }
             }
-            func_80016084(p, &D_800E8370[i], &D_800F3F00[i], D_80124B70[i][g_db_index]);
+            Field_Draw(p, &D_800E8370[i], &D_800F3F00[i], D_80124B70[i][g_db_index]);
         }
     } else if (g_mode_flags_latched & 8) {
         for (i = 0; i < 2; i++) {
             p = &g_players[i];
-            func_80015BCC(p);
+            Field_SetupView(p);
             if (p->flags & 1) {
-                func_80018DD8(p, &pc);
-                func_80017B74(&pc, &D_80120FF0[i], p);
-                func_80018E4C(p, &pc);
-                func_800181F4(&pc, &D_80122310[i], p);
+                Piece_GetActive(p, &pc);
+                Piece_DrawActive(&pc, &D_80120FF0[i], p);
+                Piece_GetNext(p, &pc);
+                Piece_DrawNext(&pc, &D_80122310[i], p);
                 if ((p->flags & 0x410000) == 0x400000) {
-                    func_80018E98(p, &pc);
-                    func_80018808(&pc, &D_80123630[i], p);
+                    Piece_GetGhost(p, &pc);
+                    Piece_DrawGhost(&pc, &D_80123630[i], p);
                 }
             }
-            func_80016084(p, &D_800E8370[i], &D_800F3F00[i], D_80124B70[i][g_db_index]);
+            Field_Draw(p, &D_800E8370[i], &D_800F3F00[i], D_80124B70[i][g_db_index]);
         }
     } else if (g_mode_flags_latched & 0x8000) {
         for (i = 0; i < 2; i++) {
             p = &g_players[i];
-            func_80015BCC(p);
+            Field_SetupView(p);
             if (p->flags & 1) {
-                func_80018DD8(p, &pc);
-                func_80017B74(&pc, &D_80120FF0[i], p);
-                func_80018E4C(p, &pc);
-                func_800181F4(&pc, &D_80122310[i], p);
+                Piece_GetActive(p, &pc);
+                Piece_DrawActive(&pc, &D_80120FF0[i], p);
+                Piece_GetNext(p, &pc);
+                Piece_DrawNext(&pc, &D_80122310[i], p);
                 if ((p->flags & 0x410000) == 0x400000) {
-                    func_80018E98(p, &pc);
-                    func_80018808(&pc, &D_80123630[i], p);
+                    Piece_GetGhost(p, &pc);
+                    Piece_DrawGhost(&pc, &D_80123630[i], p);
                 }
             }
-            func_80016084(p, &D_800E8370[i], &D_800F3F00[i], D_80124B70[i][g_db_index]);
+            Field_Draw(p, &D_800E8370[i], &D_800F3F00[i], D_80124B70[i][g_db_index]);
         }
     } else if (g_mode_flags_latched & 0x400) {
         p = &g_players[1];
-        func_80015BCC(p);
+        Field_SetupView(p);
         if (p->flags & 1) {
-            func_80018DD8(p, &pc);
-            func_80017B74(&pc, &D_80120FF0[1], p);
-            func_80018E4C(p, &pc);
-            func_800181F4(&pc, &D_80122310[1], p);
+            Piece_GetActive(p, &pc);
+            Piece_DrawActive(&pc, &D_80120FF0[1], p);
+            Piece_GetNext(p, &pc);
+            Piece_DrawNext(&pc, &D_80122310[1], p);
             if ((p->flags & 0x410000) == 0x400000) {
-                func_80018E98(p, &pc);
-                func_80018808(&pc, &D_80123630[1], p);
+                Piece_GetGhost(p, &pc);
+                Piece_DrawGhost(&pc, &D_80123630[1], p);
             }
         }
-        func_80016084(p, &D_800E8370[1], &D_800F3F00[1], D_80124B70[1][g_db_index]);
+        Field_Draw(p, &D_800E8370[1], &D_800F3F00[1], D_80124B70[1][g_db_index]);
     } else {
         p = &g_players[0];
-        func_80015BCC(p);
+        Field_SetupView(p);
         if (p->flags & 1) {
-            func_80018DD8(p, &pc);
-            func_80017B74(&pc, &D_80120FF0[0], p);
-            func_80018E4C(p, &pc);
-            func_800181F4(&pc, &D_80122310[0], p);
+            Piece_GetActive(p, &pc);
+            Piece_DrawActive(&pc, &D_80120FF0[0], p);
+            Piece_GetNext(p, &pc);
+            Piece_DrawNext(&pc, &D_80122310[0], p);
             if ((p->flags & 0x410000) == 0x400000) {
-                func_80018E98(p, &pc);
-                func_80018808(&pc, &D_80123630[0], p);
+                Piece_GetGhost(p, &pc);
+                Piece_DrawGhost(&pc, &D_80123630[0], p);
             }
         }
-        func_80016084(p, &D_800E8370[0], &D_800F3F00[0], D_80124B70[0][g_db_index]);
+        Field_Draw(p, &D_800E8370[0], &D_800F3F00[0], D_80124B70[0][g_db_index]);
     }
 }
 
-void func_80015BCC(PlayerState *p) {
+void Field_SetupView(PlayerState *p) {
     SVECTOR *rot = SCRATCH_ROT;
 
-    func_80031010(0);
-    if (D_801C0068.unk_03 != 0) {
-        func_80031210(-0xAF, 0, 0);
+    Matrix_Load(0);
+    if (g_sys.attract != 0) {
+        Matrix_Translate(-0xAF, 0, 0);
     } else if (g_mode_flags_latched & 0x8000) {
         if (p->flags & 0x10000000) {
-            func_80031210(g_scene.unk_18[p->index] >> 12, 0x134, 0);
+            Matrix_Translate(g_scene.unk_18[p->index] >> 12, 0x134, 0);
         } else {
-            func_80031210(g_scene.unk_18[p->index] >> 12, 0, 0);
+            Matrix_Translate(g_scene.unk_18[p->index] >> 12, 0, 0);
         }
     } else if (!(g_mode_flags_latched & 0x108)) {
         if (p->flags & 0x10000000) {
-            func_80031210(0, 0x134, 0);
+            Matrix_Translate(0, 0x134, 0);
         } else {
-            func_80031210(0, 0, 0);
+            Matrix_Translate(0, 0, 0);
         }
     } else {
         switch (p->index) {
         case 0:
             if (p->flags & 0x10000000) {
-                func_80031210(-0xAF, g_scene.unk_20 + 0x134, 0);
+                Matrix_Translate(-0xAF, g_scene.unk_20 + 0x134, 0);
             } else {
-                func_80031210(-0xAF, g_scene.unk_20, 0);
+                Matrix_Translate(-0xAF, g_scene.unk_20, 0);
             }
             break;
         case 1:
             if (p->flags & 0x10000000) {
-                func_80031210(0xAF, g_scene.unk_22 + 0x134, 0);
+                Matrix_Translate(0xAF, g_scene.unk_22 + 0x134, 0);
             } else {
-                func_80031210(0xAF, g_scene.unk_22, 0);
+                Matrix_Translate(0xAF, g_scene.unk_22, 0);
             }
             break;
         }
     }
-    func_80031210(p->unk_90[0], p->unk_90[1], p->unk_90[2]);
+    Matrix_Translate(p->unk_90[0], p->unk_90[1], p->unk_90[2]);
     func_80031384(p->unk_88);
-    func_80031210(p->unk_80[0], p->unk_80[1], p->unk_80[2]);
+    Matrix_Translate(p->unk_80[0], p->unk_80[1], p->unk_80[2]);
     rot->vx = p->unk_78[0];
     rot->vy = p->unk_78[1];
     rot->vz = p->unk_78[2];
@@ -1989,7 +1989,7 @@ void func_80015BCC(PlayerState *p) {
     }
     func_80031384(rot);
     Matrix_ScalePercent(p->field_scale_x, p->field_scale_y, 100);
-    CompMatrix(D_801C2150, D_801C1218, &p->mat);
+    CompMatrix(D_801C2150, g_matrix, &p->mat);
 }
 
 void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
@@ -2054,7 +2054,7 @@ void func_80015FC0(LINE_F2 *prim) {
     }
 }
 
-void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line) {
+void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line) {
     s32 sz0;
     s32 sz1;
     s32 i;
@@ -2312,7 +2312,7 @@ void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_
                     f->r0 = f->g0 = f->b0 = 0x20;
                     f->code &= ~2;
                 }
-            } else if ((((p->index == 0) ? (g_mode_flags_latched & 0x200) : (g_mode_flags_latched & 0x400)) && (p->flags & 1)) || D_801C0068.unk_03 != 0) {
+            } else if ((((p->index == 0) ? (g_mode_flags_latched & 0x200) : (g_mode_flags_latched & 0x400)) && (p->flags & 1)) || g_sys.attract != 0) {
                 if (!(p->flags & 0x10000)) {
                     if (p->field[i + 1][j] != 0 && i - 1 < 21) {
                         sv[0].vx = x0;
@@ -2845,7 +2845,7 @@ void func_80017A24(Panel *panel) {
     bar->prim[0].tag = -1;
 }
 
-void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
+void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p) {
     CellPrim *cell;
     BarPrim *bar;
     POLY_FT4 *ft;
@@ -3094,7 +3094,7 @@ void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
     Model_Draw(model, &g_db->ot[5], g_db_index);
 }
 
-void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p) {
+void Piece_DrawNext(Piece *pc, PieceModel *model, PlayerState *p) {
     CellPrim *cell;
     BarPrim *bar;
     POLY_FT4 *ft;
@@ -3326,7 +3326,7 @@ void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p) {
     Model_Draw(model, &g_db->ot[4], g_db_index);
 }
 
-void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
+void Piece_DrawGhost(Piece *pc, PieceModel *model, PlayerState *p) {
     CellPrim *cell;
     BarPrim *bar;
     POLY_FT4 *ft;
@@ -3537,7 +3537,7 @@ void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
     Model_Draw(model, &g_db->ot[5], g_db_index);
 }
 
-void func_80018DD8(PlayerState *p, Unk18DD8 *out) {
+void Piece_GetActive(PlayerState *p, Unk18DD8 *out) {
     s32 col = p->x.w.hi - 6;
     s32 row = p->y.w.hi;
 
@@ -3549,7 +3549,7 @@ void func_80018DD8(PlayerState *p, Unk18DD8 *out) {
     SetTransMatrix(&p->mat);
 }
 
-void func_80018E4C(PlayerState *obj, Vec *v) {
+void Piece_GetNext(PlayerState *obj, Vec *v) {
     v->x = -28;
     v->y = 336;
     v->z = obj->next_piece;
@@ -3558,7 +3558,7 @@ void func_80018E4C(PlayerState *obj, Vec *v) {
     SetTransMatrix(obj);
 }
 
-void func_80018E98(PlayerState *p, RECT *r) {
+void Piece_GetGhost(PlayerState *p, RECT *r) {
     s32 y = p->y.w.hi;
     s32 i = y;
     s32 x = (p->x.w.hi - 6) * 14;
@@ -3961,16 +3961,16 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     m = *arg0;
     ang = 0;
     while (y.w.hi >= -83) {
-        func_80031010(&m);
-        func_80031210(x.w.hi, y.w.hi, z >> 16);
-        func_800313D8((s16)ang, 'x');
+        Matrix_Load(&m);
+        Matrix_Translate(x.w.hi, y.w.hi, z >> 16);
+        Matrix_Rotate((s16)ang, 'x');
         ang -= 500;
         x.l += dx;
         y.l += dy;
         z += i;
-        SetRotMatrix(D_801C1218);
+        SetRotMatrix(g_matrix);
         dy -= 0x6000;
-        SetTransMatrix(D_801C1218);
+        SetTransMatrix(g_matrix);
         Model_Draw(&model, &g_db->ot[4], g_db_index);
         Task_Yield();
     }

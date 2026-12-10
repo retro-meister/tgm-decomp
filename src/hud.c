@@ -61,7 +61,7 @@ void func_80020DCC(void) {
 
 void func_80020F30(void) {
     HudPrims *p = &D_80172394;
-    SysConfig *s = &D_801C0068;
+    SysConfig *s = &g_sys;
 
     if (s->unk_06 == 0) {
         if (!(g_players[0].flags & 0x80000)) {
@@ -84,7 +84,7 @@ void func_80020FD0(s32 arg0) {
     s32 mask;
     PlayerHud *hud = D_80172394.hud;
 
-    if (D_801C0068.unk_03 == 1) {
+    if (g_sys.attract == 1) {
         if (!(g_mode_flags_latched & 0x800)) {
             if (t < 0x60) {
                 (hud[arg0].spr[0] + g_db_index)->u0 = 0;
@@ -241,8 +241,8 @@ void func_80021910(s32 arg0) {
     s32 i;
     s32 other;
 
-    if (D_801C0068.unk_03 == 1) {
-        if (D_801C0068.unk_06 == 0) {
+    if (g_sys.attract == 1) {
+        if (g_sys.unk_06 == 0) {
             func_800265F8(arg0, 0, arg0);
             if (flag) {
                 func_80022E00("", 0xE4);
@@ -417,8 +417,8 @@ void func_800224A4(s32 arg0) {
     s32 mask;
     s32 i;
 
-    if (D_801C0068.unk_03 == 1) {
-        if (D_801C0068.unk_06 == 0) {
+    if (g_sys.attract == 1) {
+        if (g_sys.unk_06 == 0) {
             func_800265F8(0, 0, arg0);
             if (flag) {
                 func_80022E00("", 0xE4);
@@ -1564,7 +1564,7 @@ void func_800265F8(s32 arg0, s32 arg1, s32 arg2) {
     s32 n;
     s32 i;
 
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         func_80022E70(arg0, arg1, arg2);
         return;

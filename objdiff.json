@@ -150,8 +150,8 @@
       }
     },
     {
-      "name": "func_80030FE4",
-      "target_path": "build/objdiff/func_80030FE4.target.o",
+      "name": "Matrix_Multiply",
+      "target_path": "build/objdiff/Matrix_Multiply.target.o",
       "base_path": "build/split/objects/src/matrix.c.o",
       "metadata": {
         "complete": true

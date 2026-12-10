@@ -338,7 +338,7 @@ void func_80044F94(void) {
     RankEntry *buf;
 
     buf = (RankEntry *)HW_PTR(0x1F800000);
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     for (retry = 0; retry < 10; retry++) {
         if (ZnEepromRead(buf, 0x78, 0x58) == 0x78) {
             break;
@@ -349,14 +349,14 @@ void func_80044F94(void) {
             D_80170330[i] = buf[i];
         }
     }
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void Ranking_Save(void) {
     u32 i;
     s32 size;
 
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     size = 0x3C;
     for (i = 0; i < 3; i++) {
         if (ZnEepromWrite((u8 *)D_80170330, size, 0x58) == size) {
@@ -368,7 +368,7 @@ void Ranking_Save(void) {
             break;
         }
     }
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void func_8004512C(void) {

@@ -153,7 +153,7 @@ var D_8017028A
 var D_8017028C
 var D_80170290
 var D_80170294
-var D_80170298
+var g_matrix_translate
 var D_8017029C
 var D_80170330
 var D_8017036C
@@ -302,7 +302,7 @@ var D_801857B0
 gap 0x4
 var D_801857B8
 var D_80185828
-var D_80185848
+var g_matrix_stack
 gap 0x4
 var D_80185850
 var g_debug_flags
@@ -351,7 +351,7 @@ var D_801C0058
 var g_mode_flags
 var D_801C0060
 var D_801C0064
-var D_801C0068
+var g_sys
 gap 0x4
 var D_801C0080
 var D_801C009C
@@ -366,7 +366,7 @@ var g_transition
 gap 0x1004
 var D_801C11F8
 var D_801C11FC
-var D_801C1200
+var g_matrix_identity
 var g_game_settings
 gap 0x2
 var g_mode_flags_latched
@@ -374,13 +374,13 @@ var D_801C120C
 gap 0x2
 var g_pad_repeat
 var D_801C1214
-var D_801C1218
+var g_matrix
 gap 0x4
 var D_801C1220
 var g_pad_pressed
 var D_801C2124
 var g_pad_history
-var D_801C2148
+var g_matrix_work
 var D_801C214C
 var D_801C2150
 gap 0x4

@@ -1,5 +1,5 @@
 #include "game.h"
-MATRIX *D_801C2148;
+MATRIX *g_matrix_work;
 
 typedef struct {
     s32 offset;
@@ -10,8 +10,8 @@ typedef struct {
 } BgTim;
 s32 D_80179478;
 s16 D_8017947C[130];
-void func_80031010(MATRIX *m);
-void func_80031210(s32 x, s32 y, s32 z);
+void Matrix_Load(MATRIX *m);
+void Matrix_Translate(s32 x, s32 y, s32 z);
 void Matrix_ScalePercent(s32 x, s32 y, s32 z);
 MATRIX D_80179788;
 #define SCRATCH_MTX ((MATRIX *)HW_PTR(0x1F800200))
@@ -122,13 +122,13 @@ void Bg3D_Load(void) {
 }
 
 void Bg3D_Draw(void) {
-    func_80031010(NULL);
-    func_80031210(0, -40, -400);
+    Matrix_Load(NULL);
+    Matrix_Translate(0, -40, -400);
     Matrix_ScalePercent(200, 200, 200);
-    func_800313D8(0x800, 'x');
-    CompMatrix(D_801C2150, D_801C1218, D_801C2148);
-    SetRotMatrix(D_801C2148);
-    SetTransMatrix(D_801C2148);
+    Matrix_Rotate(0x800, 'x');
+    CompMatrix(D_801C2150, g_matrix, g_matrix_work);
+    SetRotMatrix(g_matrix_work);
+    SetTransMatrix(g_matrix_work);
     switch (g_scene.bg) {
     case 0:
         Model_Draw(RAM_PTR(0x801CEEC4), &g_db->ot[0x40], g_db_index);
@@ -165,7 +165,7 @@ void Bg3D_DrawFloaters(void) {
         D_8017947C[i] += 0x80;
         *m = D_80179788;
         m->t[1] = rcos((s16)D_8017947C[i]) * 7 >> 12;
-        CompMatrix(D_801C2148, m, m);
+        CompMatrix(g_matrix_work, m, m);
         SetTransMatrix(m);
         Model_Draw(D_80072A20[i], &g_db->ot[0x40], g_db_index);
     }
@@ -177,7 +177,7 @@ void Bg3D_DrawBobbing(void *obj, s32 idx, u16 *angles) {
         angles[idx] = (angles[idx] + 0x80) & 0xFFF;
     }
     SCRATCH_MTX->t[1] = rcos((s16)angles[idx]) * 8 >> 12;
-    CompMatrix(D_801C2148, SCRATCH_MTX, SCRATCH_MTX);
+    CompMatrix(g_matrix_work, SCRATCH_MTX, SCRATCH_MTX);
     SetTransMatrix(SCRATCH_MTX);
     Model_Draw(obj, &g_db->ot[0x40], g_db_index);
 }

@@ -69,7 +69,7 @@ void func_8002D5DC(Process *arg0) {
     Text_Print(0x60, 0x18, "7 . C O N F I G U R A T I O N   M E N U", 0);
     {
         s32 val;
-        if (D_801C0068.region == 1 || D_801C0068.region == 3) {
+        if (g_sys.region == 1 || g_sys.region == 3) {
             val = 0xE9;
         } else {
             val = 0xE0;
@@ -106,7 +106,7 @@ void func_8002D5DC(Process *arg0) {
     case 2:
         if (g_pad_history[0].u.p[0] == 0x90) {
             s32 val;
-            if (D_801C0068.region == 1 || D_801C0068.region == 3) {
+            if (g_sys.region == 1 || g_sys.region == 3) {
                 val = 0xE9;
             } else {
                 val = 0xE0;
@@ -118,7 +118,7 @@ void func_8002D5DC(Process *arg0) {
         }
         if (g_pad_history[0].u.p[0] == 0x880 && (*(g_pad_history[0].u.p + 1) & 0x800)) {
             s32 val;
-            if (D_801C0068.region == 1 || D_801C0068.region == 3) {
+            if (g_sys.region == 1 || g_sys.region == 3) {
                 val = 0xE9;
             } else {
                 val = 0xE0;
@@ -199,7 +199,7 @@ void func_8002D9B8(void) {
         case 0:
             cur = g_cur_thread->work[0] & 0x1F;
             if (--cur < 0) {
-                switch (D_801C0068.region) {
+                switch (g_sys.region) {
                 case 4:
                     cur = 2;
                     break;
@@ -238,7 +238,7 @@ void func_8002D9B8(void) {
         switch (g_cur_thread->state[3]) {
         case 0:
             cur = g_cur_thread->work[0] & 0x1F;
-            switch (D_801C0068.region) {
+            switch (g_sys.region) {
             case 4:
                 if (++cur >= 3) {
                     cur = 0;
@@ -298,7 +298,7 @@ void func_8002D9B8(void) {
         }
     }
     cur = g_cur_thread->work[0] & 0x1F;
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         Text_Print(0xD0, 0x30, D_800726C0[cur], (cur != (g_system_settings & 0x1F)) * 2);
         break;

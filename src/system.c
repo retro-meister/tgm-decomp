@@ -639,8 +639,8 @@ void Coin_ThreadMain(void) {
             g_game_settings = 0;
             func_80042F88();
             sel = g_system_settings;
-            D_801C0068.unk_0E[0] = D_8007425C[0][(sel >> 8) & 3];
-            D_801C0068.unk_0E[1] = D_8007425C[1][(sel >> 8) & 3];
+            g_sys.credit_pool[0] = D_8007425C[0][(sel >> 8) & 3];
+            g_sys.credit_pool[1] = D_8007425C[1][(sel >> 8) & 3];
             if ((sel & 0x1F) == 0x11) {
                 g_coin.flags = COIN_FLAGS | 3;
                 ZnCoinOutClear2(2);
@@ -654,12 +654,12 @@ void Coin_ThreadMain(void) {
                 ZnCoinOutSet2(0x20);
             }
             Music_Queue(((g_system_settings & 0x80) >> 7) ? 0x3001 : 0x3000);
-            D_801C0068.unk_02 = 0;
-            D_801C0068.unk_03 = 1;
-            D_801C0068.unk_06 = 0;
+            g_sys.test_mode = 0;
+            g_sys.attract = 1;
+            g_sys.unk_06 = 0;
             g_mode_flags = 0x800;
             g_mode_flags_latched = 0x800;
-            D_801C0068.unk_08 = 0;
+            g_sys.unk_08 = 0;
             g_scene.unk_14 = 0;
             D_80172376 = 0;
             *(s32 *)&g_scene = 0;
@@ -731,7 +731,7 @@ void Coin_ThreadMain(void) {
             func_80044630(2);
             setRGB0(&DB_BUF[0].draw, 0, 0, 0);
             setRGB0(&DB_BUF[1].draw, 0, 0, 0);
-            D_801C0068.unk_06 = 1;
+            g_sys.unk_06 = 1;
             g_cur_thread->state[0] = 0;
             Thread_Start(1, func_80020DCC);
             Thread_Exec(func_800325D0);
@@ -744,9 +744,9 @@ void Coin_ThreadMain(void) {
 void func_80042D98(void) {
     TextEntry *e;
 
-    e = D_8007468C[D_801C0068.region];
+    e = D_8007468C[g_sys.region];
     if (*(u8 *)HW_PTR(0x1FBFFFFE) & 1) {
-        e = D_8007468C[D_801C0068.region + 8];
+        e = D_8007468C[g_sys.region + 8];
     }
     while (e->x != 0xFFFF) {
         Text_Print(e->x, e->y, e->str, e->attr & 0xF);
@@ -757,13 +757,13 @@ void func_80042D98(void) {
 void func_80042E40(void) {
     SpawnEntry *e;
 
-    for (e = D_800746B4[D_801C0068.region]; e->id != 0xFFFF; e++) {
+    for (e = D_800746B4[g_sys.region]; e->id != 0xFFFF; e++) {
         Text_Print((u16)e->id, (u8)e->unk_02, e->str, e->unk_03 & 0xF);
     }
 }
 
 void Settings_Reset(void) {
-    if (D_801C0068.region == 1 || D_801C0068.region == 3) {
+    if (g_sys.region == 1 || g_sys.region == 3) {
         g_system_settings = 0xE9;
     } else {
         g_system_settings = 0xE0;
@@ -775,15 +775,15 @@ void Settings_Reset(void) {
 void func_80042F24(void) {
     u32 *buf = (u32 *)HW_PTR(0x1F800000);
     s32 i;
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     for (i = 0; i < 0x200; i++) {
         ZnEepromRead(buf, 4, i * 4);
     }
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 static inline void Settings_ResetInline(void) {
-    if (D_801C0068.region == 1 || D_801C0068.region == 3) {
+    if (g_sys.region == 1 || g_sys.region == 3) {
         g_system_settings = 0xE9;
     } else {
         g_system_settings = 0xE0;
@@ -799,7 +799,7 @@ void func_80042F88(void) {
 
     i = 0;
     buf = (s32 *)HW_PTR(0x1F800000);
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     while (1) {
         id = (char *)&buf[14];
         ZnEepromRead(id, 8, 0);
@@ -907,14 +907,14 @@ void func_80042F88(void) {
     }
 
     func_800434BC();
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void Eeprom_LoadRandomSeed(void) {
     u32 retry = 0;
     u32 *buf = (u32 *)HW_PTR(0x1F800000);
 
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     for (;;) {
         ZnEepromRead(buf, 8, 0x30);
         if (buf[0] == buf[1]) {
@@ -926,7 +926,7 @@ void Eeprom_LoadRandomSeed(void) {
             break;
         }
     }
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void func_80043358(void) {
@@ -935,7 +935,7 @@ void func_80043358(void) {
 
     i = 0;
     buf = (s32 *)HW_PTR(0x1F800000);
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     while (1) {
         ZnEepromRead(&buf[0], 8, 0x40);
         if (buf[0] == buf[1]) {
@@ -988,7 +988,7 @@ void func_80043358(void) {
     }
 
     func_800434BC();
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void func_800434BC(void) {
@@ -997,7 +997,7 @@ void func_800434BC(void) {
 
     i = 0;
     buf = (s32 *)HW_PTR(0x1F800000);
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     while (1) {
         ZnEepromRead(&buf[0], 8, 0x10);
         if (buf[0] == buf[1]) {
@@ -1036,7 +1036,7 @@ void func_800434BC(void) {
         }
     }
 
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void Coin_Reset(void) {
@@ -1052,7 +1052,7 @@ void Eeprom_Format(void) {
     char *buf;
 
     buf = (char *)HW_PTR(0x1F800200);
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     zero = 0;
     for (i = 0; i < 0x200; i++) {
         retry = 0;
@@ -1134,5 +1134,5 @@ void Eeprom_Format(void) {
     g_coin.unk_14 = 0;
     g_coin.unk_10 = 0;
     func_80020B34();
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }

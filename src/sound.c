@@ -94,7 +94,7 @@ void Music_Update(void) {
 
 void Music_Queue(s16 arg0) {
     if (!(g_debug_flags & 0x10)) {
-        if (D_801C0068.unk_03 == 0 || (g_system_settings >> 6) & 1) {
+        if (g_sys.attract == 0 || (g_system_settings >> 6) & 1) {
             ((s16 *)g_music_queue)[g_music_queue_write] = arg0;
             g_music_queue_write = (g_music_queue_write + 1) & 7;
         }
@@ -158,7 +158,7 @@ void Sound_Play(s32 arg0, s32 arg1, s32 arg2) {
     s32 vol;
 
     ch = arg2;
-    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((g_system_settings >> 6) & 1)) {
+    if (arg1 != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
     entry = &g_sfx_tables[arg0][arg1];
@@ -178,7 +178,7 @@ void Sound_PlayScaled(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s16 vol;
 
     ch = arg2;
-    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((g_system_settings >> 6) & 1)) {
+    if (arg1 != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
     entry = &g_sfx_tables[arg0][arg1];
@@ -207,7 +207,7 @@ static inline void play_sfx_ex(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     s16 vol;
 
     ch = arg2;
-    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((g_system_settings >> 6) & 1)) {
+    if (arg1 != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
     entry = &g_sfx_tables[arg0][arg1];

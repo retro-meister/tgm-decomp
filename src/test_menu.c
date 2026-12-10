@@ -85,9 +85,9 @@ void func_8002ACF4(void) {
         Transition_Reset();
         Music_Queue(0);
         Sound_StopAll();
-        D_801C0068.unk_01 = 1;
-        D_801C0068.unk_03 = 0;
-        D_801C0068.unk_02 = 1;
+        g_sys.unk_01 = 1;
+        g_sys.attract = 0;
+        g_sys.test_mode = 1;
         Thread_Stop(0);
         Thread_Stop(1);
         func_80020B34();
@@ -142,7 +142,7 @@ s32 func_8002AF98(Process *arg0) {
     s32 i;
     s32 mode;
 
-    if (D_801C0068.region == 1 || D_801C0068.region == 3) {
+    if (g_sys.region == 1 || g_sys.region == 3) {
         mode = 0xE9;
     } else {
         mode = 0xE0;

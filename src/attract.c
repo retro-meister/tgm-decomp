@@ -72,7 +72,7 @@ u16 g_pad_changed[2];
 void Players_Init(void);
 void Player_Update(PlayerState *p);
 void Player_Reset(PlayerState *p);
-void func_800155B4(void);
+void Field_DrawAll(void);
 void func_8001A0FC(void);
 void Item_ClearEffects(PlayerState *p);
 void func_8001E7E4(void);
@@ -97,7 +97,7 @@ void SetTile(TILE *p);
     g_mode_flags_latched = g_mode_flags;                                            \
     Player_Update(p1);                                                  \
     Object_UpdateAll();                                                    \
-    func_800155B4();                                                    \
+    Field_DrawAll();                                                    \
     func_80033DA4();                                                    \
     Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);            \
     Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);           \
@@ -269,7 +269,7 @@ s32 func_80032464(s32 player) {
             g_cur_thread->state[0] = 1;
         }
     } else if (g_coin.credits[player] != 0 && (g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
-        func_800209C0(player, D_801C0068.unk_0E[player]);
+        func_800209C0(player, g_sys.credit_pool[player]);
         func_80020B34();
         return 1;
     }
@@ -281,22 +281,22 @@ void func_800325D0(void) {
     s32 i;
     s32 x;
 
-    D_801C0068.unk_03 = 1;
+    g_sys.attract = 1;
     SetDispMask(0);
     for (x = 7; x >= 0; x--) {
         g_cur_thread->state[x] = 0;
     }
     D_8012B580 = 0;
-    D_801C0068.unk_13 = 0;
+    g_sys.demo_index = 0;
     g_mode_flags_latched = g_mode_flags |= 0x800;
-    if (D_801C0068.unk_08 != 0) {
+    if (g_sys.unk_08 != 0) {
         g_cur_thread->state[1] = 5;
-        D_801C0068.unk_08 = 0;
+        g_sys.unk_08 = 0;
     }
     while (1) {
         g_random_seed = (u16)(g_random_seed + 1) + rand();
-        if (g_coin.credits[D_801C0068.unk_0E[0]] != 0 || g_coin.credits[D_801C0068.unk_0E[1]] != 0 ||
-            g_coin.coins[D_801C0068.unk_0E[0]] != 0 || g_coin.coins[D_801C0068.unk_0E[1]] != 0) {
+        if (g_coin.credits[g_sys.credit_pool[0]] != 0 || g_coin.credits[g_sys.credit_pool[1]] != 0 ||
+            g_coin.coins[g_sys.credit_pool[0]] != 0 || g_coin.coins[g_sys.credit_pool[1]] != 0) {
             if (D_8012B580 == 0) {
                 D_8012B580 = 1;
                 SetDispMask(0);
@@ -380,7 +380,7 @@ void func_800325D0(void) {
             w->tpage[1] = w->tpage[0];
             SetDrawTPage(&w->tpage2[0], 1, 0, 0xB7);
             w->tpage2[1] = w->tpage2[0];
-            D_801C0068.unk_06 = 0;
+            g_sys.unk_06 = 0;
             Transition_Reset();
             Transition_Start(1, 0, 30);
             SetDispMask(1);
@@ -418,7 +418,7 @@ void func_800325D0(void) {
                     g_mode_flags |= 0x40000;
                 }
             }
-            if (D_801C0068.region != 2) {
+            if (g_sys.region != 2) {
                 for (i = 0; i < 2; i++) {
                     x = g_pad_pressed[i] & 0xF0FA;
                     if (x != 0) {
@@ -492,13 +492,13 @@ void func_800325D0(void) {
             }
             break;
         case 0x63:
-            D_801C0068.unk_06 = 1;
+            g_sys.unk_06 = 1;
             g_cur_thread->state[0] = 0;
             Thread_Exec(func_8004F038);
             break;
         }
         Thread_Wait(1);
-        switch (D_801C0068.region) {
+        switch (g_sys.region) {
         case 4:
         case 5:
             if (g_pad_history[0].u.p[0] & 0x80) {
@@ -512,13 +512,13 @@ void func_800325D0(void) {
 s32 func_80033070(void) {
     switch (g_cur_thread->state[1]) {
     case 0:
-        D_801C0068.unk_06 = 1;
+        g_sys.unk_06 = 1;
         switch (g_cur_thread->state[2]) {
         case 0:
             g_cur_thread->state[2]++;
             Transition_Reset();
             Background_Load(-1);
-            D_801C0068.unk_13 = (D_801C0068.unk_13 + 1) % 4;
+            g_sys.demo_index = (g_sys.demo_index + 1) % 4;
             break;
         case 1:
             g_cur_thread->state[2] = 0;
@@ -529,12 +529,12 @@ s32 func_80033070(void) {
         }
         break;
     case 1:
-        D_801C0068.unk_06 = 1;
+        g_sys.unk_06 = 1;
         func_80033284();
         break;
     case 2:
-        if (D_801C0068.region == 1) {
-            D_801C0068.unk_06 = 1;
+        if (g_sys.region == 1) {
+            g_sys.unk_06 = 1;
             func_800334A4();
         } else {
             g_cur_thread->state[1]++;
@@ -544,8 +544,8 @@ s32 func_80033070(void) {
         func_800337DC();
         break;
     case 4:
-        D_801C0068.unk_06 = 1;
-        switch (D_801C0068.unk_13) {
+        g_sys.unk_06 = 1;
+        switch (g_sys.demo_index) {
         case 0:
             func_80038704();
             break;
@@ -561,7 +561,7 @@ s32 func_80033070(void) {
         }
         break;
     case 5:
-        D_801C0068.unk_06 = 1;
+        g_sys.unk_06 = 1;
         func_8003936C();
         break;
     case 6:
@@ -727,7 +727,7 @@ void func_800337DC(void) {
         SetDispMask(1);
         Transition_Reset();
         Transition_Start(1, 0, 30);
-        D_801C0068.unk_06 = 0;
+        g_sys.unk_06 = 0;
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO6.TIM");
@@ -768,7 +768,7 @@ void func_800337DC(void) {
             Transition_Start(0, 0, 30);
             g_cur_thread->work[2] = 30;
             g_cur_thread->state[2]++;
-            D_801C0068.unk_06 = 1;
+            g_sys.unk_06 = 1;
         }
         func_80039548();
         Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);
@@ -838,19 +838,19 @@ void func_80033CC4(s32 index) {
     char **lines;
     s32 i;
 
-    if (D_801C0068.region == 0) {
+    if (g_sys.region == 0) {
         lines = D_8007A4B0[index];
     } else {
         lines = D_8007A4D8[index];
     }
     for (i = 0; lines[i] != NULL; i++) {
-        if (D_801C0068.region == 0) {
+        if (g_sys.region == 0) {
             KanjiFntPrint(lines[i]);
         } else {
             Text_Print(0x82, 0x78 + i * 10, lines[i], 8);
         }
     }
-    if (D_801C0068.region == 0) {
+    if (g_sys.region == 0) {
         KanjiFntFlush(-1);
     }
 }
@@ -956,19 +956,19 @@ static inline void demo_text(s32 index) {
     char **lines;
     s32 i;
 
-    if (D_801C0068.region == 0) {
+    if (g_sys.region == 0) {
         lines = D_8007A4B0[index];
     } else {
         lines = D_8007A4D8[index];
     }
     for (i = 0; lines[i] != NULL; i++) {
-        if (D_801C0068.region == 0) {
+        if (g_sys.region == 0) {
             KanjiFntPrint(lines[i]);
         } else {
             Text_Print(0x82, 0x78 + i * 10, lines[i], 8);
         }
     }
-    if (D_801C0068.region == 0) {
+    if (g_sys.region == 0) {
         KanjiFntFlush(-1);
     }
 }
@@ -1334,13 +1334,13 @@ s32 func_80034508(void) {
 static inline void draw_text(char **t) {
     s32 i;
     for (i = 0; t[i] != NULL; i++) {
-        if (D_801C0068.region == 0) {
+        if (g_sys.region == 0) {
             KanjiFntPrint(t[i]);
         } else {
             Text_Print(0x82, 0x78 + i * 10, t[i], 8);
         }
     }
-    if (D_801C0068.region == 0) {
+    if (g_sys.region == 0) {
         KanjiFntFlush(-1);
     }
 }
@@ -1510,7 +1510,7 @@ s32 func_80036304(void) {
         p = &g_players[0];
         Player_Update(p);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         func_80033DA4();
         Ot_AddPrim(&g_db->ot[0x84], &w->tile0[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->tile1[g_db_index]);
@@ -1526,7 +1526,7 @@ s32 func_80036304(void) {
             }
             break;
         case 1:
-            draw_text(D_801C0068.region == 0 ? D_8007A4B0[0] : D_8007A4D8[0]);
+            draw_text(g_sys.region == 0 ? D_8007A4B0[0] : D_8007A4D8[0]);
             if (--g_cur_thread->work[5] == 0) {
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
@@ -1539,7 +1539,7 @@ s32 func_80036304(void) {
             }
             break;
         case 2:
-            draw_text(D_801C0068.region == 0 ? D_8007A4B0[1] : D_8007A4D8[1]);
+            draw_text(g_sys.region == 0 ? D_8007A4B0[1] : D_8007A4D8[1]);
             if (--g_cur_thread->work[5] == 0) {
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
@@ -1552,7 +1552,7 @@ s32 func_80036304(void) {
             }
             break;
         case 3:
-            draw_text(D_801C0068.region == 0 ? D_8007A4B0[2] : D_8007A4D8[2]);
+            draw_text(g_sys.region == 0 ? D_8007A4B0[2] : D_8007A4D8[2]);
             if (--g_cur_thread->work[5] == 0) {
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
@@ -1566,7 +1566,7 @@ s32 func_80036304(void) {
             break;
         case 4:
             p->unk_6C = 1;
-            draw_text(D_801C0068.region == 0 ? D_8007A4B0[3] : D_8007A4D8[3]);
+            draw_text(g_sys.region == 0 ? D_8007A4B0[3] : D_8007A4D8[3]);
             if (g_cur_thread->work[5] == 0) {
                 g_cur_thread->state[3]++;
                 g_mode_flags &= ~1;
@@ -1577,7 +1577,7 @@ s32 func_80036304(void) {
             }
             break;
         case 5:
-            draw_text(D_801C0068.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
+            draw_text(g_sys.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
             if (p->phase == 113) {
                 g_cur_thread->work[5] = 30;
                 g_cur_thread->state[3]++;
@@ -1586,7 +1586,7 @@ s32 func_80036304(void) {
             }
             break;
         case 6:
-            draw_text(D_801C0068.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
+            draw_text(g_sys.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
             if (--g_cur_thread->work[5] == 0) {
                 g_cur_thread->work[5] = 20;
                 g_cur_thread->state[3]++;
@@ -1659,7 +1659,7 @@ s32 func_80036304(void) {
         p = &g_players[0];
         Player_Update(p);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         func_80033DA4();
         Ot_AddPrim(&g_db->ot[0x84], &w->tile0[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->tile1[g_db_index]);
@@ -1675,7 +1675,7 @@ s32 func_80036304(void) {
             }
             break;
         case 1:
-            draw_text(D_801C0068.region == 0 ? D_8007A4B0[7] : D_8007A4D8[7]);
+            draw_text(g_sys.region == 0 ? D_8007A4B0[7] : D_8007A4D8[7]);
             if (--g_cur_thread->work[5] == 0) {
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
@@ -1851,7 +1851,7 @@ void func_80037AAC(void) {
         g_mode_flags_latched = g_mode_flags |= 1;
         Player_Update(p);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         func_80033DA4();
         func_80046524(0x7C, 0x86, "S3 CLASS PLAYER   ", 8);
         func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
@@ -1906,7 +1906,7 @@ void func_80037AAC(void) {
         g_mode_flags_latched = g_mode_flags;
         Player_Update(p);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         func_80033DA4();
         Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
@@ -2070,7 +2070,7 @@ void func_80038704(void) {
         g_mode_flags_latched = g_mode_flags |= 1;
         Player_Update(p);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         func_80033DA4();
         func_80046524(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
         func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
@@ -2126,7 +2126,7 @@ void func_80038704(void) {
         g_mode_flags_latched = g_mode_flags;
         Player_Update(p);
         Object_UpdateAll();
-        func_800155B4();
+        Field_DrawAll();
         func_80033DA4();
         Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);

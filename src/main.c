@@ -47,8 +47,8 @@ int main(void) {
 
     File_InitDirectory();
     g_pause_state = 0;
-    D_801C0068.unk_01 = 1;
-    D_801C0068.unk_12 = 1;
+    g_sys.unk_01 = 1;
+    g_sys.eeprom_busy = 1;
     g_debug_flags = 0;
     D_80176920 = 0;
     Display_Init(320, 240, 800);
@@ -86,7 +86,7 @@ int main(void) {
         func_800283A8();
         Transition_Update();
         D_80172360.cur = GetRCnt(0xF2000001);
-        if (D_801C0068.unk_01 == 0) {
+        if (g_sys.unk_01 == 0) {
             if (g_vblank_count == 0) {
                 D_801859BA = 0;
                 while (g_vblank_count == 0) {

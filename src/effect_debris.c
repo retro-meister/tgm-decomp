@@ -41,8 +41,8 @@ s32 rand(void);
 void SetPolyF4(POLY_F4 *p);
 s32 rsin(s32 a);
 s32 rcos(s32 a);
-void func_80031010(MATRIX *m);
-void func_80031210(s32 x, s32 y, s32 z);
+void Matrix_Load(MATRIX *m);
+void Matrix_Translate(s32 x, s32 y, s32 z);
 
 void func_80031CCC(CubeObj *o);
 void func_80032328(CubeObj *o);
@@ -237,11 +237,11 @@ void func_80032328(CubeObj *o) {
         o->state++;
         return;
     }
-    func_80031010(&w->m);
-    func_80031210((s16)(w->x.l >> 16), (s16)(w->y.l >> 16), (s16)(w->z.l >> 16));
-    func_800313D8(w->rot, 'x');
-    SetRotMatrix(D_801C1218);
-    SetTransMatrix(D_801C1218);
+    Matrix_Load(&w->m);
+    Matrix_Translate((s16)(w->x.l >> 16), (s16)(w->y.l >> 16), (s16)(w->z.l >> 16));
+    Matrix_Rotate(w->rot, 'x');
+    SetRotMatrix(g_matrix);
+    SetTransMatrix(g_matrix);
     Model_Draw(&w->model, g_db->ot, g_db_index);
     if (!(g_mode_flags_latched & 3)) {
         w->rot -= 500;

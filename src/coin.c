@@ -22,7 +22,7 @@ void func_80020CD8(void);
 void func_8001E8DC(void) {
     ZnSystemRead();
     func_80020CD8();
-    if (D_801C0068.unk_02 == 1) {
+    if (g_sys.test_mode == 1) {
         return;
     }
     switch ((g_system_settings >> 8) & 3) {
@@ -159,7 +159,7 @@ void func_8001ECE8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 n;
 
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         n = g_system_settings & 0x1F;
         switch (n) {
@@ -332,7 +332,7 @@ void func_8001F1BC(s32 arg0, s32 arg1, s32 arg2) {
 void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 n;
 
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         n = g_system_settings & 0x1F;
         switch (n) {
@@ -464,7 +464,7 @@ void func_8001F528(s32 arg0) {
 void func_8001F5C0(s32 player) {
     s32 n;
 
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         n = g_system_settings & 0x1F;
         switch (n) {
@@ -581,7 +581,7 @@ void func_8001F8D0(s32 arg0) {
     s32 n;
     s32 k;
 
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         n = g_system_settings & 0x1F;
         switch (n) {
@@ -762,7 +762,7 @@ void func_8001FC98(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void func_8001FD80(s32 arg0, s32 arg1, s32 arg2) {
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         func_8001FAF0(arg0, arg1, arg2);
         break;
@@ -889,7 +889,7 @@ void func_8001FFCC(void) {
 }
 
 void func_800200B4(s32 arg0) {
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         func_8001FE24();
         break;
@@ -1130,7 +1130,7 @@ void func_800207BC(s32 arg0) {
             Sound_Play(0, 7, -1);
             if ((g_system_settings & 0x1F) != 17) {
                 cs->unk_14++;
-                switch (D_801C0068.region) {
+                switch (g_sys.region) {
                 case 4:
                     func_8002058C(arg0);
                     break;
@@ -1190,7 +1190,7 @@ void func_80020940(s32 arg0) {
 }
 
 void func_800209C0(s32 player, s32 id) {
-    switch (D_801C0068.region) {
+    switch (g_sys.region) {
     case 4:
         switch (g_system_settings & 0x1F) {
         case 0:
@@ -1257,7 +1257,7 @@ void func_80020B34(void) {
     u32 i;
     s32 *buf;
 
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     buf = (s32 *)HW_PTR(0x1F800200);
     buf[0] = buf[1] = g_coin.unk_10;
     for (i = 0; i < 10; i++) {
@@ -1277,7 +1277,7 @@ void func_80020B34(void) {
             break;
         }
     }
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void func_80020C38(void) {
@@ -1285,7 +1285,7 @@ void func_80020C38(void) {
     s32 *buf;
     s32 v;
 
-    D_801C0068.unk_12 = 1;
+    g_sys.eeprom_busy = 1;
     v = g_random_seed + g_frame_count + D_801C42A8;
     buf = (s32 *)HW_PTR(0x1F800000);
     buf[1] = v;
@@ -1295,7 +1295,7 @@ void func_80020C38(void) {
             break;
         }
     }
-    D_801C0068.unk_12 = 0;
+    g_sys.eeprom_busy = 0;
 }
 
 void func_80020CD8(void) {

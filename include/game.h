@@ -233,24 +233,24 @@ typedef struct {
 typedef struct {
     u8 region;
     u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
+    u8 test_mode;
+    u8 attract;
     u8 unk_04;
     u8 unk_05;
     u8 unk_06;
     u8 pad_07;
     s32 unk_08;
     u8 pad_0C[0x02];
-    u8 unk_0E[2];
+    u8 credit_pool[2];
     u8 pad_10[0x02];
-    u8 unk_12;
-    u8 unk_13;
+    u8 eeprom_busy;
+    u8 demo_index;
 } SysConfig;
 
 /* Confirmed globals */
 extern ClutFade g_clut_fades[];
 extern TextPrims D_801C1220[2];
-extern MatrixStack *D_80185848;
+extern MatrixStack *g_matrix_stack;
 typedef struct {
     u8 unk_00;
     u8 scene;
@@ -364,10 +364,10 @@ typedef struct {
     u32 pad;
 } PadSlot;
 extern PadSlot g_pad_history[4];
-extern MATRIX *D_801C1218;
-extern MATRIX *D_80170298;
-extern MATRIX *D_801C1200;
-extern MATRIX *D_801C2148;
+extern MATRIX *g_matrix;
+extern MATRIX *g_matrix_translate;
+extern MATRIX *g_matrix_identity;
+extern MATRIX *g_matrix_work;
 extern s32 g_grade_score_table[18];
 extern s16 g_section_levels[10];
 extern s32 D_800747F8;
@@ -376,7 +376,7 @@ extern u8 D_80074800[4];
 extern s16 g_game_settings;
 extern s32 g_mode_flags_latched;
 extern u32 g_mode_flags;
-extern SysConfig D_801C0068;
+extern SysConfig g_sys;
 extern SceneState g_scene;
 extern u16 g_system_settings;
 extern s16 D_801859B4;
@@ -468,7 +468,7 @@ u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut);
 #endif
 
 /* Functions called from more than one file. */
-void func_800313D8(s32 angle, u8 axis);
+void Matrix_Rotate(s32 angle, u8 axis);
 void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps);
 s32 func_800491AC(void);
 void func_8004FB54(s32 i);

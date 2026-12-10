@@ -1,7 +1,7 @@
 #include "game.h"
 
 CoinState g_coin;
-SysConfig D_801C0068;
+SysConfig g_sys;
 s32 g_mode_flags_latched;
 u16 g_system_settings;
 u16 g_pad_pressed[2];
@@ -24,7 +24,7 @@ s32 func_8001D920(s32 player) {
         if (mode == 0x11 || g_coin.credits[player] != 0) {
             if ((g_pad_pressed[player] & 0x800) && !(flags & mask)) {
                 if (mode != 0x11) {
-                    func_800209C0(player, D_801C0068.unk_0E[player]);
+                    func_800209C0(player, g_sys.credit_pool[player]);
                 } else {
                     g_coin.unk_18++;
                 }
