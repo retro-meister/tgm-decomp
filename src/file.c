@@ -16,15 +16,15 @@ typedef struct {
     s32 saved2;
     s32 saved3;
 } RomReader;
-void ZnBusRegSet(s32 arg0, s32 arg1);
-s32 ZnBusRegGet(s32 arg0);
+void ZnBusRegSet(s32 reg, s32 value);
+s32 ZnBusRegGet(s32 reg);
 RomReader g_rom_reader;
 RomEntry g_rom_directory[0x200];
 typedef struct {
     s32 w[8];
 } Block32;
 s32 close(s32 fd);
-s32 PCopen(char *name, s32 mode, s32 arg2);
+s32 PCopen(char *name, s32 flags, s32 perms);
 void PCclose(s32 fd);
 s32 PCwrite(s32 fd, void *buf, s32 size);
 typedef struct {

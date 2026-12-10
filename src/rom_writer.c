@@ -5,7 +5,7 @@
 Process *g_cur_thread;
 
 s32 File_Load(void *dst, char *name);
-void SetDispMask(s32 arg0);
+void SetDispMask(s32 mask);
 
 typedef struct {
     char name[0x18];
@@ -23,8 +23,8 @@ u16 g_romw_file_index;
 extern char *g_rom_file_table[];
 
 
-s32 ZnBusRegSet(s32 arg0, s32 arg1);
-s32 ZnBusRegGet(s32 arg0);
+s32 ZnBusRegSet(s32 reg, s32 value);
+s32 ZnBusRegGet(s32 reg);
 s32 Flash_EraseChip(u8 bank);
 s32 Flash_Write(u32 dst, u32 src, u32 size);
 s16 RomFile_Dump(s32 data, s16 chip);

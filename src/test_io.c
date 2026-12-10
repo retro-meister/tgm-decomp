@@ -16,7 +16,7 @@ typedef struct {
 extern u8 g_sfx_entries[];
 extern u8 g_vab_header[];
 extern u8 g_vab_body[];
-void Sound_LoadVab(s32 arg0, void *arg1, void *arg2, void *table);
+void Sound_LoadVab(s32 i, void *header, void *body, void *table);
 extern u32 g_play_count;
 extern u32 g_vs_play_time;
 extern u32 g_vs_play_count;

@@ -5,13 +5,13 @@ typedef struct {
     char name[12];
     void (*fn)(void);
 } DebugMenuItem;
-u16 Task_Create(void (*fn)(void), s32 arg1, u16 *done);
+u16 Task_Create(void (*fn)(void), s32 pool, u16 *done);
 s32 g_play_count;
 char g_debug_edit_label[16];
 u16 g_pad_repeat[2];
 SVECTOR *g_scratch_svec;
 void Str_FromInt(char *buf, s32 x, s32 len);
-void Task_Sleep(s32 arg0);
+void Task_Sleep(s32 frames);
 void SetTile(TILE *p);
 
 void Debug_DrawBox(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);

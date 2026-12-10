@@ -39,7 +39,7 @@ DR_TPAGE g_ranking_tpage_sub2[2];
 DR_TPAGE g_ranking_tpage_add2[2];
 u16 Tex_GetTPage(s32 id);
 u16 Tex_GetClutRow(s32 x, s32 y);
-u16 GetClut(s32 arg0, s32 arg1);
+u16 GetClut(s32 x, s32 y);
 s32 ZnEepromRead(void *buf, s32 size, s32 addr);
 s32 ZnEepromWrite(void *buf, s32 size, s32 offset);
 OT_TYPE *g_ranking_ot;

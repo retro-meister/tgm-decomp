@@ -447,7 +447,7 @@ void Sound_Play(s32 bank, s32 id, s32 voice);
 s32 File_Load(void *dst, char *name);
 Object *Object_Alloc(void);
 void Object_Free();
-void CloseTh(s32 arg0);
+void CloseTh(s32 thread);
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void SetSemiTrans(void *p, s32 abe);
@@ -460,14 +460,14 @@ void Coin_UseCredit(s32 player, s32 id);
 void Coin_AddServiceCreditDefault(s32 both);
 void Coin_SaveCounters(void);
 void Bg3D_DrawFloaters(void);
-void SetDispMask(s32 arg0);
+void SetDispMask(s32 mask);
 void SetPolyF4(POLY_F4 *p);
 void SetPolyFT4(POLY_FT4 *p);
 void SetPolyG4(POLY_G4 *p);
 void SetSprt(SPRT *p);
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void Debug_PauseLoop(void);
-void Sound_CloseVab(s32 arg0);
+void Sound_CloseVab(s32 i);
 
 /* Matched game functions */
 s32 Rng_Next(s32 *seed, s32 advance);
@@ -476,11 +476,11 @@ s32 rand(void);
 
 void AddPrim(void *ot, void *p);
 
-void Hud_DrawCredits(s32 arg0, s32 arg1, s32 arg2);
+void Hud_DrawCredits(s32 pool, s32 split, s32 player);
 
-void Hud_DrawCreditsHispanic(s32 arg0, s32 arg1, s32 arg2);
+void Hud_DrawCreditsHispanic(s32 pool, s32 split, s32 player);
 
-void Hud_DrawCreditsBrazil(s32 arg0, s32 arg1, s32 arg2);
+void Hud_DrawCreditsBrazil(s32 pool, s32 split, s32 player);
 
 extern u8 g_hud_digit_uv[][2];
 
@@ -515,10 +515,10 @@ void Thread_Wait(s16 frames);
 void Thread_Start(s32 i, void *func);
 void Clut_LoadRow(u32 index, s16 x, u32 *data, s32 w);
 void Text_PrintTop(s32 x, s32 y, u8 *str, s32 color);
-void VsHud_ClearNextItem(s16 arg0);
+void VsHud_ClearNextItem(s16 player);
 void Ranking_Print(u16 x, u16 y, u8 *str, u8 color);
 s16 Rng_NextLcg(void);
-void Background_Upload(u32 *arg0);
+void Background_Upload(u32 *tim_data);
 s32 Background_UpdateVsFade(void);
 s32 Background_Load(s32 n);
 void Music_Queue(s16 id);

@@ -1,7 +1,7 @@
 #include "game.h"
 
-void ZnCoinOutSet2(s32 arg0);
-void ZnCoinOutClear2(s32 arg0);
+void ZnCoinOutSet2(s32 bits);
+void ZnCoinOutClear2(s32 bits);
 s32 ZnEepromWrite(void *buf, s32 size, s32 offset);
 extern u16 g_frame_count;
 extern s32 g_play_time;

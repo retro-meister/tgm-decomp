@@ -2,7 +2,7 @@
 
 void Coin_UseCredit(s32 player, s32 pool);
 void Coin_SaveCounters(void);
-void SetDispMask(s32 arg0);
+void SetDispMask(s32 mask);
 typedef struct {
     SPRT logo[2];
     SPRT logo2[2];

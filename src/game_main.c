@@ -6,7 +6,7 @@ void Task_Init(void);
 void Object_InitPool(void);
 void Game_LoadGraphics(void);
 void Field_InitAllPrims(void);
-void Task_Create(void (*fn)(void), s32 arg1);
+void Task_Create(void (*fn)(void), s32 pool);
 void Debug_MenuTask(void);
 void Field_PaletteTask(void);
 void Camera_Init(void);

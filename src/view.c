@@ -127,10 +127,10 @@ void View_LookAt(s32 x0, s32 y0, s32 z0, s32 x1, s32 y1, s32 z1, s32 roll) {
     CompMatrix(g_view_scale_matrix, g_view_matrix, g_view_matrix);
 }
 
-void View_SetColor(u8 arg0, u8 arg1, u8 arg2) {
-    g_view_color[0] = arg0;
-    g_view_color[1] = arg1;
-    g_view_color[2] = arg2;
+void View_SetColor(u8 r, u8 g, u8 b) {
+    g_view_color[0] = r;
+    g_view_color[1] = g;
+    g_view_color[2] = b;
 }
 
 void Light_SetAmbient(s32 r, s32 g, s32 b) {

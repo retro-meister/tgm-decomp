@@ -114,7 +114,7 @@ void Sound_StopAll(void) {
     SpuSetKey(0, 0xFFFFFF);
 }
 
-s32 Sound_LoadVab(s32 i, char *name, void *buf, SfxEntry *table) {
+s32 Sound_LoadVab(s32 i, char *header, void *body, SfxEntry *table) {
     s32 fd;
     s16 ret;
     s32 retry;
@@ -123,9 +123,9 @@ s32 Sound_LoadVab(s32 i, char *name, void *buf, SfxEntry *table) {
     retry = 3;
     do {
         Sound_CloseVab(i);
-        fd = SsVabOpenHead(name, -1);
+        fd = SsVabOpenHead(header, -1);
         if (fd >= 0) {
-            if (SsVabTransBody(buf, fd) != fd) {
+            if (SsVabTransBody(body, fd) != fd) {
                 fd = -1;
             }
             SsVabTransCompleted(1);
