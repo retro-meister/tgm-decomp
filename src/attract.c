@@ -380,7 +380,7 @@ void Attract_ThreadMain(void) {
             w->tpage[1] = w->tpage[0];
             SetDrawTPage(&w->tpage2[0], 1, 0, 0xB7);
             w->tpage2[1] = w->tpage2[0];
-            g_sys.unk_06 = 0;
+            g_sys.hud_hidden = 0;
             Transition_Reset();
             Transition_Start(1, 0, 30);
             SetDispMask(1);
@@ -492,7 +492,7 @@ void Attract_ThreadMain(void) {
             }
             break;
         case 0x63:
-            g_sys.unk_06 = 1;
+            g_sys.hud_hidden = 1;
             g_cur_thread->state[0] = 0;
             Thread_Exec(func_8004F038);
             break;
@@ -512,7 +512,7 @@ void Attract_ThreadMain(void) {
 s32 Attract_Sequence(void) {
     switch (g_cur_thread->state[1]) {
     case 0:
-        g_sys.unk_06 = 1;
+        g_sys.hud_hidden = 1;
         switch (g_cur_thread->state[2]) {
         case 0:
             g_cur_thread->state[2]++;
@@ -529,12 +529,12 @@ s32 Attract_Sequence(void) {
         }
         break;
     case 1:
-        g_sys.unk_06 = 1;
+        g_sys.hud_hidden = 1;
         Attract_ShowLogos();
         break;
     case 2:
         if (g_sys.region == 1) {
-            g_sys.unk_06 = 1;
+            g_sys.hud_hidden = 1;
             Attract_ShowFbiWarning();
         } else {
             g_cur_thread->state[1]++;
@@ -544,7 +544,7 @@ s32 Attract_Sequence(void) {
         Attract_ShowTitle();
         break;
     case 4:
-        g_sys.unk_06 = 1;
+        g_sys.hud_hidden = 1;
         switch (g_sys.demo_index) {
         case 0:
             Demo_GmPlayer();
@@ -561,7 +561,7 @@ s32 Attract_Sequence(void) {
         }
         break;
     case 5:
-        g_sys.unk_06 = 1;
+        g_sys.hud_hidden = 1;
         Attract_ShowRanking();
         break;
     case 6:
@@ -727,7 +727,7 @@ void Attract_ShowTitle(void) {
         SetDispMask(1);
         Transition_Reset();
         Transition_Start(1, 0, 30);
-        g_sys.unk_06 = 0;
+        g_sys.hud_hidden = 0;
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO6.TIM");
@@ -768,7 +768,7 @@ void Attract_ShowTitle(void) {
             Transition_Start(0, 0, 30);
             g_cur_thread->work[2] = 30;
             g_cur_thread->state[2]++;
-            g_sys.unk_06 = 1;
+            g_sys.hud_hidden = 1;
         }
         Attract_PrintCountryText();
         Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);

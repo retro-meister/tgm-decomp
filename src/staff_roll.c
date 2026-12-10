@@ -37,12 +37,12 @@ Unk801606D0 *D_801606D0[2];
 void SetSemiTrans(void *p, s32 abe);
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
 #define SET_SPEED(s, p) if (g_pad_history[0].u.p[p->index] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
-extern char *D_8007A6D8[6];
+extern char *g_ending_text[6];
 extern u8 D_8007A6F0[6];
 
-s32 func_8005326C(PlayerState *p);
-s32 func_80053C6C(PlayerState *p);
-void func_80053FB8(PlayerState *p);
+s32 StaffRoll_Update(PlayerState *p);
+s32 Ending_UpdateExcellent(PlayerState *p);
+void Ending_SpawnFireworks(PlayerState *p);
 
 TimPos D_8007A500 = { 576, 0, 576, 128 };
 
@@ -89,7 +89,7 @@ Unk8007A508 D_8007A508[38] = {
 
 u16 D_8007A6D0[] = { 0x0078, 0x0011, 0x00DE, 0 };
 
-void func_80052F18(void) {
+void StaffRoll_Init(void) {
     s32 i;
     s32 j;
     Unk801606E0 *p;
@@ -140,13 +140,13 @@ void func_80052F18(void) {
     }
 }
 
-inline Unk801606D0 *func_80053144(s32 idx) {
+inline Unk801606D0 *Ending_GetState(s32 idx) {
     D_801606D0[0] = (Unk801606D0 *)RAM_PTR(0x801DEFD0);
     D_801606D0[1] = (Unk801606D0 *)RAM_PTR(0x801E7400);
     return D_801606D0[idx];
 }
 
-void func_80053178(PlayerState *p) {
+void Ending_Start(PlayerState *p) {
     Unk801606D0 *s;
     s32 n;
     s32 idx;
@@ -164,15 +164,15 @@ void func_80053178(PlayerState *p) {
     s->x = D_8007A6D0[n];
 }
 
-void func_80053228(PlayerState *p) {
+void Ending_Update(PlayerState *p) {
     if (p->grade < 18) {
-        func_80053C6C(p);
+        Ending_UpdateExcellent(p);
     } else {
-        func_8005326C(p);
+        StaffRoll_Update(p);
     }
 }
 
-s32 func_8005326C(PlayerState *p) {
+s32 StaffRoll_Update(PlayerState *p) {
     Unk801606D0 *s;
     Unk801606E0 *q;
     SPRT *sp;
@@ -188,7 +188,7 @@ s32 func_8005326C(PlayerState *p) {
     s32 gr;
     s32 b;
 
-    s = func_80053144(p->index);
+    s = Ending_GetState(p->index);
     ot = &g_db->ot[0x59];
     ot2 = &g_db->ot[0x58];
 
@@ -361,7 +361,7 @@ s32 func_8005326C(PlayerState *p) {
     return 1;
 }
 
-s32 func_80053C6C(PlayerState *p) {
+s32 Ending_UpdateExcellent(PlayerState *p) {
     Unk801606D0 *s;
     s32 i;
     s32 y;
@@ -372,7 +372,7 @@ s32 func_80053C6C(PlayerState *p) {
     s32 t;
 
     idx = p->index;
-    s = func_80053144(idx);
+    s = Ending_GetState(idx);
     switch (s->state) {
     case 0:
         s->timer = 60;
@@ -395,11 +395,11 @@ s32 func_80053C6C(PlayerState *p) {
             s->state++;
         }
         if (s->timer % 50 == 0) {
-            func_80053FB8(p);
+            Ending_SpawnFireworks(p);
         }
         if (g_pad_pressed[p->index] & 0xF0F0) {
             if (++s->count % 10 == 0) {
-                func_80053FB8(p);
+                Ending_SpawnFireworks(p);
             }
         }
         for (i = 0; i < 6; i++) {
@@ -411,15 +411,15 @@ s32 func_80053C6C(PlayerState *p) {
                 c = s->timer < 181;
                 if (!c && (s->timer & 2)) {
                     do {
-                        Text_PrintLarge(x, y2, D_8007A6D8[0], 15);
+                        Text_PrintLarge(x, y2, g_ending_text[0], 15);
                     } while (0);
                 } else {
-                    Text_PrintLarge(x, y2, D_8007A6D8[0], 8);
+                    Text_PrintLarge(x, y2, g_ending_text[0], 8);
                 }
             } else {
                 y2 = y;
-                x = s->x - (strlen(D_8007A6D8[i]) * 4 - 40);
-                Text_Print(x, y2, D_8007A6D8[i], D_8007A6F0[i]);
+                x = s->x - (strlen(g_ending_text[i]) * 4 - 40);
+                Text_Print(x, y2, g_ending_text[i], D_8007A6F0[i]);
             }
         }
         break;
@@ -437,7 +437,7 @@ s32 func_80053C6C(PlayerState *p) {
     return 1;
 }
 
-void func_80053FB8(PlayerState *p) {
+void Ending_SpawnFireworks(PlayerState *p) {
     Object *o;
     s16 x;
     s16 y;
@@ -476,6 +476,6 @@ void func_80053FB8(PlayerState *p) {
     }
 }
 
-char *D_8007A6D8[6] = { "EXCELLENT", "\n", "TRY AGAIN", "TO BE A", "GRAND", "MASTER!!" };
+char *g_ending_text[6] = { "EXCELLENT", "\n", "TRY AGAIN", "TO BE A", "GRAND", "MASTER!!" };
 
 u8 D_8007A6F0[6] = { 0, 0, 0x0C, 0x0D, 0x0E, 0x0E };

@@ -53,7 +53,7 @@ void func_80051370(void);
 void Transition_Reset(void);
 void func_80051D44(void);
 void Ranking_Init(s32);
-void func_80020DCC(void);
+void Hud_ThreadMain(void);
 void Attract_ThreadMain(void);
 void Thread_Exec(void (*)(void));
 #define COIN_FLAGS (*(volatile u8 *)&g_coin.flags)
@@ -656,7 +656,7 @@ void Coin_ThreadMain(void) {
             Music_Queue(((g_system_settings & 0x80) >> 7) ? 0x3001 : 0x3000);
             g_sys.test_mode = 0;
             g_sys.attract = 1;
-            g_sys.unk_06 = 0;
+            g_sys.hud_hidden = 0;
             g_mode_flags = 0x800;
             g_mode_flags_latched = 0x800;
             g_sys.unk_08 = 0;
@@ -731,9 +731,9 @@ void Coin_ThreadMain(void) {
             Ranking_Init(2);
             setRGB0(&DB_BUF[0].draw, 0, 0, 0);
             setRGB0(&DB_BUF[1].draw, 0, 0, 0);
-            g_sys.unk_06 = 1;
+            g_sys.hud_hidden = 1;
             g_cur_thread->state[0] = 0;
-            Thread_Start(1, func_80020DCC);
+            Thread_Start(1, Hud_ThreadMain);
             Thread_Exec(Attract_ThreadMain);
             break;
         }

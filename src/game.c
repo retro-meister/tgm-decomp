@@ -108,7 +108,7 @@ void Game_SceneInit(void) {
     }
     g_scene.unk_22 = 0;
     g_scene.unk_20 = 0;
-    g_sys.unk_06 = g_scene.bg = 0;
+    g_sys.hud_hidden = g_scene.bg = 0;
     g_scene.bgm_level = 0xFF;
     g_mode_flags |= 0x800;
     g_mode_flags |= 0x20;
@@ -227,7 +227,7 @@ void Game_ScenePlay(void) {
         if (!(g_mode_flags_latched & 0x600)) {
             g_scene.state++;
             SetDispMask(0);
-            g_sys.unk_06 = 1;
+            g_sys.hud_hidden = 1;
             Music_Queue(0);
         }
         break;
@@ -305,7 +305,7 @@ void Game_SceneVs(void) {
         vs->ft4[4][1] = vs->ft4[4][0];
         vs->frame = 0;
         vs->dir = 0;
-        g_sys.unk_06 = 1;
+        g_sys.hud_hidden = 1;
     case 1:
         switch (g_scene.sub) {
         case 0:
@@ -413,7 +413,7 @@ void Game_SceneVs(void) {
                 }
                 Ot_AddPrim(&g_db->ot[1], &vs->ft4[4][g_db_index]);
                 if (--g_scene.timer == 0) {
-                    g_sys.unk_06 = 0;
+                    g_sys.hud_hidden = 0;
                     g_scene.state++;
                 }
             }

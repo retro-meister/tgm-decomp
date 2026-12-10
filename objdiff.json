@@ -78,8 +78,8 @@
       }
     },
     {
-      "name": "func_80020DCC",
-      "target_path": "build/objdiff/func_80020DCC.target.o",
+      "name": "Hud_ThreadMain",
+      "target_path": "build/objdiff/Hud_ThreadMain.target.o",
       "base_path": "build/split/objects/src/hud.c.o",
       "metadata": {
         "complete": true
@@ -430,8 +430,8 @@
       }
     },
     {
-      "name": "func_80052F18",
-      "target_path": "build/objdiff/func_80052F18.target.o",
+      "name": "StaffRoll_Init",
+      "target_path": "build/objdiff/StaffRoll_Init.target.o",
       "base_path": "build/split/objects/src/staff_roll.c.o",
       "metadata": {
         "complete": true

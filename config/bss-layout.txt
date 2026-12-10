@@ -230,7 +230,7 @@ var D_80172374
 var D_80172376
 gap 0x1
 var g_coin
-var D_80172394
+var g_hud
 var D_80172804
 var g_text_top_tpage
 var D_80172818

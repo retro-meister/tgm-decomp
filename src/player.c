@@ -59,7 +59,7 @@ u16 Tex_GetTPage(s32 id);
 Unk594 *func_80051E80(s32 arg0);
 u8 func_80051EB4(PlayerState *p);
 s32 func_80051F98(Unk594 *s, PlayerState *p);
-void func_80053228(PlayerState *p);
+void Ending_Update(PlayerState *p);
 #define SOUND_CLEAR_800() do { g_mode_flags &= ~0x800; } while (0)
 typedef struct {
     POLY_FT4 prim[2];
@@ -567,7 +567,7 @@ void func_80010DBC(PlayerState *p) {
     if (!(g_mode_flags_latched & 0x100)) {
         if (g_mode_flags_latched & 0x800) {
             if (g_mode_flags_latched & mask) {
-                g_sys.unk_06 = 1;
+                g_sys.hud_hidden = 1;
                 g_random_seed = (u16)(g_random_seed + 1) + rand();
                 o->flags |= 0x10;
                 p->flags |= 4;
@@ -774,7 +774,7 @@ void Player_UpdatePlay(PlayerState *p) {
         p->flags |= 0x400000;
     }
     if (p->flags & 0x100000) {
-        func_80053228(p);
+        Ending_Update(p);
         if (!(g_mode_flags_latched & 0x100)) {
             SOUND_CLEAR_800();
         }

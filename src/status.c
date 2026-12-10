@@ -992,7 +992,7 @@ void Grade_CheckGm(PlayerState *p) {
     if (p->level < g_section_levels[9]) {
         return;
     }
-    func_80053178(p);
+    Ending_Start(p);
     p->flags |= 0x100000;
     if (p->grade > 16 && p->score >= Grade_RequiredScore(p->grade) && p->time <= g_gm_time_limit && p->gm_checks == 3) {
         Grade_ShowPromotion(p);

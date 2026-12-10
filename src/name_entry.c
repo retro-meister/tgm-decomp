@@ -3,7 +3,7 @@
 
 extern char *D_8007A0E4[3];
 extern TimPos g_tex_pages[3];
-void func_80052F18(void);
+void StaffRoll_Init(void);
 void Tim_LoadAt(u32 *addr, TimPos *pos);
 typedef struct {
     u16 x;
@@ -77,7 +77,7 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p);
 void func_80051D44(void) {
     s32 i;
 
-    func_80052F18();
+    StaffRoll_Init();
     for (i = 0; i < 3;) {
         if (File_Load((void *)RAM_PTR(0x801C9000), D_8007A0E4[i]) >= 0) {
             Tim_LoadAt((u32 *)RAM_PTR(0x801C9000), &g_tex_pages[i]);

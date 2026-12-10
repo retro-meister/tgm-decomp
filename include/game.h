@@ -237,7 +237,7 @@ typedef struct {
     u8 attract;
     u8 unk_04;
     u8 unk_05;
-    u8 unk_06;
+    u8 hud_hidden;
     u8 pad_07;
     s32 unk_08;
     u8 pad_0C[0x02];
@@ -283,7 +283,7 @@ typedef struct {
 } HudPrims;
 
 extern PlayerState g_players[2];
-extern HudPrims D_80172394;
+extern HudPrims g_hud;
 #ifdef __psyz
 #define HUD_COIN_STATE(h) (&g_coin)
 #else
@@ -439,13 +439,13 @@ s32 rand(void);
 
 void AddPrim(void *ot, void *p);
 
-void func_800265F8(s32 arg0, s32 arg1, s32 arg2);
+void Hud_DrawCredits(s32 arg0, s32 arg1, s32 arg2);
 
-void func_80022E70(s32 arg0, s32 arg1, s32 arg2);
+void Hud_DrawCreditsHispanic(s32 arg0, s32 arg1, s32 arg2);
 
-void func_80024A30(s32 arg0, s32 arg1, s32 arg2);
+void Hud_DrawCreditsBrazil(s32 arg0, s32 arg1, s32 arg2);
 
-extern u8 D_80072228[][2];
+extern u8 g_hud_digit_uv[][2];
 
 extern s32 D_80172804;
 
@@ -487,7 +487,7 @@ s32 Background_Load(s32 n);
 void Music_Queue(s16 id);
 s32 Grade_Update(PlayerState *p);
 s32 func_80049EE4(PlayerState *p);
-void func_80053178(PlayerState *p);
+void Ending_Start(PlayerState *p);
 void Item_Attach(PlayerState *p);
 void func_80049BEC(MATRIX *m, POLY_G4 *p);
 

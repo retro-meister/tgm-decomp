@@ -732,7 +732,7 @@ void func_8004EF04(void) {
 void func_8004F038(void) {
     func_80031558();
     g_sys.attract = 0;
-    g_sys.unk_06 = 1;
+    g_sys.hud_hidden = 1;
     Thread_Wait(1);
     Thread_Exec(Game_ThreadMain);
     while (1) {
