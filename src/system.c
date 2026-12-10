@@ -80,10 +80,10 @@ typedef struct {
     char *str;
 } SpawnEntry;
 s32 ZnEepromRead(u32 *, s32, s32);
-extern s32 D_801711D8;
-extern s32 D_80179778;
-extern s32 D_801C0150;
-extern s32 D_801C42A8;
+extern s32 g_play_count;
+extern s32 g_vs_play_time;
+extern s32 g_vs_play_count;
+extern s32 g_play_time;
 typedef struct {
     char s[5];
 } Str5;
@@ -858,11 +858,11 @@ void func_80042F88(void) {
     while (1) {
         ZnEepromRead(&buf[10], 8, 0x40);
         if (buf[10] == buf[11]) {
-            D_801711D8 = buf[10];
+            g_play_count = buf[10];
             break;
         }
         if (++i >= 100) {
-            D_801711D8 = 0;
+            g_play_count = 0;
             break;
         }
     }
@@ -871,11 +871,11 @@ void func_80042F88(void) {
     while (1) {
         ZnEepromRead(&buf[12], 8, 0x38);
         if (buf[12] == buf[13]) {
-            D_801C42A8 = buf[12];
+            g_play_time = buf[12];
             break;
         }
         if (++i >= 100) {
-            D_801C42A8 = 0;
+            g_play_time = 0;
             break;
         }
     }
@@ -884,11 +884,11 @@ void func_80042F88(void) {
     while (1) {
         ZnEepromRead(&buf[10], 8, 0x50);
         if (buf[10] == buf[11]) {
-            D_801C0150 = buf[10];
+            g_vs_play_count = buf[10];
             break;
         }
         if (++i >= 100) {
-            D_801C0150 = 0;
+            g_vs_play_count = 0;
             break;
         }
     }
@@ -897,11 +897,11 @@ void func_80042F88(void) {
     while (1) {
         ZnEepromRead(&buf[12], 8, 0x48);
         if (buf[12] == buf[13]) {
-            D_80179778 = buf[12];
+            g_vs_play_time = buf[12];
             break;
         }
         if (++i >= 100) {
-            D_80179778 = 0;
+            g_vs_play_time = 0;
             break;
         }
     }
@@ -939,11 +939,11 @@ void func_80043358(void) {
     while (1) {
         ZnEepromRead(&buf[0], 8, 0x40);
         if (buf[0] == buf[1]) {
-            D_801711D8 = buf[0];
+            g_play_count = buf[0];
             break;
         }
         if (++i >= 100) {
-            D_801711D8 = 0;
+            g_play_count = 0;
             break;
         }
     }
@@ -952,11 +952,11 @@ void func_80043358(void) {
     while (1) {
         ZnEepromRead(&buf[2], 8, 0x38);
         if (buf[2] == buf[3]) {
-            D_801C42A8 = buf[2];
+            g_play_time = buf[2];
             break;
         }
         if (++i >= 100) {
-            D_801C42A8 = 0;
+            g_play_time = 0;
             break;
         }
     }
@@ -965,11 +965,11 @@ void func_80043358(void) {
     while (1) {
         ZnEepromRead(&buf[0], 8, 0x50);
         if (buf[0] == buf[1]) {
-            D_801C0150 = buf[0];
+            g_vs_play_count = buf[0];
             break;
         }
         if (++i >= 100) {
-            D_801C0150 = 0;
+            g_vs_play_count = 0;
             break;
         }
     }
@@ -978,11 +978,11 @@ void func_80043358(void) {
     while (1) {
         ZnEepromRead(&buf[2], 8, 0x48);
         if (buf[2] == buf[3]) {
-            D_80179778 = buf[2];
+            g_vs_play_time = buf[2];
             break;
         }
         if (++i >= 100) {
-            D_80179778 = 0;
+            g_vs_play_time = 0;
             break;
         }
     }
@@ -1001,11 +1001,11 @@ void func_800434BC(void) {
     while (1) {
         ZnEepromRead(&buf[0], 8, 0x10);
         if (buf[0] == buf[1]) {
-            g_coin.unk_10 = buf[0];
+            g_coin.coin_counter = buf[0];
             break;
         }
         if (++i >= 10) {
-            g_coin.unk_10 = 0;
+            g_coin.coin_counter = 0;
             break;
         }
     }
@@ -1014,11 +1014,11 @@ void func_800434BC(void) {
     while (1) {
         ZnEepromRead(&buf[2], 8, 0x18);
         if (buf[2] == buf[3]) {
-            g_coin.unk_14 = buf[2];
+            g_coin.service_counter = buf[2];
             break;
         }
         if (++i >= 10) {
-            g_coin.unk_14 = 0;
+            g_coin.service_counter = 0;
             break;
         }
     }
@@ -1027,11 +1027,11 @@ void func_800434BC(void) {
     while (1) {
         ZnEepromRead(&buf[4], 8, 0x20);
         if (buf[4] == buf[5]) {
-            g_coin.unk_18 = buf[4];
+            g_coin.freeplay_counter = buf[4];
             break;
         }
         if (++i >= 10) {
-            g_coin.unk_18 = 0;
+            g_coin.freeplay_counter = 0;
             break;
         }
     }
@@ -1130,9 +1130,9 @@ void Eeprom_Format(void) {
     }
     Ranking_Init(-1);
     Ranking_Save();
-    g_coin.unk_18 = 0;
-    g_coin.unk_14 = 0;
-    g_coin.unk_10 = 0;
-    func_80020B34();
+    g_coin.freeplay_counter = 0;
+    g_coin.service_counter = 0;
+    g_coin.coin_counter = 0;
+    Coin_SaveCounters();
     g_sys.eeprom_busy = 0;
 }

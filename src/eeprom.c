@@ -3,15 +3,15 @@
 s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
 void Ranking_Init(s32 cmd);
 void Ranking_Save(void);
-extern s32 D_801711D8;
-extern s32 D_801C42A8;
-extern s32 D_801C0150;
-extern s32 D_80179778;
+extern s32 g_play_count;
+extern s32 g_play_time;
+extern s32 g_vs_play_count;
+extern s32 g_vs_play_time;
 
-void func_8002EBA4(void) {
-    sprintf((char *)HW_PTR(0x1F800300), "%06d", g_coin.unk_10);
+void Coin_DrawCounters(void) {
+    sprintf((char *)HW_PTR(0x1F800300), "%06d", g_coin.coin_counter);
     Text_Print(8, 0xD8, (char *)HW_PTR(0x1F800300), 0);
-    sprintf((char *)HW_PTR(0x1F800300), "%06d", g_coin.unk_14);
+    sprintf((char *)HW_PTR(0x1F800300), "%06d", g_coin.service_counter);
     Text_Print(8, 0xE4, (char *)HW_PTR(0x1F800300), 0);
 }
 
@@ -102,53 +102,53 @@ void Settings_ShowSaving(void) {
     }
 }
 
-void func_8002EF7C(void) {
+void Stats_Save(void) {
     u32 i;
 
     g_sys.eeprom_busy = 1;
     for (i = 0; i < 3; i++) {
-        if (ZnEepromWrite(&D_801711D8, 4, 0x40) == 4) {
+        if (ZnEepromWrite(&g_play_count, 4, 0x40) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (ZnEepromWrite(&D_801711D8, 4, 0x44) == 4) {
+        if (ZnEepromWrite(&g_play_count, 4, 0x44) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (ZnEepromWrite(&D_801C42A8, 4, 0x38) == 4) {
+        if (ZnEepromWrite(&g_play_time, 4, 0x38) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (ZnEepromWrite(&D_801C42A8, 4, 0x3C) == 4) {
+        if (ZnEepromWrite(&g_play_time, 4, 0x3C) == 4) {
             break;
         }
     }
 }
 
-void func_8002F078(void) {
+void Stats_SaveVs(void) {
     u32 i;
 
     g_sys.eeprom_busy = 1;
     for (i = 0; i < 3; i++) {
-        if (ZnEepromWrite(&D_801C0150, 4, 0x50) == 4) {
+        if (ZnEepromWrite(&g_vs_play_count, 4, 0x50) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (ZnEepromWrite(&D_801C0150, 4, 0x54) == 4) {
+        if (ZnEepromWrite(&g_vs_play_count, 4, 0x54) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (ZnEepromWrite(&D_80179778, 4, 0x48) == 4) {
+        if (ZnEepromWrite(&g_vs_play_time, 4, 0x48) == 4) {
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (ZnEepromWrite(&D_80179778, 4, 0x4C) == 4) {
+        if (ZnEepromWrite(&g_vs_play_time, 4, 0x4C) == 4) {
             break;
         }
     }

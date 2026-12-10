@@ -24,7 +24,7 @@ var g_status_big_count
 var g_status_prims
 gap 0x8
 var D_8012B428
-var D_8012B548
+var g_test_cursor
 gap 0x6
 var D_8012B550
 var D_8012B554
@@ -198,7 +198,7 @@ var D_80170CB8
 var D_80170CBA
 var g_ranking_today
 var g_cur_thread
-var D_801711D8
+var g_play_count
 gap 0x4
 var D_801711E0
 var D_801711F8
@@ -292,7 +292,7 @@ var g_frame_count
 var D_8017976E
 var g_db_index
 var D_80179774
-var D_80179778
+var g_vs_play_time
 var D_8017977C
 var D_80179780
 var D_80179788
@@ -360,7 +360,7 @@ var D_801C00A4
 var D_801C00A8
 var D_801C00AC
 var D_801C00B0
-var D_801C0150
+var g_vs_play_count
 gap 0x4
 var g_transition
 gap 0x1004
@@ -404,7 +404,7 @@ var D_801C3A20
 gap 0x7
 var D_801C3A28
 var D_801C3AA8
-var D_801C42A8
+var g_play_time
 var D_801C42AC
 var D_801C42B0
 var D_801C42B4

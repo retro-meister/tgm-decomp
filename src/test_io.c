@@ -17,10 +17,10 @@ extern u8 g_sfx_entries[];
 extern u8 g_vab_header[];
 extern u8 g_vab_body[];
 void Sound_LoadVab(s32 arg0, void *arg1, void *arg2, void *table);
-extern u32 D_801711D8;
-extern u32 D_80179778;
-extern u32 D_801C0150;
-extern u32 D_801C42A8;
+extern u32 g_play_count;
+extern u32 g_vs_play_time;
+extern u32 g_vs_play_count;
+extern u32 g_play_time;
 void RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
 typedef struct {
     s16 x;
@@ -35,18 +35,17 @@ u16 D_8007256C[] = {
     0x0080, 0x0020, 0x0020, 0x0080, 2, 0xFFFF, 0,
 };
 
-s16 D_800725B4[] = {
-    1032, 1033, 1024, 1040, 1041, 1056, 1057, 1058, 1059, 0, 4096, 0, 16384, 0, -32768, 0, 8192, 0,
-    -28672, 0, 12288, 0, -16384, 0, 24576, 0,
-};
+s16 g_sound_test_codes[9] = { 0x408, 0x409, 0x400, 0x410, 0x411, 0x420, 0x421, 0x422, 0x423 };
 
-s32 D_800725E8[3] = { 128, 16, 8 };
+u32 g_lever_masks[8] = { 0x1000, 0x4000, 0x8000, 0x2000, 0x9000, 0x3000, 0xC000, 0x6000 };
+
+s32 g_shot_bits[3] = { 128, 16, 8 };
 
 s32 D_800725F4[] = { 64, 32, 2 };
 
-LeverPos D_80072600[8] = { { 0, 0 }, { 0, 2 }, { -1, 1 }, { 1, 1 }, { -1, 0 }, { 1, 0 }, { -1, 2 }, { 1, 2 } };
+LeverPos g_lever_layout[8] = { { 0, 0 }, { 0, 2 }, { -1, 1 }, { 1, 1 }, { -1, 0 }, { 1, 0 }, { -1, 2 }, { 1, 2 } };
 
-void func_8002B380(void) {
+void Test_UnusedIo(void) {
     s32 i;
 
     SetDispMask(1);
@@ -125,7 +124,7 @@ void func_8002B380(void) {
     }
 }
 
-void func_8002BA1C(void) {
+void Test_CrossHatch(void) {
     OT_TYPE *ot;
     s32 i;
     LINE_F2 *l;
@@ -225,7 +224,7 @@ void func_8002BA1C(void) {
     }
 }
 
-void func_8002BE24(void) {
+void Test_Color(void) {
     OT_TYPE *ot;
     s32 i;
     POLY_F4 *q;
@@ -354,7 +353,7 @@ void func_8002BE24(void) {
     }
 }
 
-void func_8002C374(void) {
+void Test_Sound(void) {
     s32 i;
 
     Text_Print(0xA0, 0x18, "3. S O U N D  T E S T", 0);
@@ -397,7 +396,7 @@ void func_8002C374(void) {
             }
         }
         if (g_pad_pressed[0] & 0x80) {
-            Music_Queue(D_800725B4[g_cur_thread->work[0]]);
+            Music_Queue(g_sound_test_codes[g_cur_thread->work[0]]);
         }
         if (g_pad_pressed[0] & 0x10) {
             Music_Queue(0);
@@ -415,14 +414,14 @@ void func_8002C374(void) {
     }
 }
 
-void func_8002C6F8(void) {
+void Test_GameData(void) {
     u16 *sp = (u16 *)HW_PTR(0x1F800000);
     s32 i;
 
     Text_Print(0xA8, 0x18, "6 . G A M E   D A T A", 0);
     Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
-    if (D_801711D8 != 0) {
-        sp[0] = D_801C42A8 / D_801711D8;
+    if (g_play_count != 0) {
+        sp[0] = g_play_time / g_play_count;
     } else {
         sp[0] = 0;
     }
@@ -431,8 +430,8 @@ void func_8002C6F8(void) {
     sp[0] = sp[0] - sp[2] * 3600 - sp[1] * 60;
     sprintf((char *)HW_PTR(0x1F800000), "AVERAGE  TIME     %02d:%02d:%02d", sp[2], sp[1], sp[0]);
     Text_Print(0x98, 0x30, (char *)HW_PTR(0x1F800000), 0);
-    if (D_801C0150 != 0) {
-        sp[0] = D_80179778 / D_801C0150;
+    if (g_vs_play_count != 0) {
+        sp[0] = g_vs_play_time / g_vs_play_count;
     } else {
         sp[0] = 0;
     }
@@ -441,12 +440,12 @@ void func_8002C6F8(void) {
     sp[0] = sp[0] - sp[2] * 3600 - sp[1] * 60;
     sprintf((char *)HW_PTR(0x1F800000), "AVERAGE  TIME(VS) %02d:%02d:%02d", sp[2], sp[1], sp[0]);
     Text_Print(0x98, 0x40, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "COIN     COUNTER    %06d", g_coin.unk_10);
+    sprintf((char *)HW_PTR(0x1F800000), "COIN     COUNTER    %06d", g_coin.coin_counter);
     Text_Print(0x98, 0x50, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "SERVICE  COUNTER    %06d", g_coin.unk_14);
+    sprintf((char *)HW_PTR(0x1F800000), "SERVICE  COUNTER    %06d", g_coin.service_counter);
     Text_Print(0x98, 0x60, (char *)HW_PTR(0x1F800000), 0);
     if (g_sys.region != 4 && g_sys.region != 5) {
-        sprintf((char *)HW_PTR(0x1F800000), "FREEPLAY COUNTER    %06d", g_coin.unk_18);
+        sprintf((char *)HW_PTR(0x1F800000), "FREEPLAY COUNTER    %06d", g_coin.freeplay_counter);
         Text_Print(0x98, 0x70, (char *)HW_PTR(0x1F800000), 0);
     }
     if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {
@@ -457,7 +456,7 @@ void func_8002C6F8(void) {
     }
 }
 
-void func_8002CA34(void) {
+void Test_UnusedRotTrans(void) {
     SVECTOR rot;
     SVECTOR pos;
     VECTOR out;
@@ -527,7 +526,7 @@ void func_8002CA34(void) {
     }
 }
 
-void func_8002CD10(void) {
+void Test_Input(void) {
     u8 lever[8];
     u32 dip;
     s32 bit;
@@ -586,7 +585,7 @@ void func_8002CD10(void) {
     }
     for (i = 0; i < 8; i++) {
         sprintf((char *)HW_PTR(0x1F800000), "%d", lever[i]);
-        Text_Print((D_80072600[i].x + 0x18) * 8, (D_80072600[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
+        Text_Print((g_lever_layout[i].x + 0x18) * 8, (g_lever_layout[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
     }
 
     pad = g_pad_history[0].u.p[1];
@@ -616,12 +615,12 @@ void func_8002CD10(void) {
     }
     for (i = 0; i < 8; i++) {
         sprintf((char *)HW_PTR(0x1F800000), "%d", lever[i]);
-        Text_Print((D_80072600[i].x + 0x2C) * 8, (D_80072600[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
+        Text_Print((g_lever_layout[i].x + 0x2C) * 8, (g_lever_layout[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
     }
 
     pad = g_pad_history[0].u.p[0] & 0xFA;
     for (i = 0; i < 3; i++) {
-        on = (pad & D_800725E8[i]) > 0;
+        on = (pad & g_shot_bits[i]) > 0;
         sprintf((char *)HW_PTR(0x1F800000), "%d", on);
         Text_Print((i % 3 + 0x17) * 8, (i / 3 + 0x10) * 8, (char *)HW_PTR(0x1F800000), on * 2);
     }
@@ -631,7 +630,7 @@ void func_8002CD10(void) {
 
     pad = g_pad_history[0].u.p[1] & 0xFA;
     for (i = 0; i < 3; i++) {
-        on = (pad & D_800725E8[i]) > 0;
+        on = (pad & g_shot_bits[i]) > 0;
         sprintf((char *)HW_PTR(0x1F800000), "%d", on);
         Text_Print((i % 3 + 0x2B) * 8, (i / 3 + 0x10) * 8, (char *)HW_PTR(0x1F800000), on * 2);
     }
@@ -647,7 +646,7 @@ void func_8002CD10(void) {
     }
 }
 
-void func_8002D2C0(void) {
+void Test_Output(void) {
     s32 i;
 
     Text_Print(0x98, 0x18, "2 . O U T P U T   T E S T", 0);

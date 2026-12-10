@@ -26,7 +26,7 @@ s32 func_8001D920(s32 player) {
                 if (mode != 0x11) {
                     func_800209C0(player, g_sys.credit_pool[player]);
                 } else {
-                    g_coin.unk_18++;
+                    g_coin.freeplay_counter++;
                 }
                 return 1;
             }

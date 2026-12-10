@@ -22,8 +22,8 @@ extern u16 g_code_uki[];
 extern u16 g_code_reverse[];
 extern u16 g_code_mono[];
 extern u16 g_code_tls[];
-extern s32 D_801711D8;
-s32 D_801C0150;
+extern s32 g_play_count;
+s32 g_vs_play_count;
 s32 Player_NoSecretModes(PlayerState *p);
 s32 func_8001D920(s32 player);
 void func_80020C38(void);
@@ -42,8 +42,8 @@ typedef struct {
 #define setUVWH(p, _u0, _v0, _w, _h) ((p)->u0 = (p)->u2 = (_u0), (p)->v0 = (p)->v1 = (_v0), (p)->u1 = (p)->u3 = (_u0) + (_w), (p)->v2 = (p)->v3 = (_v0) + (_h))
 DB *g_db;
 u16 g_frame_count;
-s32 D_80179778;
-s32 D_801C42A8;
+s32 g_vs_play_time;
+s32 g_play_time;
 s16 D_80124950[22][12];
 POLY_FT4 D_8012AF70[2][2];
 void Player_ClearSecretModes(PlayerState *p);
@@ -51,8 +51,8 @@ void Field_UpdateDanger(PlayerState *p);
 void SecretGrade_Show(PlayerState *p);
 void SecretGrade_Print(PlayerState *p);
 void Item_Activate(PlayerState *p, u8 col, u8 row, u32 lines);
-void func_8002EF7C(void);
-void func_8002F078(void);
+void Stats_Save(void);
+void Stats_SaveVs(void);
 void Sound_KeyOff(s16 voice);
 Channel *ItemTask_Alloc(void);
 u16 Tex_GetTPage(s32 id);
@@ -607,7 +607,7 @@ void func_80010DBC(PlayerState *p) {
                     p->flags &= ~0x40000000;
                 }
                 if (Player_NoSecretModes(p) != 0) {
-                    D_801C0150++;
+                    g_vs_play_count++;
                 }
                 return;
             }
@@ -652,7 +652,7 @@ void func_80010DBC(PlayerState *p) {
         }
     }
     if (Player_NoSecretModes(p) != 0) {
-        D_801711D8++;
+        g_play_count++;
     }
 }
 
@@ -1821,12 +1821,12 @@ void Player_UpdatePlay(PlayerState *p) {
                 p->flags &= ~0x80000;
                 if (p->flags & 0x8000) {
                     if (Player_NoSecretModes(p) != 0) {
-                        D_80179778 += p->time;
-                        func_8002F078();
+                        g_vs_play_time += p->time;
+                        Stats_SaveVs();
                     }
                 } else if (Player_NoSecretModes(p) != 0) {
-                    D_801C42A8 += p->time;
-                    func_8002EF7C();
+                    g_play_time += p->time;
+                    Stats_Save();
                 }
                 Player_ClearSecretModes(p);
                 func_80048ECC(p->index);

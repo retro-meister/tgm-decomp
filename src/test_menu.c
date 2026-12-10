@@ -5,7 +5,7 @@ void Transition_Reset(void);
 void Sound_StopAll(void);
 void Thread_Stop(s32);
 void ZnCoinOutClear2(s32);
-s16 D_8012B548;
+s16 g_test_cursor;
 typedef struct {
     s16 x;
     s16 y;
@@ -16,25 +16,25 @@ typedef struct {
 } Menu;
 void Coin_ThreadMain(void);
 
-void func_8002ACF4(void);
-void func_8002AEF8(void);
-s32 func_8002AF98(Process *arg0);
+void Test_CheckSwitch(void);
+void Test_Update(void);
+s32 Test_Menu(Process *proc);
 
-void func_8002CD10();
-void func_8002D2C0();
-void func_8002C374();
-void func_8002BE24();
-void func_8002BA1C();
-void func_8002C6F8();
-void func_8002D534();
-void func_8002E3D0();
+void Test_Input();
+void Test_Output();
+void Test_Sound();
+void Test_Color();
+void Test_CrossHatch();
+void Test_GameData();
+void Test_Config();
+void Test_MemoryCheck();
 
-void (*D_8007254C[])(Process *) = {
-    func_8002CD10, func_8002D2C0, func_8002C374, func_8002BE24, func_8002BA1C, func_8002C6F8,
-    func_8002D534, func_8002E3D0,
+void (*g_test_pages[])(Process *) = {
+    Test_Input, Test_Output, Test_Sound, Test_Color, Test_CrossHatch, Test_GameData,
+    Test_Config, Test_MemoryCheck,
 };
 
-void func_8002AC54(void) {
+void Test_ThreadMain(void) {
     s32 i;
 
     for (i = 7; i >= 0; i--) {
@@ -43,17 +43,17 @@ void func_8002AC54(void) {
     while (1) {
         switch (g_cur_thread->state[7]) {
         case 0:
-            func_8002ACF4();
+            Test_CheckSwitch();
             break;
         case 1:
-            func_8002AEF8();
+            Test_Update();
             break;
         }
         Thread_Wait(1);
     }
 }
 
-void func_8002ACF4(void) {
+void Test_CheckSwitch(void) {
     RECT rect;
     s32 sw;
     PlayerState *p1;
@@ -90,7 +90,7 @@ void func_8002ACF4(void) {
         g_sys.test_mode = 1;
         Thread_Stop(0);
         Thread_Stop(1);
-        func_80020B34();
+        Coin_SaveCounters();
         g_coin.timer.both = 0;
         g_coin.credits[1] = 0;
         g_coin.credits[0] = 0;
@@ -104,27 +104,27 @@ void func_8002ACF4(void) {
     }
 }
 
-void func_8002AEF8(void) {
+void Test_Update(void) {
     Process *p = g_cur_thread;
 
     switch (p->state[0]) {
     case 0:
         p->state[0] = 1;
-        D_8012B548 = 0;
+        g_test_cursor = 0;
         break;
     case 1:
         p->state[0] = 2;
         break;
     case 2:
-        func_8002AF98(p);
+        Test_Menu(p);
         break;
     default:
-        D_8007254C[D_8012B548](p);
+        g_test_pages[g_test_cursor](p);
         break;
     }
 }
 
-s32 func_8002AF98(Process *arg0) {
+s32 Test_Menu(Process *proc) {
     Menu menu = {
         {
             { 0xB8, 0x30, "1.  INPUT" },
@@ -150,21 +150,21 @@ s32 func_8002AF98(Process *arg0) {
     setRGB0(&DB_BUF[0].draw, 0, 0, 0);
     setRGB0(&DB_BUF[1].draw, 0, 0, 0);
     if (g_pad_pressed[0] & 0x1000) {
-        if (--D_8012B548 < 0) {
-            D_8012B548 = 8;
+        if (--g_test_cursor < 0) {
+            g_test_cursor = 8;
         }
     }
     if (g_pad_pressed[0] & 0x4000) {
-        if (++D_8012B548 >= 9) {
-            D_8012B548 = 0;
+        if (++g_test_cursor >= 9) {
+            g_test_cursor = 0;
         }
     }
     Text_Print(0xB8, 0x18, "T E S T  M E N U", 0);
     Text_Print(0xA8, 0xD8, "SELECT = 1P UP or DOWN", 0);
     Text_Print(0xA8, 0xE0, "START  = 1P SHOT1", 0);
-    Text_Print(0xA0, D_8012B548 * 0x10 + 0x30, ">", 1);
+    Text_Print(0xA0, g_test_cursor * 0x10 + 0x30, ">", 1);
     for (i = 0; i < 9; i++) {
-        if (i == D_8012B548) {
+        if (i == g_test_cursor) {
             Text_Print(menu.item[i].x, menu.item[i].y, menu.item[i].text, 1);
         } else if (i == 6) {
             if (mode != (s16)g_system_settings || g_game_settings != 0) {
@@ -177,7 +177,7 @@ s32 func_8002AF98(Process *arg0) {
         }
     }
     if (g_pad_pressed[0] & 0x80) {
-        if (D_8012B548 == 8) {
+        if (g_test_cursor == 8) {
             rect.w = 0x3FF;
             rect.x = 0;
             rect.y = 0;

@@ -94,32 +94,32 @@
       }
     },
     {
-      "name": "func_8002AC54",
-      "target_path": "build/objdiff/func_8002AC54.target.o",
+      "name": "Test_ThreadMain",
+      "target_path": "build/objdiff/Test_ThreadMain.target.o",
       "base_path": "build/split/objects/src/test_menu.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8002B380",
-      "target_path": "build/objdiff/func_8002B380.target.o",
+      "name": "Test_UnusedIo",
+      "target_path": "build/objdiff/Test_UnusedIo.target.o",
       "base_path": "build/split/objects/src/test_io.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8002D534",
-      "target_path": "build/objdiff/func_8002D534.target.o",
+      "name": "Test_Config",
+      "target_path": "build/objdiff/Test_Config.target.o",
       "base_path": "build/split/objects/src/config_menu.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8002EBA4",
-      "target_path": "build/objdiff/func_8002EBA4.target.o",
+      "name": "Coin_DrawCounters",
+      "target_path": "build/objdiff/Coin_DrawCounters.target.o",
       "base_path": "build/split/objects/src/eeprom.c.o",
       "metadata": {
         "complete": true

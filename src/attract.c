@@ -1,7 +1,7 @@
 #include "game.h"
 
 void func_800209C0(s32 arg0, s32 arg1);
-void func_80020B34(void);
+void Coin_SaveCounters(void);
 void SetDispMask(s32 arg0);
 typedef struct {
     SPRT logo[2];
@@ -10,9 +10,9 @@ typedef struct {
     DR_TPAGE tpage2[2];
 } LogoWork;
 u8 D_8012B580;
-extern s32 D_801711D8;
+extern s32 g_play_count;
 s32 Player_NoSecretModes(PlayerState *p);
-void func_8002EBA4(void);
+void Coin_DrawCounters(void);
 void Transition_Reset(void);
 s32 Transition_Start(u8, u8, s16);
 s32 File_Load(void *dst, char *name);
@@ -260,8 +260,8 @@ s32 Attract_CheckStart(s32 player) {
     if ((g_system_settings & 0x1F) == 0x11) {
         if (g_cur_thread->state[0] >= 1 && g_cur_thread->state[0] <= 4) {
             if ((g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
-                g_coin.unk_18++;
-                func_80020B34();
+                g_coin.freeplay_counter++;
+                Coin_SaveCounters();
                 return 1;
             }
         } else if ((g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
@@ -270,7 +270,7 @@ s32 Attract_CheckStart(s32 player) {
         }
     } else if (g_coin.credits[player] != 0 && (g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
         func_800209C0(player, g_sys.credit_pool[player]);
-        func_80020B34();
+        Coin_SaveCounters();
         return 1;
     }
     return 0;
@@ -307,7 +307,7 @@ void Attract_ThreadMain(void) {
             if (Attract_CheckStart(0) != 0) {
                 g_mode_flags = (g_mode_flags | 0x200) & ~0x1000;
                 if (Player_NoSecretModes(&g_players[0]) != 0) {
-                    D_801711D8++;
+                    g_play_count++;
                 }
                 SetDispMask(0);
                 g_cur_thread->state[0] = 0x63;
@@ -315,7 +315,7 @@ void Attract_ThreadMain(void) {
             } else if (Attract_CheckStart(1) != 0) {
                 g_mode_flags |= 0x1400;
                 if (Player_NoSecretModes(&g_players[1]) != 0) {
-                    D_801711D8++;
+                    g_play_count++;
                 }
                 SetDispMask(0);
                 g_cur_thread->state[0] = 0x63;
@@ -502,7 +502,7 @@ void Attract_ThreadMain(void) {
         case 4:
         case 5:
             if (g_pad_history[0].u.p[0] & 0x80) {
-                func_8002EBA4();
+                Coin_DrawCounters();
             }
             break;
         }

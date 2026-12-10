@@ -4,7 +4,7 @@ void ZnCoinOutSet2(s32 arg0);
 void ZnCoinOutClear2(s32 arg0);
 s32 ZnEepromWrite(void *buf, s32 size, s32 offset);
 extern u16 g_frame_count;
-extern s32 D_801C42A8;
+extern s32 g_play_time;
 void ZnCoinOutSet(u8 bits);
 void ZnCoinOutClear(u8 bits);
 
@@ -921,7 +921,7 @@ void func_80020120(s32 mask, s32 id) {
             if (!(buttons & mask)) {
                 g_coin.state.p[id] = 0;
                 Sound_Play(0, 7, -1);
-                g_coin.unk_10++;
+                g_coin.coin_counter++;
                 g_coin.unk_0A++;
                 if (g_coin.coins[id] < 0xFF) {
                     g_coin.coins[id]++;
@@ -971,7 +971,7 @@ void func_800202C4(s32 mask, s32 id) {
             if (!(buttons & mask)) {
                 g_coin.state.p[other] = 0;
                 Sound_Play(0, 7, -1);
-                g_coin.unk_10++;
+                g_coin.coin_counter++;
                 g_coin.unk_0A++;
                 if (g_coin.coins[0] < 0xFF) {
                     g_coin.coins[0]++;
@@ -1129,7 +1129,7 @@ void func_800207BC(s32 arg0) {
             cs->unk_01 = 0;
             Sound_Play(0, 7, -1);
             if ((g_system_settings & 0x1F) != 17) {
-                cs->unk_14++;
+                cs->service_counter++;
                 switch (g_sys.region) {
                 case 4:
                     func_8002058C(arg0);
@@ -1253,25 +1253,25 @@ void func_800209C0(s32 player, s32 id) {
     }
 }
 
-void func_80020B34(void) {
+void Coin_SaveCounters(void) {
     u32 i;
     s32 *buf;
 
     g_sys.eeprom_busy = 1;
     buf = (s32 *)HW_PTR(0x1F800200);
-    buf[0] = buf[1] = g_coin.unk_10;
+    buf[0] = buf[1] = g_coin.coin_counter;
     for (i = 0; i < 10; i++) {
         if (ZnEepromWrite(buf, 8, 0x10) == 8) {
             break;
         }
     }
-    buf[0] = buf[1] = g_coin.unk_14;
+    buf[0] = buf[1] = g_coin.service_counter;
     for (i = 0; i < 10; i++) {
         if (ZnEepromWrite(buf, 8, 0x18) == 8) {
             break;
         }
     }
-    buf[0] = buf[1] = g_coin.unk_18;
+    buf[0] = buf[1] = g_coin.freeplay_counter;
     for (i = 0; i < 10; i++) {
         if (ZnEepromWrite(buf, 8, 0x20) == 8) {
             break;
@@ -1286,7 +1286,7 @@ void func_80020C38(void) {
     s32 v;
 
     g_sys.eeprom_busy = 1;
-    v = g_random_seed + g_frame_count + D_801C42A8;
+    v = g_random_seed + g_frame_count + g_play_time;
     buf = (s32 *)HW_PTR(0x1F800000);
     buf[1] = v;
     buf[0] = v;

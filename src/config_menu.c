@@ -7,25 +7,25 @@ typedef struct {
     s16 y;
     char *str;
 } MenuEntry;
-extern s32 D_801711D8;
-extern s32 D_80179778;
-extern s32 D_801C0150;
-extern s32 D_801C42A8;
-void func_8002EF7C(void);
+extern s32 g_play_count;
+extern s32 g_vs_play_time;
+extern s32 g_vs_play_count;
+extern s32 g_play_time;
+void Stats_Save(void);
 void Ranking_Init(s32);
 void Ranking_Save(void);
 
-void func_8002D5DC(Process *arg0);
-void func_8002E7B0(void);
+void Config_MainMenu(Process *proc);
+void Test_MemoryDump(void);
 
-void func_8002D9B8(void);
-void func_8002DFCC(void);
+void Config_System(void);
+void Config_Game(void);
 void Settings_Save();
 void Settings_ShowSaving();
 
-void (*D_80072620[])(Process *) = { func_8002D9B8, func_8002DFCC, Settings_Save, Settings_ShowSaving };
+void (*g_config_pages[])(Process *) = { Config_System, Config_Game, Settings_Save, Settings_ShowSaving };
 
-void func_8002D534(void) {
+void Test_Config(void) {
     Process *p = g_cur_thread;
 
     switch (p->state[1]) {
@@ -36,22 +36,22 @@ void func_8002D534(void) {
         p->work[0] = g_system_settings;
         p->work[1] = g_game_settings;
     case 1:
-        func_8002D5DC(p);
+        Config_MainMenu(p);
         break;
     case 2:
-        D_80072620[p->state[2]](p);
+        g_config_pages[p->state[2]](p);
         break;
     }
 }
 
-MenuEntry D_80072630[] = {
+MenuEntry g_config_items[] = {
     { 208, 56, "1. SYSTEM" },
     { 208, 72, "2. GAME" },
     { 208, 88, "3." },
     { 208, 104, "4. SAVE & EXIT" },
 };
 
-void func_8002D5DC(Process *arg0) {
+void Config_MainMenu(Process *proc) {
     s32 i;
 
     if (g_pad_pressed[0] & 0x1000) {
@@ -97,9 +97,9 @@ void func_8002D5DC(Process *arg0) {
     Text_Print(0xC0, g_cur_thread->state[2] * 0x10 + 0x38, ">", 1);
     for (i = 0; i < 4; i++) {
         if (g_cur_thread->state[2] == i) {
-            Text_Print(D_80072630[i].x, D_80072630[i].y, D_80072630[i].str, 1);
+            Text_Print(g_config_items[i].x, g_config_items[i].y, g_config_items[i].str, 1);
         } else {
-            Text_Print(D_80072630[i].x, D_80072630[i].y, D_80072630[i].str, 0);
+            Text_Print(g_config_items[i].x, g_config_items[i].y, g_config_items[i].str, 0);
         }
     }
     switch (g_cur_thread->state[2]) {
@@ -123,17 +123,17 @@ void func_8002D5DC(Process *arg0) {
             } else {
                 val = 0xE0;
             }
-            D_801711D8 = 0;
-            D_801C0150 = 0;
-            D_801C42A8 = 0;
-            D_80179778 = 0;
+            g_play_count = 0;
+            g_vs_play_count = 0;
+            g_play_time = 0;
+            g_vs_play_time = 0;
             g_cur_thread->work[0] = val;
             g_cur_thread->work[1] = 0;
-            func_8002EF7C();
-            g_coin.unk_18 = 0;
-            g_coin.unk_14 = 0;
-            g_coin.unk_10 = 0;
-            func_80020B34();
+            Stats_Save();
+            g_coin.freeplay_counter = 0;
+            g_coin.service_counter = 0;
+            g_coin.coin_counter = 0;
+            Coin_SaveCounters();
             Ranking_Init(-1);
             Ranking_Save();
         }
@@ -153,7 +153,7 @@ void func_8002D5DC(Process *arg0) {
     }
 }
 
-MenuEntry D_80072650[] = {
+MenuEntry g_config_system_items[] = {
     { 88, 48, "1. COIN" },
     { 88, 64, "2. CHUTE TYPE" },
     { 88, 80, "3. DEMO SOUND" },
@@ -161,7 +161,7 @@ MenuEntry D_80072650[] = {
     { 88, 112, "5. EXIT" },
 };
 
-char *D_80072678[] = {
+char *g_coinage_labels[] = {
     "1 COIN  1 CREDIT", "1 COIN  2 CREDITS", "1 COIN  3 CREDITS", "1 COIN  4 CREDITS",
     "1 COIN  5 CREDITS", "1 COIN  6 CREDITS", "1 COIN  7 CREDITS", "1 COIN  8 CREDITS",
     "1 COIN  9 CREDITS", "2 COINS 1 CREDIT", "3 COINS 1 CREDIT", "4 COINS 1 CREDIT",
@@ -169,17 +169,17 @@ char *D_80072678[] = {
     "9 COINS 1 CREDIT", "FREE PLAY",
 };
 
-char *D_800726C0[] = { "1 COIN  1 CREDIT", "1 COIN  2 CREDITS", "2 COINS 1 CREDIT" };
+char *g_coinage_labels_hispanic[] = { "1 COIN  1 CREDIT", "1 COIN  2 CREDITS", "2 COINS 1 CREDIT" };
 
-char *D_800726CC[] = { "1 COIN  1 CREDIT", "1 COIN  2 CREDITS", "1 COIN  3 CREDITS", "2 COINS 1 CREDIT" };
+char *g_coinage_labels_brazil[] = { "1 COIN  1 CREDIT", "1 COIN  2 CREDITS", "1 COIN  3 CREDITS", "2 COINS 1 CREDIT" };
 
-char *D_800726DC[] = { "OFF ", "ON", "ON", "OFF " };
+char *g_demo_sound_labels[] = { "OFF ", "ON", "ON", "OFF " };
 
-char *D_800726EC[] = { "MONAURAL", "STEREO (Q SOUND)" };
+char *g_sound_mode_labels[] = { "MONAURAL", "STEREO (Q SOUND)" };
 
-char *D_800726F4[] = { "2 CHUTES SINGLE ", "2 CHUTES MULTI", "1 CHUTE  SINGLE " };
+char *g_chute_labels[] = { "2 CHUTES SINGLE ", "2 CHUTES MULTI", "1 CHUTE  SINGLE " };
 
-void func_8002D9B8(void) {
+void Config_System(void) {
     s32 i;
     s32 cur;
 
@@ -292,62 +292,62 @@ void func_8002D9B8(void) {
     }
     for (i = 0; i < 5; i++) {
         if (g_cur_thread->state[3] == i) {
-            Text_Print(D_80072650[i].x, D_80072650[i].y, D_80072650[i].str, 1);
+            Text_Print(g_config_system_items[i].x, g_config_system_items[i].y, g_config_system_items[i].str, 1);
         } else {
-            Text_Print(D_80072650[i].x, D_80072650[i].y, D_80072650[i].str, 0);
+            Text_Print(g_config_system_items[i].x, g_config_system_items[i].y, g_config_system_items[i].str, 0);
         }
     }
     cur = g_cur_thread->work[0] & 0x1F;
     switch (g_sys.region) {
     case 4:
-        Text_Print(0xD0, 0x30, D_800726C0[cur], (cur != (g_system_settings & 0x1F)) * 2);
+        Text_Print(0xD0, 0x30, g_coinage_labels_hispanic[cur], (cur != (g_system_settings & 0x1F)) * 2);
         break;
     case 5:
-        Text_Print(0xD0, 0x30, D_800726CC[cur], (cur != (g_system_settings & 0x1F)) * 2);
+        Text_Print(0xD0, 0x30, g_coinage_labels_brazil[cur], (cur != (g_system_settings & 0x1F)) * 2);
         break;
     case 0:
     default:
-        Text_Print(0xD0, 0x30, D_80072678[cur], (cur != (g_system_settings & 0x1F)) * 2);
+        Text_Print(0xD0, 0x30, g_coinage_labels[cur], (cur != (g_system_settings & 0x1F)) * 2);
         break;
     }
     cur = (g_cur_thread->work[0] >> 8) & 3;
-    Text_Print(0xD0, 0x40, D_800726F4[cur], (cur != ((g_system_settings >> 8) & 3)) * 2);
+    Text_Print(0xD0, 0x40, g_chute_labels[cur], (cur != ((g_system_settings >> 8) & 3)) * 2);
     cur = (g_cur_thread->work[0] >> 6) & 1;
-    Text_Print(0xD0, 0x50, D_800726DC[cur], (cur != ((g_system_settings >> 6) & 1)) * 2);
+    Text_Print(0xD0, 0x50, g_demo_sound_labels[cur], (cur != ((g_system_settings >> 6) & 1)) * 2);
     cur = (g_cur_thread->work[0] & 0x80) >> 7;
-    Text_Print(0xD0, 0x60, D_800726EC[cur], (cur != ((g_system_settings & 0x80) >> 7)) * 2);
+    Text_Print(0xD0, 0x60, g_sound_mode_labels[cur], (cur != ((g_system_settings & 0x80) >> 7)) * 2);
     Text_Print(0x48, g_cur_thread->state[3] * 0x10 + 0x30, ">", 1);
 }
 
-MenuEntry D_80072700[] = { { 88, 48, "1. GAME MODE" }, { 88, 64, "2. MAX-ROUND(VS)" }, { 88, 80, "3. EXIT" } };
+MenuEntry g_config_game_items[] = { { 88, 48, "1. GAME MODE" }, { 88, 64, "2. MAX-ROUND(VS)" }, { 88, 80, "3. EXIT" } };
 
-char *D_80072718[] = { "1 ROUND", "3 ROUNDS", "5 ROUNDS" };
+char *g_vs_round_labels[] = { "1 ROUND", "3 ROUNDS", "5 ROUNDS" };
 
-char *D_80072724[] = { "SINGLE MODE(VS)", "DOUBLE MODE(NOT VS)" };
+char *g_game_mode_labels[] = { "SINGLE MODE(VS)", "DOUBLE MODE(NOT VS)" };
 
-s32 D_8007272C[] = {
+s32 g_memcheck_offsets[] = {
     0, 1398101, 2796202, 4194303, 0, 699050, 1398101, 2097151, 0, 349525, 699050, 1048575, 0,
     174762, 349525,
 };
 
-u8 D_80072768[][4] = { { 0xFF, 0xFF, 7, 0 } };
+u8 g_memcheck_expected_banks[][4] = { { 0xFF, 0xFF, 7, 0 } };
 
-u8 D_8007276C[] = {
+u8 g_memcheck_expected[] = {
     3, 0x10, 0xFF, 0, 0, 0x59, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
     0xFF, 0xFF,
 };
 
-void func_8002DFCC(void) {
+void Config_Game(void) {
     s32 i;
     s32 cur;
     s32 sys;
 
     for (i = 0; i < 3; i++) {
         if (g_cur_thread->state[3] == i) {
-            Text_Print(D_80072700[i].x, D_80072700[i].y, D_80072700[i].str, 1);
+            Text_Print(g_config_game_items[i].x, g_config_game_items[i].y, g_config_game_items[i].str, 1);
         } else {
-            Text_Print(D_80072700[i].x, D_80072700[i].y, D_80072700[i].str, 0);
+            Text_Print(g_config_game_items[i].x, g_config_game_items[i].y, g_config_game_items[i].str, 0);
         }
     }
     if (g_pad_pressed[0] & 0x1000) {
@@ -408,16 +408,16 @@ void func_8002DFCC(void) {
     }
     cur = (g_cur_thread->work[1] >> 2) & 1;
     sys = (g_game_settings >> 2) & 1;
-    sprintf((char *)HW_PTR(0x1F800000), "%s", D_80072724[cur]);
+    sprintf((char *)HW_PTR(0x1F800000), "%s", g_game_mode_labels[cur]);
     Text_Print(0xF8, 0x30, (char *)HW_PTR(0x1F800000), (cur ^ sys) * 2);
     cur = g_cur_thread->work[1] & 3;
     sys = g_game_settings & 3;
-    sprintf((char *)HW_PTR(0x1F800000), "%s", D_80072718[cur]);
+    sprintf((char *)HW_PTR(0x1F800000), "%s", g_vs_round_labels[cur]);
     Text_Print(0xF8, 0x40, (char *)HW_PTR(0x1F800000), (cur != sys) * 2);
     Text_Print(0x48, g_cur_thread->state[3] * 0x10 + 0x30, ">", 1);
 }
 
-MenuEntry D_80072790[] = {
+MenuEntry g_memcheck_labels[] = {
     { 152, 80, "ROM 05" },
     { 152, 96, "ROM 06" },
     { 152, 112, "ROM 07" },
@@ -429,20 +429,20 @@ MenuEntry D_80072790[] = {
     { 272, 144, "ROM 13" },
 };
 
-u8 D_800727D8 = 0x69;
+u8 g_memcheck_magic = 0x69;
 
-void func_8002E3D0(void) {
+void Test_MemoryCheck(void) {
     char (*results)[3] = (char (*)[3])HW_PTR(0x1F800000);
     s32 i;
     s32 c;
 
     Text_Print(0xA8, 0x18, "8 . M E M O R Y  C H E C K", 0);
-    if (D_800727D8 != 0x69) {
-        func_8002E7B0();
+    if (g_memcheck_magic != 0x69) {
+        Test_MemoryDump();
     }
     for (i = 0; i < 2; i++) {
-        sprintf((char *)HW_PTR(0x1F800100), "%s", D_80072790[i].str);
-        Text_Print(D_80072790[i].x, D_80072790[i].y, (char *)HW_PTR(0x1F800100), 0);
+        sprintf((char *)HW_PTR(0x1F800100), "%s", g_memcheck_labels[i].str);
+        Text_Print(g_memcheck_labels[i].x, g_memcheck_labels[i].y, (char *)HW_PTR(0x1F800100), 0);
     }
     switch (g_cur_thread->state[1]) {
     case 0:
@@ -452,8 +452,8 @@ void func_8002E3D0(void) {
         }
     case 1:
         for (i = 0; i < 4; i++) {
-            c = *(u8 *)(HW_PTR(0x1F000000) + D_8007272C[i]);
-            if (D_8007276C[i] != c) {
+            c = *(u8 *)(HW_PTR(0x1F000000) + g_memcheck_offsets[i]);
+            if (g_memcheck_expected[i] != c) {
                 g_cur_thread->state[2] = 0xFF;
                 memcpy(results[0], "NG", 3);
                 g_cur_thread->state[1]++;
@@ -466,8 +466,8 @@ void func_8002E3D0(void) {
     case 2:
         ROM_SET_BANK(0);
         for (i = 0; i < 4; i++) {
-            c = *(u8 *)(HW_PTR(0x1F400000) + D_8007272C[i]);
-            if (D_80072768[g_cur_thread->state[1]][i] != c) {
+            c = *(u8 *)(HW_PTR(0x1F400000) + g_memcheck_offsets[i]);
+            if (g_memcheck_expected_banks[g_cur_thread->state[1]][i] != c) {
                 g_cur_thread->state[2] = 0xFF;
                 memcpy(results[g_cur_thread->state[1] - 1], "NG", 3);
                 g_cur_thread->state[1]++;
@@ -498,63 +498,63 @@ void func_8002E3D0(void) {
         break;
     }
     for (i = 0; i < 2; i++) {
-        Text_Print(D_80072790[i].x + 0x40, D_80072790[i].y, results[i], 0);
+        Text_Print(g_memcheck_labels[i].x + 0x40, g_memcheck_labels[i].y, results[i], 0);
     }
 }
 
-void func_8002E7B0(void) {
+void Test_MemoryDump(void) {
     s32 i;
     u8 *p;
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F000000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F000000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0x20, (char *)HW_PTR(0x1F800100), 0);
     }
     ROM_SET_BANK(0);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F400000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0x30, (char *)HW_PTR(0x1F800100), 0);
     }
     ROM_SET_BANK(0);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F400000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0x40, (char *)HW_PTR(0x1F800100), 0);
     }
     ROM_SET_BANK(2);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F400000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0x50, (char *)HW_PTR(0x1F800100), 0);
     }
     ROM_SET_BANK(3);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F400000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0x60, (char *)HW_PTR(0x1F800100), 0);
     }
     ROM_SET_BANK(4);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F400000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0x70, (char *)HW_PTR(0x1F800100), 0);
     }
     ROM_SET_BANK(5);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F400000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0x80, (char *)HW_PTR(0x1F800100), 0);
     }
     ROM_SET_BANK(6);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F400000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0x90, (char *)HW_PTR(0x1F800100), 0);
     }
     ROM_SET_BANK(7);
     for (i = 0; i < 4; i++) {
-        p = (u8 *)(D_8007272C[i] + HW_PTR(0x1F400000));
+        p = (u8 *)(g_memcheck_offsets[i] + HW_PTR(0x1F400000));
         sprintf((char *)HW_PTR(0x1F800100), "%x", *p);
         Text_Print(i * 24 + 16, 0xA0, (char *)HW_PTR(0x1F800100), 0);
     }

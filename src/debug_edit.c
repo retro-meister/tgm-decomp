@@ -6,7 +6,7 @@ typedef struct {
     void (*fn)(void);
 } DebugMenuItem;
 u16 Task_Create(void (*fn)(void), s32 arg1, u16 *done);
-s32 D_801711D8;
+s32 g_play_count;
 char D_801711F8[16];
 u16 g_pad_repeat[2];
 SVECTOR *D_80185BC8;

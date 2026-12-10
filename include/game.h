@@ -143,9 +143,9 @@ typedef struct {
     s16 unk_0A;
     CoinPair timer;
     u8 pad_0E[2];
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
+    s32 coin_counter;
+    s32 service_counter;
+    s32 freeplay_counter;
 } CoinState;
 
 typedef struct {
@@ -431,7 +431,7 @@ s32 ZnSystemRead(void);
 void Player_UpdatePlay(PlayerState *p);
 void func_800209C0(s32 player, s32 id);
 void func_80020454(s32 both);
-void func_80020B34(void);
+void Coin_SaveCounters(void);
 void Bg3D_DrawFloaters(void);
 void SetDispMask(s32 arg0);
 void SetPolyF4(POLY_F4 *p);

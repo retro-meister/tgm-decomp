@@ -20,12 +20,12 @@ void Display_Init(s32, s32, s32);
 void Thread_InitAll(void);
 void Text_Init(void);
 void Coin_ThreadMain(void);
-void func_8002AC54(void);
+void Test_ThreadMain(void);
 void Sound_Init(void);
 void Sound_LoadVab(s32, void *, void *, void *);
 void func_80042F24(void);
 s32 ZnPadRead(s32);
-void func_80020B34(void);
+void Coin_SaveCounters(void);
 void Coin_Reset(void);
 void EnterCriticalSection(void);
 void VBlank_Handler(void);
@@ -55,7 +55,7 @@ int main(void) {
     Thread_InitAll();
     Text_Init();
     Thread_Start(0, Coin_ThreadMain);
-    Thread_Start(2, func_8002AC54);
+    Thread_Start(2, Test_ThreadMain);
     Sound_Init();
     Sound_LoadVab(0, g_vab_header, g_vab_body, g_sfx_entries);
     func_80042F24();
@@ -63,10 +63,10 @@ int main(void) {
     b = ZnPadRead(2);
     pad = ZnSystemRead() & 0x23;
     if (a == 0x200 && b == a && pad == 0x23) {
-        g_coin.unk_18 = 0;
-        g_coin.unk_14 = 0;
-        g_coin.unk_10 = 0;
-        func_80020B34();
+        g_coin.freeplay_counter = 0;
+        g_coin.service_counter = 0;
+        g_coin.coin_counter = 0;
+        Coin_SaveCounters();
     }
     Coin_Reset();
     EnterCriticalSection();
