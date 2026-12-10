@@ -19,8 +19,8 @@ typedef struct {
     s16 unk_56;
     s16 unk_58;
 } EffectWork3E8F8;
-u16 Tex_GetTPage(s32 arg0);
-u16 Tex_GetClutRow(s32 arg0, s32 arg1);
+u16 Tex_GetTPage(s32 id);
+u16 Tex_GetClutRow(s32 id, s32 row);
 typedef struct {
     PlayerState *owner;
     POLY_FT4 poly[2];

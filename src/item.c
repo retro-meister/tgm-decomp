@@ -17,7 +17,7 @@ typedef struct {
 } SprtSet2x3;
 SprtSet2x3 D_80185850[2];
 u16 Tex_GetTPage(s32);
-u16 Tex_GetClut(s32 arg0);
+u16 Tex_GetClut(s32 id);
 typedef struct {
     SPRT sprt[2];
     DR_TPAGE tpage[2];
@@ -129,7 +129,7 @@ struct PlayerTask {
     PlayerState *player;
 };
 TASK_LAYOUT(PlayerTask, player);
-void Sound_Play(s32 arg0, s32 arg1, s32 arg2);
+void Sound_Play(s32 bank, s32 id, s32 voice);
 typedef struct {
     s32 a;
     s32 b;

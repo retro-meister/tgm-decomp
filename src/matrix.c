@@ -6,10 +6,10 @@ MATRIX *g_matrix_translate;
 
 s16 Math_Asin(s32 x);
 
-void Matrix_CopyIdentity(s32 *arg0);
+void Matrix_CopyIdentity(s32 *dst);
 
-void Matrix_Multiply(MATRIX *arg0) {
-    CompMatrix(g_matrix, arg0, g_matrix);
+void Matrix_Multiply(MATRIX *m) {
+    CompMatrix(g_matrix, m, g_matrix);
 }
 
 void Matrix_Load(MATRIX *m)
@@ -29,13 +29,13 @@ void Matrix_Load(MATRIX *m)
     }
 }
 
-void Matrix_CopyIdentity(s32 *arg0) {
+void Matrix_CopyIdentity(s32 *dst) {
     s32 *src;
     s32 i;
 
     src = g_matrix_identity;
     for (i = 8; i != 0; i--) {
-        *arg0++ = *src++;
+        *dst++ = *src++;
     }
 }
 
@@ -83,11 +83,11 @@ void Matrix_Identity(MATRIX *mat) {
     mat->m[0][0] = 0x1000;
 }
 
-void Matrix_Zero(s32 *arg0) {
+void Matrix_Zero(s32 *dst) {
     s32 i;
 
     for (i = 8; i != 0; i--) {
-        *arg0++ = 0;
+        *dst++ = 0;
     }
 }
 

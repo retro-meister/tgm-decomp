@@ -53,7 +53,7 @@ typedef struct {
     u16 x;
     u16 y;
 } HudPos;
-void Status_LayoutLabels(u8 arg0);
+void Status_LayoutLabels(u8 mode);
 char *Str_FromTime(u32 frames);
 void Status_DrawWinStreak(u8 mode, s32 alt);
 void Grade_CheckGmCheckpoints(PlayerState *p);
@@ -457,7 +457,7 @@ void Status_Init(void) {
     LoadImage(tim.crect, tim.caddr);
 }
 
-void Status_LayoutLabels(u8 arg0) {
+void Status_LayoutLabels(u8 mode) {
     s32 j;
     s32 i;
     PanelPos *p1;
@@ -466,10 +466,10 @@ void Status_LayoutLabels(u8 arg0) {
     SPRT *b;
 
     for (j = 0; j < 2; j++) {
-        p1 = D_80072294[arg0][0];
-        p2 = D_80072294[arg0][1];
-        if (arg0 == 0 && (g_mode_flags_latched & 0x400)) {
-            p1 = D_80072294[arg0][1];
+        p1 = D_80072294[mode][0];
+        p2 = D_80072294[mode][1];
+        if (mode == 0 && (g_mode_flags_latched & 0x400)) {
+            p1 = D_80072294[mode][1];
         }
         a = g_status_prims[j].a;
         b = g_status_prims[j].b;
@@ -483,7 +483,7 @@ void Status_LayoutLabels(u8 arg0) {
                     a->y0 = p1->y + 0xA;
                 }
             }
-            if (arg0 != 0 && p2->active != 0) {
+            if (mode != 0 && p2->active != 0) {
                 if (i == 0 && ((g_players + 1)->flags & 0x10000000)) {
                     b->x0 = p2->x;
                     b->y0 = p2->y + 0xC3;
@@ -494,10 +494,10 @@ void Status_LayoutLabels(u8 arg0) {
             }
         }
     }
-    D_8012B04C = arg0;
+    D_8012B04C = mode;
 }
 
-void Status_DrawValues(u8 arg0) {
+void Status_DrawValues(u8 mode) {
     char buf1[64];
     char buf2[64];
     PlayerState *p1;
@@ -507,16 +507,16 @@ void Status_DrawValues(u8 arg0) {
     s32 i;
     s32 x;
 
-    pos1 = D_800723FC[arg0][0];
-    pos2 = D_800723FC[arg0][1];
+    pos1 = D_800723FC[mode][0];
+    pos2 = D_800723FC[mode][1];
     p1 = &g_players[0];
     p2 = &g_players[1];
-    if (arg0 == 0 && (g_mode_flags_latched & 0x400)) {
+    if (mode == 0 && (g_mode_flags_latched & 0x400)) {
         p1 = p2;
         pos1 = D_800723FC[0][1];
     }
     if (g_scene.win_streak != 0) {
-        Status_DrawWinStreak(arg0, ((u32)g_mode_flags_latched >> 12) & 1);
+        Status_DrawWinStreak(mode, ((u32)g_mode_flags_latched >> 12) & 1);
     }
     for (i = 0; i < 4; i++, pos1++, pos2++) {
         switch (i) {
@@ -553,7 +553,7 @@ void Status_DrawValues(u8 arg0) {
                     Status_PrintBig((u16)pos1->x, (u16)(pos1->y + 0xA), buf1, p1);
                 }
             } else {
-                if (arg0 == 0 && (g_mode_flags_latched & 0x200)) {
+                if (mode == 0 && (g_mode_flags_latched & 0x200)) {
                     x = (u16)pos1->x - strlen(buf1) * 8;
                     Status_PrintSmall((u16)x, (u16)(pos1->y + 0xA), buf1, p1);
                 } else {
@@ -561,7 +561,7 @@ void Status_DrawValues(u8 arg0) {
                 }
             }
         }
-        if (arg0 != 0 && pos2->active != 0) {
+        if (mode != 0 && pos2->active != 0) {
             if (i == 3) {
                 if (p2->flags & 0x10000000) {
                     Status_PrintBig((u16)pos2->x, (u16)(pos2->y - 0xBB), buf2, p2);
@@ -576,7 +576,7 @@ void Status_DrawValues(u8 arg0) {
     }
 }
 
-void Status_DrawBravos(u8 arg0) {
+void Status_DrawBravos(u8 mode) {
     char buf[8];
     s16 i;
     s16 x;
@@ -591,7 +591,7 @@ void Status_DrawBravos(u8 arg0) {
     ot = &g_db->ot[0x48];
     p = &g_players[0];
     p2 = &g_players[1];
-    if (arg0 == 0) {
+    if (mode == 0) {
         for (i = 0; i < 2; i++) {
             p = &g_players[i];
             pos = &D_8007248C[i];
@@ -651,7 +651,7 @@ char *Str_FromTime(u32 frames) {
     return g_time_str;
 }
 
-void Status_DrawPanel(u8 arg0) {
+void Status_DrawPanel(u8 mode) {
     PanelPos *pos1;
     PanelPos *pos2;
     SPRT *a;
@@ -666,14 +666,14 @@ void Status_DrawPanel(u8 arg0) {
     s32 off;
 
     ot = &g_db->ot[0x48];
-    Status_LayoutLabels(arg0);
-    pos1 = D_80072294[0][arg0 << 1];
-    pos2 = D_80072294[0][(arg0 << 1) + 1];
+    Status_LayoutLabels(mode);
+    pos1 = D_80072294[0][mode << 1];
+    pos2 = D_80072294[0][(mode << 1) + 1];
     a = g_status_prims[g_db_index].a;
     p = &g_players[0];
     p2 = p + 1;
     b = g_status_prims[g_db_index].b;
-    if (arg0 == 0 && (g_mode_flags_latched & 0x400)) {
+    if (mode == 0 && (g_mode_flags_latched & 0x400)) {
         p = p2;
         pos1 = D_80072294[0][1];
     }
@@ -681,7 +681,7 @@ void Status_DrawPanel(u8 arg0) {
         Ot_AddPrim(ot, &g_status_prims[g_db_index].c);
     }
     if (!(g_mode_flags_latched & 8)) {
-        Status_DrawBravos(arg0);
+        Status_DrawBravos(mode);
     }
     for (i = 0; i < 10; i++, a++, b++, pos1++, pos2++) {
         if (pos1->active != 0) {
@@ -717,7 +717,7 @@ void Status_DrawPanel(u8 arg0) {
             }
             Ot_AddPrim(ot, a);
         }
-        if (arg0 != 0 && pos2->active != 0) {
+        if (mode != 0 && pos2->active != 0) {
             if (i == 2) {
                 if (p2->grade >= 18) {
                     u = 0xBE;
@@ -1092,7 +1092,7 @@ static inline s16 clamp(s16 v) {
     return v;
 }
 
-void Status_DrawLevel(u8 arg0) {
+void Status_DrawLevel(u8 mode) {
     HudPos *pos[2];
     char buf[8];
     PlayerState *ps0;
@@ -1111,16 +1111,16 @@ void Status_DrawLevel(u8 arg0) {
 
     ps0 = g_players;
     ot = &g_db->ot[0x44];
-    pos[0] = D_800724DC[arg0][0];
-    pos[1] = D_800724DC[arg0][1];
+    pos[0] = D_800724DC[mode][0];
+    pos[1] = D_800724DC[mode][1];
     ps1 = &g_players[1];
-    if (arg0 == 0 && (g_mode_flags_latched & 0x400)) {
+    if (mode == 0 && (g_mode_flags_latched & 0x400)) {
         ps0 = ps1;
         pos[0] = D_800724DC[0][1];
     }
     row = D_8012B428[g_db_index];
     for (i = 0; i < 2; i++) {
-        if (arg0 == 0 && i != 0) {
+        if (mode == 0 && i != 0) {
             continue;
         }
         ps = ps1;

@@ -34,7 +34,7 @@ void func_8004F090(void);
 void Music_Update(void);
 void Thread_Schedule(void);
 void Text_Flush(void);
-void func_8004512C(void);
+void Ranking_FlushText(void);
 void Status_Flush(void);
 void Transition_Update(void);
 void Display_Flip(void);
@@ -82,7 +82,7 @@ int main(void) {
         Music_Update();
         Thread_Schedule();
         Text_Flush();
-        func_8004512C();
+        Ranking_FlushText();
         Status_Flush();
         Transition_Update();
         D_80172360.cur = GetRCnt(0xF2000001);

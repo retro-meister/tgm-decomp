@@ -23,8 +23,8 @@ typedef struct {
     u8 pad_B0[0x08];
     SprtWork work;
 } SprtTask;
-s32 Tex_GetTPage(s32 arg0);
-u16 Tex_GetClutRow(s32 arg0, s32 arg1);
+s32 Tex_GetTPage(s32 id);
+u16 Tex_GetClutRow(s32 id, s32 row);
 
 void func_8003DD68(SprtTask *t);
 void func_8003DE44(SprtTask *t);

@@ -78,26 +78,26 @@ MATRIX D_800741FC = {
     { 0, 0, 0 },
 };
 
-void Display_Init(s32 arg0, s32 arg1, s32 arg2) {
+void Display_Init(s32 width, s32 height, s32 proj) {
     MATRIX unused_mtx;
     RECT rect;
     s32 y;
 
     y = 0;
-    if (arg1 != 480) {
+    if (height != 480) {
         y = 240;
     }
     PadInit(0);
     ResetGraph(0);
-    GsInitGraph(arg0, arg1, 0, 0, 0);
+    GsInitGraph(width, height, 0, 0, 0);
     GsInit3D();
     InitGeom();
-    SetGeomOffset(arg0 / 2, arg1 / 2 + 8);
-    SetGeomScreen(arg2);
-    SetDefDrawEnv(&DB_BUF[0].draw, 0, 0, arg0, arg1);
-    SetDefDispEnv(&DB_BUF[0].disp, 0, y, arg0, arg1);
-    SetDefDrawEnv(&DB_BUF[1].draw, 0, y, arg0, arg1);
-    SetDefDispEnv(&DB_BUF[1].disp, 0, 0, arg0, arg1);
+    SetGeomOffset(width / 2, height / 2 + 8);
+    SetGeomScreen(proj);
+    SetDefDrawEnv(&DB_BUF[0].draw, 0, 0, width, height);
+    SetDefDispEnv(&DB_BUF[0].disp, 0, y, width, height);
+    SetDefDrawEnv(&DB_BUF[1].draw, 0, y, width, height);
+    SetDefDispEnv(&DB_BUF[1].disp, 0, 0, width, height);
     DB_BUF[0].draw.isbg = DB_BUF[1].draw.isbg = 1;
     DB_BUF[0].draw.dtd = DB_BUF[1].draw.dtd = 1;
     setRGB0(&DB_BUF[0].draw, 0, 0, 0);

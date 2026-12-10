@@ -67,7 +67,7 @@ var D_8013D878
 var D_8013D888
 var D_8013D898
 var D_8013D8A8
-var D_8013D8B8
+var g_ranking_anim
 var D_8013D8C8
 var D_8013D9C8
 var D_8013DA38
@@ -155,7 +155,7 @@ var D_80170290
 var D_80170294
 var g_matrix_translate
 var D_8017029C
-var D_80170330
+var g_ranking
 var D_8017036C
 gap 0x3
 var D_80170370
@@ -196,7 +196,7 @@ var D_80170CB4
 var D_80170CB6
 var D_80170CB8
 var D_80170CBA
-var D_80171198
+var g_ranking_today
 var g_cur_thread
 var D_801711D8
 gap 0x4

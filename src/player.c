@@ -53,9 +53,9 @@ void SecretGrade_Print(PlayerState *p);
 void Item_Activate(PlayerState *p, u8 col, u8 row, u32 lines);
 void func_8002EF7C(void);
 void func_8002F078(void);
-void Sound_KeyOff(s16 arg0);
+void Sound_KeyOff(s16 voice);
 Channel *ItemTask_Alloc(void);
-u16 Tex_GetTPage(s32 arg0);
+u16 Tex_GetTPage(s32 id);
 Unk594 *func_80051E80(s32 arg0);
 u8 func_80051EB4(PlayerState *p);
 s32 func_80051F98(Unk594 *s, PlayerState *p);
@@ -185,7 +185,7 @@ s32 Piece_CheckRotation(PlayerState *p, s16 x, s16 y, s16 rot);
 void Piece_Lock(PlayerState *p);
 s32 Player_UpdateDas(RepeatState *s, s32 pad);
 void func_80019740(PlayerState *p);
-s32 Field_IsEmpty(BoardState *arg0);
+s32 Field_IsEmpty(BoardState *p);
 
 s16 D_80072024[][4][3] = {
     { { -80, 304, 5 }, { -70, 304, 5 }, { -80, 4, 5 }, { -70, 4, 5 } },
@@ -3991,13 +3991,13 @@ void func_80019FD0(PlayerState *p) {
     func_80048ECC(p->index);
 }
 
-s32 Field_IsEmpty(BoardState *arg0) {
+s32 Field_IsEmpty(BoardState *p) {
     s32 i;
     s32 j;
 
     for (i = 1; i < 21; i++) {
         for (j = 1; j < 11; j++) {
-            if (arg0->board[i][j] != 0) {
+            if (p->board[i][j] != 0) {
                 return 0;
             }
         }

@@ -92,43 +92,43 @@ void Music_Update(void) {
     }
 }
 
-void Music_Queue(s16 arg0) {
+void Music_Queue(s16 id) {
     if (!(g_debug_flags & 0x10)) {
         if (g_sys.attract == 0 || (g_system_settings >> 6) & 1) {
-            ((s16 *)g_music_queue)[g_music_queue_write] = arg0;
+            ((s16 *)g_music_queue)[g_music_queue_write] = id;
             g_music_queue_write = (g_music_queue_write + 1) & 7;
         }
     }
 }
 
-void Sound_SetMasterVolume(s16 arg0) {
+void Sound_SetMasterVolume(s16 vol) {
     SpuCommonAttr s;
 
     s.mask = SPU_COMMON_MVOLL | SPU_COMMON_MVOLR | SPU_COMMON_MVOLMODEL |
              SPU_COMMON_MVOLMODER;
-    s.mvolx.right = arg0;
-    s.mvolx.left = arg0;
-    s.mvol.right = arg0;
-    s.mvol.left = arg0;
+    s.mvolx.right = vol;
+    s.mvolx.left = vol;
+    s.mvol.right = vol;
+    s.mvol.left = vol;
     s.mvolmode.right = 0;
     s.mvolmode.left = 0;
     SpuSetCommonAttr(&s);
 }
 
-void Sound_KeyOff(s16 arg0) {
-    SsUtKeyOffV(arg0);
+void Sound_KeyOff(s16 voice) {
+    SsUtKeyOffV(voice);
 }
 
 void Sound_StopAll(void) {
     SpuSetKey(0, 0xFFFFFF);
 }
 
-s32 Sound_LoadVab(s32 i, char *name, void *buf, SfxEntry *arg3) {
+s32 Sound_LoadVab(s32 i, char *name, void *buf, SfxEntry *table) {
     s32 fd;
     s16 ret;
     s32 retry;
 
-    g_sfx_tables[i] = arg3;
+    g_sfx_tables[i] = table;
     retry = 3;
     do {
         Sound_CloseVab(i);
@@ -152,16 +152,16 @@ void Sound_CloseVab(s32 i) {
     g_vab_ids[i] = -1;
 }
 
-void Sound_Play(s32 arg0, s32 arg1, s32 arg2) {
+void Sound_Play(s32 bank, s32 id, s32 voice) {
     SfxEntry *entry;
     s32 ch;
     s32 vol;
 
-    ch = arg2;
-    if (arg1 != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
+    ch = voice;
+    if (id != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
-    entry = &g_sfx_tables[arg0][arg1];
+    entry = &g_sfx_tables[bank][id];
     if (ch < 0) {
         ch = g_next_sfx_voice++;
         if (g_next_sfx_voice >= 0x18) {
@@ -169,27 +169,27 @@ void Sound_Play(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
     vol = entry->unk_04;
-    SsUtKeyOnV(ch, g_vab_ids[arg0], entry->unk_00, entry->unk_01, entry->unk_02, entry->unk_03, vol, vol);
+    SsUtKeyOnV(ch, g_vab_ids[bank], entry->unk_00, entry->unk_01, entry->unk_02, entry->unk_03, vol, vol);
 }
 
-void Sound_PlayScaled(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void Sound_PlayScaled(s32 bank, s32 id, s32 voice, s32 volume, s32 pitch) {
     SfxEntry *entry;
     s32 ch;
     s16 vol;
 
-    ch = arg2;
-    if (arg1 != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
+    ch = voice;
+    if (id != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
-    entry = &g_sfx_tables[arg0][arg1];
+    entry = &g_sfx_tables[bank][id];
     if (ch < 0) {
         ch = g_next_sfx_voice++;
         if (g_next_sfx_voice >= 0x18) {
             g_next_sfx_voice = 8;
         }
     }
-    vol = (entry->unk_04 * arg3) / 100;
-    SsUtKeyOnV(ch, g_vab_ids[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
+    vol = (entry->unk_04 * volume) / 100;
+    SsUtKeyOnV(ch, g_vab_ids[bank], entry->unk_00, entry->unk_01, entry->unk_02, (s16)pitch, vol, vol);
 }
 
 void Sound_ResetEchoes(void) {

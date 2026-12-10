@@ -318,8 +318,8 @@
       }
     },
     {
-      "name": "func_80044630",
-      "target_path": "build/objdiff/func_80044630.target.o",
+      "name": "Ranking_Init",
+      "target_path": "build/objdiff/Ranking_Init.target.o",
       "base_path": "build/split/objects/src/ranking.c.o",
       "metadata": {
         "complete": true

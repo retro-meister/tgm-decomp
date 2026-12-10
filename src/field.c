@@ -1,6 +1,6 @@
 #include "game.h"
 
-void Sound_KeyOff(s16 arg0);
+void Sound_KeyOff(s16 voice);
 s32 Item_Roll(PlayerState *p) {
     s32 level = 9;
     s32 sum;

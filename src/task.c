@@ -143,9 +143,9 @@ void Task_Yield(void);
 
 void func_8004E908(Unk8004E908Task *task);
 void func_8004EAC8(DropTask *task);
-void ItemTask_End(u8 *arg0);
+void ItemTask_End(u8 *task);
 void ClutFade_StopAll(void);
-void Thread_Exec(void (*arg0)(void));
+void Thread_Exec(void (*func)(void));
 void Logo_InitSprites(void);
 void Object_UpdateAll(void);
 
@@ -655,8 +655,8 @@ Channel *ItemTask_Alloc(void) {
     return NULL;
 }
 
-void ItemTask_End(u8 *arg0) {
-    *arg0 = 2;
+void ItemTask_End(u8 *task) {
+    *task = 2;
 }
 
 void ItemTask_UpdateAll(void) {
@@ -868,9 +868,9 @@ void Thread_Start(s32 i, void *func) {
     ExitCriticalSection();
 }
 
-void Thread_Wait(s16 arg0) {
+void Thread_Wait(s16 frames) {
     Process *p = g_cur_thread;
-    p->unk_02 = arg0;
+    p->unk_02 = frames;
     p->unk_00 = 1;
     ChangeTh(0xFF000000);
 }
@@ -893,9 +893,9 @@ void Thread_Stop(s32 i) {
     }
 }
 
-void Thread_Exec(void (*arg0)(void)) {
+void Thread_Exec(void (*func)(void)) {
     g_cur_thread->unk_00 = 3;
-    g_cur_thread->unk_0C = arg0;
+    g_cur_thread->unk_0C = func;
     EnterCriticalSection();
     CloseTh(g_cur_thread->unk_04);
     ExitCriticalSection();

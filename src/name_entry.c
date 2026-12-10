@@ -16,16 +16,16 @@ Unk594 *D_80160290[4];
 typedef struct {
     u8 grade;
     char name[7];
-    s32 score;
-    u16 time;
-    u8 unk_0E;
+    s32 time;
+    u16 level;
+    u8 bravos;
     u8 pad_0F[5];
 } RankEntry;
 typedef struct {
     RankEntry e[3];
 } RankTable;
-extern RankTable D_80170330;
-extern RankTable D_80171198;
+extern RankTable g_ranking;
+extern RankTable g_ranking_today;
 extern u8 D_8007A108[2][3];
 typedef struct {
     u8 state;
@@ -42,7 +42,7 @@ typedef struct {
     s16 cursor;
     s16 idx;
 } NameEntry;
-s32 func_800469F0(s32 value);
+s32 Ranking_SetShaded(s32 value);
 void Ranking_Save(void);
 typedef struct {
     u16 w;
@@ -86,18 +86,18 @@ void func_80051D44(void) {
     }
 }
 
-u16 Tex_GetTPage(s32 arg0) {
-    s16 x = ((Unk8007A0F0 *)&g_tex_pages)[arg0].x;
-    s16 y = ((Unk8007A0F0 *)&g_tex_pages)[arg0].y;
+u16 Tex_GetTPage(s32 id) {
+    s16 x = ((Unk8007A0F0 *)&g_tex_pages)[id].x;
+    s16 y = ((Unk8007A0F0 *)&g_tex_pages)[id].y;
     return ((0 & 3) << 7) | ((1 & 3) << 5) | ((y & 0x100) >> 4) | ((x & 0x3FF) >> 6) | ((y & 0x200) << 2);
 }
 
-u16 Tex_GetClut(s32 arg0) {
-    return GetClut(((Unk8007A0F0 *)&g_tex_pages)[arg0].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[arg0].unk_06);
+u16 Tex_GetClut(s32 id) {
+    return GetClut(((Unk8007A0F0 *)&g_tex_pages)[id].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[id].unk_06);
 }
 
-u16 Tex_GetClutRow(s32 arg0, s32 arg1) {
-    return GetClut(((Unk8007A0F0 *)&g_tex_pages)[arg0].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[arg0].unk_06 + arg1);
+u16 Tex_GetClutRow(s32 id, s32 row) {
+    return GetClut(((Unk8007A0F0 *)&g_tex_pages)[id].unk_04, ((Unk8007A0F0 *)&g_tex_pages)[id].unk_06 + row);
 }
 
 Unk594 *func_80051E80(s32 arg0) {
@@ -114,22 +114,22 @@ u8 func_80051EB4(PlayerState *p) {
     u32 grade;
 
     flags = 0;
-    for (i = 0, grade = p->grade, f = D_8007A108[0], e = D_80170330.e; i < 3; f++, i++, e++) {
+    for (i = 0, grade = p->grade, f = D_8007A108[0], e = g_ranking.e; i < 3; f++, i++, e++) {
         if (e->grade < grade) {
             flags |= *f;
             break;
         }
-        if (grade == e->grade && p->grade_time < e->score) {
+        if (grade == e->grade && p->grade_time < e->time) {
             flags |= *f;
             break;
         }
     }
-    for (i = 0, grade = p->grade, f = D_8007A108[1], e = D_80171198.e; i < 3; f++, i++, e++) {
+    for (i = 0, grade = p->grade, f = D_8007A108[1], e = g_ranking_today.e; i < 3; f++, i++, e++) {
         if (e->grade < grade) {
             flags |= *f;
             break;
         }
-        if (grade == e->grade && p->grade_time < e->score) {
+        if (grade == e->grade && p->grade_time < e->time) {
             flags |= *f;
             break;
         }
@@ -218,7 +218,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
     }
     switch (e->state) {
     case 0:
-        func_800469F0(0);
+        Ranking_SetShaded(0);
         if (g_mode_flags_latched & 8) {
             e->unk_13 = 0;
             return 0;
@@ -385,35 +385,35 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
 
     pos = n->rank & 7;
     if (pos) {
-        tmp = D_80170330;
+        tmp = g_ranking;
         for (i = 0, pos >>= 1; i < 3; i++) {
             if (i == pos) {
-                D_80170330.e[i].grade = p->grade;
-                strcpy(D_80170330.e[i].name, n->name);
-                D_80170330.e[i].score = p->grade_time;
-                D_80170330.e[i].time = p->level;
-                D_80170330.e[i].unk_0E = p->bravos;
+                g_ranking.e[i].grade = p->grade;
+                strcpy(g_ranking.e[i].name, n->name);
+                g_ranking.e[i].time = p->grade_time;
+                g_ranking.e[i].level = p->level;
+                g_ranking.e[i].bravos = p->bravos;
             } else if (i > pos) {
-                D_80170330.e[i] = tmp.e[i - 1];
+                g_ranking.e[i] = tmp.e[i - 1];
             } else {
-                D_80170330.e[i] = tmp.e[i];
+                g_ranking.e[i] = tmp.e[i];
             }
         }
     }
     pos = n->rank & 0x70;
     if (pos) {
-        tmp = D_80171198;
+        tmp = g_ranking_today;
         for (i = 0, pos >>= 5; i < 3; i++) {
             if (i == pos) {
-                D_80171198.e[i].grade = p->grade;
-                strcpy(D_80171198.e[i].name, n->name);
-                D_80171198.e[i].score = p->grade_time;
-                D_80171198.e[i].time = p->level;
-                D_80171198.e[i].unk_0E = p->bravos;
+                g_ranking_today.e[i].grade = p->grade;
+                strcpy(g_ranking_today.e[i].name, n->name);
+                g_ranking_today.e[i].time = p->grade_time;
+                g_ranking_today.e[i].level = p->level;
+                g_ranking_today.e[i].bravos = p->bravos;
             } else if (i > pos) {
-                D_80171198.e[i] = tmp.e[i - 1];
+                g_ranking_today.e[i] = tmp.e[i - 1];
             } else {
-                D_80171198.e[i] = tmp.e[i];
+                g_ranking_today.e[i] = tmp.e[i];
             }
         }
     }
@@ -443,7 +443,7 @@ void func_80052A88(NameEntry *entry, u8 player) {
     y = pos->y - 3;
 
     if (entry->state == 4) {
-        func_80046524(x, y, (char *)entry->name, (timer & 2) ? 8 : 15);
+        Ranking_Print(x, y, (char *)entry->name, (timer & 2) ? 8 : 15);
         return;
     }
 
@@ -452,9 +452,9 @@ void func_80052A88(NameEntry *entry, u8 player) {
         if (c != 0) {
             sprintf(buf, "%c", c);
             if (i == entry->cursor) {
-                func_80046524(x + i * 12, y, buf, (timer & 4) ? 8 : 15);
+                Ranking_Print(x + i * 12, y, buf, (timer & 4) ? 8 : 15);
             } else {
-                func_80046524(x + i * 12, y, buf, 8);
+                Ranking_Print(x + i * 12, y, buf, 8);
             }
         }
     }
@@ -525,7 +525,7 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
 
     pos = &D_8007A178[mode + p->index][0];
     strcpy(buf, Str_FromTime(p->grade_time));
-    func_80046524(pos->x, 158, buf, 0xFF);
+    Ranking_Print(pos->x, 158, buf, 0xFF);
 }
 
 char *D_8007A310[] = {

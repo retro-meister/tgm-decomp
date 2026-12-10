@@ -52,7 +52,7 @@ void func_800513CC(void);
 void func_80051370(void);
 void Transition_Reset(void);
 void func_80051D44(void);
-void func_80044630(s32);
+void Ranking_Init(s32);
 void func_80020DCC(void);
 void func_800325D0(void);
 void Thread_Exec(void (*)(void));
@@ -727,8 +727,8 @@ void Coin_ThreadMain(void) {
         case 3:
             func_80043358();
             func_80051D44();
-            func_80044630(0);
-            func_80044630(2);
+            Ranking_Init(0);
+            Ranking_Init(2);
             setRGB0(&DB_BUF[0].draw, 0, 0, 0);
             setRGB0(&DB_BUF[1].draw, 0, 0, 0);
             g_sys.unk_06 = 1;
@@ -1128,7 +1128,7 @@ void Eeprom_Format(void) {
             return;
         }
     }
-    func_80044630(-1);
+    Ranking_Init(-1);
     Ranking_Save();
     g_coin.unk_18 = 0;
     g_coin.unk_14 = 0;

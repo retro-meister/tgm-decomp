@@ -141,16 +141,16 @@ typedef struct {
     TILE tile3[2];
     TILE tile2[2];
 } TutorialWork;
-u16 Tex_GetTPage(s32 arg0);
-u16 Tex_GetClut(s32 arg0);
+u16 Tex_GetTPage(s32 id);
+u16 Tex_GetClut(s32 id);
 typedef struct {
     u8 data[0x208];
 } DemoData;
-void func_80044630(s32);
-void func_80045294(void);
-void func_800452C8(void);
-s32 func_800453F8(void);
-void func_8004626C(void);
+void Ranking_Init(s32);
+void Ranking_ResetAnim(void);
+void Ranking_DrawFrame(void);
+s32 Ranking_Update(void);
+void Ranking_Draw(void);
 typedef struct {
     char s[24];
 } RomName;
@@ -168,7 +168,7 @@ s32 func_80034508(void);
 s32 func_80036304(void);
 void func_80037AAC(void);
 void func_80038704(void);
-s32 func_8003936C(void);
+s32 Attract_ShowRanking(void);
 void func_80039548(void);
 
 u16 g_code_20g[] = { 0x4000, 0x4000, 0x4000, 0x4000, 0x4000, 0x4000, 0x4000, 0x4000, 8, 0x0010, 0x0080, 0xFFFF };
@@ -562,7 +562,7 @@ s32 func_80033070(void) {
         break;
     case 5:
         g_sys.unk_06 = 1;
-        func_8003936C();
+        Attract_ShowRanking();
         break;
     case 6:
         g_cur_thread->state[1] = 0;
@@ -1853,9 +1853,9 @@ void func_80037AAC(void) {
         Object_UpdateAll();
         Field_DrawAll();
         func_80033DA4();
-        func_80046524(0x7C, 0x86, "S3 CLASS PLAYER   ", 8);
-        func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
-        func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
+        Ranking_Print(0x7C, 0x86, "S3 CLASS PLAYER   ", 8);
+        Ranking_Print(0x88, 0x9A, "MAXIMUM SPEED", 8);
+        Ranking_Print(0x88, 0xA9, "DEMONSTRATION", 8);
         Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
@@ -1912,9 +1912,9 @@ void func_80037AAC(void) {
         Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index]);
-        func_80046524(0x7C, 0x86, "S3 CLASS PLAYER   ", 8);
-        func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
-        func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
+        Ranking_Print(0x7C, 0x86, "S3 CLASS PLAYER   ", 8);
+        Ranking_Print(0x88, 0x9A, "MAXIMUM SPEED", 8);
+        Ranking_Print(0x88, 0xA9, "DEMONSTRATION", 8);
         break;
     }
 }
@@ -2072,9 +2072,9 @@ void func_80038704(void) {
         Object_UpdateAll();
         Field_DrawAll();
         func_80033DA4();
-        func_80046524(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
-        func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
-        func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
+        Ranking_Print(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
+        Ranking_Print(0x88, 0x9A, "MAXIMUM SPEED", 8);
+        Ranking_Print(0x88, 0xA9, "DEMONSTRATION", 8);
         Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
@@ -2132,19 +2132,19 @@ void func_80038704(void) {
         Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index]);
-        func_80046524(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
-        func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
-        func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
+        Ranking_Print(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
+        Ranking_Print(0x88, 0x9A, "MAXIMUM SPEED", 8);
+        Ranking_Print(0x88, 0xA9, "DEMONSTRATION", 8);
         break;
     }
 }
 
-s32 func_8003936C(void) {
+s32 Attract_ShowRanking(void) {
     switch (g_cur_thread->state[2]) {
     case 0:
-        func_80044630(1);
-        func_80044630(2);
-        func_80045294();
+        Ranking_Init(1);
+        Ranking_Init(2);
+        Ranking_ResetAnim();
         g_cur_thread->work[2] = 60;
         g_cur_thread->work[3] = 0;
         g_cur_thread->state[2]++;
@@ -2157,11 +2157,11 @@ s32 func_8003936C(void) {
             g_cur_thread->state[2]++;
             Transition_Reset();
         }
-        func_800452C8();
+        Ranking_DrawFrame();
         Background_Draw();
         break;
     case 2:
-        if (func_800453F8() == 0) {
+        if (Ranking_Update() == 0) {
             g_cur_thread->work[2] = 300;
             g_cur_thread->state[2]++;
         }
@@ -2173,11 +2173,11 @@ s32 func_8003936C(void) {
             Transition_Reset();
             Transition_Start(0, 0, 60);
         }
-        func_8004626C();
+        Ranking_Draw();
         break;
     case 4:
         if (--g_cur_thread->work[2] != 0) {
-            func_8004626C();
+            Ranking_Draw();
         } else {
             g_cur_thread->state[2] = 0;
             g_cur_thread->work[3] = 0;

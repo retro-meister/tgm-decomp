@@ -27,14 +27,14 @@ void Player_Update(PlayerState *p);
 void func_8001E7E4(void);
 void Transition_Reset(void);
 s32 Transition_Start(u8 type, u8 arg, s16 timer);
-void Sound_KeyOff(s16 arg0);
+void Sound_KeyOff(s16 voice);
 void Sound_StopAll(void);
 void func_800477A0(void);
 void ItemTask_Init(void);
 void ItemTask_UpdateAll(void);
 void Object_InitPool(void);
-u16 Tex_GetTPage(s32 arg0);
-u16 Tex_GetClut(s32 arg0);
+u16 Tex_GetTPage(s32 id);
+u16 Tex_GetClut(s32 id);
 s32 rand(void);
 
 void Game_SceneInit(void) {

@@ -12,7 +12,7 @@ extern s32 D_80179778;
 extern s32 D_801C0150;
 extern s32 D_801C42A8;
 void func_8002EF7C(void);
-void func_80044630(s32);
+void Ranking_Init(s32);
 void Ranking_Save(void);
 
 void func_8002D5DC(Process *arg0);
@@ -113,7 +113,7 @@ void func_8002D5DC(Process *arg0) {
             }
             g_cur_thread->work[0] = val;
             g_cur_thread->work[1] = 0;
-            func_80044630(-1);
+            Ranking_Init(-1);
             Ranking_Save();
         }
         if (g_pad_history[0].u.p[0] == 0x880 && (*(g_pad_history[0].u.p + 1) & 0x800)) {
@@ -134,7 +134,7 @@ void func_8002D5DC(Process *arg0) {
             g_coin.unk_14 = 0;
             g_coin.unk_10 = 0;
             func_80020B34();
-            func_80044630(-1);
+            Ranking_Init(-1);
             Ranking_Save();
         }
         break;

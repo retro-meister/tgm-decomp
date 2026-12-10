@@ -1,7 +1,7 @@
 #include "game.h"
 
 s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
-void func_80044630(s32 arg0);
+void Ranking_Init(s32 cmd);
 void Ranking_Save(void);
 extern s32 D_801711D8;
 extern s32 D_801C42A8;
@@ -21,7 +21,7 @@ void Settings_Save(void) {
 
     g_sys.eeprom_busy = 1;
     if (((u16)g_game_settings ^ (u16)g_cur_thread->work[1]) & 0x600) {
-        func_80044630(-1);
+        Ranking_Init(-1);
         Ranking_Save();
     }
     g_system_settings = g_cur_thread->work[0];

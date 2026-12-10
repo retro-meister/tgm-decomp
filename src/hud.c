@@ -2,8 +2,8 @@
 s32 D_80172804;
 HudPrims D_80172394;
 
-u16 Tex_GetClut(s32 arg0);
-s32 Tex_GetTPage(s32 arg0);
+u16 Tex_GetClut(s32 id);
+s32 Tex_GetTPage(s32 id);
 extern s32 g_db_index;
 u16 D_80172248;
 u8 D_8017036C;
