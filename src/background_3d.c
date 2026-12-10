@@ -126,7 +126,7 @@ void Bg3D_Draw(void) {
     Matrix_Translate(0, -40, -400);
     Matrix_ScalePercent(200, 200, 200);
     Matrix_Rotate(0x800, 'x');
-    CompMatrix(D_801C2150, g_matrix, g_matrix_work);
+    CompMatrix(g_view_matrix, g_matrix, g_matrix_work);
     SetRotMatrix(g_matrix_work);
     SetTransMatrix(g_matrix_work);
     switch (g_scene.bg) {

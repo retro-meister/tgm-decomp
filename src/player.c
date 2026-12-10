@@ -1,7 +1,7 @@
 #include "game.h"
 #include "gtemac.h"
 #include "psyq.h"
-MATRIX *D_801C2150;
+MATRIX *g_view_matrix;
 MATRIX *g_matrix;
 u32 g_mode_flags;
 u32 g_debug_flags;
@@ -1989,7 +1989,7 @@ void Field_SetupView(PlayerState *p) {
     }
     func_80031384(rot);
     Matrix_ScalePercent(p->field_scale_x, p->field_scale_y, 100);
-    CompMatrix(D_801C2150, g_matrix, &p->mat);
+    CompMatrix(g_view_matrix, g_matrix, &p->mat);
 }
 
 void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {

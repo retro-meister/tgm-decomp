@@ -1,28 +1,28 @@
 #include "game.h"
-s16 D_801C5CA0;
-s16 D_801C120C;
-s16 D_801859B6;
-s16 D_801859B4;
+s16 g_camera_height;
+s16 g_camera_angle;
+s16 g_camera_fov;
+s16 g_camera_dist;
 
-void func_800317AC(s32 a, s32 b);
-void func_800318E4(s32 x, s32 y, s32 z, s32 a3, s32 a4, s32 a5, s32 a6);
+void View_SetProjection(s32 fov, s32 dist);
+void View_LookAt(s32 x0, s32 y0, s32 z0, s32 x1, s32 y1, s32 z1, s32 roll);
 
-void func_8001E82C(void);
+void Camera_Apply(void);
 
-void func_8001E7E4(void) {
-    D_801859B6 = 400;
-    D_801C120C = 0;
-    D_801859B4 = 570;
-    D_801C5CA0 = 154;
-    func_8001E82C();
+void Camera_Init(void) {
+    g_camera_fov = 400;
+    g_camera_angle = 0;
+    g_camera_dist = 570;
+    g_camera_height = 154;
+    Camera_Apply();
 }
 
-void func_8001E82C(void) {
+void Camera_Apply(void) {
     s32 x;
     s32 z;
 
-    func_800317AC(D_801859B6, 10);
-    x = D_801859B4 * rsin(D_801C120C) / 4096;
-    z = D_801859B4 * rcos(D_801C120C) / 4096;
-    func_800318E4(x, D_801C5CA0, z, 0, 0x9A, 0, 0);
+    View_SetProjection(g_camera_fov, 10);
+    x = g_camera_dist * rsin(g_camera_angle) / 4096;
+    z = g_camera_dist * rcos(g_camera_angle) / 4096;
+    View_LookAt(x, g_camera_height, z, 0, 0x9A, 0, 0);
 }

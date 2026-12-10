@@ -42,7 +42,7 @@ typedef struct {
     MATRIX rot;
     SVECTOR ang;
 } CameraView;
-CameraView D_80170608;
+CameraView g_camera_view;
 MATRIX D_801859C0;
 extern MATRIX D_80179788;
 typedef struct {
@@ -68,9 +68,9 @@ typedef struct {
 } WidthTable;
 u16 D_801C5C10[4];
 u16 g_vblank_count;
-u16 D_80172374;
+u16 g_lcg_seed;
 
-void func_80040EB4(CameraView *cam);
+void CameraView_Update(CameraView *cam);
 
 MATRIX D_800741FC = {
     { { 4096, 4096, 4096 }, { 4096, 4096, 4096 }, { 4096, 4096, 4096 } },
@@ -116,23 +116,23 @@ void Display_Init(s32 width, s32 height, s32 proj) {
     g_db = &DB_BUF[0];
 }
 
-void func_80040E60(Unk80040E60 *arg0) {
-    arg0->unk_34 = 0x1000;
-    arg0->unk_30 = 0x1000;
-    arg0->unk_2C = 0x1000;
-    arg0->unk_00 = 0;
-    arg0->unk_48 = 0;
-    arg0->unk_4C = 0;
-    arg0->unk_50 = 0;
-    arg0->unk_3C = 0;
-    arg0->unk_40 = 0;
-    arg0->unk_44 = 0;
-    arg0->unk_54 = 0;
-    arg0->unk_58 = 0x4000;
-    func_80040EB4(arg0);
+void CameraView_Init(Unk80040E60 *cam) {
+    cam->unk_34 = 0x1000;
+    cam->unk_30 = 0x1000;
+    cam->unk_2C = 0x1000;
+    cam->unk_00 = 0;
+    cam->unk_48 = 0;
+    cam->unk_4C = 0;
+    cam->unk_50 = 0;
+    cam->unk_3C = 0;
+    cam->unk_40 = 0;
+    cam->unk_44 = 0;
+    cam->unk_54 = 0;
+    cam->unk_58 = 0x4000;
+    CameraView_Update(cam);
 }
 
-void func_80040EB4(CameraView *cam) {
+void CameraView_Update(CameraView *cam) {
     MATRIX m;
     MATRIX *mp;
     MATRIX *mat;
@@ -180,9 +180,9 @@ void func_80040EB4(CameraView *cam) {
         cam->mat.t[1] = y;
         cam->mat.t[2] = z;
         ScaleMatrixL(mat, &cam->scale);
-        x = D_80170608.vrx - D_80170608.vpx;
-        z = D_80170608.vrz - D_80170608.vpz;
-        y = D_80170608.vry - D_80170608.vpy;
+        x = g_camera_view.vrx - g_camera_view.vpx;
+        z = g_camera_view.vrz - g_camera_view.vpz;
+        y = g_camera_view.vry - g_camera_view.vpy;
         cam->ang.vz = 0;
         cam->ang.vx = ratan2(-y, SquareRoot0(x * x + z * z)) & 0xFFF;
         cam->ang.vy = ratan2(x, z) & 0xFFF;
@@ -190,7 +190,7 @@ void func_80040EB4(CameraView *cam) {
     }
 }
 
-void func_800412E0(Camera412E0 *arg0) {
+void Camera_SetRefView(Camera412E0 *cam) {
     GsRVIEW2 *view;
     s32 dx;
     s32 dy;
@@ -199,21 +199,21 @@ void func_800412E0(Camera412E0 *arg0) {
     view = (GsRVIEW2 *)HW_PTR(0x1F800000);
     view->super = 0;
     view->rz = 0;
-    view->vpx = D_80170608.vpx;
-    view->vpy = D_80170608.vpy;
-    view->vpz = D_80170608.vpz;
-    view->vrx = D_80170608.vrx;
-    view->vry = D_80170608.vry;
-    view->vrz = D_80170608.vrz;
+    view->vpx = g_camera_view.vpx;
+    view->vpy = g_camera_view.vpy;
+    view->vpz = g_camera_view.vpz;
+    view->vrx = g_camera_view.vrx;
+    view->vry = g_camera_view.vry;
+    view->vrz = g_camera_view.vrz;
     GsSetRefView2L(view);
-    arg0->mat = D_80185828;
-    dx = D_80170608.vrx - D_80170608.vpx;
-    dz = D_80170608.vrz - D_80170608.vpz;
-    dy = D_80170608.vry - D_80170608.vpy;
-    arg0->ang.vz = 0;
-    arg0->ang.vx = ratan2(-dy, SquareRoot0(dx * dx + dz * dz)) & 0xFFF;
-    arg0->ang.vy = ratan2(dx, dz) & 0xFFF;
-    RotMatrixYXZ(&arg0->ang, &arg0->rot);
+    cam->mat = D_80185828;
+    dx = g_camera_view.vrx - g_camera_view.vpx;
+    dz = g_camera_view.vrz - g_camera_view.vpz;
+    dy = g_camera_view.vry - g_camera_view.vpy;
+    cam->ang.vz = 0;
+    cam->ang.vx = ratan2(-dy, SquareRoot0(dx * dx + dz * dz)) & 0xFFF;
+    cam->ang.vy = ratan2(dx, dz) & 0xFFF;
+    RotMatrixYXZ(&cam->ang, &cam->rot);
 }
 
 void func_80041434(Camera *cam) {
@@ -266,7 +266,7 @@ void func_80041434(Camera *cam) {
     }
 }
 
-void func_80041744(void) {
+void Display_Clear(void) {
     RECT rect;
 
     SetDispMask(0);
@@ -321,14 +321,14 @@ void Debug_VramViewer(void) {
     g_vblank_count = 1;
 }
 
-s16 func_800419F0(void) {
-    u32 x = D_80172374;
+s16 Rng_NextLcg(void) {
+    u32 x = g_lcg_seed;
 
     if (x == 0) {
         x = 1;
     }
     x *= 176;
     x %= 32749;
-    D_80172374 = x;
+    g_lcg_seed = x;
     return x;
 }

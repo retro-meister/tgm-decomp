@@ -24,7 +24,7 @@ extern u16 g_frame_count;
 Object g_objects[0x6A];
 void func_80010630(PlayerState *p);
 void Player_Update(PlayerState *p);
-void func_8001E7E4(void);
+void Camera_Init(void);
 void Transition_Reset(void);
 s32 Transition_Start(u8 type, u8 arg, s16 timer);
 void Sound_KeyOff(s16 voice);
@@ -863,7 +863,7 @@ void Game_SceneVs(void) {
             g_mode_flags &= ~0x400000;
             Object_InitPool();
             ItemTask_Init();
-            func_8001E7E4();
+            Camera_Init();
             g_mode_flags |= 0x800;
         }
         break;

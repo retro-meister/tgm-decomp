@@ -361,10 +361,10 @@ typedef struct {
     DR_TPAGE tpage[2];
     SPRT spr[2][16];
 } SprtSet;
-extern MATRIX *D_801C11FC;
-extern MATRIX *D_801C1214;
-extern s16 D_8012B568[][3];
-extern s32 D_80072C78[];
+extern MATRIX *g_light_color_matrix;
+extern MATRIX *g_light_matrix;
+extern s16 g_light_colors[][3];
+extern s32 g_light_enabled[];
 extern u16 g_pad_pressed[2];
 typedef struct {
     union {
@@ -389,17 +389,17 @@ extern u32 g_mode_flags;
 extern SysConfig g_sys;
 extern SceneState g_scene;
 extern u16 g_system_settings;
-extern s16 D_801859B4;
-extern s16 D_801859B6;
-extern s16 D_801C120C;
-extern s16 D_801C5CA0;
+extern s16 g_camera_dist;
+extern s16 g_camera_fov;
+extern s16 g_camera_angle;
+extern s16 g_camera_height;
 
 extern u16 D_8012B048;
 extern u16 D_8012B04A;
 extern u16 g_status_small_count[2];
 extern u16 g_status_big_count[2];
-extern SVECTOR *D_801857B0;
-extern MATRIX *D_801C2150;
+extern SVECTOR *g_view_angles;
+extern MATRIX *g_view_matrix;
 extern s32 g_gravity_table[];
 extern u8 g_item_weights[10][19];
 extern u8 D_80124B60[];
@@ -490,7 +490,7 @@ void Clut_LoadRow(u32 index, s16 x, u32 *data, s32 w);
 void Text_PrintTop(s32 x, s32 y, u8 *str, s32 color);
 void func_80048ECC(s16 arg0);
 void Ranking_Print(u16 x, u16 y, u8 *str, u8 color);
-s16 func_800419F0(void);
+s16 Rng_NextLcg(void);
 void Background_Upload(u32 *arg0);
 s32 Background_UpdateVsFade(void);
 s32 Background_Load(s32 n);

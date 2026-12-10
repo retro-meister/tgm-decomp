@@ -9,7 +9,7 @@ void func_8001A0FC(void);
 void Task_Create(void (*fn)(void), s32 arg1);
 void func_8001DB70(void);
 void func_8001DA04(void);
-void func_8001E7E4(void);
+void Camera_Init(void);
 
 void Game_Init(void);
 
@@ -67,7 +67,7 @@ void Game_Init(void) {
     g_scene.unk_22 = 0;
     g_scene.unk_20 = 0;
     SetGeomOffset(160, 120);
-    func_8001E7E4();
+    Camera_Init();
     if ((g_game_settings >> 2) & 1) {
         g_mode_flags |= 0x100;
     } else {

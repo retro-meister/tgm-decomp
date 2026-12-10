@@ -75,7 +75,7 @@ void Player_Reset(PlayerState *p);
 void Field_DrawAll(void);
 void func_8001A0FC(void);
 void Player_ClearSecretModes(PlayerState *p);
-void func_8001E7E4(void);
+void Camera_Init(void);
 void Matrix_InitScratch(void);
 void Game_LoadTextures(void);
 void Object_InitPool(void);
@@ -1099,7 +1099,7 @@ s32 Demo_Tutorial1(void) {
         SetDrawTPage(&w->tpage[0], 1, 0, 0xB8);
         w->tpage[1] = w->tpage[0];
         SetGeomOffset(0xA0, 0x78);
-        func_8001E7E4();
+        Camera_Init();
         p1 = &g_players[0];
         g_mode_flags |= 0x100;
         g_mode_flags &= ~0x2000;
@@ -1464,7 +1464,7 @@ s32 Demo_Tutorial2(void) {
         w->tpage[1] = w->tpage[0];
 
         SetGeomOffset(0xA0, 0x78);
-        func_8001E7E4();
+        Camera_Init();
         p = &g_players[0];
         g_mode_flags |= 0x100;
         g_mode_flags &= ~0x2000;
@@ -1817,7 +1817,7 @@ void Demo_S3Player(void) {
         SetDrawTPage(&w->tpage[0], 1, 0, 0xB8);
         w->tpage[1] = w->tpage[0];
         SetGeomOffset(0xA0, 0x78);
-        func_8001E7E4();
+        Camera_Init();
         p = g_players;
         g_mode_flags |= 0x4100;
         g_mode_flags &= ~0x2000;
@@ -2037,7 +2037,7 @@ void Demo_GmPlayer(void) {
         SetDrawTPage(&w->tpage[0], 1, 0, 0xB8);
         w->tpage[1] = w->tpage[0];
         SetGeomOffset(0xA0, 0x78);
-        func_8001E7E4();
+        Camera_Init();
         p->mode = 4;
         g_mode_flags |= 0x4100;
         g_mode_flags &= ~0x2000;

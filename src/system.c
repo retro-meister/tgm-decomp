@@ -617,7 +617,7 @@ void Coin_ThreadMain(void) {
     SetDispMask(0);
     g_cur_thread->state[0] = 0;
     while (1) {
-        func_800419F0();
+        Rng_NextLcg();
         switch (g_cur_thread->state[0]) {
         case 0:
             Country_ReadDebugFlag();
