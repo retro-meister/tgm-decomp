@@ -620,12 +620,12 @@ char *D_8007A49C[] = {
     NULL,
 };
 
-char **D_8007A4B0[] = {
+char **g_demo_captions_ja[] = {
     D_8007A310, D_8007A338, D_8007A360, D_8007A388, D_8007A3B4,
     D_8007A3DC, D_8007A404, D_8007A42C, D_8007A458, D_8007A488,
 };
 
-char **D_8007A4D8[] = {
+char **g_demo_captions_en[] = {
     D_8007A324, D_8007A34C, D_8007A374, D_8007A39C, D_8007A3C8,
     D_8007A3F0, D_8007A418, D_8007A444, D_8007A46C, D_8007A49C,
 };

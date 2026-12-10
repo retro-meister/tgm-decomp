@@ -23,12 +23,12 @@ s32 rand(void);
 void SetSemiTrans(void *p, s32 abe);
 void SetSprt(SPRT *p);
 s32 Logo_Load(void);
-void func_8004FAE8(void);
+void Logo_LoadQSound(void);
 void Logo_Draw(s32 i);
 void Background_Draw(void);
 void Background_InitSprites(void);
-extern char **D_8007A4B0[];
-extern char **D_8007A4D8[];
+extern char **g_demo_captions_ja[];
+extern char **g_demo_captions_en[];
 typedef union {
     s32 all;
     u8 n[3];
@@ -98,7 +98,7 @@ void SetTile(TILE *p);
     Player_Update(p1);                                                  \
     Object_UpdateAll();                                                    \
     Field_DrawAll();                                                    \
-    func_80033DA4();                                                    \
+    Demo_DrawInput();                                                    \
     Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);            \
     Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);           \
     Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);             \
@@ -159,17 +159,17 @@ typedef struct {
     char nul;
 } NameBuf;
 
-s32 func_80033070(void);
-void func_80033284(void);
-void func_800334A4(void);
-void func_80033630(void);
-void func_800337DC(void);
-s32 func_80034508(void);
-s32 func_80036304(void);
-void func_80037AAC(void);
-void func_80038704(void);
+s32 Attract_Sequence(void);
+void Attract_ShowLogos(void);
+void Attract_ShowFbiWarning(void);
+void Attract_LoadFbiWarning(void);
+void Attract_ShowTitle(void);
+s32 Demo_Tutorial1(void);
+s32 Demo_Tutorial2(void);
+void Demo_S3Player(void);
+void Demo_GmPlayer(void);
 s32 Attract_ShowRanking(void);
-void func_80039548(void);
+void Attract_PrintCountryText(void);
 
 u16 g_code_20g[] = { 0x4000, 0x4000, 0x4000, 0x4000, 0x4000, 0x4000, 0x4000, 0x4000, 8, 0x0010, 0x0080, 0xFFFF };
 
@@ -186,7 +186,7 @@ u16 g_code_mono[] = { 0x2000, 0x2000, 0x2000, 0x1000, 8, 0x0010, 0x0080, 0xFFFF 
 
 u16 g_code_tls[] = { 0x0080, 0x0010, 8, 8, 0x0010, 0x0080, 0x0080, 8, 0x0010, 0xFFFF };
 
-s32 D_80073E7C = 0;
+s32 g_logo_index = 0;
 
 u8 D_80073E80[3][6][2] = {
     { { 0xBE, 0 }, { 0x98, 0 }, { 0x72, 0 }, { 0x4C, 0 }, { 0x26, 0 }, { 0, 0 } },
@@ -256,7 +256,7 @@ DemoData D_80073F40 = {
     },
 };
 
-s32 func_80032464(s32 player) {
+s32 Attract_CheckStart(s32 player) {
     if ((g_system_settings & 0x1F) == 0x11) {
         if (g_cur_thread->state[0] >= 1 && g_cur_thread->state[0] <= 4) {
             if ((g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
@@ -276,7 +276,7 @@ s32 func_80032464(s32 player) {
     return 0;
 }
 
-void func_800325D0(void) {
+void Attract_ThreadMain(void) {
     LogoWork *w = (LogoWork *)RAM_PTR(0x801C9000);
     s32 i;
     s32 x;
@@ -304,7 +304,7 @@ void func_800325D0(void) {
             }
         }
         if (g_cur_thread->state[0] < 0x63) {
-            if (func_80032464(0) != 0) {
+            if (Attract_CheckStart(0) != 0) {
                 g_mode_flags = (g_mode_flags | 0x200) & ~0x1000;
                 if (Player_NoSecretModes(&g_players[0]) != 0) {
                     D_801711D8++;
@@ -312,7 +312,7 @@ void func_800325D0(void) {
                 SetDispMask(0);
                 g_cur_thread->state[0] = 0x63;
                 Transition_Reset();
-            } else if (func_80032464(1) != 0) {
+            } else if (Attract_CheckStart(1) != 0) {
                 g_mode_flags |= 0x1400;
                 if (Player_NoSecretModes(&g_players[1]) != 0) {
                     D_801711D8++;
@@ -325,7 +325,7 @@ void func_800325D0(void) {
         }
         switch (g_cur_thread->state[0]) {
         case 0:
-            func_80033070();
+            Attract_Sequence();
             break;
         case 1:
             g_cur_thread->state[0] = 2;
@@ -390,7 +390,7 @@ void func_800325D0(void) {
             Ot_AddPrim(&g_db->ot[5], &w->logo2[g_db_index]);
             Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
             Ot_AddPrim(&g_db->ot[5], &w->tpage2[g_db_index]);
-            func_80039548();
+            Attract_PrintCountryText();
             g_mode_flags_latched = g_mode_flags;
             for (i = 0; i < 2; i++) {
                 x = g_pad_pressed[i] & 0xF0FA;
@@ -509,7 +509,7 @@ void func_800325D0(void) {
     }
 }
 
-s32 func_80033070(void) {
+s32 Attract_Sequence(void) {
     switch (g_cur_thread->state[1]) {
     case 0:
         g_sys.unk_06 = 1;
@@ -530,33 +530,33 @@ s32 func_80033070(void) {
         break;
     case 1:
         g_sys.unk_06 = 1;
-        func_80033284();
+        Attract_ShowLogos();
         break;
     case 2:
         if (g_sys.region == 1) {
             g_sys.unk_06 = 1;
-            func_800334A4();
+            Attract_ShowFbiWarning();
         } else {
             g_cur_thread->state[1]++;
         }
         break;
     case 3:
-        func_800337DC();
+        Attract_ShowTitle();
         break;
     case 4:
         g_sys.unk_06 = 1;
         switch (g_sys.demo_index) {
         case 0:
-            func_80038704();
+            Demo_GmPlayer();
             break;
         case 1:
-            func_80034508();
+            Demo_Tutorial1();
             break;
         case 2:
-            func_80037AAC();
+            Demo_S3Player();
             break;
         case 3:
-            func_80036304();
+            Demo_Tutorial2();
             break;
         }
         break;
@@ -570,17 +570,17 @@ s32 func_80033070(void) {
     }
 }
 
-void func_80033284(void) {
+void Attract_ShowLogos(void) {
     switch (g_cur_thread->state[2]) {
     case 0:
-        D_80073E7C = 0;
+        g_logo_index = 0;
         Logo_Load();
-        func_8004FAE8();
+        Logo_LoadQSound();
         g_cur_thread->state[2]++;
         break;
     case 1:
         g_cur_thread->state[2]++;
-        if (D_80073E7C == 2) {
+        if (g_logo_index == 2) {
             g_cur_thread->work[2] = 300;
         } else {
             g_cur_thread->work[2] = 240;
@@ -591,7 +591,7 @@ void func_80033284(void) {
         SetDispMask(1);
         break;
     case 2:
-        if (D_80073E7C == 2 && g_cur_thread->work[2] == 270) {
+        if (g_logo_index == 2 && g_cur_thread->work[2] == 270) {
             Music_Queue((s16)0x409);
         }
         if (--g_cur_thread->work[2] == 0) {
@@ -600,22 +600,22 @@ void func_80033284(void) {
             Transition_Reset();
             Transition_Start(0, 0, 60);
         }
-        if (D_80073E7C < 2) {
-            Logo_Draw(D_80073E7C);
+        if (g_logo_index < 2) {
+            Logo_Draw(g_logo_index);
         } else {
-            func_8004FB54(D_80073E7C);
+            Logo_DrawQSound(g_logo_index);
         }
         break;
     case 3:
         if (--g_cur_thread->work[2] != 0) {
-            if (D_80073E7C < 2) {
-                Logo_Draw(D_80073E7C);
+            if (g_logo_index < 2) {
+                Logo_Draw(g_logo_index);
             } else {
-                func_8004FB54(D_80073E7C);
+                Logo_DrawQSound(g_logo_index);
             }
         } else {
-            D_80073E7C++;
-            if (D_80073E7C < 3) {
+            g_logo_index++;
+            if (g_logo_index < 3) {
                 g_cur_thread->state[2] = 1;
             } else {
                 g_cur_thread->state[2] = 0;
@@ -630,10 +630,10 @@ void func_80033284(void) {
     }
 }
 
-void func_800334A4(void) {
+void Attract_ShowFbiWarning(void) {
     switch (g_cur_thread->state[2]) {
     case 0:
-        func_80033630();
+        Attract_LoadFbiWarning();
         g_cur_thread->work[2] = 180;
         g_cur_thread->work[3] = 0;
         g_cur_thread->state[2]++;
@@ -672,7 +672,7 @@ void func_800334A4(void) {
     }
 }
 
-void func_80033630(void) {
+void Attract_LoadFbiWarning(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
@@ -684,7 +684,7 @@ void func_80033630(void) {
     Background_InitSprites();
 }
 
-void func_8003369C(void) {
+void Attract_AdvertiseDemo(void) {
     switch (g_cur_thread->state[2]) {
     case 0:
         g_cur_thread->state[2] = 1;
@@ -716,7 +716,7 @@ void func_8003369C(void) {
     }
 }
 
-void func_800337DC(void) {
+void Attract_ShowTitle(void) {
     LogoWork *w = (LogoWork *)RAM_PTR(0x801C9000);
 
     switch (g_cur_thread->state[2]) {
@@ -770,7 +770,7 @@ void func_800337DC(void) {
             g_cur_thread->state[2]++;
             g_sys.unk_06 = 1;
         }
-        func_80039548();
+        Attract_PrintCountryText();
         Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);
         Ot_AddPrim(&g_db->ot[5], &w->logo2[g_db_index]);
         Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
@@ -782,7 +782,7 @@ void func_800337DC(void) {
             SetDispMask(0);
             break;
         }
-        func_80039548();
+        Attract_PrintCountryText();
         Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);
         Ot_AddPrim(&g_db->ot[5], &w->logo2[g_db_index]);
         Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
@@ -834,14 +834,14 @@ void func_800337DC(void) {
     }
 }
 
-void func_80033CC4(s32 index) {
+void Demo_PrintCaption(s32 index) {
     char **lines;
     s32 i;
 
     if (g_sys.region == 0) {
-        lines = D_8007A4B0[index];
+        lines = g_demo_captions_ja[index];
     } else {
-        lines = D_8007A4D8[index];
+        lines = g_demo_captions_en[index];
     }
     for (i = 0; lines[i] != NULL; i++) {
         if (g_sys.region == 0) {
@@ -855,7 +855,7 @@ void func_80033CC4(s32 index) {
     }
 }
 
-void func_80033DA4(void) {
+void Demo_DrawInput(void) {
     PadView *p = (PadView *)RAM_PTR(0x801C9000);
 
     if (g_pad_history[0].u.p[0] & 0x4000) {
@@ -957,9 +957,9 @@ static inline void demo_text(s32 index) {
     s32 i;
 
     if (g_sys.region == 0) {
-        lines = D_8007A4B0[index];
+        lines = g_demo_captions_ja[index];
     } else {
-        lines = D_8007A4D8[index];
+        lines = g_demo_captions_en[index];
     }
     for (i = 0; lines[i] != NULL; i++) {
         if (g_sys.region == 0) {
@@ -973,7 +973,7 @@ static inline void demo_text(s32 index) {
     }
 }
 
-s32 func_80034508(void) {
+s32 Demo_Tutorial1(void) {
     DemoWork *w = (DemoWork *)RAM_PTR(0x801C9000);
     PlayerState *p1;
     s32 i;
@@ -1345,7 +1345,7 @@ static inline void draw_text(char **t) {
     }
 }
 
-s32 func_80036304(void) {
+s32 Demo_Tutorial2(void) {
     TutorialWork *w = (TutorialWork *)RAM_PTR(0x801C9000);
     PlayerState *p;
     s32 i;
@@ -1511,7 +1511,7 @@ s32 func_80036304(void) {
         Player_Update(p);
         Object_UpdateAll();
         Field_DrawAll();
-        func_80033DA4();
+        Demo_DrawInput();
         Ot_AddPrim(&g_db->ot[0x84], &w->tile0[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->tile1[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bg0[g_db_index]);
@@ -1526,7 +1526,7 @@ s32 func_80036304(void) {
             }
             break;
         case 1:
-            draw_text(g_sys.region == 0 ? D_8007A4B0[0] : D_8007A4D8[0]);
+            draw_text(g_sys.region == 0 ? g_demo_captions_ja[0] : g_demo_captions_en[0]);
             if (--g_cur_thread->work[5] == 0) {
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
@@ -1539,7 +1539,7 @@ s32 func_80036304(void) {
             }
             break;
         case 2:
-            draw_text(g_sys.region == 0 ? D_8007A4B0[1] : D_8007A4D8[1]);
+            draw_text(g_sys.region == 0 ? g_demo_captions_ja[1] : g_demo_captions_en[1]);
             if (--g_cur_thread->work[5] == 0) {
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
@@ -1552,7 +1552,7 @@ s32 func_80036304(void) {
             }
             break;
         case 3:
-            draw_text(g_sys.region == 0 ? D_8007A4B0[2] : D_8007A4D8[2]);
+            draw_text(g_sys.region == 0 ? g_demo_captions_ja[2] : g_demo_captions_en[2]);
             if (--g_cur_thread->work[5] == 0) {
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
@@ -1566,7 +1566,7 @@ s32 func_80036304(void) {
             break;
         case 4:
             p->unk_6C = 1;
-            draw_text(g_sys.region == 0 ? D_8007A4B0[3] : D_8007A4D8[3]);
+            draw_text(g_sys.region == 0 ? g_demo_captions_ja[3] : g_demo_captions_en[3]);
             if (g_cur_thread->work[5] == 0) {
                 g_cur_thread->state[3]++;
                 g_mode_flags &= ~1;
@@ -1577,7 +1577,7 @@ s32 func_80036304(void) {
             }
             break;
         case 5:
-            draw_text(g_sys.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
+            draw_text(g_sys.region == 0 ? g_demo_captions_ja[4] : g_demo_captions_en[4]);
             if (p->phase == 113) {
                 g_cur_thread->work[5] = 30;
                 g_cur_thread->state[3]++;
@@ -1586,7 +1586,7 @@ s32 func_80036304(void) {
             }
             break;
         case 6:
-            draw_text(g_sys.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
+            draw_text(g_sys.region == 0 ? g_demo_captions_ja[4] : g_demo_captions_en[4]);
             if (--g_cur_thread->work[5] == 0) {
                 g_cur_thread->work[5] = 20;
                 g_cur_thread->state[3]++;
@@ -1660,7 +1660,7 @@ s32 func_80036304(void) {
         Player_Update(p);
         Object_UpdateAll();
         Field_DrawAll();
-        func_80033DA4();
+        Demo_DrawInput();
         Ot_AddPrim(&g_db->ot[0x84], &w->tile0[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->tile1[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bg0[g_db_index]);
@@ -1675,7 +1675,7 @@ s32 func_80036304(void) {
             }
             break;
         case 1:
-            draw_text(g_sys.region == 0 ? D_8007A4B0[7] : D_8007A4D8[7]);
+            draw_text(g_sys.region == 0 ? g_demo_captions_ja[7] : g_demo_captions_en[7]);
             if (--g_cur_thread->work[5] == 0) {
                 g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
@@ -1703,7 +1703,7 @@ s32 func_80036304(void) {
     }
 }
 
-void func_80037AAC(void) {
+void Demo_S3Player(void) {
     DemoWork *w = (DemoWork *)RAM_PTR(0x801C9000);
     PlayerState *p = g_players;
     s32 i;
@@ -1852,7 +1852,7 @@ void func_80037AAC(void) {
         Player_Update(p);
         Object_UpdateAll();
         Field_DrawAll();
-        func_80033DA4();
+        Demo_DrawInput();
         Ranking_Print(0x7C, 0x86, "S3 CLASS PLAYER   ", 8);
         Ranking_Print(0x88, 0x9A, "MAXIMUM SPEED", 8);
         Ranking_Print(0x88, 0xA9, "DEMONSTRATION", 8);
@@ -1907,7 +1907,7 @@ void func_80037AAC(void) {
         Player_Update(p);
         Object_UpdateAll();
         Field_DrawAll();
-        func_80033DA4();
+        Demo_DrawInput();
         Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
@@ -1919,7 +1919,7 @@ void func_80037AAC(void) {
     }
 }
 
-void func_80038704(void) {
+void Demo_GmPlayer(void) {
     DemoWork *w = (DemoWork *)RAM_PTR(0x801C9000);
     PlayerState *p = g_players;
     s32 i;
@@ -2071,7 +2071,7 @@ void func_80038704(void) {
         Player_Update(p);
         Object_UpdateAll();
         Field_DrawAll();
-        func_80033DA4();
+        Demo_DrawInput();
         Ranking_Print(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
         Ranking_Print(0x88, 0x9A, "MAXIMUM SPEED", 8);
         Ranking_Print(0x88, 0xA9, "DEMONSTRATION", 8);
@@ -2127,7 +2127,7 @@ void func_80038704(void) {
         Player_Update(p);
         Object_UpdateAll();
         Field_DrawAll();
-        func_80033DA4();
+        Demo_DrawInput();
         Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
         Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
@@ -2190,7 +2190,7 @@ s32 Attract_ShowRanking(void) {
     }
 }
 
-void func_80039548(void) {
+void Attract_PrintCountryText(void) {
     NameBuf buf[2];
     s16 i;
     s16 n;

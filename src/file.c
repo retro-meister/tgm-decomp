@@ -287,7 +287,7 @@ void File_InitDirectory(void) {
     }
 }
 
-void func_8003FD40(void) {
+void Country_ReadDebugFlag(void) {
     if (*(u8 *)HW_PTR(0x1FBFFFFE) & 1) {
         g_debug_flags |= 1;
     } else {
@@ -295,7 +295,7 @@ void func_8003FD40(void) {
     }
 }
 
-void func_8003FD88(void) {
+void Country_ReadRegion(void) {
     g_sys.region = *(u8 *)HW_PTR(0x1FBFFFFF);
 }
 

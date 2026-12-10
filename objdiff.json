@@ -174,8 +174,8 @@
       }
     },
     {
-      "name": "func_80032464",
-      "target_path": "build/objdiff/func_80032464.target.o",
+      "name": "Attract_CheckStart",
+      "target_path": "build/objdiff/Attract_CheckStart.target.o",
       "base_path": "build/split/objects/src/attract.c.o",
       "metadata": {
         "complete": true

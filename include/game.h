@@ -471,7 +471,7 @@ u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut);
 void Matrix_Rotate(s32 angle, u8 axis);
 void Status_PrintSmall(s32 x, s32 y, u8 *str, PlayerState *ps);
 s32 func_800491AC(void);
-void func_8004FB54(s32 i);
+void Logo_DrawQSound(s32 i);
 void Text_PrintLarge(s32 x, s32 y, u8 *str, s32 color);
 void Text_Print(s32 x, s32 y, u8 *str, s32 color);
 void Thread_Wait(s16 frames);

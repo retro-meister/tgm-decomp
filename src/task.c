@@ -960,7 +960,7 @@ void Logo_Draw(s32 i) {
     Ot_AddPrim(&g_db->ot[0x80], &p->tpage[i]);
 }
 
-void func_8004FAE8(void) {
+void Logo_LoadQSound(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
@@ -972,7 +972,7 @@ void func_8004FAE8(void) {
     Background_InitSprites();
 }
 
-void func_8004FB54(s32 i) {
+void Logo_DrawQSound(s32 i) {
     Background_Draw();
 }
 

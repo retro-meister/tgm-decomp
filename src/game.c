@@ -9,7 +9,7 @@ void GameCommon_Update(SprtSet *h);
 void Object_UpdateAll(void);
 void Task_Init(void);
 void Thread_Exec(void (*fn)(void));
-void func_800325D0(void);
+void Attract_ThreadMain(void);
 typedef struct {
     POLY_FT4 ft4[5][2];
     DR_TPAGE tpage[2];
@@ -238,7 +238,7 @@ void Game_ScenePlay(void) {
         g_cur_thread->state[0] = 0;
         g_sys.unk_08 = state;
         Thread_Wait(1);
-        Thread_Exec(func_800325D0);
+        Thread_Exec(Attract_ThreadMain);
         break;
     }
 }

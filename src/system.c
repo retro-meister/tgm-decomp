@@ -44,8 +44,8 @@ void ItemTask_End(PlayerTask *task);
 u8 D_80172376;
 u8 D_801C5BB0;
 void SetDispMask(s32);
-void func_8003FD40(void);
-void func_8003FD88(void);
+void Country_ReadDebugFlag(void);
+void Country_ReadRegion(void);
 void ZnCoinOutSet2(s32);
 void ZnCoinOutClear2(s32);
 void func_800513CC(void);
@@ -54,7 +54,7 @@ void Transition_Reset(void);
 void func_80051D44(void);
 void Ranking_Init(s32);
 void func_80020DCC(void);
-void func_800325D0(void);
+void Attract_ThreadMain(void);
 void Thread_Exec(void (*)(void));
 #define COIN_FLAGS (*(volatile u8 *)&g_coin.flags)
 #define SET_SCREEN(w, cx)                                                  \
@@ -93,7 +93,7 @@ void Ranking_Save(void);
 void Thread_TickTimers(void);
 void Debug_PauseLoop(void);
 u32 Input_ReadPads(void);
-void func_80042D98(void);
+void Boot_DrawRegionScreen(void);
 void func_80042E40(void);
 void func_80042F88(void);
 void Eeprom_LoadRandomSeed(void);
@@ -620,7 +620,7 @@ void Coin_ThreadMain(void) {
         func_800419F0();
         switch (g_cur_thread->state[0]) {
         case 0:
-            func_8003FD40();
+            Country_ReadDebugFlag();
             if ((g_debug_flags & 1) && (g_pad_history[0].u.p[1] & 0x80)) {
                 g_debug_flags |= 0x10;
             } else {
@@ -634,7 +634,7 @@ void Coin_ThreadMain(void) {
             g_coin.flags = g_coin.unk_01 = g_coin.state.both = g_coin.coins[0] =
                 g_coin.coins[1] = g_coin.credits[0] = g_coin.credits[1] =
                     g_coin.timer.both = 0;
-            func_8003FD88();
+            Country_ReadRegion();
             g_system_settings = 0xE0;
             g_game_settings = 0;
             func_80042F88();
@@ -699,7 +699,7 @@ void Coin_ThreadMain(void) {
                 SetDispMask(1);
                 break;
             case 10:
-                func_80042D98();
+                Boot_DrawRegionScreen();
                 if (g_pad_pressed[0] | g_pad_pressed[1]) {
                     g_cur_thread->work[1] = 0xB4;
                     g_cur_thread->state[1]++;
@@ -734,14 +734,14 @@ void Coin_ThreadMain(void) {
             g_sys.unk_06 = 1;
             g_cur_thread->state[0] = 0;
             Thread_Start(1, func_80020DCC);
-            Thread_Exec(func_800325D0);
+            Thread_Exec(Attract_ThreadMain);
             break;
         }
         Thread_Wait(1);
     }
 }
 
-void func_80042D98(void) {
+void Boot_DrawRegionScreen(void) {
     TextEntry *e;
 
     e = D_8007468C[g_sys.region];
