@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 from common import ROOT, TOOLCHAINS, require_local, target_compiler
-from split import split, target_units
+from split import load_splat_config, split, target_units
 
 LD_OBJ_RE = re.compile(r"^\s*(build/split/[^\s(]+\.o)\s*\(", re.MULTILINE)
 
@@ -41,6 +41,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
     as_flags = " ".join(TOOLCHAINS["as_flags"])
 
     ld_objs = extract_ld_objects(ld_path)
+    image_end = main_image_end(target)
     units = target_units(target)
     unit_by_ld_obj = {
         f"build/split/objects/{u['source']}.o": u
@@ -71,16 +72,24 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         "  deps = gcc",
         "  description = CC $in",
         "",
+        "rule pins",
+        f"  command = $py tools/pins.py -o $out --symbols config/symbols.txt --image-end {image_end:#x} "
+        f"--pins {ninja_escape(syms_ld.relative_to(ROOT))} "
+        f"--pins {ninja_escape(undef_funcs.relative_to(ROOT))} "
+        f"--pins {ninja_escape(undef_syms.relative_to(ROOT))} $in",
+        "  description = PINS $out",
+        "",
         "rule ld",
-        f"  command = $ld -EL -Map $map -T {ninja_escape(syms_ld.relative_to(ROOT))} "
-        f"-T {ninja_escape(undef_funcs.relative_to(ROOT))} "
-        f"-T {ninja_escape(undef_syms.relative_to(ROOT))} "
-        f"-T {ninja_escape(ld_path.relative_to(ROOT))} -o $out",
+        f"  command = $ld -EL -Map $map -T $pins -T {ninja_escape(ld_path.relative_to(ROOT))} -o $out",
         "  description = LD $out",
         "",
         "rule objcopy",
         "  command = $objcopy -O binary $in $out",
         "  description = OBJCOPY $out",
+        "",
+        "rule modcheck",
+        "  command = $py tools/modcheck.py $elf $in && touch $out",
+        "  description = MODCHECK $in",
         "",
         "rule verify",
         "  command = $py tools/verify.py $in && touch $out",
@@ -129,22 +138,33 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
     map_out = f"build/{target}.map"
     bin_out = f"build/{target}"
     ok_out = f"build/{target}.ok"
+    mod_out = f"build/{target}.mod"
 
-    ld_deps = [
-        ld_path.relative_to(ROOT).as_posix(),
+    pins_out = f"build/{target}.pins.ld"
+    pin_deps = [
         syms_ld.relative_to(ROOT).as_posix(),
         undef_funcs.relative_to(ROOT).as_posix(),
         undef_syms.relative_to(ROOT).as_posix(),
+        "config/symbols.txt",
+        "tools/pins.py",
     ]
     default_targets = [ok_out, *objdiff_targets]
     lines.extend([
         "",
-        f"build {ninja_escape(elf_out)}: ld {' '.join(ninja_escape(x) for x in link_inputs)} | {' '.join(ninja_escape(x) for x in ld_deps)}",
+        f"build {ninja_escape(pins_out)}: pins {' '.join(ninja_escape(x) for x in link_inputs)} | {' '.join(ninja_escape(x) for x in pin_deps)}",
+        "",
+        f"build {ninja_escape(elf_out)}: ld {' '.join(ninja_escape(x) for x in link_inputs)} | {ninja_escape(pins_out)} {ninja_escape(ld_path.relative_to(ROOT).as_posix())}",
         f"  map = {ninja_escape(map_out)}",
+        f"  pins = {ninja_escape(pins_out)}",
         "",
         f"build {ninja_escape(bin_out)}: objcopy {ninja_escape(elf_out)}",
         "",
         f"build {ninja_escape(ok_out)}: verify {ninja_escape(bin_out)}",
+        "",
+        f"build {ninja_escape(mod_out)}: modcheck {ninja_escape(bin_out)} | {ninja_escape(elf_out)}",
+        f"  elf = {ninja_escape(elf_out)}",
+        "",
+        f"build mod: phony {ninja_escape(mod_out)}",
         "",
         f"default {' '.join(ninja_escape(x) for x in default_targets)}",
         "",
@@ -162,6 +182,57 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         "units": objdiff_units,
     }
     (ROOT / "objdiff.json").write_text(json.dumps(objdiff_cfg, indent=2) + "\n", encoding="utf-8")
+
+
+def main_image_end(target="MAIN.BIN"):
+    """Retail end of .bss: the main segment's load size plus bss_size."""
+    cfg = load_splat_config(target)
+    segs = cfg["segments"]
+    i, main = next((i, seg) for i, seg in enumerate(segs) if isinstance(seg, dict) and seg.get("name") == "main")
+    end = segs[i + 1][0] if isinstance(segs[i + 1], list) else segs[i + 1]["start"]
+    return int(main["vram"]) + int(end) - int(main["start"]) + int(main["bss_size"])
+
+
+def region_starts(target="MAIN.BIN"):
+    """Retail start of .rodata, .data and .bss, keyed by the main.ld marker that begins each."""
+    cfg = load_splat_config(target)
+    main = next(seg for seg in cfg["segments"] if isinstance(seg, dict) and seg.get("name") == "main")
+    base = int(main["vram"]) - int(main["start"])
+    subs = [s for s in main["subsegments"] if isinstance(s, list) and len(s) >= 2]
+    first = lambda kinds: base + int(next(s[0] for s in subs if s[1] in kinds))
+    end = main_image_end(target) - int(main["bss_size"])
+    return {
+        "main_RODATA_START": first(("rodata", ".rodata")),
+        "main_DATA_START": first(("data", ".data", "bin")),
+        "main_BSS_START": end,
+    }
+
+
+def apply_shift_padding(folder):
+    """Keep each region at its retail address modulo 16 when the code before it changes size.
+
+    A modded build can grow or shrink .text by any multiple of 4 and .rodata by any amount. The SDK
+    data and .bss that the pins place relative to a neighbour then keep the alignment they had in the
+    retail image. In the matching build every pad is zero. Inside .main the location counter is relative
+    to the section, which starts 16-aligned, so `.` gives the same result modulo 16 there."""
+    ld_path = folder / "main.ld"
+    text = ld_path.read_text(encoding="utf-8")
+    text = re.sub(r"        \. \+= \(0x[0-9a-f]+ - (?:ABSOLUTE\(\.\)|\.)\) & 0xf;\n", "", text)
+    text = re.sub(r"    \. = \. \+ \(\(0x[0-9a-f]+ - \.\) & 0xf\);\n", "", text)
+    starts = region_starts()
+    bss = starts.pop("main_BSS_START")
+    for marker, addr in starts.items():
+        line = f"        {marker} = .;\n"
+        if line not in text:
+            raise ValueError(f"main.ld has no {marker}")
+        text = text.replace(line, f"        . += ({addr:#x} - .) & 0xf;\n" + line, 1)
+    line = "    main_bss_VRAM = ADDR(.main_bss);\n"
+    if line not in text:
+        raise ValueError("main.ld has no .main_bss")
+    text = text.replace(line, f"    . = . + (({bss:#x} - .) & 0xf);\n" + line, 1)
+    text = text.replace(".main_bss (NOLOAD) : SUBALIGN(1)", ".main_bss (NOLOAD) :")
+    if text != ld_path.read_text(encoding="utf-8"):
+        ld_path.write_text(text, encoding="utf-8")
 
 
 def apply_bss_layout(folder):
@@ -207,6 +278,7 @@ def main():
     local = require_local()
     folder = split("MAIN.BIN", force=args.force_split)
     apply_bss_layout(folder)
+    apply_shift_padding(folder)
     write_build_ninja(local, folder, "MAIN.BIN")
     print("Wrote build.ninja and objdiff.json")
 

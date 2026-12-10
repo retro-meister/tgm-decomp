@@ -129,26 +129,28 @@ def split_bss(asm_text):
     """Give every uninitialised variable its own `.bss.<name>` section.
 
     maspsx ends the file with one `.section .bss` holding all `.comm`/`.lcomm` symbols. The original linker
-    placed them itself, so tools/configure.py lists the sections in config/bss-layout.txt order instead."""
+    placed them itself, so tools/configure.py lists the sections in config/bss-layout.txt order instead.
+    Each section keeps the variable's alignment, capped at 4 (MIPS I has no wider loads), so a build whose
+    code changed size still places every variable on its boundary."""
     lines = asm_text.split("\n")
     try:
         start = max(i for i, l in enumerate(lines) if l.strip() == ".section .bss")
     except ValueError:
         return asm_text
-    out, name = lines[:start], None
+    out, name, align = lines[:start], None, None
     for line in lines[start + 1:]:
         t = line.strip()
-        if t.startswith(".align"):
-            continue
-        m = re.match(r"\.globl\s+(\S+)", t)
+        m = re.match(r"\.align\s+(\d+)", t)
         if m:
+            align = min(int(m.group(1)), 2)
+            continue
+        m = re.match(r"\.globl\s+(\S+)", t) or re.match(r"(\S+):$", t)
+        if m and m.group(1) != name:
             name = m.group(1)
             out.append(f'.section .bss.{name},"aw",@nobits')
-            out.append(line)
-            continue
-        m = re.match(r"(\S+):$", t)
-        if m and m.group(1) != name:
-            out.append(f'.section .bss.{m.group(1)},"aw",@nobits')
+            if align is not None:
+                out.append(f"\t.align {align}")
+            align = None
         out.append(line)
     return "\n".join(out)
 

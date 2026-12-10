@@ -4,10 +4,11 @@ import argparse
 from pathlib import Path
 import shutil
 import subprocess
+import struct
 import tempfile
 import zipfile
 
-from common import BUILD, ROOT, TARGETS, require_local, sha256_bytes
+from common import BUILD, TARGETS, require_local, sha256_bytes
 
 MAME_MEMBERS = [
     "ate-05m.3h",
@@ -39,11 +40,18 @@ def load_rom_members(rom_path):
     raise ValueError(f"Unable to read ROM archive {rom_path} (install 7zz/7z or use a .zip)")
 
 
+def rom_directory_entry(rom, rom_offset):
+    """Offset of MAIN.BIN's entry in the ROM file directory: name[0x18], address, size."""
+    key = b"MAIN.BIN".ljust(0x18, b"\0") + struct.pack("<I", 0x1F000000 + rom_offset)
+    at = rom.find(key)
+    if at < 0:
+        raise ValueError("MAIN.BIN directory entry not found")
+    return at
+
+
 def pack_mame_rom(main_bin_path, rom_path, out_zip):
     spec = TARGETS["MAIN.BIN"]
     main_bin = main_bin_path.read_bytes()
-    if len(main_bin) > spec["size"]:
-        raise ValueError(f"MAIN.BIN too large for retail slot: {len(main_bin)} > {spec['size']}")
 
     members = load_rom_members(rom_path)
     rom5_name = spec["rom_member"]
@@ -53,8 +61,15 @@ def pack_mame_rom(main_bin_path, rom_path, out_zip):
     rom5 = bytearray(members[rom5_name])
     off_primary = int(spec["rom_offset"], 0)
     off_backup = int(spec["rom_backup_offset"], 0)
-    rom5[off_primary : off_primary + len(main_bin)] = main_bin
-    rom5[off_backup : off_backup + len(main_bin)] = main_bin
+    entry = rom_directory_entry(rom5, off_primary)
+    limit = off_backup - off_primary
+    if len(main_bin) > limit:
+        raise ValueError(f"MAIN.BIN too large for its ROM slot: {len(main_bin)} > {limit}")
+    old_size = struct.unpack_from("<I", rom5, entry + 0x1C)[0]
+    for off in (off_primary, off_backup):
+        span = max(old_size, len(main_bin))
+        rom5[off : off + span] = main_bin + b"\xff" * (span - len(main_bin))
+    struct.pack_into("<I", rom5, entry + 0x1C, len(main_bin))
     members[rom5_name] = bytes(rom5)
 
     out_zip.parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +79,7 @@ def pack_mame_rom(main_bin_path, rom_path, out_zip):
 
     rom5_sha = sha256_bytes(members[rom5_name])
     exact = rom5_sha == spec["rom_member_sha256"]
-    print(f"Wrote {out_zip.relative_to(ROOT)} (ate-05m.3h sha256={rom5_sha}, retail_exact={exact})")
+    print(f"Wrote {out_zip} (ate-05m.3h sha256={rom5_sha}, retail_exact={exact})")
     return out_zip
 
 
