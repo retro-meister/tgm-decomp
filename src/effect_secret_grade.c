@@ -17,9 +17,9 @@ typedef struct {
     u8 pad_0C[0x02];
     s16 unk_0E;
     u8 pad_10[0x9A];
-    s16 unk_AA;
+    s16 pos_x;
     u8 pad_AC[0x02];
-    s16 unk_AE;
+    s16 pos_y;
     u8 pad_B0[0x08];
     SprtWork work;
 } SprtTask;
@@ -83,8 +83,8 @@ void Effect_SecretGradeUpdate(SprtTask *t) {
 
     w = &t->work;
     arg = t->arg;
-    x = t->unk_AA;
-    y = t->unk_AE;
+    x = t->pos_x;
+    y = t->pos_y;
     ot = &g_db->ot[5];
     s = &w->sprt[g_db_index];
     if (arg >= 18) {

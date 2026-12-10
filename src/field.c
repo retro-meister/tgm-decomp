@@ -137,14 +137,14 @@ void SecretGrade_Show(PlayerState *p) {
             o->unk_0E = p->index == 0 ? 0x200 : 0x400;
             if (g_mode_flags_latched & 0x100) {
                 if (p->index) {
-                    o->unk_AA = 0xF7;
+                    o->pos_x = 0xF7;
                 } else {
-                    o->unk_AA = 0x2B;
+                    o->pos_x = 0x2B;
                 }
             } else {
-                o->unk_AA = 0x93;
+                o->pos_x = 0x93;
             }
-            o->unk_AE = 0xAA;
+            o->pos_y = 0xAA;
         }
     }
 }
@@ -194,8 +194,8 @@ void Item_Activate(PlayerState *p, u8 col, u8 row, u32 lines) {
         o->active = 1;
         o->type = 1;
         o->arg = p->item;
-        o->unk_AA = col;
-        o->unk_AE = row;
+        o->pos_x = col;
+        o->pos_y = row;
         o->owner = p;
     }
     p->item_col = col;

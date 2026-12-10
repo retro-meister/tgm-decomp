@@ -1950,9 +1950,9 @@ void Field_SetupView(PlayerState *p) {
         Matrix_Translate(-0xAF, 0, 0);
     } else if (g_mode_flags_latched & 0x8000) {
         if (p->flags & 0x10000000) {
-            Matrix_Translate(g_scene.unk_18[p->index] >> 12, 0x134, 0);
+            Matrix_Translate(g_scene.field_x[p->index] >> 12, 0x134, 0);
         } else {
-            Matrix_Translate(g_scene.unk_18[p->index] >> 12, 0, 0);
+            Matrix_Translate(g_scene.field_x[p->index] >> 12, 0, 0);
         }
     } else if (!(g_mode_flags_latched & 0x108)) {
         if (p->flags & 0x10000000) {
@@ -1964,16 +1964,16 @@ void Field_SetupView(PlayerState *p) {
         switch (p->index) {
         case 0:
             if (p->flags & 0x10000000) {
-                Matrix_Translate(-0xAF, g_scene.unk_20 + 0x134, 0);
+                Matrix_Translate(-0xAF, g_scene.field_y1 + 0x134, 0);
             } else {
-                Matrix_Translate(-0xAF, g_scene.unk_20, 0);
+                Matrix_Translate(-0xAF, g_scene.field_y1, 0);
             }
             break;
         case 1:
             if (p->flags & 0x10000000) {
-                Matrix_Translate(0xAF, g_scene.unk_22 + 0x134, 0);
+                Matrix_Translate(0xAF, g_scene.field_y2 + 0x134, 0);
             } else {
-                Matrix_Translate(0xAF, g_scene.unk_22, 0);
+                Matrix_Translate(0xAF, g_scene.field_y2, 0);
             }
             break;
         }

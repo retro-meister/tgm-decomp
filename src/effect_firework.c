@@ -92,8 +92,8 @@ void Effect_FireworkInit(Task *task) {
     }
     SetDrawTPage(&work->tpage[0], 0, 1, 0x20);
     work->tpage[1] = work->tpage[0];
-    work->cx = task->unk_AA;
-    work->cy = task->unk_AE;
+    work->cx = task->pos_x;
+    work->cy = task->pos_y;
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
             work->pos[i][j][0] = rsin((i << 12) / 10) * 10 + (work->cx << 12);

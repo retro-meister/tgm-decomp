@@ -289,9 +289,9 @@ void Attract_ThreadMain(void) {
     g_attract_credit_seen = 0;
     g_sys.demo_index = 0;
     g_mode_flags_latched = g_mode_flags |= 0x800;
-    if (g_sys.unk_08 != 0) {
+    if (g_sys.ranking_after_game != 0) {
         g_cur_thread->state[1] = 5;
-        g_sys.unk_08 = 0;
+        g_sys.ranking_after_game = 0;
     }
     while (1) {
         g_random_seed = (u16)(g_random_seed + 1) + rand();
@@ -1716,7 +1716,7 @@ void Demo_S3Player(void) {
         Matrix_InitScratch();
         Object_InitPool();
         Field_InitAllPrims();
-        g_cur_thread->unk_68 = g_random_seed;
+        g_cur_thread->saved_seed = g_random_seed;
         g_random_seed = 0x1B60;
         Players_Init();
         Game_LoadTextures();
@@ -1935,7 +1935,7 @@ void Demo_GmPlayer(void) {
         Matrix_InitScratch();
         Object_InitPool();
         Field_InitAllPrims();
-        g_cur_thread->unk_68 = g_random_seed;
+        g_cur_thread->saved_seed = g_random_seed;
         g_random_seed = 0x1B60;
         Players_Init();
         Game_LoadTextures();

@@ -71,15 +71,15 @@ void Effect_ItemActivateInit(Task *task) {
     Sound_Play(0, 4, -1);
     SetRotMatrix(owner);
     SetTransMatrix(owner);
-    g_scratch_svec->vx = (task->unk_AA - 6) * 0xE + 7;
-    g_scratch_svec->vy = task->unk_AE * 0xE + 7;
+    g_scratch_svec->vx = (task->pos_x - 6) * 0xE + 7;
+    g_scratch_svec->vy = task->pos_y * 0xE + 7;
     g_scratch_svec->vz = 5;
     sv = (SVECTOR *)HW_PTR(0x1F800000);
     gte_ldv0(g_scratch_svec);
     gte_rtps();
     gte_stsxy((u32 *)sv);
-    task->unk_AA = sv->vx;
-    task->unk_AE = sv->vy;
+    task->pos_x = sv->vx;
+    task->pos_y = sv->vy;
     r = g_item_activate_colors[task->arg - 1][0];
     g = g_item_activate_colors[task->arg - 1][1];
     b = g_item_activate_colors[task->arg - 1][2];
@@ -99,8 +99,8 @@ void Effect_ItemActivateInit(Task *task) {
 
 void Effect_ItemActivateUpdate(Task *task) {
     Work3AE0C *work = (Work3AE0C *)&task->owner;
-    s16 cx = task->unk_AA;
-    s16 cy = task->unk_AE;
+    s16 cx = task->pos_x;
+    s16 cy = task->pos_y;
     s16 r = task->unk_08;
     s16 ang = 0;
     s32 i;

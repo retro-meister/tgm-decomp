@@ -49,7 +49,7 @@ void Game_ThreadMain(void) {
             g_mode_flags_latched = g_mode_flags &= ~2;
         }
         Task_RunAll();
-        g_scene_funcs[g_scene.unk_00]();
+        g_scene_funcs[g_scene.func_index]();
     }
 }
 
@@ -64,8 +64,8 @@ void Game_Init(void) {
     g_scene.bg = 0;
     g_scene.win_streak = 0;
     g_scene.unk_14 = 0;
-    g_scene.unk_22 = 0;
-    g_scene.unk_20 = 0;
+    g_scene.field_y2 = 0;
+    g_scene.field_y1 = 0;
     SetGeomOffset(160, 120);
     Camera_Init();
     if ((g_game_settings >> 2) & 1) {

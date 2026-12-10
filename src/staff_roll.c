@@ -462,8 +462,8 @@ void Ending_SpawnFireworks(PlayerState *p) {
         o->type = 6;
         o->arg = 0;
         o->unk_0E = 0;
-        o->unk_AA = x;
-        o->unk_AE = y;
+        o->pos_x = x;
+        o->pos_y = y;
     }
     o = Object_Alloc();
     if (o != NULL) {
@@ -471,8 +471,8 @@ void Ending_SpawnFireworks(PlayerState *p) {
         o->type = 6;
         o->arg = 1;
         o->unk_0E = 0xCC;
-        o->unk_AA = x;
-        o->unk_AE = y;
+        o->pos_x = x;
+        o->pos_y = y;
     }
 }
 

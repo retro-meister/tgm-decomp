@@ -847,14 +847,14 @@ void Thread_InitAll(void) {
 
 void Thread_Schedule(void) {
     for (g_cur_thread = (Process *)RAM_PTR(0x801F2000); g_cur_thread < (Process *)RAM_PTR(0x801F2000) + 3; g_cur_thread++) {
-        switch ((u16)g_cur_thread->unk_00) {
+        switch ((u16)g_cur_thread->flags) {
         case 3:
             EnterCriticalSection();
-            g_cur_thread->unk_04 = OpenTh(g_cur_thread->unk_0C, (uptr)g_cur_thread->unk_08, g_cur_thread->unk_10);
+            g_cur_thread->id = OpenTh(g_cur_thread->entry, (uptr)g_cur_thread->stack, g_cur_thread->stack_size);
             ExitCriticalSection();
         case 2:
-            g_cur_thread->unk_00 = 4;
-            ChangeTh(g_cur_thread->unk_04);
+            g_cur_thread->flags = 4;
+            ChangeTh(g_cur_thread->id);
             break;
         }
     }
@@ -870,15 +870,15 @@ void Thread_Start(s32 i, void *func) {
 
 void Thread_Wait(s16 frames) {
     Process *p = g_cur_thread;
-    p->unk_02 = frames;
-    p->unk_00 = 1;
+    p->timer = frames;
+    p->flags = 1;
     ChangeTh(0xFF000000);
 }
 
 void Thread_Exit(void) {
-    g_cur_thread->unk_00 = 0;
+    g_cur_thread->flags = 0;
     EnterCriticalSection();
-    CloseTh(g_cur_thread->unk_04);
+    CloseTh(g_cur_thread->id);
     ExitCriticalSection();
     ChangeTh(0xFF000000);
 }
@@ -894,10 +894,10 @@ void Thread_Stop(s32 i) {
 }
 
 void Thread_Exec(void (*func)(void)) {
-    g_cur_thread->unk_00 = 3;
-    g_cur_thread->unk_0C = func;
+    g_cur_thread->flags = 3;
+    g_cur_thread->entry = func;
     EnterCriticalSection();
-    CloseTh(g_cur_thread->unk_04);
+    CloseTh(g_cur_thread->id);
     ExitCriticalSection();
     ChangeTh(0xFF000000);
 }

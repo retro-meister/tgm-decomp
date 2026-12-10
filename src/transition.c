@@ -50,8 +50,8 @@ void Transition_Reset(void)
     g_transition.state.arg = 0;
     g_transition.state.type = 0;
     for (i = 0; i < 4; i++) {
-        g_transition.state.unk_08[i] = 0;
-        g_transition.state.unk_04[i] = 0;
+        g_transition.state.timers[i] = 0;
+        g_transition.state.steps[i] = 0;
     }
 }
 
@@ -62,7 +62,7 @@ s32 Transition_Start(u8 type, u8 arg, s16 timer)
         g_transition.state.step = 0;
         g_transition.state.type = type;
         g_transition.state.arg = arg;
-        g_transition.state.unk_08[0] = timer;
+        g_transition.state.timers[0] = timer;
         return 0;
     }
     return 1;
@@ -80,15 +80,15 @@ void Transition_FadeOutBlack(void) {
     FadeWork *w;
 
     w = &g_transition.work.fade;
-    switch (g_transition.state.unk_04[0]) {
+    switch (g_transition.state.steps[0]) {
     case 0:
-        g_transition.state.unk_04[0] = 1;
+        g_transition.state.steps[0] = 1;
         SetDrawTPage(&g_transition.tpage[0], 0, 1, 0x40);
         SetDrawTPage(&g_transition.tpage[1], 0, 1, 0x40);
-        g_transition.state.unk_08[1] = 0;
-        if (g_transition.state.unk_08[0] > 0) {
-            w->step = 0xFF0000 / g_transition.state.unk_08[0];
-            w->level = 0xFF0000 % g_transition.state.unk_08[0];
+        g_transition.state.timers[1] = 0;
+        if (g_transition.state.timers[0] > 0) {
+            w->step = 0xFF0000 / g_transition.state.timers[0];
+            w->level = 0xFF0000 % g_transition.state.timers[0];
             w->alpha = w->level >> 16;
             for (i = 0; i < 2; i++) {
                 SetTile(&w->tile[i]);
@@ -106,7 +106,7 @@ void Transition_FadeOutBlack(void) {
             break;
         }
         g_transition.state.step = 1;
-        g_transition.state.unk_04[0]++;
+        g_transition.state.steps[0]++;
         for (i = 0; i < 2; i++) {
             SetTile(&w->tile[i]);
             SetSemiTrans(&w->tile[i], 0);
@@ -122,7 +122,7 @@ void Transition_FadeOutBlack(void) {
         AddPrim(g_db->ot, &g_transition.tpage[g_db_index]);
         break;
     case 1:
-        if (g_transition.state.unk_08[1]++ < g_transition.state.unk_08[0]) {
+        if (g_transition.state.timers[1]++ < g_transition.state.timers[0]) {
             w->level += w->step;
             w->alpha = w->level >> 16;
             w->tile[g_db_index].r0 = w->alpha;
@@ -133,7 +133,7 @@ void Transition_FadeOutBlack(void) {
             break;
         }
         g_transition.state.step = 1;
-        g_transition.state.unk_04[0]++;
+        g_transition.state.steps[0]++;
         SetSemiTrans(&w->tile[0], 0);
         SetSemiTrans(&w->tile[1], 0);
         w->tile[0].r0 = 0;
@@ -157,15 +157,15 @@ void Transition_FadeInBlack(void) {
     FadeWork *w;
 
     w = &g_transition.work.fade;
-    switch (g_transition.state.unk_04[0]) {
+    switch (g_transition.state.steps[0]) {
     case 0:
-        g_transition.state.unk_04[0] = 1;
+        g_transition.state.steps[0] = 1;
         SetDrawTPage(&g_transition.tpage[0], 0, 1, 0x40);
         SetDrawTPage(&g_transition.tpage[1], 0, 1, 0x40);
-        g_transition.state.unk_08[1] = 0;
-        if (g_transition.state.unk_08[0] > 0) {
-            w->step = 0xFF0000 / g_transition.state.unk_08[0];
-            w->level = 0xFF0000 - 0xFF0000 % g_transition.state.unk_08[0];
+        g_transition.state.timers[1] = 0;
+        if (g_transition.state.timers[0] > 0) {
+            w->step = 0xFF0000 / g_transition.state.timers[0];
+            w->level = 0xFF0000 - 0xFF0000 % g_transition.state.timers[0];
             w->alpha = w->level >> 16;
             for (i = 0; i < 2; i++) {
                 SetTile(&w->tile[i]);
@@ -183,10 +183,10 @@ void Transition_FadeInBlack(void) {
             break;
         }
         g_transition.state.step = 1;
-        g_transition.state.unk_04[0]++;
+        g_transition.state.steps[0]++;
         break;
     case 1:
-        if (g_transition.state.unk_08[1]++ < g_transition.state.unk_08[0]) {
+        if (g_transition.state.timers[1]++ < g_transition.state.timers[0]) {
             w->level -= w->step;
             w->alpha = w->level >> 16;
             w->tile[g_db_index].r0 = w->alpha;
@@ -197,7 +197,7 @@ void Transition_FadeInBlack(void) {
             break;
         }
         g_transition.state.step = 1;
-        g_transition.state.unk_04[0]++;
+        g_transition.state.steps[0]++;
         break;
     case 2:
         g_transition.state.active = 0;
@@ -206,8 +206,8 @@ void Transition_FadeInBlack(void) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                g_transition.state.unk_08[j] = 0;
-                g_transition.state.unk_04[j] = 0;
+                g_transition.state.timers[j] = 0;
+                g_transition.state.steps[j] = 0;
             }
         }
         break;
@@ -219,15 +219,15 @@ void Transition_FadeOutWhite(void) {
     FadeWork *w;
 
     w = &g_transition.work.fade;
-    switch (g_transition.state.unk_04[0]) {
+    switch (g_transition.state.steps[0]) {
     case 0:
-        g_transition.state.unk_04[0] = 1;
+        g_transition.state.steps[0] = 1;
         SetDrawTPage(&g_transition.tpage[0], 0, 1, 0x20);
         SetDrawTPage(&g_transition.tpage[1], 0, 1, 0x20);
-        g_transition.state.unk_08[1] = 0;
-        if (g_transition.state.unk_08[0] > 0) {
-            w->step = 0xFF0000 / g_transition.state.unk_08[0];
-            w->level = 0xFF0000 % g_transition.state.unk_08[0];
+        g_transition.state.timers[1] = 0;
+        if (g_transition.state.timers[0] > 0) {
+            w->step = 0xFF0000 / g_transition.state.timers[0];
+            w->level = 0xFF0000 % g_transition.state.timers[0];
             w->alpha = w->level >> 16;
             for (i = 0; i < 2; i++) {
                 SetTile(&w->tile[i]);
@@ -245,7 +245,7 @@ void Transition_FadeOutWhite(void) {
             break;
         }
         g_transition.state.step = 1;
-        g_transition.state.unk_04[0]++;
+        g_transition.state.steps[0]++;
         for (i = 0; i < 2; i++) {
             SetTile(&w->tile[i]);
             SetSemiTrans(&w->tile[i], 0);
@@ -261,7 +261,7 @@ void Transition_FadeOutWhite(void) {
         AddPrim(g_db->ot, &g_transition.tpage[g_db_index]);
         break;
     case 1:
-        if (g_transition.state.unk_08[1]++ < g_transition.state.unk_08[0]) {
+        if (g_transition.state.timers[1]++ < g_transition.state.timers[0]) {
             w->level += w->step;
             w->alpha = w->level >> 16;
             w->tile[g_db_index].r0 = w->alpha;
@@ -272,7 +272,7 @@ void Transition_FadeOutWhite(void) {
             break;
         }
         g_transition.state.step = 1;
-        g_transition.state.unk_04[0]++;
+        g_transition.state.steps[0]++;
         SetSemiTrans(&w->tile[0], 0);
         SetSemiTrans(&w->tile[1], 0);
         w->tile[0].r0 = 0xFF;
@@ -296,15 +296,15 @@ void Transition_FadeInWhite(void) {
     FadeWork *w;
 
     w = &g_transition.work.fade;
-    switch (g_transition.state.unk_04[0]) {
+    switch (g_transition.state.steps[0]) {
     case 0:
-        g_transition.state.unk_04[0] = 1;
+        g_transition.state.steps[0] = 1;
         SetDrawTPage(&g_transition.tpage[0], 0, 1, 0x20);
         SetDrawTPage(&g_transition.tpage[1], 0, 1, 0x20);
-        g_transition.state.unk_08[1] = 0;
-        if (g_transition.state.unk_08[0] > 0) {
-            w->step = 0xFF0000 / g_transition.state.unk_08[0];
-            w->level = 0xFF0000 - 0xFF0000 % g_transition.state.unk_08[0];
+        g_transition.state.timers[1] = 0;
+        if (g_transition.state.timers[0] > 0) {
+            w->step = 0xFF0000 / g_transition.state.timers[0];
+            w->level = 0xFF0000 - 0xFF0000 % g_transition.state.timers[0];
             w->alpha = w->level >> 16;
             for (i = 0; i < 2; i++) {
                 SetTile(&w->tile[i]);
@@ -322,10 +322,10 @@ void Transition_FadeInWhite(void) {
             break;
         }
         g_transition.state.step = 1;
-        g_transition.state.unk_04[0]++;
+        g_transition.state.steps[0]++;
         break;
     case 1:
-        if (g_transition.state.unk_08[1]++ < g_transition.state.unk_08[0]) {
+        if (g_transition.state.timers[1]++ < g_transition.state.timers[0]) {
             w->level -= w->step;
             w->alpha = w->level >> 16;
             w->tile[g_db_index].r0 = w->alpha;
@@ -336,7 +336,7 @@ void Transition_FadeInWhite(void) {
             break;
         }
         g_transition.state.step = 1;
-        g_transition.state.unk_04[0]++;
+        g_transition.state.steps[0]++;
         break;
     case 2:
         g_transition.state.active = 0;
@@ -345,8 +345,8 @@ void Transition_FadeInWhite(void) {
         {
             s32 j;
             for (j = 0; j < 4; j++) {
-                g_transition.state.unk_08[j] = 0;
-                g_transition.state.unk_04[j] = 0;
+                g_transition.state.timers[j] = 0;
+                g_transition.state.steps[j] = 0;
             }
         }
         break;
@@ -358,9 +358,9 @@ void Transition_WipeBlack(void) {
     WipeWork *w;
 
     w = &g_transition.work.wipe;
-    switch (g_transition.state.unk_04[0]) {
+    switch (g_transition.state.steps[0]) {
     case 0:
-        g_transition.state.unk_04[0] = 1;
+        g_transition.state.steps[0] = 1;
         SetDrawTPage(&g_transition.tpage[0], 0, 1, 0x40);
         SetDrawTPage(&g_transition.tpage[1], 0, 1, 0x40);
         w->y = -0x40;
@@ -386,7 +386,7 @@ void Transition_WipeBlack(void) {
         } else {
             g_transition.state.step = 1;
             w->timer = 0x10;
-            g_transition.state.unk_04[0]++;
+            g_transition.state.steps[0]++;
             setXY4(&w->f4[g_db_index], 0, 0, 0x200, 0, 0, 0xF0, 0x200, 0xF0);
             AddPrim(g_db->ot, &w->f4[0]);
         }
@@ -394,7 +394,7 @@ void Transition_WipeBlack(void) {
     case 2:
         w->timer--;
         if (w->timer == 0) {
-            g_transition.state.unk_04[0] = 0;
+            g_transition.state.steps[0] = 0;
             g_transition.state.step = 0;
         } else {
             setXY4(&w->f4[g_db_index], 0, 0, 0x200, 0, 0, 0xF0, 0x200, 0xF0);

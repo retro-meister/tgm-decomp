@@ -123,8 +123,8 @@ typedef struct {
     u8 step;
     u8 type;
     u8 arg;
-    u8 unk_04[4];
-    s16 unk_08[4];
+    u8 steps[4];
+    s16 timers[4];
 } EffectState;
 
 typedef union {
@@ -149,16 +149,16 @@ typedef struct {
 } CoinState;
 
 typedef struct {
-    s16 unk_00;
-    s16 unk_02;
-    s32 unk_04;
-    u8 *unk_08;
-    void (*unk_0C)(void);
-    s32 unk_10;
+    s16 flags;
+    s16 timer;
+    s32 id;
+    u8 *stack;
+    void (*entry)(void);
+    s32 stack_size;
     u8 pad_14[0x34];
     u16 state[8];
     s16 work[8];
-    u8 unk_68;
+    u8 saved_seed;
     u8 pad_69[0x17];
 } Process;
 
@@ -175,9 +175,9 @@ typedef struct Object {
     s16 unk_0C;
     s16 unk_0E;
     u8 pad_10[0x9A];
-    s16 unk_AA;
+    s16 pos_x;
     u8 pad_AC[0x02];
-    s16 unk_AE;
+    s16 pos_y;
     u8 pad_B0[0x08];
     PlayerState *owner;
 #ifdef __psyz
@@ -249,7 +249,7 @@ typedef struct {
     u8 unk_05;
     u8 hud_hidden;
     u8 pad_07;
-    s32 unk_08;
+    s32 ranking_after_game;
     u8 pad_0C[0x02];
     u8 credit_pool[2];
     u8 pad_10[0x02];
@@ -262,7 +262,7 @@ extern ClutFade g_clut_fades[];
 extern TextPrims g_status_text[2];
 extern MatrixStack *g_matrix_stack;
 typedef struct {
-    u8 unk_00;
+    u8 func_index;
     u8 scene;
     u8 state;
     u8 sub;
@@ -277,9 +277,9 @@ typedef struct {
     u8 bgm_level;
     u8 pad_12[0x02];
     s32 unk_14;
-    s32 unk_18[2];
-    s16 unk_20;
-    s16 unk_22;
+    s32 field_x[2];
+    s16 field_y1;
+    s16 field_y2;
     u8 pad_24[0x04];
 } SceneState;
 

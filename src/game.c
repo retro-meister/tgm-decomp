@@ -106,8 +106,8 @@ void Game_SceneInit(void) {
     } else {
         p->flags &= ~0x40000000;
     }
-    g_scene.unk_22 = 0;
-    g_scene.unk_20 = 0;
+    g_scene.field_y2 = 0;
+    g_scene.field_y1 = 0;
     g_sys.hud_hidden = g_scene.bg = 0;
     g_scene.bgm_level = 0xFF;
     g_mode_flags |= 0x800;
@@ -236,7 +236,7 @@ void Game_ScenePlay(void) {
         Background_Load(-1);
         Task_Init();
         g_cur_thread->state[0] = 0;
-        g_sys.unk_08 = state;
+        g_sys.ranking_after_game = state;
         Thread_Wait(1);
         Thread_Exec(Attract_ThreadMain);
         break;
@@ -262,8 +262,8 @@ void Game_SceneVs(void) {
         g_scene.round = 1;
         g_scene.wins[1] = 0;
         g_scene.wins[0] = 0;
-        g_scene.unk_22 = 0;
-        g_scene.unk_20 = 0;
+        g_scene.field_y2 = 0;
+        g_scene.field_y1 = 0;
         p1->field_rot[1] = 0;
         p2->field_rot[1] = 0;
         g_scene.state++;
@@ -273,12 +273,12 @@ void Game_SceneVs(void) {
         Sound_KeyOff(7);
         if (g_mode_flags_latched & 0x1000) {
             Player_ResetStats(p1);
-            g_scene.unk_18[0] = -0x676000;
-            g_scene.unk_18[1] = 0;
+            g_scene.field_x[0] = -0x676000;
+            g_scene.field_x[1] = 0;
         } else {
             Player_ResetStats(p2);
-            g_scene.unk_18[0] = 0;
-            g_scene.unk_18[1] = 0x676000;
+            g_scene.field_x[0] = 0;
+            g_scene.field_x[1] = 0x676000;
         }
         g_mode_flags |= 0x8000;
         for (i = 0, val = 0x80; i < 5; i++) {
@@ -315,12 +315,12 @@ void Game_SceneVs(void) {
         case 1:
             if (g_mode_flags_latched & 0x1000) {
                 i = -0x62000;
-                g_scene.unk_18[0] += (i - g_scene.unk_18[0]) >> 1;
+                g_scene.field_x[0] += (i - g_scene.field_x[0]) >> 1;
             } else {
                 i = 0x62000;
-                g_scene.unk_18[1] += (i - g_scene.unk_18[1]) >> 1;
+                g_scene.field_x[1] += (i - g_scene.field_x[1]) >> 1;
             }
-            i = (g_scene.unk_18[0] - g_scene.unk_18[1]) >> 8;
+            i = (g_scene.field_x[0] - g_scene.field_x[1]) >> 8;
             if (SquareRoot0(i * i) < 0x700) {
                 g_scene.sub++;
                 Sound_Play(0, 0x19, -1);
@@ -347,17 +347,17 @@ void Game_SceneVs(void) {
             }
             break;
         case 2:
-            i = (-0xAF000 - g_scene.unk_18[0]) >> 2;
+            i = (-0xAF000 - g_scene.field_x[0]) >> 2;
             if (i >> 12) {
-                g_scene.unk_18[0] += i;
+                g_scene.field_x[0] += i;
             } else {
-                g_scene.unk_18[0] = -0xAF000;
+                g_scene.field_x[0] = -0xAF000;
             }
-            i = (0xAF000 - g_scene.unk_18[1]) >> 2;
+            i = (0xAF000 - g_scene.field_x[1]) >> 2;
             if (i >> 12) {
-                g_scene.unk_18[1] += i;
+                g_scene.field_x[1] += i;
             } else {
-                g_scene.unk_18[1] = 0xAF000;
+                g_scene.field_x[1] = 0xAF000;
             }
             vs->ft4[4][g_db_index].clut = ((vs->frame + 0x1E8) << 6) | 4;
             if (vs->dir) {
@@ -381,17 +381,17 @@ void Game_SceneVs(void) {
             Object_UpdateAll();
             break;
         case 3:
-            i = (-0xAF000 - g_scene.unk_18[0]) >> 1;
+            i = (-0xAF000 - g_scene.field_x[0]) >> 1;
             if (i >> 12) {
-                g_scene.unk_18[0] += i;
+                g_scene.field_x[0] += i;
             } else {
-                g_scene.unk_18[0] = -0xAF000;
+                g_scene.field_x[0] = -0xAF000;
             }
-            i = (0xAF000 - g_scene.unk_18[1]) >> 1;
+            i = (0xAF000 - g_scene.field_x[1]) >> 1;
             if (i >> 12) {
-                g_scene.unk_18[1] += i;
+                g_scene.field_x[1] += i;
             } else {
-                g_scene.unk_18[1] = 0xAF000;
+                g_scene.field_x[1] = 0xAF000;
             }
             g_scene.unk_06 += (0x400 - g_scene.unk_06) >> 5;
             i = g_scene.unk_06 >> 4;
@@ -424,8 +424,8 @@ void Game_SceneVs(void) {
         GameCommon_Update(&g_common_sprites);
         break;
     case 2:
-        g_scene.unk_18[0] = -0xAF000;
-        g_scene.unk_18[1] = 0xAF000;
+        g_scene.field_x[0] = -0xAF000;
+        g_scene.field_x[1] = 0xAF000;
         Field_DrawAll();
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
             g_scene.state++;
@@ -713,8 +713,8 @@ void Game_SceneVs(void) {
                             x = (rand() & 0x7F) + 0xC5;
                         }
                         val = (rand() & 0x7F) + 0x39;
-                        obj->unk_AA = x;
-                        obj->unk_AE = val;
+                        obj->pos_x = x;
+                        obj->pos_y = val;
                     }
                     obj = Object_Alloc();
                     do {
@@ -723,8 +723,8 @@ void Game_SceneVs(void) {
                             obj->type = 6;
                             obj->arg = g_scene.sub++;
                             obj->unk_0E = 0xCC;
-                            obj->unk_AA = x;
-                            obj->unk_AE = val;
+                            obj->pos_x = x;
+                            obj->pos_y = val;
                         }
                     } while (0);
                 }
@@ -831,12 +831,12 @@ void Game_SceneVs(void) {
         GameCommon_Update(&g_common_sprites);
         if (p1->flags & 0x8000) {
             p2->mode = 2;
-            g_scene.unk_20 -= g_scene.timer;
+            g_scene.field_y1 -= g_scene.timer;
             p1->field_rot[1] += 0x40;
         }
         if (p2->flags & 0x8000) {
             p1->mode = 2;
-            g_scene.unk_22 -= g_scene.timer;
+            g_scene.field_y2 -= g_scene.timer;
             p2->field_rot[1] += 0x40;
         }
         if (g_scene.timer == 0) {

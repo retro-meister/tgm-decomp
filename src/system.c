@@ -659,7 +659,7 @@ void Coin_ThreadMain(void) {
             g_sys.hud_hidden = 0;
             g_mode_flags = 0x800;
             g_mode_flags_latched = 0x800;
-            g_sys.unk_08 = 0;
+            g_sys.ranking_after_game = 0;
             g_scene.unk_14 = 0;
             D_80172376 = 0;
             *(s32 *)&g_scene = 0;

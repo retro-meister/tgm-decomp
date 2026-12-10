@@ -20,9 +20,9 @@ typedef struct {
     u8 pad_0C[0x02];
     s16 unk_0E;
     u8 pad_10[0x9A];
-    s16 unk_AA;
+    s16 pos_x;
     u8 pad_AC[0x02];
-    s16 unk_AE;
+    s16 pos_y;
     u8 pad_B0[0x08];
     PlayerState *owner;
 } Task8003E0D0;
@@ -80,8 +80,8 @@ void Effect_BravoUpdate(Task8003E0D0 *t) {
             obj->type = 6;
             obj->arg = 0;
             obj->unk_0E = 0;
-            obj->unk_AA = x;
-            obj->unk_AE = y;
+            obj->pos_x = x;
+            obj->pos_y = y;
         }
         obj = Object_Alloc();
         if (obj != NULL) {
@@ -89,8 +89,8 @@ void Effect_BravoUpdate(Task8003E0D0 *t) {
             obj->type = 6;
             obj->arg = 1;
             obj->unk_0E = 0xCC;
-            obj->unk_AA = x;
-            obj->unk_AE = y;
+            obj->pos_x = x;
+            obj->pos_y = y;
         }
         break;
     case 1:
