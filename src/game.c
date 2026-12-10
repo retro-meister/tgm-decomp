@@ -29,7 +29,7 @@ void Transition_Reset(void);
 s32 Transition_Start(u8 type, u8 arg, s16 timer);
 void Sound_KeyOff(s16 voice);
 void Sound_StopAll(void);
-void func_800477A0(void);
+void VsHud_Init(void);
 void ItemTask_Init(void);
 void ItemTask_UpdateAll(void);
 void Object_InitPool(void);
@@ -268,7 +268,7 @@ void Game_SceneVs(void) {
         p2->unk_78[1] = 0;
         g_scene.state++;
         g_mode_flags &= ~0x2000;
-        func_80048ECC(-1);
+        VsHud_ClearNextItem(-1);
         Sound_KeyOff(6);
         Sound_KeyOff(7);
         if (g_mode_flags_latched & 0x1000) {
@@ -441,7 +441,7 @@ void Game_SceneVs(void) {
             g_mode_flags &= ~0x20000;
             g_players[0].next_piece &= ~0x100;
             g_players[1].next_piece &= ~0x100;
-            if (func_800491AC() == g_scene.round) {
+            if (Vs_GetMaxRounds() == g_scene.round) {
                 setUV4(&vs->ft4[0][0], 0, 0x37, 0x80, 0x37, 0, 0x56, 0x80, 0x56);
                 setXY4(&vs->ft4[0][0], 9, 0x68, 0x89, 0x68, 9, 0x87, 0x89, 0x87);
                 vs->ft4[0][1] = vs->ft4[0][0];
@@ -476,7 +476,7 @@ void Game_SceneVs(void) {
         }
         Player_Update(p1);
         Player_Update(p2);
-        func_800477A0();
+        VsHud_Init();
         break;
     case 3:
         i = vs->f4[g_db_index].r0;
@@ -610,7 +610,7 @@ void Game_SceneVs(void) {
             g_scene.state++;
             Sound_StopAll();
             g_mode_flags |= 0x20000;
-            func_80048ECC(-1);
+            VsHud_ClearNextItem(-1);
             p1->flags |= 8;
             p2->flags |= 8;
             if (!(p1->flags & 1) && !(p2->flags & 1)) {
@@ -740,7 +740,7 @@ void Game_SceneVs(void) {
         Field_DrawAll();
         GameCommon_Update(&D_80170370);
         if (g_scene.timer == 0) {
-            i = func_800491D0();
+            i = Vs_GetWinsNeeded();
             if (g_scene.wins[0] >= i || g_scene.wins[1] >= i) {
                 g_scene.state = 10;
                 g_scene.timer = 0;

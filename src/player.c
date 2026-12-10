@@ -97,7 +97,7 @@ void Matrix_Translate(s32 x, s32 y, s32 z);
 void Matrix_ScalePercent(s32 x, s32 y, s32 z);
 void func_80031384(void *arg);
 #define SCRATCH_ROT ((SVECTOR *)HW_PTR(0x1F800020))
-WellModel D_80117E10[2];
+WellModel g_well_models[2];
 DR_TPAGE D_8012B010[2][2];
 void SetPolyFT4(POLY_FT4 *p);
 void SetPolyF4(POLY_F4 *p);
@@ -106,7 +106,7 @@ s32 *D_80176924;
 s32 *D_80176928;
 s32 *D_8017692C;
 u8 g_drill_color[2];
-s32 func_80049F24(PlayerState *p);
+s32 Item_IsAttackActive(PlayerState *p);
 typedef struct {
     PrimHeader hdr;
     CellPrim cells[8];
@@ -172,8 +172,8 @@ void Player_StartGame(PlayerState *p);
 void Player_UpdatePlay(PlayerState *p);
 void Field_SetupView(PlayerState *p);
 void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line);
-void func_80017060(PlayerState *p, PrimHeader *hdr);
-void func_800174B8(PlayerState *p, PrimHeader *model);
+void Well_InitPrims(PlayerState *p, PrimHeader *hdr);
+void Well_Draw(PlayerState *p, PrimHeader *model);
 void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p);
 void Piece_DrawNext(Piece *pc, PieceModel *model, PlayerState *p);
 void Piece_DrawGhost(Piece *pc, PieceModel *model, PlayerState *p);
@@ -187,7 +187,7 @@ s32 Player_UpdateDas(RepeatState *s, s32 pad);
 void Piece_Shatter(PlayerState *p);
 s32 Field_IsEmpty(BoardState *p);
 
-s16 D_80072024[][4][3] = {
+s16 g_well_vertices[][4][3] = {
     { { -80, 304, 5 }, { -70, 304, 5 }, { -80, 4, 5 }, { -70, 4, 5 } },
     { { 70, 304, 5 }, { 80, 304, 5 }, { 70, 4, 5 }, { 80, 4, 5 } },
     { { -70, 14, 5 }, { 70, 14, 5 }, { -70, 4, 5 }, { 70, 4, 5 } },
@@ -309,7 +309,7 @@ void Player_Reset(PlayerState *p) {
     p->tetrises = 0;
     p->triples = 0;
     p->doubles = 0;
-    func_80048ECC(p->index);
+    VsHud_ClearNextItem(p->index);
     p->unk_78[2] = 0;
     p->unk_78[1] = 0;
     p->unk_78[0] = 0;
@@ -1829,7 +1829,7 @@ void Player_UpdatePlay(PlayerState *p) {
                     Stats_Save();
                 }
                 Player_ClearSecretModes(p);
-                func_80048ECC(p->index);
+                VsHud_ClearNextItem(p->index);
                 break;
             }
         }
@@ -2029,14 +2029,14 @@ void Field_InitPrims(PlayerState *p, CellList *cl, BarList *bl) {
         }
     }
     bar->prim[0].tag = -1;
-    func_80017060(p, &D_80117E10[p->index].bar_hdr);
+    Well_InitPrims(p, &g_well_models[p->index].bar_hdr);
     i = p->index;
     tp = D_8012B010[i];
     SetDrawTPage(tp, 1, 0, 0x40);
     tp[1] = tp[0];
 }
 
-void func_80015FC0(LINE_F2 *prim) {
+void Line_Project(LINE_F2 *prim) {
     s32 sz0;
     s32 sz1;
 
@@ -2470,10 +2470,10 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
         Model_Draw(barModel, &g_db->ot[0x14], g_db_index);
     }
     Ot_AddPrim(&g_db->ot[0x80], &D_8012B010[p->index][g_db_index]);
-    func_800174B8(p, &D_80117E10[p->index].bar_hdr);
+    Well_Draw(p, &g_well_models[p->index].bar_hdr);
 }
 
-void func_80017060(PlayerState *p, PrimHeader *hdr) {
+void Well_InitPrims(PlayerState *p, PrimHeader *hdr) {
     BarPrim *bar;
     FacePrim *face;
     s32 i;
@@ -2487,18 +2487,18 @@ void func_80017060(PlayerState *p, PrimHeader *hdr) {
             SetPolyF4(&bar->prim[j]);
             SetSemiTrans(&bar->prim[j], 0);
         }
-        bar->v[0].vx = D_80072024[i][0][0];
-        bar->v[0].vy = D_80072024[i][0][1];
-        bar->v[0].vz = D_80072024[i][0][2];
-        bar->v[1].vx = D_80072024[i][1][0];
-        bar->v[1].vy = D_80072024[i][1][1];
-        bar->v[1].vz = D_80072024[i][1][2];
-        bar->v[2].vx = D_80072024[i][2][0];
-        bar->v[2].vy = D_80072024[i][2][1];
-        bar->v[2].vz = D_80072024[i][2][2];
-        bar->v[3].vx = D_80072024[i][3][0];
-        bar->v[3].vy = D_80072024[i][3][1];
-        bar->v[3].vz = D_80072024[i][3][2];
+        bar->v[0].vx = g_well_vertices[i][0][0];
+        bar->v[0].vy = g_well_vertices[i][0][1];
+        bar->v[0].vz = g_well_vertices[i][0][2];
+        bar->v[1].vx = g_well_vertices[i][1][0];
+        bar->v[1].vy = g_well_vertices[i][1][1];
+        bar->v[1].vz = g_well_vertices[i][1][2];
+        bar->v[2].vx = g_well_vertices[i][2][0];
+        bar->v[2].vy = g_well_vertices[i][2][1];
+        bar->v[2].vz = g_well_vertices[i][2][2];
+        bar->v[3].vx = g_well_vertices[i][3][0];
+        bar->v[3].vy = g_well_vertices[i][3][1];
+        bar->v[3].vz = g_well_vertices[i][3][2];
     }
     hdr = (PrimHeader *)bar;
     face = (FacePrim *)(hdr + 1);
@@ -2650,7 +2650,7 @@ void func_80017060(PlayerState *p, PrimHeader *hdr) {
     face->v[3].vz = -5;
 }
 
-void func_800174B8(PlayerState *p, PrimHeader *model) {
+void Well_Draw(PlayerState *p, PrimHeader *model) {
     PrimHeader *hdr;
     BarPrim *bar;
     FacePrim *face;
@@ -2660,8 +2660,8 @@ void func_800174B8(PlayerState *p, PrimHeader *model) {
     s32 c;
     POLY_G4 *pp;
 
-    mode = func_80049EE4(p) != 0;
-    if (func_80049F24(p->other) != 0) {
+    mode = Item_IsHelperActive(p) != 0;
+    if (Item_IsAttackActive(p->other) != 0) {
         mode = 2;
     }
     if (p->active_item == 0xF || p->active_item == 0x11) {
@@ -3762,7 +3762,7 @@ void Piece_Shatter(PlayerState *p) {
     BlockObj *o;
 
     if ((u16)p->piece >> 11) {
-        func_80048ECC(p->index);
+        VsHud_ClearNextItem(p->index);
     }
     Sound_Play(0, 2, -1);
     type = p->piece & 0xF;
@@ -3811,7 +3811,7 @@ void Piece_Shatter(PlayerState *p) {
     p->piece |= 0x400;
 }
 
-void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Block_FlyOut(MATRIX *mat, s32 row, s32 col, s32 color) {
     MATRIX m;
     CubeModel model;
     CubeFace *f;
@@ -3824,10 +3824,10 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 ang;
     s32 t;
 
-    arg3 &= 0xF;
-    r = g_block_colors[arg3][0] * 3 / 4 + 0x40;
-    g = g_block_colors[arg3][1] * 3 / 4 + 0x40;
-    b = g_block_colors[arg3][2] * 3 / 4 + 0x40;
+    color &= 0xF;
+    r = g_block_colors[color][0] * 3 / 4 + 0x40;
+    g = g_block_colors[color][1] * 3 / 4 + 0x40;
+    b = g_block_colors[color][2] * 3 / 4 + 0x40;
 
     model.count = 6;
     model.unk02 = 0x28;
@@ -3948,17 +3948,17 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f->poly[0].tag = -1;
 
     x.w.lo = 0;
-    x.w.hi = (arg2 - 6) * 14 + 7;
+    x.w.hi = (col - 6) * 14 + 7;
     y.w.lo = 0;
-    y.w.hi = arg1 * 14 + 7;
-    i = (arg2 - 6) * 160;
+    y.w.hi = row * 14 + 7;
+    i = (col - 6) * 160;
     dx = rsin(i) * 12;
     i = rcos(i) * 40;
     t = rand();
     z = 0;
-    dy = (22 - arg1) * 0x3800 + t % 0x1200;
-    dx += (22 - arg1) * dx / 22;
-    m = *arg0;
+    dy = (22 - row) * 0x3800 + t % 0x1200;
+    dx += (22 - row) * dx / 22;
+    m = *mat;
     ang = 0;
     while (y.w.hi >= -83) {
         Matrix_Load(&m);
@@ -3988,7 +3988,7 @@ void Field_ClearItemBlocks(PlayerState *p) {
         }
     }
     p->next_piece &= ~0x100;
-    func_80048ECC(p->index);
+    VsHud_ClearNextItem(p->index);
 }
 
 s32 Field_IsEmpty(BoardState *p) {

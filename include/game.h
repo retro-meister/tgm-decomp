@@ -381,8 +381,8 @@ extern MATRIX *g_matrix_work;
 extern s32 g_grade_score_table[18];
 extern s16 g_section_levels[10];
 extern s32 g_ranking_shaded;
-extern u8 D_800747FC[4];
-extern u8 D_80074800[4];
+extern u8 g_vs_round_counts[4];
+extern u8 g_vs_wins_needed[4];
 extern s16 g_game_settings;
 extern s32 g_mode_flags_latched;
 extern u32 g_mode_flags;
@@ -473,14 +473,14 @@ typedef struct {
 } TimHeader;
 
 #ifdef __psyz
-u8 func_800491D0(void);
+u8 Vs_GetWinsNeeded(void);
 u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut);
 #endif
 
 /* Functions called from more than one file. */
 void Matrix_Rotate(s32 angle, u8 axis);
 void Status_PrintSmall(s32 x, s32 y, u8 *str, PlayerState *ps);
-s32 func_800491AC(void);
+s32 Vs_GetMaxRounds(void);
 void Logo_DrawQSound(s32 i);
 void Text_PrintLarge(s32 x, s32 y, u8 *str, s32 color);
 void Text_Print(s32 x, s32 y, u8 *str, s32 color);
@@ -488,7 +488,7 @@ void Thread_Wait(s16 frames);
 void Thread_Start(s32 i, void *func);
 void Clut_LoadRow(u32 index, s16 x, u32 *data, s32 w);
 void Text_PrintTop(s32 x, s32 y, u8 *str, s32 color);
-void func_80048ECC(s16 arg0);
+void VsHud_ClearNextItem(s16 arg0);
 void Ranking_Print(u16 x, u16 y, u8 *str, u8 color);
 s16 Rng_NextLcg(void);
 void Background_Upload(u32 *arg0);
@@ -496,9 +496,9 @@ s32 Background_UpdateVsFade(void);
 s32 Background_Load(s32 n);
 void Music_Queue(s16 id);
 s32 Grade_Update(PlayerState *p);
-s32 func_80049EE4(PlayerState *p);
+s32 Item_IsHelperActive(PlayerState *p);
 void Ending_Start(PlayerState *p);
 void Item_Attach(PlayerState *p);
-void func_80049BEC(MATRIX *m, POLY_G4 *p);
+void Item_ProjectQuad(MATRIX *m, POLY_G4 *p);
 
 #endif

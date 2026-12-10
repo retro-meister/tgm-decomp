@@ -24,7 +24,7 @@ typedef struct {
 } PlayerTask;
 TASK_LAYOUT(PlayerTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
-s32 func_80049E64(PlayerTask *);
+s32 ItemTask_ShouldStop(PlayerTask *);
 typedef struct {
     Fixed x;
     Fixed y;
@@ -98,7 +98,7 @@ Channel *g_item_task_head;
 Channel *g_item_task_tail;
 Channel g_item_tasks[6];
 typedef void (*ChannelFunc)(Channel *);
-void func_80048F08(Channel *node);
+void VsHud_DrawItemQueue(Channel *node);
 typedef struct {
     char name[0x12];
     s16 unk_12;
@@ -222,14 +222,14 @@ void Item_PressField(PlayerTask *task) {
     PlayerState *other = p->other;
     Wobble *w = &task->u.wobble;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 0x12;
             w->x = 100;
             w->y = 100;
@@ -300,14 +300,14 @@ void Item_ColorDrill(DropTask *task) {
     s32 c;
     s16 cell;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 0x13;
             other->flags |= 0x2008;
             for (i = 0; i < 4; i++) {
@@ -696,7 +696,7 @@ void ItemTask_UpdateAll(void) {
     } while (node != NULL);
 
     if (g_item_task_head != NULL) {
-        func_80048F08(g_item_task_head);
+        VsHud_DrawItemQueue(g_item_task_head);
     }
 }
 

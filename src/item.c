@@ -15,7 +15,7 @@ typedef struct {
     SPRT sprt[2][3];
     DR_TPAGE tpage[2][3];
 } SprtSet2x3;
-SprtSet2x3 D_80185850[2];
+SprtSet2x3 g_vs_win_lamps[2];
 u16 Tex_GetTPage(s32);
 u16 Tex_GetClut(s32 id);
 typedef struct {
@@ -26,9 +26,9 @@ typedef struct {
     SPRT sprt[2][6];
     DR_TPAGE tpage[2];
 } SprtSet2x6;
-SprtSet2 D_8013D9C8[2];
-SprtSet2x6 D_8013DA48[2];
-s16 D_8013DA38[2];
+SprtSet2 g_vs_next_item_icons[2];
+SprtSet2x6 g_vs_item_queue_icons[2];
+s16 g_vs_next_item[2];
 typedef struct {
     POLY_G4 bg[2];
     POLY_G4 bar[2];
@@ -54,8 +54,8 @@ typedef struct {
     u16 y;
     u16 pad06;
 } GaugePos;
-Gauge D_8013DC48[2];
-GaugeState D_8013E158[2];
+Gauge g_vs_gauges[2];
+GaugeState g_vs_gauge_state[2];
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 void SetPolyG4(POLY_G4 *p);
 void SetSemiTrans(void *p, s32 abe);
@@ -141,29 +141,29 @@ typedef struct {
     u8 pad_0AC[0x388 - 0xAC];
     Vec3 unk388;
 } Obj;
-void func_800477D0(void);
-void func_800479A0(void);
-void func_80047EF0(void);
-void func_800484E8(void);
-void func_800486F4(void);
-void func_80048BA8(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *arg3);
-void func_80048D40(s16 idx, POLY_G4 *p);
-void func_80048DDC(void);
-s32 func_80049E64(PlayerTask *task);
-s32 func_80049F24(PlayerState *p);
-s32 func_80049F64(u8 arg0);
+void VsHud_InitWinLamps(void);
+void VsHud_InitItemIcons(void);
+void VsHud_InitGauges(void);
+void VsHud_ResetGauges(void);
+void VsHud_DrawGauges(void);
+void Gauge_Animate(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *p);
+void Gauge_Flash(s16 idx, POLY_G4 *p);
+void VsHud_DrawNextItems(void);
+s32 ItemTask_ShouldStop(PlayerTask *task);
+s32 Item_IsAttackActive(PlayerState *p);
+s32 Item_GetKind(u8 type);
 
-u8 D_800747FC[4] = { 1, 3, 5, 0 };
+u8 g_vs_round_counts[4] = { 1, 3, 5, 0 };
 
-u8 D_80074800[4] = { 1, 2, 3, 0 };
+u8 g_vs_wins_needed[4] = { 1, 2, 3, 0 };
 
-s32 D_80074804[2] = { 110, 202 };
+s32 g_win_lamp_x[2] = { 110, 202 };
 
-s32 D_8007480C[2][2] = { { 224, 78 }, { 224, 70 } };
+s32 g_win_lamp_uv[2][2] = { { 224, 78 }, { 224, 70 } };
 
-s32 D_8007481C[2] = { 77, 279 };
+s32 g_next_item_x[2] = { 77, 279 };
 
-s32 D_80074824[][2] = {
+s32 g_item_icon_uv[][2] = {
     { 0, 0 },
     { 32, 0 },
     { 64, 0 },
@@ -185,17 +185,17 @@ s32 D_80074824[][2] = {
     { 0, 0 },
 };
 
-s32 D_800748BC = 0;
+s32 g_vs_round_over = 0;
 
-GaugePos D_800748C0[] = { { 0x006E, 0, 0x008A, 0 }, { 0x00C8, 0, 0x008A, 0 } };
+GaugePos g_gauge_pos[] = { { 0x006E, 0, 0x008A, 0 }, { 0x00C8, 0, 0x008A, 0 } };
 
-u8 D_800748D0[] = { 0, 0, 0, 0 };
+u8 g_gauge_flash[] = { 0, 0, 0, 0 };
 
-s32 D_800748D4[2] = { 110, 180 };
+s32 g_item_queue_x[2] = { 110, 180 };
 
-u8 D_800748DC[] = { 4, 5, 6, 7, 8, 0x0F, 0, 0 };
+u8 g_helper_items[] = { 4, 5, 6, 7, 8, 0x0F, 0, 0 };
 
-u8 D_800748E4[] = { 1, 2, 3, 9, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0, 0, 0 };
+u8 g_attack_items[] = { 1, 2, 3, 9, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0, 0, 0 };
 
 void Item_Field180(PlayerTask *task) {
     PlayerState *p = task->player;
@@ -204,14 +204,14 @@ void Item_Field180(PlayerTask *task) {
     s32 i;
     s32 j;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 9;
             other->flags |= 0x2008;
             task->unk_02 = 50;
@@ -340,13 +340,13 @@ void Item_Field180(PlayerTask *task) {
     }
 }
 
-void func_800477A0(void) {
-    func_800477D0();
-    func_800479A0();
-    func_80047EF0();
+void VsHud_Init(void) {
+    VsHud_InitWinLamps();
+    VsHud_InitItemIcons();
+    VsHud_InitGauges();
 }
 
-void func_800477D0(void) {
+void VsHud_InitWinLamps(void) {
     s16 i;
     s16 j;
     s16 k;
@@ -355,7 +355,7 @@ void func_800477D0(void) {
     SPRT *s;
 
     for (i = 0; i < 2; i++) {
-        p = &D_80185850[i];
+        p = &g_vs_win_lamps[i];
         for (j = 0; j < 2; j++) {
             for (k = 0; k < 3; k++) {
                 SetDrawTPage(&p->tpage[j][k], 1, 0, Tex_GetTPage(2) & 0xFFFF);
@@ -363,13 +363,13 @@ void func_800477D0(void) {
                 SetSprt(s);
                 p->sprt[j][k].clut = Tex_GetClut(2);
                 y = k * 10 + 0x20;
-                s->x0 = D_80074804[j];
+                s->x0 = g_win_lamp_x[j];
                 s->y0 = y;
                 s->r0 = 0x80;
                 s->g0 = 0x80;
                 s->b0 = 0x80;
-                s->u0 = D_8007480C[0][0];
-                s->v0 = D_8007480C[0][1];
+                s->u0 = g_win_lamp_uv[0][0];
+                s->v0 = g_win_lamp_uv[0][1];
                 s->w = 8;
                 s->h = 8;
             }
@@ -377,7 +377,7 @@ void func_800477D0(void) {
     }
 }
 
-void func_800479A0(void) {
+void VsHud_InitItemIcons(void) {
     s16 i;
     s16 j;
     s16 k;
@@ -386,13 +386,13 @@ void func_800479A0(void) {
     SPRT *s;
 
     for (i = 0; i < 2; i++) {
-        p2 = &D_8013D9C8[i];
+        p2 = &g_vs_next_item_icons[i];
         for (j = 0; j < 2; j++) {
             SetDrawTPage(&p2->tpage[j], 1, 0, Tex_GetTPage(2) & 0xFFFF);
             s = &p2->sprt[j];
             SetSprt(s);
             s->clut = Tex_GetClut(2);
-            s->x0 = D_8007481C[j];
+            s->x0 = g_next_item_x[j];
             s->y0 = 0xD;
             s->r0 = 0x80;
             s->g0 = 0x80;
@@ -401,9 +401,9 @@ void func_800479A0(void) {
             s->h = 0x12;
         }
     }
-    func_80048ECC(-1);
+    VsHud_ClearNextItem(-1);
     for (i = 0; i < 2; i++) {
-        p6 = &D_8013DA48[i];
+        p6 = &g_vs_item_queue_icons[i];
         for (j = 0; j < 2; j++) {
             SetDrawTPage(&p6->tpage[j], 1, 0, Tex_GetTPage(2) & 0xFFFF);
             for (k = 0; k < 6; k++) {
@@ -422,7 +422,7 @@ void func_800479A0(void) {
     }
 }
 
-void func_80047BE4(void) {
+void VsHud_Draw(void) {
     s16 i;
     s16 j;
     s16 n;
@@ -435,8 +435,8 @@ void func_80047BE4(void) {
     SprtSet2x3 *p;
 
     ot = &g_db->ot[0x64];
-    p = &D_80185850[g_db_index];
-    n = func_800491D0();
+    p = &g_vs_win_lamps[g_db_index];
+    n = Vs_GetWinsNeeded();
     for (i = 0; i < 2; i++) {
         cnt = g_scene.wins[i];
         for (j = 0; j < n; j++) {
@@ -444,7 +444,7 @@ void func_80047BE4(void) {
             y = j;
             if (y < cnt) {
                 p->sprt[x][y].clut = 0x43E;
-                setUV0(&p->sprt[x][y], D_8007480C[1][0], D_8007480C[1][1]);
+                setUV0(&p->sprt[x][y], g_win_lamp_uv[1][0], g_win_lamp_uv[1][1]);
                 setRGB0(&p->sprt[x][y], 0xA0, 0x80, 0x80);
                 Ot_AddPrim(ot, &p->sprt[x][y]);
                 Ot_AddPrim(ot, &p->tpage[x][y]);
@@ -462,26 +462,26 @@ void func_80047BE4(void) {
             if (v & 0x100) {
                 v >>= 11;
                 if (v != 0) {
-                    D_8013DA38[i] = v;
+                    g_vs_next_item[i] = v;
                 }
             }
         }
     }
     if (g_mode_flags_latched & 0x20000) {
-        D_800748BC = 1;
+        g_vs_round_over = 1;
     }
-    if (D_800748BC != 0 && !(g_mode_flags_latched & 0x20000)) {
-        func_80048ECC(-1);
-        func_800484E8();
-        D_800748BC = 0;
+    if (g_vs_round_over != 0 && !(g_mode_flags_latched & 0x20000)) {
+        VsHud_ClearNextItem(-1);
+        VsHud_ResetGauges();
+        g_vs_round_over = 0;
     }
     if (!(g_mode_flags_latched & 0x2000)) {
-        func_80048DDC();
-        func_800486F4();
+        VsHud_DrawNextItems();
+        VsHud_DrawGauges();
     }
 }
 
-void func_80047EF0(void) {
+void VsHud_InitGauges(void) {
     s16 j, i;
     Gauge *g;
     POLY_G4 *pg;
@@ -490,11 +490,11 @@ void func_80047EF0(void) {
     SPRT *sp;
     s16 y, x;
 
-    memset(D_8013DC48, 0, sizeof(D_8013DC48));
-    memset(D_8013E158, 0, sizeof(D_8013E158));
+    memset(g_vs_gauges, 0, sizeof(g_vs_gauges));
+    memset(g_vs_gauge_state, 0, sizeof(g_vs_gauge_state));
     for (i = 0; i < 2; i++) {
-        g = &D_8013DC48[i];
-        D_8013E158[i].unk0C = D_8013E158[i].unk0E = D_8013E158[i].unk10 = -1;
+        g = &g_vs_gauges[i];
+        g_vs_gauge_state[i].unk0C = g_vs_gauge_state[i].unk0E = g_vs_gauge_state[i].unk10 = -1;
         for (j = 0; j < 2; j++) {
             SetDrawTPage(&g->tpage1[j], 0, 1, GetTPage(1, 1, 0, 0));
             SetDrawTPage(&g->tpage2[j], 0, 1, GetTPage(0, 2, 0, 0));
@@ -548,8 +548,8 @@ void func_80047EF0(void) {
             SetPolyG4(&g->back[j]);
 
             lf = g->frame[j];
-            x = D_800748C0[j].x;
-            y = D_800748C0[j].y;
+            x = g_gauge_pos[j].x;
+            y = g_gauge_pos[j].y;
             SetLineF3(lf);
             lf->r0 = 0xC8;
             lf->g0 = 0xC8;
@@ -573,12 +573,12 @@ void func_80047EF0(void) {
             lf->y2 = y + 0x3D;
 
             if (j == 0) {
-                x = D_800748C0[0].x + 10;
+                x = g_gauge_pos[0].x + 10;
             } else {
-                x = D_800748C0[j].x - 5;
+                x = g_gauge_pos[j].x - 5;
             }
             ln = &g->tick[j][0];
-            y = D_800748C0[j].y;
+            y = g_gauge_pos[j].y;
             SetLineF2(ln);
             ln->r0 = 0xC8;
             ln->g0 = 0xC8;
@@ -618,8 +618,8 @@ void func_80047EF0(void) {
             sp->r0 = 0x80;
             sp->g0 = 0x80;
             sp->b0 = 0x80;
-            x = D_800748C0[j].x;
-            y = D_800748C0[j].y;
+            x = g_gauge_pos[j].x;
+            y = g_gauge_pos[j].y;
             if (j == 0) {
                 sp->x0 = x;
                 sp->y0 = y - 0x12;
@@ -671,20 +671,20 @@ void func_80047EF0(void) {
     }
 }
 
-void func_800484E8(void) {
+void VsHud_ResetGauges(void) {
     s32 i;
     s32 j;
     POLY_G4 *p;
     Unk8013DC48 *s;
 
-    memset(D_8013E158, 0, sizeof(D_8013E158));
+    memset(g_vs_gauge_state, 0, sizeof(g_vs_gauge_state));
 
     for (i = 0; i < 2; i++) {
-        D_8013E158[i].unk10 = -1;
-        D_8013E158[i].unk0E = -1;
-        D_8013E158[i].unk0C = -1;
+        g_vs_gauge_state[i].unk10 = -1;
+        g_vs_gauge_state[i].unk0E = -1;
+        g_vs_gauge_state[i].unk0C = -1;
 
-        s = &D_8013DC48[i];
+        s = &g_vs_gauges[i];
         for (j = 0; j < 2; j++) {
             p = &s->poly0[j];
             p->r0 = 0;
@@ -757,7 +757,7 @@ void func_800484E8(void) {
     }
 }
 
-void func_800486F4(void) {
+void VsHud_DrawGauges(void) {
     s16 j;
     s16 i;
     s16 h;
@@ -770,11 +770,11 @@ void func_800486F4(void) {
     s32 x0, x1, y, y1;
 
     ot = &g_db->ot[0x65];
-    p = &D_8013DC48[g_db_index];
+    p = &g_vs_gauges[g_db_index];
     for (i = 0; i < 2; i++) {
         pl = &g_players[i];
-        m = &D_8013E158[i];
-        if (D_800748BC != 0) {
+        m = &g_vs_gauge_state[i];
+        if (g_vs_round_over != 0) {
             lv = m->level;
         } else {
             lv = m->level = pl->item_counter;
@@ -821,11 +821,11 @@ void func_800486F4(void) {
             break;
         }
         if (!(g_mode_flags_latched & 3)) {
-            func_80048BA8(m, poly, i, pl);
+            Gauge_Animate(m, poly, i, pl);
         }
-        x0 = D_800748C0[i].x + 1;
-        x1 = D_800748C0[i].x + 8;
-        y = D_800748C0[i].y;
+        x0 = g_gauge_pos[i].x + 1;
+        x1 = g_gauge_pos[i].x + 8;
+        y = g_gauge_pos[i].y;
         y1 = y + 0x3D;
         poly->x0 = x0;
         poly->y0 = y - (s16)(h - 0x3D);
@@ -860,7 +860,7 @@ void func_800486F4(void) {
     }
 }
 
-void func_80048BA8(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *arg3) {
+void Gauge_Animate(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *p) {
     s32 dir;
     s32 next;
     s32 step;
@@ -901,14 +901,14 @@ void func_80048BA8(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *arg3)
         poly->g3 += step;
         break;
     case 2:
-        func_80048D40(idx, poly);
+        Gauge_Flash(idx, poly);
         break;
     }
     anim->dir[anim->mode] = dir;
 }
 
-void func_80048D40(s16 idx, POLY_G4 *p) {
-    if (D_800748D0[idx] ^= 1) {
+void Gauge_Flash(s16 idx, POLY_G4 *p) {
+    if (g_gauge_flash[idx] ^= 1) {
         p->r0 = 0xFF;
         p->g0 = 0;
         p->b0 = 0;
@@ -937,35 +937,35 @@ void func_80048D40(s16 idx, POLY_G4 *p) {
     }
 }
 
-void func_80048DDC(void) {
+void VsHud_DrawNextItems(void) {
     s32 i;
     s16 val;
     OT_TYPE *ot;
     SprtPair *pair;
 
     ot = &g_db->ot[0x64];
-    pair = &D_8013D9C8[g_db_index];
+    pair = &g_vs_next_item_icons[g_db_index];
     for (i = 0; i < 2; i++) {
-        val = D_8013DA38[i];
+        val = g_vs_next_item[i];
         if (val != 0) {
-            pair->sprt[i].u0 = D_80074824[val - 1][0];
-            pair->sprt[i].v0 = D_80074824[val - 1][1];
+            pair->sprt[i].u0 = g_item_icon_uv[val - 1][0];
+            pair->sprt[i].v0 = g_item_icon_uv[val - 1][1];
             Ot_AddPrim(ot, &pair->sprt[i]);
             Ot_AddPrim(ot, &pair->tpage[i]);
         }
     }
 }
 
-void func_80048ECC(s16 arg0) {
-    if (arg0 == -1) {
-        D_8013DA38[1] = 0;
-        D_8013DA38[0] = 0;
+void VsHud_ClearNextItem(s16 player) {
+    if (player == -1) {
+        g_vs_next_item[1] = 0;
+        g_vs_next_item[0] = 0;
     } else {
-        D_8013DA38[arg0] = 0;
+        g_vs_next_item[player] = 0;
     }
 }
 
-void func_80048F08(ItemNode *node) {
+void VsHud_DrawItemQueue(ItemNode *node) {
     u8 cnt[2];
     u8 kind[2];
     u8 slot[2];
@@ -987,8 +987,8 @@ void func_80048F08(ItemNode *node) {
     slot[1] = 0;
     slot[0] = 0;
     ot = &g_db->ot[0x46];
-    prims = &D_8013DA48[g_db_index];
-    type = side = func_80049F64(node->unk_01);
+    prims = &g_vs_item_queue_icons[g_db_index];
+    type = side = Item_GetKind(node->unk_01);
     if (type != 0) {
         drawn = 0;
         p = node->player;
@@ -998,7 +998,7 @@ void func_80048F08(ItemNode *node) {
         for (i = 0; i < 5 && cur != NULL; i++) {
             node = cur;
             cur = cur->next;
-            side = func_80049F64(node->unk_01);
+            side = Item_GetKind(node->unk_01);
             type = side;
             if (type != 0) {
                 p = node->player;
@@ -1012,9 +1012,9 @@ void func_80048F08(ItemNode *node) {
                         s = &prims->sprt[side][i];
                         k = node->unk_01;
                         if (k != 0) {
-                            s->u0 = D_80074824[k - 1][0];
-                            s->v0 = D_80074824[k - 1][1];
-                            s->x0 = D_800748D4[side];
+                            s->u0 = g_item_icon_uv[k - 1][0];
+                            s->v0 = g_item_icon_uv[k - 1][1];
+                            s->x0 = g_item_queue_x[side];
                             s->y0 = 0x64 - (slot[side] - 1) * 0x14;
                             Ot_AddPrim(ot, s);
                             drawn = 1;
@@ -1029,12 +1029,12 @@ void func_80048F08(ItemNode *node) {
     }
 }
 
-s32 func_800491AC(void) {
-    return D_800747FC[g_game_settings & 3];
+s32 Vs_GetMaxRounds(void) {
+    return g_vs_round_counts[g_game_settings & 3];
 }
 
-u8 func_800491D0(void) {
-    return D_80074800[g_game_settings & 3];
+u8 Vs_GetWinsNeeded(void) {
+    return g_vs_wins_needed[g_game_settings & 3];
 }
 
 void Item_ExchangeField(PlayerTask *task) {
@@ -1044,14 +1044,14 @@ void Item_ExchangeField(PlayerTask *task) {
     s32 i;
     s32 k;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0 && func_80049F24(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0 && Item_IsAttackActive(other) == 0) {
             p->active_item = 0x11;
             for (i = 0; i < 2; i++) {
                 SetPolyG4(&w->g4[0][i]);
@@ -1104,8 +1104,8 @@ void Item_ExchangeField(PlayerTask *task) {
         SP_RECT[3].x = w->x1;
         SP_RECT[3].y = 0xE;
         SP_T = g_db_index;
-        func_80049BEC(&p->mat, &w->g4[SP_T][0]);
-        func_80049BEC(&other->mat, &w->g4[SP_T][1]);
+        Item_ProjectQuad(&p->mat, &w->g4[SP_T][0]);
+        Item_ProjectQuad(&other->mat, &w->g4[SP_T][1]);
         w->x0 += 7;
         w->x1 += 7;
         for (k = 1; k < 11; k++) {
@@ -1137,14 +1137,14 @@ void Item_NegaField(PlayerTask *task) {
     s32 found;
     s16 v;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 2;
             other->flags |= 0x2008;
             task->unk_02 = 50;
@@ -1301,7 +1301,7 @@ void func_80049BD4(Obj *obj) {
     obj->unkAB = 0;
 }
 
-void func_80049BEC(MATRIX *m, POLY_G4 *p) {
+void Item_ProjectQuad(MATRIX *m, POLY_G4 *p) {
     SVECTOR unused;
 
     SetRotMatrix(m);
@@ -1326,7 +1326,7 @@ void func_80049BEC(MATRIX *m, POLY_G4 *p) {
     Ot_AddPrim(&g_db->ot[*(s32 *)HW_PTR(0x1F800030) / 4], p);
 }
 
-s32 func_80049D54(PlayerState *p) {
+s32 Field_Collapse(PlayerState *p) {
     s32 *sp = (s32 *)HW_PTR(0x1F800000);
     s32 moved = 0;
 
@@ -1355,7 +1355,7 @@ s32 func_80049D54(PlayerState *p) {
     return moved;
 }
 
-s32 func_80049E64(PlayerTask *task) {
+s32 ItemTask_ShouldStop(PlayerTask *task) {
     PlayerState *p = task->player;
     s32 i;
 
@@ -1376,37 +1376,37 @@ s32 func_80049E64(PlayerTask *task) {
     return 0;
 }
 
-s32 func_80049EE4(PlayerState *p) {
+s32 Item_IsHelperActive(PlayerState *p) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        if (D_800748DC[i] == p->active_item) {
+        if (g_helper_items[i] == p->active_item) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_80049F24(PlayerState *p) {
+s32 Item_IsAttackActive(PlayerState *p) {
     s32 i;
 
     for (i = 0; i < 13; i++) {
-        if (D_800748E4[i] == p->active_item) {
+        if (g_attack_items[i] == p->active_item) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 func_80049F64(u8 arg0) {
+s32 Item_GetKind(u8 type) {
     s32 i;
     for (i = 0; i < 6; i++) {
-        if (D_800748DC[i] == arg0) {
+        if (g_helper_items[i] == type) {
             return 1;
         }
     }
     for (i = 0; i < 13; i++) {
-        if (D_800748E4[i] == arg0) {
+        if (g_attack_items[i] == type) {
             return 2;
         }
     }

@@ -19,7 +19,7 @@ u16 GetClut(s32 x, s32 y);
 void SetSprt8(SPRT_8 *p);
 typedef struct PlayerTask PlayerTask;
 void Field_ClearItemBlocks(PlayerState *p);
-s32 func_80049E64(PlayerTask *task);
+s32 ItemTask_ShouldStop(PlayerTask *task);
 void ItemTask_End(PlayerTask *task);
 typedef struct {
     s16 cell[22][12];
@@ -272,14 +272,14 @@ void Item_SpinField(PlayerTask *task) {
     s32 i;
     s32 acc;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 3;
             task->unk_02 = 323;
             task->unk_04 = 0;
@@ -329,14 +329,14 @@ void Item_XRay(PlayerTask *task) {
     s32 i;
     s32 j;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 0x10;
             other->flags |= 0x10000;
             task->unk_02 = 300;
@@ -391,14 +391,14 @@ void Item_Shotgun(PlayerTask *task) {
     s16 i;
     s16 k;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 10;
             other->flags |= 0x2008;
             task->unk_02 = 0;

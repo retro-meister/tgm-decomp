@@ -21,8 +21,8 @@ typedef struct {
 } Task8004387C;
 TASK_LAYOUT(Task8004387C, player);
 void Field_ClearItemBlocks(PlayerState *p);
-s32 func_80049E64(Task8004387C *);
-s32 func_80049F24(PlayerState *p);
+s32 ItemTask_ShouldStop(Task8004387C *);
+s32 Item_IsAttackActive(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
 void ItemTask_End(Task8004387C *);
 typedef struct {
@@ -38,7 +38,7 @@ typedef struct {
     PlayerState *player;
 } PlayerTask;
 TASK_LAYOUT(PlayerTask, player);
-s32 func_80049D54(PlayerState *p);
+s32 Field_Collapse(PlayerState *p);
 
 void Item_DelFieldDown(Task8004387C *task) {
     PlayerState *p = task->player;
@@ -51,7 +51,7 @@ void Item_DelFieldDown(Task8004387C *task) {
     POLY_F4 *pa;
     POLY_F4 *pb;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
@@ -66,7 +66,7 @@ void Item_DelFieldDown(Task8004387C *task) {
             if (func_80049FD8(other)) {
                 w->hit = 1;
             }
-            if (func_80049F24(other)) {
+            if (Item_IsAttackActive(other)) {
                 p->flags |= 0x2000000;
             } else {
                 p->active_item = 5;
@@ -217,7 +217,7 @@ void Item_FreeFall(PlayerTask *task) {
     s32 hole;
     s16 *hit = &task->u.hit;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
@@ -232,7 +232,7 @@ void Item_FreeFall(PlayerTask *task) {
             if (func_80049FD8(other)) {
                 *hit = 1;
             }
-            if (func_80049F24(other)) {
+            if (Item_IsAttackActive(other)) {
                 p->flags |= 0x2000000;
             } else {
                 p->active_item = 15;
@@ -321,7 +321,7 @@ void Item_FreeFall(PlayerTask *task) {
         break;
     case 9:
         if (task->timer[1] == 3) {
-            func_80049D54(p);
+            Field_Collapse(p);
             for (i = 1; i < 21; i++) {
                 for (j = 1; j < 11; j++) {
                     if (!(p->field[i][j] & 0xF)) {

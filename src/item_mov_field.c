@@ -14,9 +14,9 @@ typedef struct {
 } PlayerTask;
 TASK_LAYOUT(PlayerTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
-s32 func_80049D54(PlayerState *p);
-s32 func_80049E64(PlayerTask *task);
-s32 func_80049F24(PlayerState *p);
+s32 Field_Collapse(PlayerState *p);
+s32 ItemTask_ShouldStop(PlayerTask *task);
+s32 Item_IsAttackActive(PlayerState *p);
 void ItemTask_End(PlayerTask *task);
 
 u8 D_800748F4[] = {
@@ -44,7 +44,7 @@ void Item_MovFieldRight(PlayerTask *task) {
     s32 loop;
     s16 *hit = &task->u.hit;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
@@ -59,7 +59,7 @@ void Item_MovFieldRight(PlayerTask *task) {
             if (func_80049FD8(other)) {
                 *hit = 1;
             }
-            if (func_80049F24(other)) {
+            if (Item_IsAttackActive(other)) {
                 p->flags |= 0x2000000;
             } else {
                 p->active_item = 6;
@@ -133,7 +133,7 @@ void Item_MovFieldRight(PlayerTask *task) {
         break;
     case 9:
         if (--task->timer[0] <= 0) {
-            if (func_80049D54(p)) {
+            if (Field_Collapse(p)) {
                 Sound_Play(0, 3, -1);
             }
             task->timer[0] = 50;
@@ -167,7 +167,7 @@ void Item_MovFieldLeft(PlayerTask *task) {
     s32 loop;
     s16 *hit = &task->u.hit;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
@@ -182,7 +182,7 @@ void Item_MovFieldLeft(PlayerTask *task) {
             if (func_80049FD8(other)) {
                 *hit = 1;
             }
-            if (func_80049F24(other)) {
+            if (Item_IsAttackActive(other)) {
                 p->flags |= 0x2000000;
             } else {
                 p->active_item = 7;
@@ -256,7 +256,7 @@ void Item_MovFieldLeft(PlayerTask *task) {
         break;
     case 9:
         if (--task->timer[0] <= 0) {
-            if (func_80049D54(p)) {
+            if (Field_Collapse(p)) {
                 Sound_Play(0, 3, -1);
             }
             task->timer[0] = 50;

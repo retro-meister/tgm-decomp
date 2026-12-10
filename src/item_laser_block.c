@@ -5,7 +5,7 @@ s32 D_8013E188[2];
 s32 KanjiFntOpen(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
 typedef struct PlayerTask PlayerTask;
 void Field_ClearItemBlocks(PlayerState *p);
-s32 func_80049E64(PlayerTask *task);
+s32 ItemTask_ShouldStop(PlayerTask *task);
 void ItemTask_End(PlayerTask *task);
 typedef struct {
     POLY_G4 poly[10];
@@ -85,14 +85,14 @@ void Item_HardBlock(PlayerTask *task) {
     PlayerState *other = p->other;
     Object *obj;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 11;
             obj = Object_Alloc();
             if (obj != NULL) {
@@ -141,14 +141,14 @@ void Item_LaserBlock(PlayerTask *task) {
     s32 x;
     s32 t;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 12;
             other->flags |= 0x2008;
             SetDrawTPage(&w->tpage[0], 0, 1, GetTPage(1, 1, 0, 0) & 0xFFFF);

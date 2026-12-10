@@ -13,7 +13,7 @@ typedef struct {
 TASK_LAYOUT(PlayerTask, player);
 
 void Field_ClearItemBlocks(PlayerState *p);
-s32 func_80049E64(PlayerTask *task);
+s32 ItemTask_ShouldStop(PlayerTask *task);
 void ItemTask_End(PlayerTask *task);
 
 void Item_DeathBlock(PlayerTask *task) {
@@ -21,14 +21,14 @@ void Item_DeathBlock(PlayerTask *task) {
     PlayerState *other = p->other;
     Object *obj;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 1;
             obj = Object_Alloc();
             if (obj != NULL) {

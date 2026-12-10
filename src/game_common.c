@@ -6,7 +6,7 @@ s32 Section_Update(void);
 void Status_DrawValues(u8 mode);
 void Status_DrawPanel(u8 mode);
 void Status_DrawLevel(u8 mode);
-void func_80047BE4(void);
+void VsHud_Draw(void);
 void Background_Draw(void);
 void Status_Init(void);
 
@@ -99,7 +99,7 @@ void GameCommon_Update(SprtSet *h) {
             Status_DrawLevel(mode);
         }
         if (g_mode_flags_latched & 8) {
-            func_80047BE4();
+            VsHud_Draw();
         }
     }
     Background_UpdateVsFade();

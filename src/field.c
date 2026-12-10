@@ -179,7 +179,7 @@ void Item_Activate(PlayerState *p, u8 col, u8 row, u32 lines) {
         }
     }
     p->next_piece &= ~0x100;
-    func_80048ECC(p->index);
+    VsHud_ClearNextItem(p->index);
     for (y = 1; y < 21; y++) {
         if (lines & (1 << y)) {
             for (x = 1; x < 11; x++) {

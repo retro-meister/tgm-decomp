@@ -1,6 +1,6 @@
 var g_field_cells
 var g_field_bars
-var D_80117E10
+var g_well_models
 gap 0x8
 var g_piece_active_model
 gap 0x8
@@ -69,12 +69,12 @@ var D_8013D898
 var D_8013D8A8
 var g_ranking_anim
 var D_8013D8C8
-var D_8013D9C8
-var D_8013DA38
+var g_vs_next_item_icons
+var g_vs_next_item
 gap 0xc
-var D_8013DA48
-var D_8013DC48
-var D_8013E158
+var g_vs_item_queue_icons
+var g_vs_gauges
+var g_vs_gauge_state
 gap 0x4
 var D_8013E188
 var D_8013E190
@@ -304,7 +304,7 @@ var g_bg_sprites
 var D_80185828
 var g_matrix_stack
 gap 0x4
-var D_80185850
+var g_vs_win_lamps
 var g_debug_flags
 var g_pad_hold_frames
 gap 0xc

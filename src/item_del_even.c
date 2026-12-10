@@ -25,8 +25,8 @@ typedef struct {
 TASK_LAYOUT(PlayerTask, player);
 
 void Field_ClearItemBlocks(PlayerState *p);
-s32 func_80049E64(PlayerTask *task);
-s32 func_80049F24(PlayerState *p);
+s32 ItemTask_ShouldStop(PlayerTask *task);
+s32 Item_IsAttackActive(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
 void ItemTask_End(PlayerTask *task);
 
@@ -40,7 +40,7 @@ void Item_DelEven(PlayerTask *task) {
     s32 empty;
     s32 row;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
@@ -55,7 +55,7 @@ void Item_DelEven(PlayerTask *task) {
             if (func_80049FD8(other)) {
                 w->hit = 1;
             }
-            if (func_80049F24(other)) {
+            if (Item_IsAttackActive(other)) {
                 p->flags |= 0x2000000;
             } else {
                 p->active_item = 8;
@@ -123,7 +123,7 @@ void Item_DelEven(PlayerTask *task) {
         SP_RECT[2].y = row * 14;
         SP_RECT[3].y = row * 14;
         SP_T = g_db_index;
-        func_80049BEC(&p->mat, &w->g4[SP_T]);
+        Item_ProjectQuad(&p->mat, &w->g4[SP_T]);
         if ((++task->timer & 7) == 0) {
             Sound_Play(0, 5, -1);
             for (k = 1; k < 11; k++) {

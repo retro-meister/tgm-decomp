@@ -37,8 +37,8 @@ typedef struct {
 } PlayerTask;
 TASK_LAYOUT(PlayerTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
-s32 func_80049E64(PlayerTask *task);
-s32 func_80049F24(PlayerState *p);
+s32 ItemTask_ShouldStop(PlayerTask *task);
+s32 Item_IsAttackActive(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
 void ItemTask_End(PlayerTask *task);
 u8 D_80172376;
@@ -266,7 +266,7 @@ void Item_DelFieldUp(PlayerTask *task) {
     s32 z0;
     s32 z1;
 
-    if (func_80049E64(task) != 0) {
+    if (ItemTask_ShouldStop(task) != 0) {
         return;
     }
 
@@ -281,7 +281,7 @@ void Item_DelFieldUp(PlayerTask *task) {
             if (func_80049FD8(other)) {
                 w->hit = 1;
             }
-            if (func_80049F24(other)) {
+            if (Item_IsAttackActive(other)) {
                 p->flags |= 0x2000000;
             } else {
                 p->active_item = 4;
