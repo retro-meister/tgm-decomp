@@ -50,7 +50,7 @@ extern u16 g_frame_count;
 void func_8003D17C(Task *task);
 void func_8003D4B0(BurstTask *t);
 
-void Effect_Burst(Task *task) {
+void Effect_Firework(Task *task) {
     switch (task->state) {
     case 0:
         func_8003D17C(task);

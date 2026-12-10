@@ -27,7 +27,7 @@ s32 Item_Roll(PlayerState *p) {
     return i;
 }
 
-void Item_ClearEffects(PlayerState *obj) {
+void Player_ClearSecretModes(PlayerState *obj) {
     u32 flags = obj->flags;
 
     flags &= ~0x00800000;
@@ -39,7 +39,7 @@ void Item_ClearEffects(PlayerState *obj) {
     obj->flags = flags;
 }
 
-s32 Item_NoEffects(PlayerState *p) {
+s32 Player_NoSecretModes(PlayerState *p) {
     u32 flags = p->flags;
 
     if (flags & 0x00800000) {

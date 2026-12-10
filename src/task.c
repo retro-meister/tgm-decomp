@@ -174,7 +174,7 @@ void Effect_ItemCharge();
 void Effect_ChallengerImpact();
 void Effect_TriangleBurst();
 void Effect_Ring();
-void Effect_Burst();
+void Effect_Firework();
 void Effect_SecretGrade();
 void Effect_Bravo();
 void Effect_Combo();
@@ -203,7 +203,7 @@ s16 D_80074A78[16] = {
 
 void (*g_object_funcs[])(Object *obj) = {
     Effect_Debris, Effect_ItemActivate, Effect_ItemCharge, Effect_ChallengerImpact, Effect_TriangleBurst, Effect_Ring,
-    Effect_Burst, Effect_SecretGrade, Effect_Bravo, Effect_Combo, Effect_GradeUp,
+    Effect_Firework, Effect_SecretGrade, Effect_Bravo, Effect_Combo, Effect_GradeUp,
 };
 
 void func_8004DBC4(s16 x, s16 y, s16 z) {

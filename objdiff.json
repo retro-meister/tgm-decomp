@@ -238,9 +238,9 @@
       }
     },
     {
-      "name": "Effect_Burst",
-      "target_path": "build/objdiff/Effect_Burst.target.o",
-      "base_path": "build/split/objects/src/effect_burst.c.o",
+      "name": "Effect_Firework",
+      "target_path": "build/objdiff/Effect_Firework.target.o",
+      "base_path": "build/split/objects/src/effect_firework.c.o",
       "metadata": {
         "complete": true
       }

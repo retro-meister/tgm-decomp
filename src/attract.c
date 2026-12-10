@@ -11,7 +11,7 @@ typedef struct {
 } LogoWork;
 u8 D_8012B580;
 extern s32 D_801711D8;
-s32 Item_NoEffects(PlayerState *p);
+s32 Player_NoSecretModes(PlayerState *p);
 void func_8002EBA4(void);
 void Transition_Reset(void);
 s32 Transition_Start(u8, u8, s16);
@@ -74,7 +74,7 @@ void Player_Update(PlayerState *p);
 void Player_Reset(PlayerState *p);
 void Field_DrawAll(void);
 void func_8001A0FC(void);
-void Item_ClearEffects(PlayerState *p);
+void Player_ClearSecretModes(PlayerState *p);
 void func_8001E7E4(void);
 void func_80031558(void);
 void func_8004EF04(void);
@@ -306,7 +306,7 @@ void func_800325D0(void) {
         if (g_cur_thread->state[0] < 0x63) {
             if (func_80032464(0) != 0) {
                 g_mode_flags = (g_mode_flags | 0x200) & ~0x1000;
-                if (Item_NoEffects(&g_players[0]) != 0) {
+                if (Player_NoSecretModes(&g_players[0]) != 0) {
                     D_801711D8++;
                 }
                 SetDispMask(0);
@@ -314,7 +314,7 @@ void func_800325D0(void) {
                 Transition_Reset();
             } else if (func_80032464(1) != 0) {
                 g_mode_flags |= 0x1400;
-                if (Item_NoEffects(&g_players[1]) != 0) {
+                if (Player_NoSecretModes(&g_players[1]) != 0) {
                     D_801711D8++;
                 }
                 SetDispMask(0);
@@ -1109,7 +1109,7 @@ s32 func_80034508(void) {
         p1->mode = 4;
         p1->flags &= ~0x10;
         p1->flags |= 1;
-        Item_ClearEffects(p1);
+        Player_ClearSecretModes(p1);
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -1474,7 +1474,7 @@ s32 func_80036304(void) {
         p->mode = 4;
         p->flags &= ~0x10;
         p->flags |= 1;
-        Item_ClearEffects(p);
+        Player_ClearSecretModes(p);
 
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
@@ -1827,7 +1827,7 @@ void func_80037AAC(void) {
         p->flags &= ~0x10;
         p->flags &= ~8;
         p->flags |= 1;
-        Item_ClearEffects(p);
+        Player_ClearSecretModes(p);
         p->level = 500;
         p->piece |= 0x400;
         for (i = 0; i < 22; i++) {
@@ -2046,7 +2046,7 @@ void func_80038704(void) {
         p->flags &= ~0x10;
         p->flags &= ~8;
         p->flags |= 1;
-        Item_ClearEffects(p);
+        Player_ClearSecretModes(p);
         p->level = 500;
         p->piece |= 0x400;
         for (i = 0; i < 22; i++) {

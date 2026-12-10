@@ -24,7 +24,7 @@ extern u16 D_80073E58[];
 extern u16 D_80073E68[];
 extern s32 D_801711D8;
 s32 D_801C0150;
-s32 Item_NoEffects(PlayerState *p);
+s32 Player_NoSecretModes(PlayerState *p);
 s32 func_8001D920(s32 player);
 void func_80020C38(void);
 typedef struct {
@@ -46,7 +46,7 @@ s32 D_80179778;
 s32 D_801C42A8;
 s16 D_80124950[22][12];
 POLY_FT4 D_8012AF70[2][2];
-void Item_ClearEffects(PlayerState *p);
+void Player_ClearSecretModes(PlayerState *p);
 void Field_UpdateDanger(PlayerState *p);
 void SecretGrade_Show(PlayerState *p);
 void SecretGrade_Print(PlayerState *p);
@@ -606,7 +606,7 @@ void func_80010DBC(PlayerState *p) {
                 } else {
                     p->flags &= ~0x40000000;
                 }
-                if (Item_NoEffects(p) != 0) {
+                if (Player_NoSecretModes(p) != 0) {
                     D_801C0150++;
                 }
                 return;
@@ -651,7 +651,7 @@ void func_80010DBC(PlayerState *p) {
             p->flags &= ~0x40000000;
         }
     }
-    if (Item_NoEffects(p) != 0) {
+    if (Player_NoSecretModes(p) != 0) {
         D_801711D8++;
     }
 }
@@ -1710,7 +1710,7 @@ void Player_UpdatePlay(PlayerState *p) {
             p->phase++;
             p->unk_594 = func_80051E80(p->index);
             memset(p->unk_594, 0, 0x1A);
-            if (Item_NoEffects(p) != 0) {
+            if (Player_NoSecretModes(p) != 0) {
                 rank = func_80051EB4(p);
                 p->unk_594->unk_14 = rank;
                 if (rank != 0) {
@@ -1820,15 +1820,15 @@ void Player_UpdatePlay(PlayerState *p) {
                 g_mode_flags |= 0x80;
                 p->flags &= ~0x80000;
                 if (p->flags & 0x8000) {
-                    if (Item_NoEffects(p) != 0) {
+                    if (Player_NoSecretModes(p) != 0) {
                         D_80179778 += p->time;
                         func_8002F078();
                     }
-                } else if (Item_NoEffects(p) != 0) {
+                } else if (Player_NoSecretModes(p) != 0) {
                     D_801C42A8 += p->time;
                     func_8002EF7C();
                 }
-                Item_ClearEffects(p);
+                Player_ClearSecretModes(p);
                 func_80048ECC(p->index);
                 break;
             }

@@ -62,7 +62,7 @@ segments:
       - [0x2b6b4, c, effect_challenger_impact]
       - [0x2c168, c, effect_triangles]
       - [0x2c768, c, effect_ring]
-      - [0x2d0f0, c, effect_burst]
+      - [0x2d0f0, c, effect_firework]
       - [0x2dcdc, c, effect_secret_grade]
       - [0x2e028, c, effect_bravo]
       - [0x2e330, c, effect_combo]
