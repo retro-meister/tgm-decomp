@@ -229,8 +229,8 @@ void func_8004DBFC(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 0x12;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 0x12;
             w->x = 100;
             w->y = 100;
             w->dir = -1;
@@ -282,7 +282,7 @@ void func_8004DBFC(PlayerTask *task) {
         }
         break;
     case 4:
-        p->unk_AB = 0;
+        p->active_item = 0;
         other->unk_5A6 = 100;
         other->unk_5A4 = 100;
         func_8004EDBC(task);
@@ -307,8 +307,8 @@ void func_8004DE74(DropTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 0x13;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 0x13;
             other->flags |= 0x2008;
             for (i = 0; i < 4; i++) {
                 SetPolyFT4(&w->prim[i][0]);
@@ -350,12 +350,12 @@ void func_8004DE74(DropTask *task) {
         }
         break;
     case 2:
-        if (D_801C1208 & 0x100) {
+        if (g_frame_mode_flags & 0x100) {
             x = 0x3C;
             if (other->index != 0) {
                 x = 0x104;
             }
-        } else if (D_801C1208 & 8) {
+        } else if (g_frame_mode_flags & 8) {
             x = 0x3C;
             if (other->index != 0) {
                 x = 0x104;
@@ -520,7 +520,7 @@ void func_8004DE74(DropTask *task) {
         other->flags &= ~8;
         other->flags &= ~0x2000;
         other->flags &= ~0x1000;
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         break;
     }
@@ -603,7 +603,7 @@ void func_8004EBEC(void) {
     s32 i;
     s32 state;
 
-    if (D_801C1208 & 8) {
+    if (g_frame_mode_flags & 8) {
         for (i = 0; i < 2; i++) {
             state = (s16)g_players[i].state;
             if (state > 0 && state < 20) {
@@ -1145,19 +1145,19 @@ void func_800500F8(void) {
     s32 buf[10];
 
     do {
-        if (!(D_801C1208 & 0x40)) {
+        if (!(g_frame_mode_flags & 0x40)) {
             goto next;
         }
     loop:
         do {
             Task_Yield();
-        } while (D_801C1208 & 0x40);
+        } while (g_frame_mode_flags & 0x40);
         for (;;) {
         next:
             do {
                 Task_Yield();
-            } while (D_801C1208 & 1);
-            if (D_801C1208 & 0x40) {
+            } while (g_frame_mode_flags & 1);
+            if (g_frame_mode_flags & 0x40) {
                 goto loop;
             }
         }

@@ -2,13 +2,13 @@
 
 CoinState g_coin;
 SysConfig D_801C0068;
-s32 D_801C1208;
+s32 g_frame_mode_flags;
 u16 g_system_settings;
 u16 g_pad_pressed[2];
 void func_800209C0(s32 arg0, s32 arg1);
 
 s32 func_8001D920(s32 player) {
-    s32 flags = D_801C1208;
+    s32 flags = g_frame_mode_flags;
     s32 mask;
     s32 mode;
 

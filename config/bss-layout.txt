@@ -348,7 +348,7 @@ var D_80185BD8
 gap 0x7
 var g_objects
 var D_801C0058
-var D_801C005C
+var g_mode_flags
 var D_801C0060
 var D_801C0064
 var D_801C0068
@@ -369,7 +369,7 @@ var D_801C11FC
 var D_801C1200
 var g_game_settings
 gap 0x2
-var D_801C1208
+var g_frame_mode_flags
 var D_801C120C
 gap 0x2
 var g_pad_repeat

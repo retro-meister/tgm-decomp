@@ -243,7 +243,7 @@ void func_80032328(CubeObj *o) {
     SetRotMatrix(D_801C1218);
     SetTransMatrix(D_801C1218);
     Model_Draw(&w->model, g_db->ot, g_db_index);
-    if (!(D_801C1208 & 3)) {
+    if (!(g_frame_mode_flags & 3)) {
         w->rot -= 500;
         w->x.l += w->vx;
         w->y.l += w->vy;

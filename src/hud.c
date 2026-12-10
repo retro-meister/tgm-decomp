@@ -85,7 +85,7 @@ void func_80020FD0(s32 arg0) {
     PlayerHud *hud = D_80172394.hud;
 
     if (D_801C0068.unk_03 == 1) {
-        if (!(D_801C1208 & 0x800)) {
+        if (!(g_frame_mode_flags & 0x800)) {
             if (t < 0x60) {
                 (hud[arg0].spr[0] + g_db_index)->u0 = 0;
                 (hud[arg0].spr[0] + g_db_index)->v0 = 0xC3;
@@ -157,8 +157,8 @@ void func_80020FD0(s32 arg0) {
         if (arg0 != 0) {
             mask = 0x400;
         }
-        if (!(D_801C1208 & mask)) {
-            if (!(D_801C1208 & 0x800) || D_8017036C != 0) {
+        if (!(g_frame_mode_flags & mask)) {
+            if (!(g_frame_mode_flags & 0x800) || D_8017036C != 0) {
                 if (t < 0x60) {
                     (hud[arg0].spr[0] + g_db_index)->u0 = 0;
                     (hud[arg0].spr[0] + g_db_index)->v0 = 0xC3;
@@ -343,8 +343,8 @@ void func_80021910(s32 arg0) {
         if (arg0 != 0) {
             mask = 0x400;
         }
-        if (!(D_801C1208 & mask)) {
-            if (!(D_801C1208 & 0x800)) {
+        if (!(g_frame_mode_flags & mask)) {
+            if (!(g_frame_mode_flags & 0x800)) {
                 if (t < 0x60) {
                     (h->hud[arg0].spr[0] + g_db_index)->u0 = 0;
                     (h->hud[arg0].spr[0] + g_db_index)->v0 = 0xC3;
@@ -488,8 +488,8 @@ void func_800224A4(s32 arg0) {
         if (arg0 != 0) {
             mask = 0x400;
         }
-        if (!(D_801C1208 & mask)) {
-            if (!(D_801C1208 & 0x800)) {
+        if (!(g_frame_mode_flags & mask)) {
+            if (!(g_frame_mode_flags & 0x800)) {
                 if (t < 0x60) {
                     (hud[arg0].spr[0] + g_db_index)->u0 = 0;
                     (hud[arg0].spr[0] + g_db_index)->v0 = 0xC3;

@@ -468,7 +468,7 @@ void func_80028D50(u8 arg0) {
     for (j = 0; j < 2; j++) {
         p1 = D_80072294[arg0][0];
         p2 = D_80072294[arg0][1];
-        if (arg0 == 0 && (D_801C1208 & 0x400)) {
+        if (arg0 == 0 && (g_frame_mode_flags & 0x400)) {
             p1 = D_80072294[arg0][1];
         }
         a = D_8012B058[j].a;
@@ -511,12 +511,12 @@ void func_80028F10(u8 arg0) {
     pos2 = D_800723FC[arg0][1];
     p1 = &g_players[0];
     p2 = &g_players[1];
-    if (arg0 == 0 && (D_801C1208 & 0x400)) {
+    if (arg0 == 0 && (g_frame_mode_flags & 0x400)) {
         p1 = p2;
         pos1 = D_800723FC[0][1];
     }
     if (g_scene.unk_10 != 0) {
-        func_80029BD4(arg0, ((u32)D_801C1208 >> 12) & 1);
+        func_80029BD4(arg0, ((u32)g_frame_mode_flags >> 12) & 1);
     }
     for (i = 0; i < 4; i++, pos1++, pos2++) {
         switch (i) {
@@ -553,7 +553,7 @@ void func_80028F10(u8 arg0) {
                     func_80028688((u16)pos1->x, (u16)(pos1->y + 0xA), buf1, p1);
                 }
             } else {
-                if (arg0 == 0 && (D_801C1208 & 0x200)) {
+                if (arg0 == 0 && (g_frame_mode_flags & 0x200)) {
                     x = (u16)pos1->x - strlen(buf1) * 8;
                     func_80028518((u16)x, (u16)(pos1->y + 0xA), buf1, p1);
                 } else {
@@ -673,14 +673,14 @@ void func_800296A4(u8 arg0) {
     p = &g_players[0];
     p2 = p + 1;
     b = D_8012B058[g_db_index].b;
-    if (arg0 == 0 && (D_801C1208 & 0x400)) {
+    if (arg0 == 0 && (g_frame_mode_flags & 0x400)) {
         p = p2;
         pos1 = D_80072294[0][1];
     }
     if (g_scene.unk_10 != 0) {
         Ot_AddPrim(ot, &D_8012B058[g_db_index].c);
     }
-    if (!(D_801C1208 & 8)) {
+    if (!(g_frame_mode_flags & 8)) {
         func_800292E4(arg0);
     }
     for (i = 0; i < 10; i++, a++, b++, pos1++, pos2++) {
@@ -763,7 +763,7 @@ void func_80029BD4(u8 mode, s32 alt) {
 
     if (mode == 0) {
         alt = 0;
-        if (D_801C1208 & 0x400) {
+        if (g_frame_mode_flags & 0x400) {
             alt = 1;
         }
     }
@@ -838,7 +838,7 @@ s32 Section_Update(void) {
                 if (D_800724D4 == p1->level) {
                     return 0;
                 }
-                if (p1->clear_rows == 0 && !(D_801C1208 & 8)) {
+                if (p1->clear_rows == 0 && !(g_frame_mode_flags & 8)) {
                     p1->level = g_section_levels[lv1 - 1] - 1;
                     D_800724D4 = p1->level;
                 } else {
@@ -847,7 +847,7 @@ s32 Section_Update(void) {
                     }
                     p1->section++;
                     Grade_CheckGmCheckpoints(p1);
-                    if (!(D_801C1208 & 8)) {
+                    if (!(g_frame_mode_flags & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
                     D_800724D4 = p1->level;
@@ -861,7 +861,7 @@ s32 Section_Update(void) {
                 if (D_800724D8 == p2->level) {
                     return 0;
                 }
-                if (p2->clear_rows == 0 && !(D_801C1208 & 8)) {
+                if (p2->clear_rows == 0 && !(g_frame_mode_flags & 8)) {
                     p2->level = g_section_levels[lv2 - 1] - 1;
                     D_800724D8 = p2->level;
                 } else {
@@ -870,7 +870,7 @@ s32 Section_Update(void) {
                     }
                     p2->section++;
                     Grade_CheckGmCheckpoints(p2);
-                    if (!(D_801C1208 & 8)) {
+                    if (!(g_frame_mode_flags & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
                     D_800724D8 = p2->level;
@@ -888,14 +888,14 @@ s32 Section_Update(void) {
             if (lv1 == 0) {
                 return 0;
             }
-            if (p1->clear_rows == 0 && !(D_801C1208 & 8)) {
+            if (p1->clear_rows == 0 && !(g_frame_mode_flags & 8)) {
                 p1->level = g_section_levels[lv1 - 1] - 1;
                 D_800724D4 = p1->level;
             } else {
                 if (p1->section < 9) {
                     p1->section++;
                     Grade_CheckGmCheckpoints(p1);
-                    if (!(D_801C1208 & 8)) {
+                    if (!(g_frame_mode_flags & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
                 }
@@ -910,13 +910,13 @@ s32 Section_Update(void) {
         if (lv2 == 0) {
             return 0;
         }
-        if (p2->clear_rows == 0 && !(D_801C1208 & 8)) {
+        if (p2->clear_rows == 0 && !(g_frame_mode_flags & 8)) {
             p2->level = g_section_levels[lv2 - 1] - 1;
             D_800724D8 = p2->level;
         } else if (p2->section < 9) {
             p2->section++;
             Grade_CheckGmCheckpoints(p2);
-            if (!(D_801C1208 & 8)) {
+            if (!(g_frame_mode_flags & 8)) {
                 Sound_Play(0, 0x1B, -1);
             }
             D_800724D8 = p2->level;
@@ -1014,7 +1014,7 @@ void Grade_ShowPromotion(PlayerState *p) {
     PanelPos *e;
     Object *o;
 
-    if (!(D_801C1208 & 0x100)) {
+    if (!(g_frame_mode_flags & 0x100)) {
         e = &D_80072294[0][p->index][2];
     } else {
         e = &D_80072384[p->index][2];
@@ -1114,7 +1114,7 @@ void func_8002A7D4(u8 arg0) {
     pos[0] = D_800724DC[arg0][0];
     pos[1] = D_800724DC[arg0][1];
     ps1 = &g_players[1];
-    if (arg0 == 0 && (D_801C1208 & 0x400)) {
+    if (arg0 == 0 && (g_frame_mode_flags & 0x400)) {
         ps0 = ps1;
         pos[0] = D_800724DC[0][1];
     }

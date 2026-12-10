@@ -11,7 +11,7 @@ typedef struct {
 } LogoWork;
 u8 D_8012B580;
 extern s32 D_801711D8;
-s32 func_8001A374(PlayerState *p);
+s32 Item_NoEffects(PlayerState *p);
 void func_8002EBA4(void);
 void func_800396E4(void);
 s32 func_80039728(u8, u8, s16);
@@ -74,7 +74,7 @@ void Player_Update(PlayerState *p);
 void Player_Reset(PlayerState *p);
 void func_800155B4(void);
 void func_8001A0FC(void);
-void func_8001A320(PlayerState *p);
+void Item_ClearEffects(PlayerState *p);
 void func_8001E7E4(void);
 void func_80031558(void);
 void func_8004EF04(void);
@@ -83,7 +83,7 @@ void Object_UpdateAll(void);
 s32 KanjiFntOpen(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void SetTile(TILE *p);
 #define DEMO_FRAME()                                                    \
-    if (!(D_801C1208 & 1) && g_players[0].phase < 110) {              \
+    if (!(g_frame_mode_flags & 1) && g_players[0].phase < 110) {              \
         pad = *w->demo & 0xFF9D;                                        \
         g_pad_history[0].u.p[0] = pad;                                            \
         g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];                           \
@@ -94,7 +94,7 @@ void SetTile(TILE *p);
         g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];                                  \
     }                                                                   \
     p1 = &g_players[0];                                                \
-    D_801C1208 = D_801C005C;                                            \
+    g_frame_mode_flags = g_mode_flags;                                            \
     Player_Update(p1);                                                  \
     Object_UpdateAll();                                                    \
     func_800155B4();                                                    \
@@ -105,13 +105,13 @@ void SetTile(TILE *p);
     Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index])
 #define DEMO_TIMER()                                                    \
     if (--g_cur_thread->work[5] == 0) {                                    \
-        D_801C005C &= ~1;                                               \
+        g_mode_flags &= ~1;                                               \
         g_players[0].flags &= ~8;                                      \
     }
 #define DEMO_NEXT(t)                                                    \
     g_cur_thread->work[5] = (t);                                           \
     g_cur_thread->state[3]++;                                             \
-    D_801C005C |= 1;                                                    \
+    g_mode_flags |= 1;                                                    \
     g_players[0].flags |= 8
 #define setWH(p, _w, _h) \
     (p)->w = (_w), (p)->h = (_h)
@@ -259,16 +259,16 @@ DemoData D_80073F40 = {
 s32 func_80032464(s32 player) {
     if ((g_system_settings & 0x1F) == 0x11) {
         if (g_cur_thread->state[0] >= 1 && g_cur_thread->state[0] <= 4) {
-            if ((g_pad_pressed[player] & 0x800) && !(D_801C1208 & 0x20)) {
+            if ((g_pad_pressed[player] & 0x800) && !(g_frame_mode_flags & 0x20)) {
                 g_coin.unk_18++;
                 func_80020B34();
                 return 1;
             }
-        } else if ((g_pad_pressed[player] & 0x800) && !(D_801C1208 & 0x20)) {
+        } else if ((g_pad_pressed[player] & 0x800) && !(g_frame_mode_flags & 0x20)) {
             SetDispMask(0);
             g_cur_thread->state[0] = 1;
         }
-    } else if (g_coin.credits[player] != 0 && (g_pad_pressed[player] & 0x800) && !(D_801C1208 & 0x20)) {
+    } else if (g_coin.credits[player] != 0 && (g_pad_pressed[player] & 0x800) && !(g_frame_mode_flags & 0x20)) {
         func_800209C0(player, D_801C0068.unk_0E[player]);
         func_80020B34();
         return 1;
@@ -288,7 +288,7 @@ void func_800325D0(void) {
     }
     D_8012B580 = 0;
     D_801C0068.unk_13 = 0;
-    D_801C1208 = D_801C005C |= 0x800;
+    g_frame_mode_flags = g_mode_flags |= 0x800;
     if (D_801C0068.unk_08 != 0) {
         g_cur_thread->state[1] = 5;
         D_801C0068.unk_08 = 0;
@@ -305,16 +305,16 @@ void func_800325D0(void) {
         }
         if (g_cur_thread->state[0] < 0x63) {
             if (func_80032464(0) != 0) {
-                D_801C005C = (D_801C005C | 0x200) & ~0x1000;
-                if (func_8001A374(&g_players[0]) != 0) {
+                g_mode_flags = (g_mode_flags | 0x200) & ~0x1000;
+                if (Item_NoEffects(&g_players[0]) != 0) {
                     D_801711D8++;
                 }
                 SetDispMask(0);
                 g_cur_thread->state[0] = 0x63;
                 func_800396E4();
             } else if (func_80032464(1) != 0) {
-                D_801C005C |= 0x1400;
-                if (func_8001A374(&g_players[1]) != 0) {
+                g_mode_flags |= 0x1400;
+                if (Item_NoEffects(&g_players[1]) != 0) {
                     D_801711D8++;
                 }
                 SetDispMask(0);
@@ -336,17 +336,17 @@ void func_800325D0(void) {
             break;
         case 2:
             g_cur_thread->state[0] = 3;
-            D_801C005C &= ~0x200;
-            D_801C005C &= ~0x400;
+            g_mode_flags &= ~0x200;
+            g_mode_flags &= ~0x400;
             for (x = 0; x < 6; x++) {
                 D_80172328[x][0] = D_80172328[x][1] = 0;
             }
-            D_801C005C &= ~0x10000;
-            D_801C005C &= ~0x40000;
-            D_801C005C &= ~0x80000;
-            D_801C005C &= ~0x100000;
-            D_801C005C &= ~0x200000;
-            D_801C005C &= ~0x800000;
+            g_mode_flags &= ~0x10000;
+            g_mode_flags &= ~0x40000;
+            g_mode_flags &= ~0x80000;
+            g_mode_flags &= ~0x100000;
+            g_mode_flags &= ~0x200000;
+            g_mode_flags &= ~0x800000;
             break;
         case 3:
             g_cur_thread->state[0]++;
@@ -391,7 +391,7 @@ void func_800325D0(void) {
             Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
             Ot_AddPrim(&g_db->ot[5], &w->tpage2[g_db_index]);
             func_80039548();
-            D_801C1208 = D_801C005C;
+            g_frame_mode_flags = g_mode_flags;
             for (i = 0; i < 2; i++) {
                 x = g_pad_pressed[i] & 0xF0FA;
                 if (x != 0) {
@@ -402,7 +402,7 @@ void func_800325D0(void) {
                     }
                 }
                 if (D_80073DF8[D_80172328[0][i]] == 0xFFFF) {
-                    D_801C005C |= 0x10000;
+                    g_mode_flags |= 0x10000;
                 }
             }
             for (i = 0; i < 2; i++) {
@@ -415,7 +415,7 @@ void func_800325D0(void) {
                     }
                 }
                 if (D_80073E10[D_80172328[1][i]] == 0xFFFF) {
-                    D_801C005C |= 0x40000;
+                    g_mode_flags |= 0x40000;
                 }
             }
             if (D_801C0068.region != 2) {
@@ -429,7 +429,7 @@ void func_800325D0(void) {
                         }
                     }
                     if (D_80073E24[D_80172328[2][i]] == 0xFFFF) {
-                        D_801C005C |= 0x80000;
+                        g_mode_flags |= 0x80000;
                     }
                 }
             }
@@ -443,7 +443,7 @@ void func_800325D0(void) {
                     }
                 }
                 if (D_80073E48[D_80172328[3][i]] == 0xFFFF) {
-                    D_801C005C |= 0x100000;
+                    g_mode_flags |= 0x100000;
                 }
             }
             for (i = 0; i < 2; i++) {
@@ -456,7 +456,7 @@ void func_800325D0(void) {
                     }
                 }
                 if (D_80073E58[D_80172328[4][i]] == 0xFFFF) {
-                    D_801C005C |= 0x200000;
+                    g_mode_flags |= 0x200000;
                 }
             }
             for (i = 0; i < 2; i++) {
@@ -469,25 +469,25 @@ void func_800325D0(void) {
                     }
                 }
                 if (D_80073E68[D_80172328[5][i]] == 0xFFFF) {
-                    D_801C005C |= 0x800000;
+                    g_mode_flags |= 0x800000;
                 }
             }
-            if (D_801C1208 & 0x800000) {
+            if (g_frame_mode_flags & 0x800000) {
                 Text_Print(0xF0, 0xBC, "TLS  MODE", 2);
             }
-            if (D_801C1208 & 0x10000) {
+            if (g_frame_mode_flags & 0x10000) {
                 Text_Print(0xF0, 0xC4, "20G  MODE", 2);
             }
-            if (D_801C1208 & 0x40000) {
+            if (g_frame_mode_flags & 0x40000) {
                 Text_Print(0xF0, 0xCC, "BIG  MODE", 2);
             }
-            if (D_801C1208 & 0x80000) {
+            if (g_frame_mode_flags & 0x80000) {
                 Text_Print(0xF0, 0xD4, "UKI  MODE", 2);
             }
-            if (D_801C1208 & 0x100000) {
+            if (g_frame_mode_flags & 0x100000) {
                 Text_Print(0xF0, 0xDC, "REV  MODE", 2);
             }
-            if (D_801C1208 & 0x200000) {
+            if (g_frame_mode_flags & 0x200000) {
                 Text_Print(0xF0, 0xE4, "MONO MODE", 2);
             }
             break;
@@ -984,7 +984,7 @@ s32 func_80034508(void) {
     case 0:
         g_cur_thread->state[2]++;
         func_80031558();
-        D_801C005C &= ~0x10000;
+        g_mode_flags &= ~0x10000;
         Object_InitPool();
         func_8001A0FC();
         Players_Init();
@@ -1101,15 +1101,15 @@ s32 func_80034508(void) {
         SetGeomOffset(0xA0, 0x78);
         func_8001E7E4();
         p1 = &g_players[0];
-        D_801C005C |= 0x100;
-        D_801C005C &= ~0x2000;
-        D_801C005C &= ~0x20;
-        D_801C005C &= ~1;
-        D_801C005C |= 0x4000;
+        g_mode_flags |= 0x100;
+        g_mode_flags &= ~0x2000;
+        g_mode_flags &= ~0x20;
+        g_mode_flags &= ~1;
+        g_mode_flags |= 0x4000;
         p1->mode = 4;
         p1->flags &= ~0x10;
         p1->flags |= 1;
-        func_8001A320(p1);
+        Item_ClearEffects(p1);
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -1157,7 +1157,7 @@ s32 func_80034508(void) {
             demo_text(3);
             if (g_cur_thread->work[5] == 0) {
                 g_cur_thread->state[3]++;
-                D_801C005C &= ~1;
+                g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
                 p1->unk_6C = 0;
             } else {
@@ -1206,7 +1206,7 @@ s32 func_80034508(void) {
         p1->unk_26 = 0;
         p1->unk_27 = 0;
         p1->level = 70;
-        D_801C005C &= ~1;
+        g_mode_flags &= ~1;
         p1->flags &= ~8;
         p1->flags |= 1;
         w->demo = (u16 *)RAM_PTR(0x80201000);
@@ -1266,7 +1266,7 @@ s32 func_80034508(void) {
         p1->phase = 0;
         p1->unk_26 = 0;
         p1->unk_27 = 0;
-        D_801C005C &= ~1;
+        g_mode_flags &= ~1;
         p1->flags &= ~8;
         p1->flags |= 1;
         w->demo = (u16 *)RAM_PTR(0x80201000);
@@ -1292,7 +1292,7 @@ s32 func_80034508(void) {
         case 1:
             g_cur_thread->state[3] = 10;
             g_cur_thread->work[5] = 120;
-            D_801C005C |= 1;
+            g_mode_flags |= 1;
             g_players[0].flags |= 8;
             break;
         case 10:
@@ -1466,15 +1466,15 @@ s32 func_80036304(void) {
         SetGeomOffset(0xA0, 0x78);
         func_8001E7E4();
         p = &g_players[0];
-        D_801C005C |= 0x100;
-        D_801C005C &= ~0x2000;
-        D_801C005C &= ~0x20;
-        D_801C005C &= ~1;
-        D_801C005C |= 0x4000;
+        g_mode_flags |= 0x100;
+        g_mode_flags &= ~0x2000;
+        g_mode_flags &= ~0x20;
+        g_mode_flags &= ~1;
+        g_mode_flags |= 0x4000;
         p->mode = 4;
         p->flags &= ~0x10;
         p->flags |= 1;
-        func_8001A320(p);
+        Item_ClearEffects(p);
 
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
@@ -1496,7 +1496,7 @@ s32 func_80036304(void) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
-        if (!(D_801C1208 & 1) && g_players[0].phase < 110) {
+        if (!(g_frame_mode_flags & 1) && g_players[0].phase < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
             g_pad_history[0].u.p[0] = pad;
             g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];
@@ -1506,7 +1506,7 @@ s32 func_80036304(void) {
         } else {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
-        D_801C1208 = D_801C005C;
+        g_frame_mode_flags = g_mode_flags;
         p = &g_players[0];
         Player_Update(p);
         Object_UpdateAll();
@@ -1521,46 +1521,46 @@ s32 func_80036304(void) {
             if (g_pad_history[0].u.p[0] & 0xA000) {
                 g_cur_thread->work[5] = 90;
                 g_cur_thread->state[3]++;
-                D_801C005C |= 1;
+                g_mode_flags |= 1;
                 g_players[0].flags |= 8;
             }
             break;
         case 1:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[0] : D_8007A4D8[0]);
             if (--g_cur_thread->work[5] == 0) {
-                D_801C005C &= ~1;
+                g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
             }
             if (g_pad_history[0].u.p[0] & 0x80) {
                 g_cur_thread->work[5] = 90;
                 g_cur_thread->state[3]++;
-                D_801C005C |= 1;
+                g_mode_flags |= 1;
                 g_players[0].flags |= 8;
             }
             break;
         case 2:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[1] : D_8007A4D8[1]);
             if (--g_cur_thread->work[5] == 0) {
-                D_801C005C &= ~1;
+                g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
             }
             if (g_pad_history[0].u.p[0] & 0x4000) {
                 g_cur_thread->work[5] = 90;
                 g_cur_thread->state[3]++;
-                D_801C005C |= 1;
+                g_mode_flags |= 1;
                 g_players[0].flags |= 8;
             }
             break;
         case 3:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[2] : D_8007A4D8[2]);
             if (--g_cur_thread->work[5] == 0) {
-                D_801C005C &= ~1;
+                g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
             }
             if (p->phase == 30) {
                 g_cur_thread->work[5] = 90;
                 g_cur_thread->state[3]++;
-                D_801C005C |= 1;
+                g_mode_flags |= 1;
                 g_players[0].flags |= 8;
             }
             break;
@@ -1569,7 +1569,7 @@ s32 func_80036304(void) {
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[3] : D_8007A4D8[3]);
             if (g_cur_thread->work[5] == 0) {
                 g_cur_thread->state[3]++;
-                D_801C005C &= ~1;
+                g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
                 p->unk_6C = 0;
             } else {
@@ -1581,7 +1581,7 @@ s32 func_80036304(void) {
             if (p->phase == 113) {
                 g_cur_thread->work[5] = 30;
                 g_cur_thread->state[3]++;
-                D_801C005C |= 1;
+                g_mode_flags |= 1;
                 g_players[0].flags |= 8;
             }
             break;
@@ -1631,7 +1631,7 @@ s32 func_80036304(void) {
         setUVWH(&w->bar[0], 0x20, 0xCF, 0xB4, 7);
         w->bar[1] = w->bar[0];
 
-        D_801C005C &= ~1;
+        g_mode_flags &= ~1;
         p->flags &= ~8;
         p->flags |= 1;
         w->replayPtr = (u16 *)RAM_PTR(0x80201000);
@@ -1644,7 +1644,7 @@ s32 func_80036304(void) {
         SetDispMask(1);
         break;
     case 4:
-        if (!(D_801C1208 & 1) && g_players[0].phase < 110) {
+        if (!(g_frame_mode_flags & 1) && g_players[0].phase < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
             g_pad_history[0].u.p[0] = pad;
             g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];
@@ -1655,7 +1655,7 @@ s32 func_80036304(void) {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
         Ot_AddPrim(&g_db->ot[0x84], &w->bar[g_db_index]);
-        D_801C1208 = D_801C005C;
+        g_frame_mode_flags = g_mode_flags;
         p = &g_players[0];
         Player_Update(p);
         Object_UpdateAll();
@@ -1670,20 +1670,20 @@ s32 func_80036304(void) {
             if (p->piece_count >= 2) {
                 g_cur_thread->work[5] = 90;
                 g_cur_thread->state[3] = 1;
-                D_801C005C |= 1;
+                g_mode_flags |= 1;
                 g_players[0].flags |= 8;
             }
             break;
         case 1:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[7] : D_8007A4D8[7]);
             if (--g_cur_thread->work[5] == 0) {
-                D_801C005C &= ~1;
+                g_mode_flags &= ~1;
                 g_players[0].flags &= ~8;
             }
             if (p->piece_count >= 4) {
                 g_cur_thread->work[5] = 60;
                 g_cur_thread->state[3]++;
-                D_801C005C |= 1;
+                g_mode_flags |= 1;
                 g_players[0].flags |= 8;
                 func_800396E4();
                 func_80039728(0, 0, 60);
@@ -1819,15 +1819,15 @@ void func_80037AAC(void) {
         SetGeomOffset(0xA0, 0x78);
         func_8001E7E4();
         p = g_players;
-        D_801C005C |= 0x4100;
-        D_801C005C &= ~0x2000;
-        D_801C005C &= ~0x20;
-        D_801C005C &= ~1;
+        g_mode_flags |= 0x4100;
+        g_mode_flags &= ~0x2000;
+        g_mode_flags &= ~0x20;
+        g_mode_flags &= ~1;
         p->mode = 4;
         p->flags &= ~0x10;
         p->flags &= ~8;
         p->flags |= 1;
-        func_8001A320(p);
+        Item_ClearEffects(p);
         p->level = 500;
         p->piece |= 0x400;
         for (i = 0; i < 22; i++) {
@@ -1848,7 +1848,7 @@ void func_80037AAC(void) {
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
-        D_801C1208 = D_801C005C |= 1;
+        g_frame_mode_flags = g_mode_flags |= 1;
         Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
@@ -1863,7 +1863,7 @@ void func_80037AAC(void) {
         if (g_cur_thread->work[2] > 80) {
             g_cur_thread->work[2] = 0;
             g_cur_thread->state[2]++;
-            D_801C005C &= ~1;
+            g_mode_flags &= ~1;
         } else {
             g_cur_thread->work[2]++;
         }
@@ -1871,7 +1871,7 @@ void func_80037AAC(void) {
     case 3:
         if (++g_cur_thread->work[2] == 5000) {
             p->flags |= 8;
-            D_801C005C |= 1;
+            g_mode_flags |= 1;
             g_cur_thread->state[2] = 0;
             g_cur_thread->work[3] = 0;
             g_cur_thread->work[2] = 0;
@@ -1885,7 +1885,7 @@ void func_80037AAC(void) {
         }
         if (p->phase >= 110) {
             p->flags |= 8;
-            D_801C005C |= 1;
+            g_mode_flags |= 1;
             g_cur_thread->state[2] = 0;
             g_cur_thread->work[3] = 0;
             g_cur_thread->work[2] = 0;
@@ -1893,7 +1893,7 @@ void func_80037AAC(void) {
             SetDispMask(0);
             break;
         }
-        if (!(D_801C1208 & 1)) {
+        if (!(g_frame_mode_flags & 1)) {
             key = *w->demo;
             w->demo++;
             g_pad_history[0].u.p[0] = key;
@@ -1903,7 +1903,7 @@ void func_80037AAC(void) {
         } else {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
-        D_801C1208 = D_801C005C;
+        g_frame_mode_flags = g_mode_flags;
         Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
@@ -2039,14 +2039,14 @@ void func_80038704(void) {
         SetGeomOffset(0xA0, 0x78);
         func_8001E7E4();
         p->mode = 4;
-        D_801C005C |= 0x4100;
-        D_801C005C &= ~0x2000;
-        D_801C005C &= ~0x20;
-        D_801C005C &= ~1;
+        g_mode_flags |= 0x4100;
+        g_mode_flags &= ~0x2000;
+        g_mode_flags &= ~0x20;
+        g_mode_flags &= ~1;
         p->flags &= ~0x10;
         p->flags &= ~8;
         p->flags |= 1;
-        func_8001A320(p);
+        Item_ClearEffects(p);
         p->level = 500;
         p->piece |= 0x400;
         for (i = 0; i < 22; i++) {
@@ -2067,7 +2067,7 @@ void func_80038704(void) {
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
-        D_801C1208 = D_801C005C |= 1;
+        g_frame_mode_flags = g_mode_flags |= 1;
         Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
@@ -2081,7 +2081,7 @@ void func_80038704(void) {
         Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index]);
         if (g_cur_thread->work[2] > 0x50) {
             g_cur_thread->state[2]++;
-            D_801C005C &= ~1;
+            g_mode_flags &= ~1;
             g_pad_history[0].u.p[0] |= 0x80;
             g_cur_thread->work[2] = 0;
         } else {
@@ -2094,7 +2094,7 @@ void func_80038704(void) {
             g_cur_thread->state[2] = 0;
             g_cur_thread->work[3] = 0;
             g_cur_thread->work[2] = 0;
-            D_801C005C |= 1;
+            g_mode_flags |= 1;
             g_cur_thread->state[1]++;
             SetDispMask(0);
             break;
@@ -2105,7 +2105,7 @@ void func_80038704(void) {
         }
         if (p->phase >= 0x6E) {
             p->flags |= 8;
-            D_801C005C |= 1;
+            g_mode_flags |= 1;
             g_cur_thread->state[2] = 0;
             g_cur_thread->work[3] = 0;
             g_cur_thread->work[2] = 0;
@@ -2113,7 +2113,7 @@ void func_80038704(void) {
             SetDispMask(0);
             break;
         }
-        if (!(D_801C1208 & 1)) {
+        if (!(g_frame_mode_flags & 1)) {
             key = *w->demo;
             w->demo++;
             g_pad_history[0].u.p[0] = key;
@@ -2123,7 +2123,7 @@ void func_80038704(void) {
         } else {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
-        D_801C1208 = D_801C005C;
+        g_frame_mode_flags = g_mode_flags;
         Player_Update(p);
         Object_UpdateAll();
         func_800155B4();

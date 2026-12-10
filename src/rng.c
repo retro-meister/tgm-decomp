@@ -42,11 +42,11 @@ void Game_ThreadMain(void) {
     while (1) {
         Thread_Wait(1);
         g_random_seed = (u16)(g_random_seed + 1) + rand();
-        D_801C1208 = D_801C005C;
+        g_frame_mode_flags = g_mode_flags;
         p1 = &g_players[0];
         p2 = &g_players[1];
         if (!(p1->flags & 1) && !(p2->flags & 1)) {
-            D_801C1208 = D_801C005C &= ~2;
+            g_frame_mode_flags = g_mode_flags &= ~2;
         }
         Task_RunAll();
         D_800721F8[g_scene.unk_00]();
@@ -69,14 +69,14 @@ void Game_Init(void) {
     SetGeomOffset(160, 120);
     func_8001E7E4();
     if ((g_game_settings >> 2) & 1) {
-        D_801C005C |= 0x100;
+        g_mode_flags |= 0x100;
     } else {
-        D_801C005C &= ~0x100;
+        g_mode_flags &= ~0x100;
     }
-    D_801C005C |= 0x800;
-    D_801C005C &= ~0x2000;
-    D_801C005C &= ~0x20;
-    D_801C005C &= ~1;
+    g_mode_flags |= 0x800;
+    g_mode_flags &= ~0x2000;
+    g_mode_flags &= ~0x20;
+    g_mode_flags &= ~1;
 }
 
 void func_8001ABDC(void) {

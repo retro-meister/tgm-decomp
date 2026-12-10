@@ -45,7 +45,7 @@ void func_8001AC1C(void) {
     g_scene.unk_01 = 1;
     Players_Init();
     func_8003A74C(&D_80170370);
-    if (D_801C1208 & 0x200) {
+    if (g_frame_mode_flags & 0x200) {
         g_players[0].mode = 2;
         p = &g_players[0];
         for (i = 0; i < 22; i++) {
@@ -57,7 +57,7 @@ void func_8001AC1C(void) {
                 }
             }
         }
-    } else if (D_801C1208 & 0x400) {
+    } else if (g_frame_mode_flags & 0x400) {
         g_players[1].mode = 2;
         p = &g_players[1];
         for (i = 0; i < 22; i++) {
@@ -70,38 +70,38 @@ void func_8001AC1C(void) {
             }
         }
     }
-    if (D_801C1208 & 0x10000) {
-        D_801C005C &= ~0x10000;
+    if (g_frame_mode_flags & 0x10000) {
+        g_mode_flags &= ~0x10000;
         p->flags |= 0x800000;
     } else {
         p->flags &= ~0x800000;
     }
-    if (D_801C1208 & 0x40000) {
-        D_801C005C &= ~0x40000;
+    if (g_frame_mode_flags & 0x40000) {
+        g_mode_flags &= ~0x40000;
         p->flags |= 0x1000000;
     } else {
         p->flags &= ~0x1000000;
     }
-    if (D_801C1208 & 0x80000) {
-        D_801C005C &= ~0x80000;
+    if (g_frame_mode_flags & 0x80000) {
+        g_mode_flags &= ~0x80000;
         p->flags |= 0x8000000;
     } else {
         p->flags &= ~0x8000000;
     }
-    if (D_801C1208 & 0x100000) {
-        D_801C005C &= ~0x100000;
+    if (g_frame_mode_flags & 0x100000) {
+        g_mode_flags &= ~0x100000;
         p->flags |= 0x10000000;
     } else {
         p->flags &= ~0x10000000;
     }
-    if (D_801C1208 & 0x200000) {
-        D_801C005C &= ~0x200000;
+    if (g_frame_mode_flags & 0x200000) {
+        g_mode_flags &= ~0x200000;
         p->flags |= 0x20000000;
     } else {
         p->flags &= ~0x20000000;
     }
-    if (D_801C1208 & 0x800000) {
-        D_801C005C &= ~0x800000;
+    if (g_frame_mode_flags & 0x800000) {
+        g_mode_flags &= ~0x800000;
         p->flags |= 0x40000000;
     } else {
         p->flags &= ~0x40000000;
@@ -110,10 +110,10 @@ void func_8001AC1C(void) {
     g_scene.unk_20 = 0;
     D_801C0068.unk_06 = g_scene.unk_0C = 0;
     g_scene.bgm_level = 0xFF;
-    D_801C005C |= 0x800;
-    D_801C005C |= 0x20;
-    D_801C005C &= ~0x4000;
-    D_801C005C &= ~0x400000;
+    g_mode_flags |= 0x800;
+    g_mode_flags |= 0x20;
+    g_mode_flags &= ~0x4000;
+    g_mode_flags &= ~0x400000;
 }
 
 void func_8001AF84(void) {
@@ -123,7 +123,7 @@ void func_8001AF84(void) {
     s32 max;
     s32 sound;
 
-    if (D_801C1208 & 0x200) {
+    if (g_frame_mode_flags & 0x200) {
         if (p1->flags & 0x100000) {
             level = 50;
         }
@@ -134,7 +134,7 @@ void func_8001AF84(void) {
             level = 30;
         }
     }
-    if (D_801C1208 & 0x400) {
+    if (g_frame_mode_flags & 0x400) {
         if (p2->flags & 0x100000) {
             level = 50;
         }
@@ -209,7 +209,7 @@ void func_8001B1B4(void) {
         func_800155B4();
         func_8003A8B0(&D_80170370);
         func_8001AF84();
-        if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(D_801C1208 & 3)) {
+        if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(g_frame_mode_flags & 3)) {
             if ((p1->flags & 0x120001) == 1) {
                 p1->time++;
             }
@@ -220,11 +220,11 @@ void func_8001B1B4(void) {
         if ((p1->flags & 4) || (p2->flags & 4)) {
             g_scene.unk_01 = 2;
             g_scene.state = 0;
-            D_801C005C |= 1;
+            g_mode_flags |= 1;
             Music_Queue(0);
             Music_Queue(0x411);
         }
-        if (!(D_801C1208 & 0x600)) {
+        if (!(g_frame_mode_flags & 0x600)) {
             g_scene.state++;
             SetDispMask(0);
             D_801C0068.unk_06 = 1;
@@ -267,11 +267,11 @@ void func_8001B3B8(void) {
         p1->unk_78[1] = 0;
         p2->unk_78[1] = 0;
         g_scene.state++;
-        D_801C005C &= ~0x2000;
+        g_mode_flags &= ~0x2000;
         func_80048ECC(-1);
         Sound_KeyOff(6);
         Sound_KeyOff(7);
-        if (D_801C1208 & 0x1000) {
+        if (g_frame_mode_flags & 0x1000) {
             func_80010630(p1);
             g_scene.unk_18[0] = -0x676000;
             g_scene.unk_18[1] = 0;
@@ -280,7 +280,7 @@ void func_8001B3B8(void) {
             g_scene.unk_18[0] = 0;
             g_scene.unk_18[1] = 0x676000;
         }
-        D_801C005C |= 0x8000;
+        g_mode_flags |= 0x8000;
         for (i = 0, val = 0x80; i < 5; i++) {
             SetPolyFT4(&vs->ft4[i][0]);
             SetSemiTrans(&vs->ft4[i][0], 0);
@@ -313,7 +313,7 @@ void func_8001B3B8(void) {
             g_scene.sub = 1;
             g_scene.timer = 50;
         case 1:
-            if (D_801C1208 & 0x1000) {
+            if (g_frame_mode_flags & 0x1000) {
                 i = -0x62000;
                 g_scene.unk_18[0] += (i - g_scene.unk_18[0]) >> 1;
             } else {
@@ -396,7 +396,7 @@ void func_8001B3B8(void) {
             g_scene.unk_06 += (0x400 - g_scene.unk_06) >> 5;
             i = g_scene.unk_06 >> 4;
             setRGB0(&vs->f4[g_db_index], i, i, i);
-            if (D_801C1208 & 4) {
+            if (g_frame_mode_flags & 4) {
                 vs->ft4[4][g_db_index].clut = ((vs->frame + 0x1E8) << 6) | 4;
                 if (vs->dir) {
                     if (vs->frame == 0) {
@@ -435,10 +435,10 @@ void func_8001B3B8(void) {
             Object_InitPool();
             func_800406E0();
             g_scene.timer = 60;
-            D_801C005C |= 8;
-            D_801C005C &= ~0x8000;
-            D_801C005C &= ~0x10;
-            D_801C005C &= ~0x20000;
+            g_mode_flags |= 8;
+            g_mode_flags &= ~0x8000;
+            g_mode_flags &= ~0x10;
+            g_mode_flags &= ~0x20000;
             g_players[0].next_piece &= ~0x100;
             g_players[1].next_piece &= ~0x100;
             if (func_800491AC() == g_scene.round) {
@@ -465,7 +465,7 @@ void func_8001B3B8(void) {
                 setXY4(&vs->ft4[0][0], 0x1F, 0x64, 0xD1, 0x64, 0x1F, 0x8B, 0xD1, 0x8B);
                 setRGB0(&vs->ft4[0][0], 0, 0, 0);
                 g_scene.state++;
-                D_801C005C &= ~1;
+                g_mode_flags &= ~1;
                 SetSemiTrans(&vs->ft4[0][0], 1);
                 vs->ft4[0][1] = vs->ft4[0][0];
                 vs->scale = 0x80000;
@@ -490,7 +490,7 @@ void func_8001B3B8(void) {
             setXY4(&vs->ft4[0][0], 0x1F, 0x64, 0xD1, 0x64, 0x1F, 0x8B, 0xD1, 0x8B);
             setRGB0(&vs->ft4[0][0], 0, 0, 0);
             g_scene.state++;
-            D_801C005C &= ~1;
+            g_mode_flags &= ~1;
             SetSemiTrans(&vs->ft4[0][0], 1);
             vs->ft4[0][1] = vs->ft4[0][0];
             vs->scale = 0x80000;
@@ -504,9 +504,9 @@ void func_8001B3B8(void) {
         break;
     case 4:
         if ((g_pad_history[0].u.p[0] & 0x800) && (*(g_pad_history[0].u.p + 1) & 0x800) && g_scene.round == 1) {
-            D_801C005C |= 0x2000;
+            g_mode_flags |= 0x2000;
         }
-        if (D_801C1208 & 0x2000) {
+        if (g_frame_mode_flags & 0x2000) {
             Text_Print(0x70, 0x96, "NO ITEM MODE", 0xB);
         }
         i = (vs->scale * 0xB2) >> 16;
@@ -523,7 +523,7 @@ void func_8001B3B8(void) {
         if (vs->scale == 0x10000) {
             SetSemiTrans(&vs->ft4[0][g_db_index], 0);
         }
-        D_801C005C |= 1;
+        g_mode_flags |= 1;
         func_800155B4();
         func_8003A8B0(&D_80170370);
         if (--g_scene.timer == 0) {
@@ -544,9 +544,9 @@ void func_8001B3B8(void) {
         break;
     case 5:
         if ((g_pad_history[0].u.p[0] & 0x800) && (*(g_pad_history[0].u.p + 1) & 0x800) && g_scene.round == 1) {
-            D_801C005C |= 0x2000;
+            g_mode_flags |= 0x2000;
         }
-        if (D_801C1208 & 0x2000) {
+        if (g_frame_mode_flags & 0x2000) {
             Text_Print(0x70, 0x96, "NO ITEM MODE", 0xB);
         }
         i = (vs->scale * 0x7C) >> 16;
@@ -566,8 +566,8 @@ void func_8001B3B8(void) {
         func_8003A8B0(&D_80170370);
         if (--g_scene.timer == 0) {
             g_scene.state++;
-            D_801C005C &= ~1;
-            D_801C005C &= ~4;
+            g_mode_flags &= ~1;
+            g_mode_flags &= ~4;
             p1->flags &= ~8;
             p2->flags &= ~8;
         }
@@ -580,7 +580,7 @@ void func_8001B3B8(void) {
         Player_Update(p2);
         break;
     case 6:
-        if (!(D_801C1208 & 3)) {
+        if (!(g_frame_mode_flags & 3)) {
             PlayerState *a = &g_players[0];
             PlayerState *b = &g_players[1];
             if (a->flags & 1) {
@@ -609,7 +609,7 @@ void func_8001B3B8(void) {
             g_scene.sub = 0;
             g_scene.state++;
             Sound_StopAll();
-            D_801C005C |= 0x20000;
+            g_mode_flags |= 0x20000;
             func_80048ECC(-1);
             p1->flags |= 8;
             p2->flags |= 8;
@@ -692,7 +692,7 @@ void func_8001B3B8(void) {
             Ot_AddPrim(&g_db->ot[1], &vs->ft4[1][g_db_index]);
             break;
         }
-        if (!(D_801C1208 & 2)) {
+        if (!(g_frame_mode_flags & 2)) {
             if (g_scene.unk_06 == 1 || g_scene.unk_06 == 2) {
                 if (g_pad_pressed[g_scene.unk_06 - 1] & 0xF0F0) {
                     g_scene.unk_0A++;
@@ -744,26 +744,26 @@ void func_8001B3B8(void) {
             if (g_scene.wins[0] >= i || g_scene.wins[1] >= i) {
                 g_scene.state = 10;
                 g_scene.timer = 0;
-                D_801C005C &= ~0x800;
+                g_mode_flags &= ~0x800;
                 if (g_scene.unk_06 != 0) {
                     if (g_scene.unk_06 == 1) {
-                        D_801C005C &= ~0x400;
+                        g_mode_flags &= ~0x400;
                         g_players[1].phase = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || (D_801C1208 & 0x1000)) {
+                        if (g_scene.unk_10 == 0 || (g_frame_mode_flags & 0x1000)) {
                             g_scene.unk_10 = 1;
-                            D_801C005C &= ~0x1000;
+                            g_mode_flags &= ~0x1000;
                         } else if (g_scene.unk_10 < 99) {
                             g_scene.unk_10++;
                         }
                         p1->mode = 2;
                     } else {
-                        D_801C005C &= ~0x200;
+                        g_mode_flags &= ~0x200;
                         g_players[0].phase = 0x71;
                         p1->flags = (p1->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || !(D_801C1208 & 0x1000)) {
+                        if (g_scene.unk_10 == 0 || !(g_frame_mode_flags & 0x1000)) {
                             g_scene.unk_10 = 1;
-                            D_801C005C |= 0x1000;
+                            g_mode_flags |= 0x1000;
                         } else if (g_scene.unk_10 < 99) {
                             g_scene.unk_10++;
                         }
@@ -771,15 +771,15 @@ void func_8001B3B8(void) {
                     }
                 } else if (g_scene.wins[0] >= i) {
                     if (g_scene.wins[1] >= i) {
-                        if (!(D_801C1208 & 0x1000)) {
+                        if (!(g_frame_mode_flags & 0x1000)) {
                             p1->mode = 2;
                             p2->phase = 0x71;
-                            D_801C005C &= ~0x400;
+                            g_mode_flags &= ~0x400;
                             p2->flags = (p2->flags & ~1) | 0x8000;
                         } else {
                             p2->mode = 2;
                             p1->phase = 0x71;
-                            D_801C005C &= ~0x200;
+                            g_mode_flags &= ~0x200;
                             p1->flags = (p1->flags & ~1) | 0x8000;
                         }
                         if (g_scene.unk_10 == 0) {
@@ -788,30 +788,30 @@ void func_8001B3B8(void) {
                             g_scene.unk_10++;
                         }
                     } else {
-                        D_801C005C &= ~0x400;
+                        g_mode_flags &= ~0x400;
                         g_players[1].phase = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || (D_801C1208 & 0x1000)) {
+                        if (g_scene.unk_10 == 0 || (g_frame_mode_flags & 0x1000)) {
                             g_scene.unk_10 = 1;
-                            D_801C005C &= ~0x1000;
+                            g_mode_flags &= ~0x1000;
                         } else if (g_scene.unk_10 < 99) {
                             g_scene.unk_10++;
                         }
                         p1->mode = 2;
                     }
                 } else {
-                    D_801C005C &= ~0x200;
+                    g_mode_flags &= ~0x200;
                     g_players[0].phase = 0x71;
                     p1->flags = (p1->flags & ~1) | 0x8000;
-                    if (g_scene.unk_10 == 0 || !(D_801C1208 & 0x1000)) {
+                    if (g_scene.unk_10 == 0 || !(g_frame_mode_flags & 0x1000)) {
                         g_scene.unk_10 = 1;
-                        D_801C005C |= 0x1000;
+                        g_mode_flags |= 0x1000;
                     } else if (g_scene.unk_10 < 99) {
                         g_scene.unk_10++;
                     }
                     p2->mode = 2;
                 }
-                D_801C005C |= 0x60;
+                g_mode_flags |= 0x60;
             } else {
                 g_scene.state = 99;
                 g_scene.round++;
@@ -819,7 +819,7 @@ void func_8001B3B8(void) {
                 func_80039728(0, 0, 20);
                 p1->mode = 2;
                 p2->mode = 2;
-                D_801C005C = (D_801C005C | 1) & ~0x400000;
+                g_mode_flags = (g_mode_flags | 1) & ~0x400000;
             }
         }
         break;
@@ -857,14 +857,14 @@ void func_8001B3B8(void) {
             g_scene.bgm_level = 99;
             p1->flags &= ~8;
             p2->flags &= ~8;
-            D_801C005C &= ~8;
-            D_801C005C &= ~0x2000;
-            D_801C005C &= ~0x80;
-            D_801C005C &= ~0x400000;
+            g_mode_flags &= ~8;
+            g_mode_flags &= ~0x2000;
+            g_mode_flags &= ~0x80;
+            g_mode_flags &= ~0x400000;
             Object_InitPool();
             func_8004EC7C();
             func_8001E7E4();
-            D_801C005C |= 0x800;
+            g_mode_flags |= 0x800;
         }
         break;
     case 99:

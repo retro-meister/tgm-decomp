@@ -219,7 +219,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
     switch (e->state) {
     case 0:
         func_800469F0(0);
-        if (D_801C1208 & 8) {
+        if (g_frame_mode_flags & 8) {
             e->unk_13 = 0;
             return 0;
         }
@@ -437,7 +437,7 @@ void func_80052A88(NameEntry *entry, u8 player) {
         timer = entry->holdL;
     }
 
-    mode = ((D_801C1208 & 0x100) != 0) ? 2 : 0;
+    mode = ((g_frame_mode_flags & 0x100) != 0) ? 2 : 0;
     pos = &D_8007A178[mode + player][4];
     x = pos->x + 25;
     y = pos->y - 3;
@@ -497,7 +497,7 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
     SPRT *sp;
 
     ot = &g_db->ot[1];
-    mode = ((D_801C1208 & 0x100) != 0) ? 2 : 0;
+    mode = ((g_frame_mode_flags & 0x100) != 0) ? 2 : 0;
     hud = &D_801602A0[g_db_index];
 
     for (i = 0; i < 7; i++) {

@@ -29,8 +29,8 @@ void func_8004BC98(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 13;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 13;
             other->flags |= 0x2008;
             obj = Object_Alloc();
             if (obj != NULL) {
@@ -80,7 +80,7 @@ void func_8004BC98(PlayerTask *task) {
         other->flags &= ~0x100;
         other->flags &= ~0x2000;
         other->flags |= 0x4000000;
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         break;
     }

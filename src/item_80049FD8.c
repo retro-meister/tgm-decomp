@@ -28,7 +28,7 @@ s32 func_80049FD8(PlayerState *p) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (D_800748F4[i] == p->unk_AB) {
+        if (D_800748F4[i] == p->active_item) {
             return 1;
         }
     }
@@ -55,14 +55,14 @@ void func_8004A018(PlayerTask *task) {
         break;
     case 1:
         func_80019FD0(p);
-        if (!(p->flags & 0x20) && p->unk_AB == 0) {
+        if (!(p->flags & 0x20) && p->active_item == 0) {
             if (func_80049FD8(other)) {
                 *hit = 1;
             }
             if (func_80049F24(other)) {
                 p->flags |= 0x2000000;
             } else {
-                p->unk_AB = 6;
+                p->active_item = 6;
                 p->flags |= 0x2000;
                 if (*hit == 0) {
                     p->flags |= 8;
@@ -147,7 +147,7 @@ void func_8004A018(PlayerTask *task) {
         }
         break;
     case 11:
-        p->unk_AB = 0;
+        p->active_item = 0;
         *hit = 0;
         for (i = 0; i < 3; i++) {
             task->timer[i] = p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
@@ -178,14 +178,14 @@ void func_8004A390(PlayerTask *task) {
         break;
     case 1:
         func_80019FD0(p);
-        if (!(p->flags & 0x20) && p->unk_AB == 0) {
+        if (!(p->flags & 0x20) && p->active_item == 0) {
             if (func_80049FD8(other)) {
                 *hit = 1;
             }
             if (func_80049F24(other)) {
                 p->flags |= 0x2000000;
             } else {
-                p->unk_AB = 7;
+                p->active_item = 7;
                 p->flags |= 0x2000;
                 if (*hit == 0) {
                     p->flags |= 8;
@@ -270,7 +270,7 @@ void func_8004A390(PlayerTask *task) {
         }
         break;
     case 11:
-        p->unk_AB = 0;
+        p->active_item = 0;
         *hit = 0;
         for (i = 0; i < 3; i++) {
             task->timer[i] = p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;

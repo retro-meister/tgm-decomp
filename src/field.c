@@ -1,7 +1,7 @@
 #include "game.h"
 
 void Sound_KeyOff(s16 arg0);
-s32 func_8001A23C(PlayerState *p) {
+s32 Item_Roll(PlayerState *p) {
     s32 level = 9;
     s32 sum;
     s32 r;
@@ -14,7 +14,7 @@ s32 func_8001A23C(PlayerState *p) {
     r = rand() % 180;
     i = 0;
     while (1) {
-        sum += D_80073D38[level][i];
+        sum += g_item_weights[level][i];
         if (sum >= r) {
             break;
         }
@@ -27,7 +27,7 @@ s32 func_8001A23C(PlayerState *p) {
     return i;
 }
 
-void func_8001A320(PlayerState *obj) {
+void Item_ClearEffects(PlayerState *obj) {
     u32 flags = obj->flags;
 
     flags &= ~0x00800000;
@@ -39,7 +39,7 @@ void func_8001A320(PlayerState *obj) {
     obj->flags = flags;
 }
 
-s32 func_8001A374(PlayerState *p) {
+s32 Item_NoEffects(PlayerState *p) {
     u32 flags = p->flags;
 
     if (flags & 0x00800000) {
@@ -63,7 +63,7 @@ s32 func_8001A374(PlayerState *p) {
     return 1;
 }
 
-void func_8001A3E0(PlayerState *p) {
+void Field_UpdateDanger(PlayerState *p) {
     s32 count = 0;
     s32 x;
     s32 y;
@@ -76,17 +76,17 @@ void func_8001A3E0(PlayerState *p) {
         }
     }
     if (count < 10) {
-        p->unk_A8 = 0;
+        p->danger_blocks = 0;
         Sound_KeyOff(p->index + 6);
         p->flags &= ~0x4000;
-    } else if (count != p->unk_A8) {
-        p->unk_A8 = count;
+    } else if (count != p->danger_blocks) {
+        p->danger_blocks = count;
         Sound_Play(0, 8, p->index + 6);
         SsUtSetVVol(p->index + 6, count * 2, count * 2);
     }
 }
 
-s32 func_8001A4C0(PlayerState *p) {
+s32 SecretGrade_Count(PlayerState *p) {
     s32 count = 0;
     s32 x;
     s32 y;
@@ -124,8 +124,8 @@ s32 func_8001A4C0(PlayerState *p) {
     return count;
 }
 
-void func_8001A5A8(PlayerState *p) {
-    s32 n = func_8001A4C0(p);
+void SecretGrade_Show(PlayerState *p) {
+    s32 n = SecretGrade_Count(p);
     Object *o;
 
     if (n >= 5) {
@@ -135,7 +135,7 @@ void func_8001A5A8(PlayerState *p) {
             o->type = 7;
             o->arg = n - 1;
             o->unk_0E = p->index == 0 ? 0x200 : 0x400;
-            if (D_801C1208 & 0x100) {
+            if (g_frame_mode_flags & 0x100) {
                 if (p->index) {
                     o->unk_AA = 0xF7;
                 } else {
@@ -149,14 +149,14 @@ void func_8001A5A8(PlayerState *p) {
     }
 }
 
-void func_8001A664(PlayerState *p) {
-    s32 n = func_8001A4C0(p);
+void SecretGrade_Print(PlayerState *p) {
+    s32 n = SecretGrade_Count(p);
     s32 x;
 
     if (n >= 5) {
         sprintf((char *)HW_PTR(0x1F800000), "SECRET GRADE", n);
         x = 0x70;
-        if (D_801C1208 & 0x100) {
+        if (g_frame_mode_flags & 0x100) {
             x = 0xA;
             if (p->index != 0) {
                 x = 0xD6;
@@ -166,7 +166,7 @@ void func_8001A664(PlayerState *p) {
     }
 }
 
-void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines) {
+void Item_Activate(PlayerState *p, u8 col, u8 row, u32 lines) {
     s32 i;
     s32 j;
     s32 y;
@@ -193,16 +193,16 @@ void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines) {
     if (o != NULL) {
         o->active = 1;
         o->type = 1;
-        o->arg = p->unk_98;
+        o->arg = p->item;
         o->unk_AA = col;
         o->unk_AE = row;
         o->owner = p;
     }
-    p->unk_36 = col;
-    p->unk_37 = row;
+    p->item_col = col;
+    p->item_row = row;
 }
 
-void func_8001A834(PlayerState *p) {
+void Item_Attach(PlayerState *p) {
     s32 tries;
     s32 level;
     s32 sum;
@@ -211,7 +211,7 @@ void func_8001A834(PlayerState *p) {
     s32 piece;
 
     tries = 0;
-    p->unk_38 = 0;
+    p->item_counter = 0;
     p->next_piece = (p->next_piece | 0x100) & 0x7FF;
     do {
         level = 9;
@@ -222,7 +222,7 @@ void func_8001A834(PlayerState *p) {
         r = rand() % 180;
         i = 0;
         while (1) {
-            sum += D_80073D38[level][i];
+            sum += g_item_weights[level][i];
             if (sum >= r) {
                 break;
             }
@@ -233,16 +233,16 @@ void func_8001A834(PlayerState *p) {
             }
         }
         piece = i;
-        if (p->bag_mask & (1 << piece)) {
-            p->bag_mask &= ~(1 << piece);
+        if (p->item_bag & (1 << piece)) {
+            p->item_bag &= ~(1 << piece);
             break;
         }
         tries++;
     } while (tries < 10000);
     p->next_piece |= (piece + 1) << 11;
-    p->bag_count++;
-    if (p->bag_count == 10) {
-        p->bag_count = 0;
-        p->bag_mask = 0xFFFFF;
+    p->item_bag_count++;
+    if (p->item_bag_count == 10) {
+        p->item_bag_count = 0;
+        p->item_bag = 0xFFFFF;
     }
 }

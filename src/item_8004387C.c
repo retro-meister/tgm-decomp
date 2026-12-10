@@ -62,14 +62,14 @@ void func_8004387C(Task8004387C *task) {
         break;
     case 1:
         func_80019FD0(p);
-        if (!(p->flags & 0x20) && p->unk_AB == 0) {
+        if (!(p->flags & 0x20) && p->active_item == 0) {
             if (func_80049FD8(other)) {
                 w->hit = 1;
             }
             if (func_80049F24(other)) {
                 p->flags |= 0x2000000;
             } else {
-                p->unk_AB = 5;
+                p->active_item = 5;
                 p->flags |= 0x2000;
                 if (w->hit != 0) {
                     task->step++;
@@ -201,7 +201,7 @@ void func_8004387C(Task8004387C *task) {
     case 7:
         p->flags &= ~8;
         w->hit = 0;
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         break;
     }
@@ -228,14 +228,14 @@ void func_80043FA8(PlayerTask *task) {
         break;
     case 1:
         func_80019FD0(p);
-        if (!(p->flags & 0x20) && p->unk_AB == 0) {
+        if (!(p->flags & 0x20) && p->active_item == 0) {
             if (func_80049FD8(other)) {
                 *hit = 1;
             }
             if (func_80049F24(other)) {
                 p->flags |= 0x2000000;
             } else {
-                p->unk_AB = 15;
+                p->active_item = 15;
                 p->flags |= 0x2000;
                 if (*hit != 0) {
                     task->step++;
@@ -337,22 +337,22 @@ void func_80043FA8(PlayerTask *task) {
             hole = rand() % 10 + 1;
             for (j = i; j != 0; j--) {
                 for (k = 1; k < 11; k++) {
-                    if (other->unk_AA + n < 8) {
+                    if (other->garbage_count + n < 8) {
                         if (k == hole) {
-                            other->unk_2CC[other->unk_AA + n][k] = 0;
+                            other->garbage[other->garbage_count + n][k] = 0;
                         } else {
-                            other->unk_2CC[other->unk_AA + n][k] = p->field[j][k];
+                            other->garbage[other->garbage_count + n][k] = p->field[j][k];
                         }
                     }
                     p->field[j][k] = 0;
                 }
                 n++;
             }
-            if (other->unk_AA + n > 8) {
-                n = 8 - other->unk_AA;
+            if (other->garbage_count + n > 8) {
+                n = 8 - other->garbage_count;
             }
             if (n >= 2) {
-                other->unk_AA += n;
+                other->garbage_count += n;
                 Sound_Play(0, 6, -1);
             }
             if (i != 0) {
@@ -377,7 +377,7 @@ void func_80043FA8(PlayerTask *task) {
     case 10:
         if (--task->timer[1] == 0) {
             *hit = 0;
-            p->unk_AB = 0;
+            p->active_item = 0;
             for (i = 0; i < 3; i++) {
                 p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
             }

@@ -92,8 +92,8 @@ void func_8004C634(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 11;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 11;
             obj = Object_Alloc();
             if (obj != NULL) {
                 obj->active = 1;
@@ -120,7 +120,7 @@ void func_8004C634(PlayerTask *task) {
     case 3:
         other->flags &= ~0x2000;
         other->flags &= ~8;
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         break;
     }
@@ -148,8 +148,8 @@ void func_8004C7D0(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 12;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 12;
             other->flags |= 0x2008;
             SetDrawTPage(&w->tpage[0], 0, 1, GetTPage(1, 1, 0, 0) & 0xFFFF);
             SetDrawTPage(&w->tpage[1], 0, 1, GetTPage(1, 1, 0, 0) & 0xFFFF);
@@ -404,7 +404,7 @@ void func_8004C7D0(PlayerTask *task) {
         }
         other->flags &= ~8;
         other->flags &= ~0x2000;
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         break;
     }

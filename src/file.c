@@ -634,7 +634,7 @@ s32 func_80040788(void) {
     SprtPair *p;
     u8 *state = &D_8013C7D0;
 
-    if (!(D_801C1208 & 8)) {
+    if (!(g_frame_mode_flags & 8)) {
         D_800741F8 = 0;
         return 0;
     }

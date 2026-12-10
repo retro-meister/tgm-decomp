@@ -277,14 +277,14 @@ void func_80042080(PlayerTask *task) {
         break;
     case 1:
         func_80019FD0(p);
-        if (!(p->flags & 0x20) && p->unk_AB == 0) {
+        if (!(p->flags & 0x20) && p->active_item == 0) {
             if (func_80049FD8(other)) {
                 w->hit = 1;
             }
             if (func_80049F24(other)) {
                 p->flags |= 0x2000000;
             } else {
-                p->unk_AB = 4;
+                p->active_item = 4;
                 p->flags |= 0x2000;
                 if (w->hit == 0) {
                     p->flags |= 8;
@@ -408,7 +408,7 @@ void func_80042080(PlayerTask *task) {
     case 7:
         p->flags &= ~8;
         w->hit = 0;
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         break;
     }
@@ -657,8 +657,8 @@ void Coin_ThreadMain(void) {
             D_801C0068.unk_02 = 0;
             D_801C0068.unk_03 = 1;
             D_801C0068.unk_06 = 0;
-            D_801C005C = 0x800;
-            D_801C1208 = 0x800;
+            g_mode_flags = 0x800;
+            g_frame_mode_flags = 0x800;
             D_801C0068.unk_08 = 0;
             g_scene.unk_14 = 0;
             D_80172376 = 0;

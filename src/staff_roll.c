@@ -157,7 +157,7 @@ void func_80053178(PlayerState *p) {
     s = D_801606D0[idx];
     memset(s, 0, sizeof(*s));
     n = 0;
-    if (D_801C1208 & 0x100) {
+    if (g_frame_mode_flags & 0x100) {
         n = p->index + 1;
     }
     s->unk_0C = n;
@@ -236,7 +236,7 @@ s32 func_8005326C(PlayerState *p) {
         break;
     case 1:
         SET_SPEED(s, p);
-        if (!(D_801C1208 & 3)) {
+        if (!(g_frame_mode_flags & 3)) {
             if (++s->timer % s->unk_10 == 0) {
                 s->unk_0A++;
             }
@@ -299,7 +299,7 @@ s32 func_8005326C(PlayerState *p) {
         }
         Ot_AddPrim(ot, sp);
         Ot_AddPrim(ot, &q->tpage[p->index]);
-        if (D_801C1208 & 3) {
+        if (g_frame_mode_flags & 3) {
             break;
         }
         SET_SPEED(s, p);
@@ -326,7 +326,7 @@ s32 func_8005326C(PlayerState *p) {
         q = &D_801606E0[g_db_index];
         sp = &q->sprt[p->index][37];
         setXY0(sp, s->x, y);
-        if (!(D_801C1208 & 3)) {
+        if (!(g_frame_mode_flags & 3)) {
             SET_SPEED(s, p);
             r = sp->r0;
             gr = sp->g0;
@@ -388,7 +388,7 @@ s32 func_80053C6C(PlayerState *p) {
         }
         break;
     case 2:
-        if (!(D_801C1208 & 3)) {
+        if (!(g_frame_mode_flags & 3)) {
             s->timer--;
         }
         if (s->timer == 0) {
@@ -442,12 +442,12 @@ void func_80053FB8(PlayerState *p) {
     s16 x;
     s16 y;
 
-    if (D_801C1208 & 0x100) {
+    if (g_frame_mode_flags & 0x100) {
         x = 0x104;
         if (p->index == 0) {
             x = 0x3C;
         }
-    } else if (D_801C1208 & 8) {
+    } else if (g_frame_mode_flags & 8) {
         x = 0x104;
         if (p->index == 0) {
             x = 0x3C;

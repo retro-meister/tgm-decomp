@@ -48,11 +48,11 @@ void func_8001DB70(void) {
         if ((~prev & now & 1) && (g_pad_history[0].u.p[0] & 0x800)) {
             active ^= 1;
             if (active == 1) {
-                D_801C005C |= 2;
+                g_mode_flags |= 2;
             } else {
-                D_801C005C &= ~2;
+                g_mode_flags &= ~2;
             }
-            D_801C1208 = D_801C005C;
+            g_frame_mode_flags = g_mode_flags;
         }
         prev = now;
         if (!active) {
@@ -124,7 +124,7 @@ void func_8001DE14(s16 *done) {
     sel = 0;
     who = 0;
     edit = 0;
-    while (D_801C1208 & 2) {
+    while (g_frame_mode_flags & 2) {
         Task_Yield();
         if ((g_pad_pressed[0] | g_pad_pressed[1]) & 0x100) {
             p->field[row][col] = held;
@@ -263,9 +263,9 @@ void func_8001DE14(s16 *done) {
             gte_ldv0(D_80185BC8);
             gte_rtps();
             gte_stsxy(&t->x0);
-            if (D_801C1208 & 0x100) {
+            if (g_frame_mode_flags & 0x100) {
                 t->w = 0xA0;
-            } else if (D_801C1208 & 8) {
+            } else if (g_frame_mode_flags & 8) {
                 t->w = 0xA0;
             } else {
                 t->w = 0x3C;
@@ -292,11 +292,11 @@ void func_8001DE14(s16 *done) {
             cur = p->field[row][col];
             break;
         }
-        if (D_801C1208 & 0x100) {
+        if (g_frame_mode_flags & 0x100) {
             x = 0xA0;
         } else {
             x = 0x3C;
-            if (D_801C1208 & 8) {
+            if (g_frame_mode_flags & 8) {
                 x = 0xA0;
             }
         }

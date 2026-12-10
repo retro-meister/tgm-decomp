@@ -73,15 +73,15 @@ void *D_80072A20[] = { (void *)RAM_PTR(0x801D8C70), (void *)RAM_PTR(0x801D9690),
 
 void func_8002F184(void) {
     for (;;) {
-        while (D_801C1208 & 0x40) {
+        while (g_frame_mode_flags & 0x40) {
             Task_Yield();
         }
         func_8002F218();
         for (;;) {
             do {
                 Task_Yield();
-            } while (D_801C1208 & 1);
-            if (D_801C1208 & 0x40) {
+            } while (g_frame_mode_flags & 1);
+            if (g_frame_mode_flags & 0x40) {
                 break;
             }
             func_8002F408();
@@ -173,7 +173,7 @@ void func_8002F5A0(void) {
 
 void func_8002F6B8(void *obj, s32 idx, u16 *angles) {
     *SCRATCH_MTX = D_80179788;
-    if (!(D_801C1208 & 3)) {
+    if (!(g_frame_mode_flags & 3)) {
         angles[idx] = (angles[idx] + 0x80) & 0xFFF;
     }
     SCRATCH_MTX->t[1] = rcos((s16)angles[idx]) * 8 >> 12;

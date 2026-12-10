@@ -122,12 +122,12 @@ void func_8003EA44(Task8003EA44 *t) {
         p->r0 = w->unk_54;
         p->g0 = w->unk_54;
         p->b0 = w->unk_54;
-        if (!(D_801C1208 & 3)) {
+        if (!(g_frame_mode_flags & 3)) {
             w->unk_58++;
         }
         break;
     case 2:
-        if (!(D_801C1208 & 3)) {
+        if (!(g_frame_mode_flags & 3)) {
             w->unk_54 += w->unk_56 * (w->unk_5A == 2 ? 2 : 20);
         }
         if (w->unk_54 <= 0) {

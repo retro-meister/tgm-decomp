@@ -51,14 +51,14 @@ void func_80046C5C(PlayerTask *task) {
         break;
     case 1:
         func_80019FD0(p);
-        if (!(p->flags & 0x20) && p->unk_AB == 0) {
+        if (!(p->flags & 0x20) && p->active_item == 0) {
             if (func_80049FD8(other)) {
                 w->hit = 1;
             }
             if (func_80049F24(other)) {
                 p->flags |= 0x2000000;
             } else {
-                p->unk_AB = 8;
+                p->active_item = 8;
                 if (w->hit == 0) {
                     p->flags |= 8;
                     task->step += 2;
@@ -92,7 +92,7 @@ void func_80046C5C(PlayerTask *task) {
             p->field[21][k] = 0;
         }
         if (w->count < 2) {
-            p->unk_AB = 0;
+            p->active_item = 0;
             func_8004EDBC(task);
             p->flags &= ~8;
             break;
@@ -173,7 +173,7 @@ void func_80046C5C(PlayerTask *task) {
         break;
     case 8:
         p->flags &= ~8;
-        p->unk_AB = 0;
+        p->active_item = 0;
         w->hit = 0;
         func_8004EDBC(task);
         break;

@@ -211,8 +211,8 @@ void func_800471BC(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 9;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 9;
             other->flags |= 0x2008;
             task->unk_02 = 50;
             task->step++;
@@ -326,7 +326,7 @@ void func_800471BC(PlayerTask *task) {
         }
         break;
     case 11:
-        p->unk_AB = 0;
+        p->active_item = 0;
         for (i = 0; i < 3; i++) {
             other->unk_88[i] = 0;
             other->unk_78[i] = 0;
@@ -456,7 +456,7 @@ void func_80047BE4(void) {
             }
         }
     }
-    if (!(D_801C1208 & 0x20000)) {
+    if (!(g_frame_mode_flags & 0x20000)) {
         for (i = 0; i < 2; i++) {
             v = g_players[i].next_piece;
             if (v & 0x100) {
@@ -467,15 +467,15 @@ void func_80047BE4(void) {
             }
         }
     }
-    if (D_801C1208 & 0x20000) {
+    if (g_frame_mode_flags & 0x20000) {
         D_800748BC = 1;
     }
-    if (D_800748BC != 0 && !(D_801C1208 & 0x20000)) {
+    if (D_800748BC != 0 && !(g_frame_mode_flags & 0x20000)) {
         func_80048ECC(-1);
         func_800484E8();
         D_800748BC = 0;
     }
-    if (!(D_801C1208 & 0x2000)) {
+    if (!(g_frame_mode_flags & 0x2000)) {
         func_80048DDC();
         func_800486F4();
     }
@@ -777,7 +777,7 @@ void func_800486F4(void) {
         if (D_800748BC != 0) {
             lv = m->level;
         } else {
-            lv = m->level = pl->unk_38;
+            lv = m->level = pl->item_counter;
         }
         if (lv >= 2) {
             m->flag = 1;
@@ -801,7 +801,7 @@ void func_800486F4(void) {
                 break;
             case 2:
                 h = 60;
-                if (pl->unk_AB != 0 || (m->flag == 1 && lv != 1)) {
+                if (pl->active_item != 0 || (m->flag == 1 && lv != 1)) {
                     m->state = 0;
                     continue;
                 }
@@ -820,7 +820,7 @@ void func_800486F4(void) {
             poly = &p->bar[2][i];
             break;
         }
-        if (!(D_801C1208 & 3)) {
+        if (!(g_frame_mode_flags & 3)) {
             func_80048BA8(m, poly, i, pl);
         }
         x0 = D_800748C0[i].x + 1;
@@ -1007,7 +1007,7 @@ void func_80048F08(ItemNode *node) {
                 kind[p->index] = type;
                 side ^= type - 1;
                 if (!(cnt[0] == 1 && cnt[1] == 1 && kind[0] == kind[1])) {
-                    if (!(cnt[p->index] == 1 && p->unk_AB == node->unk_01)) {
+                    if (!(cnt[p->index] == 1 && p->active_item == node->unk_01)) {
                         slot[side]++;
                         s = &prims->sprt[side][i];
                         k = node->unk_01;
@@ -1051,8 +1051,8 @@ void func_800491F4(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0 && func_80049F24(other) == 0) {
-            p->unk_AB = 0x11;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0 && func_80049F24(other) == 0) {
+            p->active_item = 0x11;
             for (i = 0; i < 2; i++) {
                 SetPolyG4(&w->g4[0][i]);
                 SetSemiTrans(&w->g4[0][i], 1);
@@ -1122,7 +1122,7 @@ void func_800491F4(PlayerTask *task) {
             p->flags &= ~8;
             other->flags &= ~8;
             other->flags &= ~0x2000;
-            p->unk_AB = 0;
+            p->active_item = 0;
             func_8004EDBC(task);
         }
         break;
@@ -1144,8 +1144,8 @@ void func_80049680(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 2;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 2;
             other->flags |= 0x2008;
             task->unk_02 = 50;
             task->step++;
@@ -1168,7 +1168,7 @@ void func_80049680(PlayerTask *task) {
         }
         if (task->unk_02 <= 0) {
             other->flags &= ~8;
-            p->unk_AB = 0;
+            p->active_item = 0;
             func_8004EDBC(task);
         } else {
             task->unk_04 = 1;
@@ -1287,7 +1287,7 @@ void func_80049680(PlayerTask *task) {
             other->phase = 30;
         }
         task->step++;
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         break;
     }
@@ -1359,17 +1359,17 @@ s32 func_80049E64(PlayerTask *task) {
     PlayerState *p = task->player;
     s32 i;
 
-    if (D_801C1208 & 3) {
+    if (g_frame_mode_flags & 3) {
         return 1;
     }
-    if (!(p->flags & 1) || (D_801C1208 & 0x40)) {
+    if (!(p->flags & 1) || (g_frame_mode_flags & 0x40)) {
         for (i = 0; i < 3; i++) {
             p->unk_88[i] = 0;
             p->unk_78[i] = 0;
             p->unk_90[i] = 0;
             p->unk_80[i] = 0;
         }
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         return 1;
     }
@@ -1380,7 +1380,7 @@ s32 func_80049EE4(PlayerState *p) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        if (D_800748DC[i] == p->unk_AB) {
+        if (D_800748DC[i] == p->active_item) {
             return 1;
         }
     }
@@ -1391,7 +1391,7 @@ s32 func_80049F24(PlayerState *p) {
     s32 i;
 
     for (i = 0; i < 13; i++) {
-        if (D_800748E4[i] == p->unk_AB) {
+        if (D_800748E4[i] == p->active_item) {
             return 1;
         }
     }

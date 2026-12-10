@@ -279,8 +279,8 @@ void func_8004AFC8(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 3;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 3;
             task->unk_02 = 323;
             task->unk_04 = 0;
             task->step++;
@@ -311,7 +311,7 @@ void func_8004AFC8(PlayerTask *task) {
         }
         break;
     case 3:
-        p->unk_AB = 0;
+        p->active_item = 0;
         for (i = 0; i < 3; i++) {
             other->unk_88[i] = 0;
             other->unk_78[i] = 0;
@@ -336,8 +336,8 @@ void func_8004B188(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 0x10;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 0x10;
             other->flags |= 0x10000;
             task->unk_02 = 300;
             task->unk_04 = 0;
@@ -376,7 +376,7 @@ void func_8004B188(PlayerTask *task) {
         task->step++;
         break;
     case 3:
-        p->unk_AB = 0;
+        p->active_item = 0;
         other->flags &= ~0x10000;
         func_8004EDBC(task);
         break;
@@ -398,8 +398,8 @@ void func_8004B43C(PlayerTask *task) {
     switch (task->step) {
     case 0:
         func_80019FD0(p);
-        if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
-            p->unk_AB = 10;
+        if (!(other->flags & 0x20) && p->active_item == 0 && func_80049EE4(other) == 0) {
+            p->active_item = 10;
             other->flags |= 0x2008;
             task->unk_02 = 0;
             task->unk_04 = 50;
@@ -478,7 +478,7 @@ void func_8004B43C(PlayerTask *task) {
     case 6:
         other->flags &= ~8;
         other->flags &= ~0x2000;
-        p->unk_AB = 0;
+        p->active_item = 0;
         func_8004EDBC(task);
         break;
     }
