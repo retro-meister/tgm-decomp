@@ -47,7 +47,7 @@ int main(void) {
 
     File_InitDirectory();
     g_pause_state = 0;
-    g_sys.allow_slowdown = 1;
+    g_sys.wait_for_draw = 1;
     g_sys.eeprom_busy = 1;
     g_debug_flags = 0;
     g_debug_switch_prev = 0;
@@ -86,7 +86,7 @@ int main(void) {
         Status_Flush();
         Transition_Update();
         g_rcnt_sample.cur = GetRCnt(0xF2000001);
-        if (g_sys.allow_slowdown == 0) {
+        if (g_sys.wait_for_draw == 0) {
             if (g_vblank_count == 0) {
                 g_frame_sync_state = 0;
                 while (g_vblank_count == 0) {

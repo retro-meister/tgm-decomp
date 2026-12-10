@@ -85,7 +85,7 @@ void Test_CheckSwitch(void) {
         Transition_Reset();
         Music_Queue(0);
         Sound_StopAll();
-        g_sys.allow_slowdown = 1;
+        g_sys.wait_for_draw = 1;
         g_sys.attract = 0;
         g_sys.test_mode = 1;
         Thread_Stop(0);

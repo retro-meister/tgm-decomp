@@ -17,4 +17,4 @@ char *g_rom_file_table[73] = {
     "FILEEND",
 };
 
-s32 g_rom_unused_size = 0x810;
+s32 g_rom_unused_word = 0x810;

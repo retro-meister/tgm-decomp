@@ -8,7 +8,7 @@ void Game_LoadGraphics(void);
 void Field_InitAllPrims(void);
 void Task_Create(void (*fn)(void), s32 pool);
 void Debug_MenuTask(void);
-void Field_PaletteTask(void);
+void Item_BlockPulseTask(void);
 void Camera_Init(void);
 
 void Game_Init(void);
@@ -59,7 +59,7 @@ void Game_Init(void) {
     Game_LoadGraphics();
     Field_InitAllPrims();
     Task_Create(Debug_MenuTask, 0);
-    Task_Create(Field_PaletteTask, 0);
+    Task_Create(Item_BlockPulseTask, 0);
     *(s32 *)&g_scene = 0;
     g_scene.bg = 0;
     g_scene.win_streak = 0;

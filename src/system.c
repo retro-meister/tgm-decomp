@@ -73,12 +73,6 @@ typedef struct {
     u8 attr;
     char *str;
 } TextEntry;
-typedef struct {
-    u16 x;
-    u8 y;
-    u8 attr;
-    char *str;
-} SpawnEntry;
 s32 ZnEepromRead(u32 *, s32, s32);
 extern s32 g_play_count;
 extern s32 g_vs_play_time;
@@ -429,7 +423,7 @@ TextEntry g_region_title_japan_pub[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry g_region_warning_japan[] = {
+TextEntry g_region_warning_japan[] = {
     { 104, 32, 0x00, "                WARNING                    " },
     { 104, 64, 0x00, "This game is for use in Japan only.        " },
     { 104, 80, 0x00, "Sales, export or operation outside this    " },
@@ -457,7 +451,7 @@ TextEntry g_region_title_usa_pub[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry g_region_warning_usa[] = {
+TextEntry g_region_warning_usa[] = {
     { 104, 32, 0x02, "                WARNING                   " },
     { 104, 64, 0x02, "This game is for use in the United States " },
     { 104, 80, 0x02, "of America and Canada only.               " },
@@ -478,7 +472,7 @@ TextEntry g_region_title_asia[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry g_region_warning_asia[] = {
+TextEntry g_region_warning_asia[] = {
     { 104, 32, 0x01, "                WARNING                   " },
     { 104, 64, 0x01, "This game is for use in the south-east    " },
     { 104, 80, 0x01, "Asian countries only.                     " },
@@ -499,7 +493,7 @@ TextEntry g_region_title_euro[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry g_region_warning_euro[] = {
+TextEntry g_region_warning_euro[] = {
     { 104, 32, 0x04, "                WARNING                    " },
     { 104, 64, 0x04, "This game is for use in all countries      " },
     { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
@@ -521,7 +515,7 @@ TextEntry g_region_title_hispanic[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry g_region_warning_hispanic[] = {
+TextEntry g_region_warning_hispanic[] = {
     { 104, 32, 0x06, "                WARNING                 " },
     { 72, 64, 0x06, "This game is for use in the Western Hemisphere" },
     { 72, 80, 0x06, "countries except the United States of America," },
@@ -543,7 +537,7 @@ TextEntry g_region_title_brazil[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry g_region_warning_brazil[] = {
+TextEntry g_region_warning_brazil[] = {
     { 104, 32, 0x03, "                WARNING                   " },
     { 104, 64, 0x03, "This game is for use in the Federative    " },
     { 104, 80, 0x03, "Republic of Brazil only.                  " },
@@ -564,7 +558,7 @@ TextEntry g_region_title_nigata[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry g_region_warning_nigata[] = {
+TextEntry g_region_warning_nigata[] = {
     { 104, 32, 0x04, "                WARNING                    " },
     { 104, 64, 0x04, "This game is for use in all countries      " },
     { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
@@ -586,7 +580,7 @@ TextEntry g_region_title_odawara[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-SpawnEntry g_region_warning_odawara[] = {
+TextEntry g_region_warning_odawara[] = {
     { 104, 32, 0x04, "                WARNING                    " },
     { 104, 64, 0x04, "This game is for use in all countries      " },
     { 104, 80, 0x04, "excluding the Western Hemisphere countries," },
@@ -606,7 +600,7 @@ TextEntry *g_region_titles[10] = {
     g_region_title_brazil, g_region_title_nigata, g_region_title_odawara, g_region_title_japan_pub, g_region_title_usa_pub,
 };
 
-SpawnEntry *g_region_warnings[8] = {
+TextEntry *g_region_warnings[8] = {
     g_region_warning_japan, g_region_warning_usa, g_region_warning_asia, g_region_warning_euro, g_region_warning_hispanic, g_region_warning_brazil, g_region_warning_nigata, g_region_warning_odawara,
 };
 
@@ -755,10 +749,10 @@ void Boot_DrawRegionScreen(void) {
 }
 
 void Boot_DrawWarning(void) {
-    SpawnEntry *e;
+    TextEntry *e;
 
     for (e = g_region_warnings[g_sys.region]; e->x != 0xFFFF; e++) {
-        Text_Print((u16)e->x, (u8)e->y, e->str, e->attr & 0xF);
+        Text_Print(e->x, e->y, e->str, e->attr & 0xF);
     }
 }
 

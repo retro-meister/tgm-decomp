@@ -30,9 +30,7 @@ SprtSet2 g_vs_next_item_icons[2];
 SprtSet2x6 g_vs_item_queue_icons[2];
 s16 g_vs_next_item[2];
 typedef struct {
-    POLY_G4 bg[2];
-    POLY_G4 bar[2];
-    POLY_G4 back[2];
+    POLY_G4 bar[3][2];
     POLY_G4 shade[2];
     LINE_F3 frame[2][2];
     LINE_F2 tick[2][3];
@@ -42,9 +40,13 @@ typedef struct {
     DR_TPAGE tpage2[2];
 } Gauge;
 typedef struct {
-    u8 pad00[0xC];
+    s16 state;
+    s16 timer;
+    s16 level;
+    s16 pad_06[3];
     s16 dir[3];
-    u8 pad12[4];
+    s16 flag;
+    s16 pad_14;
 } GaugeState;
 typedef struct {
     u16 x;
@@ -59,36 +61,6 @@ void SetPolyG4(POLY_G4 *p);
 void SetSemiTrans(void *p, s32 abe);
 void SetSprt(SPRT *p);
 u16 Tex_GetClutRow(s32 a, s32 b);
-typedef struct {
-    POLY_G4 poly0[2];
-    POLY_G4 poly1[2];
-    POLY_G4 poly2[2];
-    u8 pad_D8[0x1B0];
-} VsGauge;
-typedef struct {
-    POLY_G4 bar[3][2];
-    POLY_G4 frame[2];
-    LINE_F3 l3[2][2];
-    LINE_F2 l2[2][3];
-    LINE_G2 lg[2][3];
-    DR_TPAGE tp0[2];
-    DR_TPAGE tp1[2];
-    DR_TPAGE tp2[2];
-} MeterPrims;
-typedef struct {
-    s16 state;
-    s16 timer;
-    s16 level;
-    s16 pad_06[3];
-    s16 dir[3];
-    s16 flag;
-    s16 pad_14;
-} Meter;
-typedef struct {
-    s16 mode;
-    u8 pad_02[10];
-    s16 dir[3];
-} BgColorAnim;
 typedef struct ItemNode {
     u8 active;
     u8 type;
@@ -129,23 +101,12 @@ struct PlayerTask {
 };
 TASK_LAYOUT(PlayerTask, player);
 void Sound_Play(s32 bank, s32 id, s32 voice);
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
-} Vec3;
-typedef struct {
-    u8 pad_000[0xAB];
-    u8 active_item;
-    u8 pad_0AC[0x388 - 0xAC];
-    Vec3 unused_388;
-} Obj;
 void VsHud_InitWinLamps(void);
 void VsHud_InitItemIcons(void);
 void VsHud_InitGauges(void);
 void VsHud_ResetGauges(void);
 void VsHud_DrawGauges(void);
-void Gauge_Animate(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *p);
+void Gauge_Animate(GaugeState *gauge, POLY_G4 *poly, s16 idx, PlayerState *p);
 void Gauge_Flash(s16 idx, POLY_G4 *p);
 void VsHud_DrawNextItems(void);
 s32 ItemTask_ShouldStop(PlayerTask *task);
@@ -498,7 +459,7 @@ void VsHud_InitGauges(void) {
             SetDrawTPage(&g->tpage1[j], 0, 1, GetTPage(1, 1, 0, 0));
             SetDrawTPage(&g->tpage2[j], 0, 1, GetTPage(0, 2, 0, 0));
 
-            pg = &g->bg[j];
+            pg = &g->bar[0][j];
             SetPolyG4(pg);
             pg->r0 = 0;
             pg->g0 = 0xFF;
@@ -513,7 +474,7 @@ void VsHud_InitGauges(void) {
             pg->g3 = 0xA0;
             pg->b3 = 0;
 
-            pg = &g->bar[j];
+            pg = &g->bar[1][j];
             SetPolyG4(pg);
             pg->r0 = 0xC8;
             pg->g0 = 0;
@@ -544,7 +505,7 @@ void VsHud_InitGauges(void) {
             pg->g3 = 0x78;
             pg->b3 = 0x78;
 
-            SetPolyG4(&g->back[j]);
+            SetPolyG4(&g->bar[2][j]);
 
             lf = g->frame[j];
             x = g_gauge_pos[j].x;
@@ -674,7 +635,7 @@ void VsHud_ResetGauges(void) {
     s32 i;
     s32 j;
     POLY_G4 *p;
-    VsGauge *s;
+    Gauge *s;
 
     memset(g_vs_gauge_state, 0, sizeof(g_vs_gauge_state));
 
@@ -685,7 +646,7 @@ void VsHud_ResetGauges(void) {
 
         s = &g_vs_gauges[i];
         for (j = 0; j < 2; j++) {
-            p = &s->poly0[j];
+            p = &s->bar[0][j];
             p->r0 = 0;
             p->g0 = 255;
             p->b0 = 0;
@@ -707,7 +668,7 @@ void VsHud_ResetGauges(void) {
             p->x3 = 0;
             p->y3 = 0;
 
-            p = &s->poly1[j];
+            p = &s->bar[1][j];
             SetPolyG4(p);
             p->r0 = 200;
             p->g0 = 0;
@@ -730,7 +691,7 @@ void VsHud_ResetGauges(void) {
             p->x3 = 0;
             p->y3 = 0;
 
-            p = &s->poly2[j];
+            p = &s->bar[2][j];
             SetPolyG4(p);
             p->r0 = 255;
             p->g0 = 0;
@@ -760,10 +721,10 @@ void VsHud_DrawGauges(void) {
     s16 j;
     s16 i;
     s16 h;
-    MeterPrims *p;
+    Gauge *p;
     OT_TYPE *ot;
     PlayerState *pl;
-    Meter *m;
+    GaugeState *m;
     POLY_G4 *poly;
     s16 lv;
     s32 x0, x1, y, y1;
@@ -835,10 +796,10 @@ void VsHud_DrawGauges(void) {
         poly->x3 = x1;
         poly->y3 = y1;
         Ot_AddPrim(ot, poly);
-        Ot_AddPrim(ot, &p->tp1[i]);
-        Ot_AddPrim(ot, &p->l3[i][0]);
-        Ot_AddPrim(ot, &p->l3[i][1]);
-        poly = &p->frame[i];
+        Ot_AddPrim(ot, &p->tpage1[i]);
+        Ot_AddPrim(ot, &p->frame[i][0]);
+        Ot_AddPrim(ot, &p->frame[i][1]);
+        poly = &p->shade[i];
         poly->x0 = x0;
         poly->y0 = y + 1;
         poly->x1 = x1;
@@ -848,24 +809,24 @@ void VsHud_DrawGauges(void) {
         poly->x3 = x1;
         poly->y3 = y1;
         Ot_AddPrim(ot + 1, poly);
-        Ot_AddPrim(ot + 1, &p->tp2[i]);
-        Ot_AddPrim(ot, &p->l2[i][0]);
-        Ot_AddPrim(ot, &p->l2[i][1]);
-        Ot_AddPrim(ot, &p->l2[i][2]);
+        Ot_AddPrim(ot + 1, &p->tpage2[i]);
+        Ot_AddPrim(ot, &p->tick[i][0]);
+        Ot_AddPrim(ot, &p->tick[i][1]);
+        Ot_AddPrim(ot, &p->tick[i][2]);
         for (j = 0; j < 3; j++) {
-            Ot_AddPrim(ot, &p->lg[i][j]);
+            Ot_AddPrim(ot, &p->icon[i][j]);
         }
-        Ot_AddPrim(ot, &p->tp0[i]);
+        Ot_AddPrim(ot, &p->tpage0[i]);
     }
 }
 
-void Gauge_Animate(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *p) {
+void Gauge_Animate(GaugeState *gauge, POLY_G4 *poly, s16 idx, PlayerState *p) {
     s32 dir;
     s32 next;
     s32 step;
 
-    dir = anim->dir[anim->mode];
-    switch (anim->mode) {
+    dir = gauge->dir[gauge->state];
+    switch (gauge->state) {
     case 0:
         step = dir * 3;
         next = poly->g0 + step;
@@ -903,7 +864,7 @@ void Gauge_Animate(BgColorAnim *anim, POLY_G4 *poly, s16 idx, PlayerState *p) {
         Gauge_Flash(idx, poly);
         break;
     }
-    anim->dir[anim->mode] = dir;
+    gauge->dir[gauge->state] = dir;
 }
 
 void Gauge_Flash(s16 idx, POLY_G4 *p) {
@@ -1292,12 +1253,12 @@ void Item_NegaField(PlayerTask *task) {
     }
 }
 
-void Item_ResetPlayer(Obj *obj) {
-    Vec3 *v = &obj->unused_388;
-    v->a = 0;
-    v->b = 0;
-    v->c = 0;
-    obj->active_item = 0;
+void Item_ResetPlayer(PlayerState *p) {
+    ItemSlot *slot = &p->item_slot;
+    slot->unused_00 = 0;
+    slot->item = 0;
+    slot->unused_08 = 0;
+    p->active_item = 0;
 }
 
 void Item_ProjectQuad(MATRIX *m, POLY_G4 *p) {

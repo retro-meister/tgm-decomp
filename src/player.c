@@ -301,9 +301,9 @@ void Player_Reset(PlayerState *p) {
     p->history[5] = 2;
     p->history[4] = 2;
     p->history[0] = p->next_piece - 2;
-    p->unused_388 = 0;
-    p->unused_38C = 0;
-    p->unused_390 = 0;
+    p->item_slot.unused_00 = 0;
+    p->item_slot.item = 0;
+    p->item_slot.unused_08 = 0;
     p->bravos = 0;
     g_soft_drop_frames[p->index] = 0;
     p->tetrises = 0;
@@ -390,9 +390,9 @@ void Player_ResetStats(PlayerState *p) {
     p->item = 0;
     p->piece &= ~0x100;
     p->name_entry->active = 0;
-    p->unused_388 = 0;
-    p->unused_38C = 0;
-    p->unused_390 = 0;
+    p->item_slot.unused_00 = 0;
+    p->item_slot.item = 0;
+    p->item_slot.unused_08 = 0;
     p->bravos = 0;
     p->doubles = p->triples = p->tetrises = 0;
     p->field_rot[0] = p->field_rot[1] = p->field_rot[2] = 0;

@@ -35,7 +35,7 @@ s32 Player_CheckStart(s32 player) {
     return 0;
 }
 
-void Field_PaletteTask(void) {
+void Item_BlockPulseTask(void) {
     RECT *rect;
     u32 c0;
     u32 c1;

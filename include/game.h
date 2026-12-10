@@ -28,6 +28,11 @@ typedef struct NameEntry {
     s16 idx;
 } NameEntry;
 
+typedef struct {
+    s32 unused_00;
+    s32 item;
+    s32 unused_08;
+} ItemSlot;
 /* Core per-player gameplay state (fields filled in as functions are matched). */
 typedef struct {
     MATRIX mat;
@@ -85,9 +90,7 @@ typedef struct {
     u8 pad_36C[0x14];
     u32 item_bag;
     s32 item_bag_count;
-    s32 unused_388;
-    s32 unused_38C;
-    s32 unused_390;
+    ItemSlot item_slot;
     u8 pad_394[0x200];
     struct NameEntry *name_entry;
     s32 doubles;
@@ -269,7 +272,7 @@ typedef struct {
 
 typedef struct {
     u8 region;
-    u8 allow_slowdown;
+    u8 wait_for_draw;
     u8 test_mode;
     u8 attract;
     u8 pad_04;

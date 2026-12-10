@@ -605,7 +605,7 @@ void ItemTask_UpdatePlayers(void) {
 
     if (g_mode_flags_latched & 8) {
         for (i = 0; i < 2; i++) {
-            state = (s16)g_players[i].unused_38C;
+            state = (s16)g_players[i].item_slot.item;
             if (state > 0 && state < 20) {
                 g_item_funcs[state](&g_players[i]);
             }
