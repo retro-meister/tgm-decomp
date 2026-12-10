@@ -1,6 +1,6 @@
 #include "game.h"
 
-u16 func_80050090(void *tim, s16 x, s16 y);
+u16 Image_Upload(void *tim, s16 x, s16 y);
 
 u32 D_80074AC4[] = { 0x84210000, 0xA9B0000E, 0xA9D1BA54, 0x9A58A1F5, 0x96DC969B, 0xB31CA6FC, 0xCB3BBF1B, 0xFFFFDB5B };
 
@@ -713,13 +713,13 @@ u8 D_80078DB0[] = {
 };
 
 void func_80051370(void) {
-    func_80050090(D_80074B08, 0x3C0, 0x40);
+    Image_Upload(D_80074B08, 0x3C0, 0x40);
     Clut_LoadRow(0x43E, (s16)0, D_80074AC4, (s16)0x10);
     Clut_LoadRow(0x47E, (s16)0, D_80074AE4, (s16)0x10);
 }
 
 void func_800513CC(void) {
-    func_80050090(D_80078DB0, 0x3C0, 0);
+    Image_Upload(D_80078DB0, 0x3C0, 0);
     Clut_LoadRow(0x3E, 0, D_80078BAC, 0x10);
     Clut_LoadRow(0x7E, 0, D_80078BCC, 0x10);
     Clut_LoadRow(0xBE, 0, D_80078BEC, 0x10);

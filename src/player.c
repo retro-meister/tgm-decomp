@@ -105,7 +105,7 @@ u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 s32 *D_80176924;
 s32 *D_80176928;
 s32 *D_8017692C;
-u8 D_801859B8[2];
+u8 g_drill_color[2];
 s32 func_80049F24(PlayerState *p);
 typedef struct {
     PrimHeader hdr;
@@ -2191,7 +2191,7 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
                     u = D_800721A4[c][0] + 10;
                     v = D_800721A4[c][1] + 10;
                 }
-                if ((p->flags & 0x1000) && (c & 0xF) == D_801859B8[p->index]) {
+                if ((p->flags & 0x1000) && (c & 0xF) == g_drill_color[p->index]) {
                     u = 10;
                     v = 50;
                     clut = ((pal + 0x1F8) << 6) + 1;

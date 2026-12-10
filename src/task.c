@@ -50,7 +50,7 @@ typedef struct {
     PlayerState *player;
 } DropTask;
 TASK_LAYOUT(DropTask, player);
-extern u8 D_801859B8[];
+extern u8 g_drill_color[];
 extern u8 g_block_colors[][3];
 extern u16 g_frame_count;
 void SetTile(TILE *p);
@@ -93,10 +93,10 @@ typedef struct Channel {
     struct Channel *next;
 } Channel;
 TASK_LAYOUT(Channel, player);
-s16 D_801C42C4;
-Channel *D_801722F8;
-Channel *D_801C0060;
-Channel D_801C42D0[6];
+s16 g_item_task_free;
+Channel *g_item_task_head;
+Channel *g_item_task_tail;
+Channel g_item_tasks[6];
 typedef void (*ChannelFunc)(Channel *);
 void func_80048F08(Channel *node);
 typedef struct {
@@ -105,7 +105,7 @@ typedef struct {
     s16 unk_14;
     s16 unk_16;
 } TimLoadEntry;
-void func_80031558(void);
+void Matrix_InitScratch(void);
 void Game_ThreadMain(void);
 void GameCommon_Reset(void);
 typedef struct {
@@ -141,8 +141,8 @@ typedef struct {
 } Unk80050090;
 void Task_Yield(void);
 
-void func_8004E908(Unk8004E908Task *task);
-void func_8004EAC8(DropTask *task);
+void ColorDrill_DrawTrail(Unk8004E908Task *task);
+void ColorDrill_DrawRoulette(DropTask *task);
 void ItemTask_End(u8 *task);
 void ClutFade_StopAll(void);
 void Thread_Exec(void (*func)(void));
@@ -187,7 +187,7 @@ void (*g_item_funcs[])(PlayerState *) = {
     Item_PressField, Item_ColorDrill,
 };
 
-TimLoadEntry D_800749F8[] = {
+TimLoadEntry g_game_textures[] = {
     { "TIM/BLOK.TIM", 320, 0, 0x7E01 },
     { "TIM/SNOW.TIM", 320, 100, 0x2014 },
     { "TIM/SPIRAL.TIM", 320, 130, 0x2B94 },
@@ -206,7 +206,7 @@ void (*g_object_funcs[])(Object *obj) = {
     Effect_Firework, Effect_SecretGrade, Effect_Bravo, Effect_Combo, Effect_GradeUp,
 };
 
-void func_8004DBC4(s16 x, s16 y, s16 z) {
+void Matrix_SetRotation(s16 x, s16 y, s16 z) {
     MATRIX m;
     SVECTOR r;
 
@@ -326,7 +326,7 @@ void Item_ColorDrill(DropTask *task) {
             task->timer = 50;
             task->color = rand() % 7 + 2;
             task->count = 0;
-            D_801859B8[other->index] = task->color;
+            g_drill_color[other->index] = task->color;
             SetTile(&w->tile[0]);
             w->tile[0].w = 0x38;
             w->tile[0].h = 0x38;
@@ -373,9 +373,9 @@ void Item_ColorDrill(DropTask *task) {
             w->tile[1].g0 = g_block_colors[c][1];
             w->tile[1].b0 = g_block_colors[c][2];
             task->color = c;
-            D_801859B8[other->index] = task->color;
+            g_drill_color[other->index] = task->color;
         }
-        func_8004EAC8(task);
+        ColorDrill_DrawRoulette(task);
         if (g_pad_pressed[other->index] & 0x98) {
             task->timer = 1;
         }
@@ -396,7 +396,7 @@ void Item_ColorDrill(DropTask *task) {
         }
         break;
     case 4:
-        func_8004E908(task);
+        ColorDrill_DrawTrail(task);
         for (i = 7; i > 0; i--) {
             w->trail[i].x.l = w->trail[i - 1].x.l;
             w->trail[i].y.l = w->trail[i - 1].y.l;
@@ -410,7 +410,7 @@ void Item_ColorDrill(DropTask *task) {
         }
         break;
     case 5:
-        func_8004E908(task);
+        ColorDrill_DrawTrail(task);
         for (i = 7; i > 0; i--) {
             w->trail[i].x.l = w->trail[i - 1].x.l;
             w->trail[i].y.l = w->trail[i - 1].y.l;
@@ -526,7 +526,7 @@ void Item_ColorDrill(DropTask *task) {
     }
 }
 
-void func_8004E908(Unk8004E908Task *task) {
+void ColorDrill_DrawTrail(Unk8004E908Task *task) {
     PlayerState *other;
     Unk8004E908Work *work;
     SVECTOR *v;
@@ -568,7 +568,7 @@ void func_8004E908(Unk8004E908Task *task) {
     }
 }
 
-void func_8004EAC8(DropTask *task) {
+void ColorDrill_DrawRoulette(DropTask *task) {
     PlayerState *other;
     DropWork *work;
     SVECTOR *v;
@@ -599,7 +599,7 @@ void func_8004EAC8(DropTask *task) {
     Ot_AddPrim(&g_db->ot[5], &work->tile[g_db_index]);
 }
 
-void func_8004EBEC(void) {
+void ItemTask_UpdatePlayers(void) {
     s32 i;
     s32 state;
 
@@ -616,13 +616,13 @@ void func_8004EBEC(void) {
 void ItemTask_Init(void) {
     s32 i;
 
-    D_801C42C4 = 6;
-    D_801722F8 = NULL;
-    D_801C0060 = NULL;
+    g_item_task_free = 6;
+    g_item_task_head = NULL;
+    g_item_task_tail = NULL;
     for (i = 0; i < 6; i++) {
-        D_801C42D0[i].hdr.raw = 0;
-        *D_801C42D0[i].unk_08 = 0;
-        memset(&D_801C42D0[i].work, 0, 0x100);
+        g_item_tasks[i].hdr.raw = 0;
+        *g_item_tasks[i].unk_08 = 0;
+        memset(&g_item_tasks[i].work, 0, 0x100);
     }
 }
 
@@ -631,19 +631,19 @@ Channel *ItemTask_Alloc(void) {
     Channel *p;
     Channel *tail;
 
-    if (D_801C42C4 != 0) {
-        p = D_801C42D0;
+    if (g_item_task_free != 0) {
+        p = g_item_tasks;
         for (i = 0; i < 6; i++, p++) {
             if (p->hdr.s.active == 0) {
-                D_801C42C4--;
-                if (D_801722F8 == NULL) {
-                    D_801C0060 = p;
-                    D_801722F8 = p;
+                g_item_task_free--;
+                if (g_item_task_head == NULL) {
+                    g_item_task_tail = p;
+                    g_item_task_head = p;
                     p->next = NULL;
                     p->prev = NULL;
                 } else {
-                    tail = D_801C0060;
-                    D_801C0060 = p;
+                    tail = g_item_task_tail;
+                    g_item_task_tail = p;
                     p->next = tail->next;
                     tail->next = p;
                     p->prev = tail;
@@ -663,11 +663,11 @@ void ItemTask_UpdateAll(void) {
     Channel *node;
     u8 type;
 
-    if (D_801722F8 == NULL) {
+    if (g_item_task_head == NULL) {
         return;
     }
 
-    node = D_801722F8;
+    node = g_item_task_head;
     do {
         if (node->hdr.s.active == 1) {
             type = node->hdr.s.type;
@@ -678,33 +678,33 @@ void ItemTask_UpdateAll(void) {
             }
         } else {
             if (node->prev == NULL) {
-                D_801722F8 = node->next;
+                g_item_task_head = node->next;
             } else {
                 node->prev->next = node->next;
             }
             if (node->next == NULL) {
-                D_801C0060 = node->prev;
+                g_item_task_tail = node->prev;
             } else {
                 node->next->prev = node->prev;
             }
             node->hdr.raw = 0;
             node->unk_08[0] = 0;
             memset(&node->work, 0, sizeof(node->work));
-            D_801C42C4++;
+            g_item_task_free++;
         }
         node = node->next;
     } while (node != NULL);
 
-    if (D_801722F8 != NULL) {
-        func_80048F08(D_801722F8);
+    if (g_item_task_head != NULL) {
+        func_80048F08(g_item_task_head);
     }
 }
 
-void func_8004EF04(void) {
+void Game_LoadTextures(void) {
     TimLoadEntry *p;
     RECT rect;
 
-    p = D_800749F8;
+    p = g_game_textures;
     while (p->name[0] != 0) {
         if (File_Load((void *)RAM_PTR(0x801C9000), p->name) > 0) {
             Tim_Upload((void *)RAM_PTR(0x801C9000), p->unk_12, p->unk_14, p->unk_16);
@@ -729,8 +729,8 @@ void func_8004EF04(void) {
     LoadImage(&rect, (u32 *)RAM_PTR(0x801DC000));
 }
 
-void func_8004F038(void) {
-    func_80031558();
+void Game_StartThread(void) {
+    Matrix_InitScratch();
     g_sys.attract = 0;
     g_sys.hud_hidden = 1;
     Thread_Wait(1);
@@ -740,12 +740,12 @@ void func_8004F038(void) {
     }
 }
 
-void func_8004F090(void) {
-    func_8004EF04();
+void Game_LoadGraphics(void) {
+    Game_LoadTextures();
     GameCommon_Reset();
 }
 
-void func_8004F0B8(void) {
+void ClutFade_Reset(void) {
     ClutFade_StopAll();
 }
 
@@ -791,7 +791,7 @@ void Clut_LoadRow(u32 index, s16 x, u32 *data, s32 w) {
     LoadImage(&rect, data);
 }
 
-s16 func_8004F330(u16 clut, s16 x_off, u16 *src, u16 *dst, s16 count, s16 frames) {
+s16 ClutFade_Start(u16 clut, s16 x_off, u16 *src, u16 *dst, s16 count, s16 frames) {
     s16 i;
     s16 j;
     ClutFade *p;
@@ -902,11 +902,11 @@ void Thread_Exec(void (*func)(void)) {
     ChangeTh(0xFF000000);
 }
 
-void func_8004F864(s32 i) {
+void Thread_Suspend(s32 i) {
     THREADS[i].flags |= 0x10;
 }
 
-void func_8004F888(s32 i) {
+void Thread_Resume(s32 i) {
     THREADS[i].flags &= ~0x10;
 }
 
@@ -1135,8 +1135,8 @@ u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut) {
     return tpage;
 }
 
-u16 func_80050090(Unk80050090 *arg0, s16 x, s16 y) {
-    u16 ret = LoadTPage(arg0->data, arg0->unk_02, 0, x, y, arg0->unk_04, arg0->unk_06);
+u16 Image_Upload(Unk80050090 *img, s16 x, s16 y) {
+    u16 ret = LoadTPage(img->data, img->unk_02, 0, x, y, img->unk_04, img->unk_06);
     DrawSync(0);
     return ret;
 }

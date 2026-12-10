@@ -217,7 +217,7 @@ var D_80172268
 var D_8017226C
 var D_80172270
 gap 0x84
-var D_801722F8
+var g_item_task_head
 gap 0x4
 var g_scene
 var g_code_progress
@@ -310,7 +310,7 @@ var g_pad_hold_frames
 gap 0xc
 var D_801859B4
 var D_801859B6
-var D_801859B8
+var g_drill_color
 var D_801859BA
 gap 0x1
 var D_801859BC
@@ -349,7 +349,7 @@ gap 0x7
 var g_objects
 var D_801C0058
 var g_mode_flags
-var D_801C0060
+var g_item_task_tail
 var D_801C0064
 var g_sys
 gap 0x4
@@ -411,11 +411,11 @@ var D_801C42B4
 var D_801C42B8
 var D_801C42BC
 var D_801C42C0
-var D_801C42C4
+var g_item_task_free
 gap 0x2
 var g_pad_changed
 var D_801C42CC
-var D_801C42D0
+var g_item_tasks
 var D_801C5B60
 var D_801C5B64
 var D_801C5B68

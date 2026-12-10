@@ -17,7 +17,7 @@ void Transition_Reset(void);
 s32 Transition_Start(u8, u8, s16);
 s32 File_Load(void *dst, char *name);
 void Tim_Load(u32 *, s32);
-void func_8004F038(void);
+void Game_StartThread(void);
 void Thread_Exec(void (*fn)(void));
 s32 rand(void);
 void SetSemiTrans(void *p, s32 abe);
@@ -76,8 +76,8 @@ void Field_DrawAll(void);
 void func_8001A0FC(void);
 void Player_ClearSecretModes(PlayerState *p);
 void func_8001E7E4(void);
-void func_80031558(void);
-void func_8004EF04(void);
+void Matrix_InitScratch(void);
+void Game_LoadTextures(void);
 void Object_InitPool(void);
 void Object_UpdateAll(void);
 s32 KanjiFntOpen(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -494,7 +494,7 @@ void Attract_ThreadMain(void) {
         case 0x63:
             g_sys.hud_hidden = 1;
             g_cur_thread->state[0] = 0;
-            Thread_Exec(func_8004F038);
+            Thread_Exec(Game_StartThread);
             break;
         }
         Thread_Wait(1);
@@ -983,12 +983,12 @@ s32 Demo_Tutorial1(void) {
     switch (g_cur_thread->state[2]) {
     case 0:
         g_cur_thread->state[2]++;
-        func_80031558();
+        Matrix_InitScratch();
         g_mode_flags &= ~0x10000;
         Object_InitPool();
         func_8001A0FC();
         Players_Init();
-        func_8004EF04();
+        Game_LoadTextures();
         Transition_Reset();
         Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
@@ -1354,11 +1354,11 @@ s32 Demo_Tutorial2(void) {
     switch (g_cur_thread->state[2]) {
     case 0:
         g_cur_thread->state[2]++;
-        func_80031558();
+        Matrix_InitScratch();
         Object_InitPool();
         func_8001A0FC();
         Players_Init();
-        func_8004EF04();
+        Game_LoadTextures();
         Transition_Reset();
         Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
@@ -1713,13 +1713,13 @@ void Demo_S3Player(void) {
     switch (g_cur_thread->state[2]) {
     case 0:
         g_cur_thread->state[2] = 1;
-        func_80031558();
+        Matrix_InitScratch();
         Object_InitPool();
         func_8001A0FC();
         g_cur_thread->unk_68 = g_random_seed;
         g_random_seed = 0x1B60;
         Players_Init();
-        func_8004EF04();
+        Game_LoadTextures();
         Transition_Reset();
         Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
@@ -1932,13 +1932,13 @@ void Demo_GmPlayer(void) {
     switch (g_cur_thread->state[2]) {
     case 0:
         g_cur_thread->state[2] = 1;
-        func_80031558();
+        Matrix_InitScratch();
         Object_InitPool();
         func_8001A0FC();
         g_cur_thread->unk_68 = g_random_seed;
         g_random_seed = 0x1B60;
         Players_Init();
-        func_8004EF04();
+        Game_LoadTextures();
         Transition_Reset();
         Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);

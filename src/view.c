@@ -27,7 +27,7 @@ static inline void Matrix_Clear(MATRIX *m) {
 
 s32 D_80072C78[] = { 0, 0 };
 
-void func_80031558(void) {
+void Matrix_InitScratch(void) {
     D_801C2150 = (MATRIX *)HW_PTR(0x1F800100);
     g_matrix = (MATRIX *)HW_PTR(0x1F800120);
     g_matrix_work = (MATRIX *)HW_PTR(0x1F800140);

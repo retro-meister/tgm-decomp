@@ -30,7 +30,7 @@ void Coin_Reset(void);
 void EnterCriticalSection(void);
 void VBlank_Handler(void);
 void ExitCriticalSection(void);
-void func_8004F090(void);
+void Game_LoadGraphics(void);
 void Music_Update(void);
 void Thread_Schedule(void);
 void Text_Flush(void);
@@ -75,7 +75,7 @@ int main(void) {
     EnableEvent(D_80172270);
     SetRCnt(0xF2000003, 1, 0x1000);
     StartRCnt(0xF2000003);
-    func_8004F090();
+    Game_LoadGraphics();
     for (;;) {
         g_frame_count++;
         ResetRCnt(0xF2000001);

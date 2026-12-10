@@ -4,7 +4,7 @@ s16 g_game_settings;
 void Task_RunAll(void);
 void Task_Init(void);
 void Object_InitPool(void);
-void func_8004F090(void);
+void Game_LoadGraphics(void);
 void func_8001A0FC(void);
 void Task_Create(void (*fn)(void), s32 arg1);
 void func_8001DB70(void);
@@ -56,7 +56,7 @@ void Game_ThreadMain(void) {
 void Game_Init(void) {
     Task_Init();
     Object_InitPool();
-    func_8004F090();
+    Game_LoadGraphics();
     func_8001A0FC();
     Task_Create(func_8001DB70, 0);
     Task_Create(func_8001DA04, 0);
