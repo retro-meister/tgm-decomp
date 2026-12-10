@@ -11,7 +11,7 @@ Byte-matching decompilation and PC port of **Tetris: The Grand Master**.
 - All functions have been decompiled and are byte-macthing.
 - 18 functions are confirmed hand-written assembly.
 - All functions and data have been named.
-- Game ported to macOS and Windows (only macOS has been properly tested currently).
+- Game ported to macOS, Windows, and Linux (only macOS has been properly tested currently).
 - PC port supports runahead.
 
 ## Building
@@ -41,9 +41,24 @@ cmake --build build/port
 build/port/tgmj /path/to/tgmj.zip
 ```
 
+### Linux
+
+Requires clang, CMake, Ninja and SDL's build dependencies. On Ubuntu/Debian:
+
+```sh
+sudo apt install clang cmake ninja-build pkg-config libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libegl-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev
+```
+
+```sh
+git submodule update --init
+cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+cmake --build build/port
+build/port/tgmj /path/to/tgmj.zip
+```
+
 ### Windows
 
-Requires CMake, Ninja and [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (`scoop install cmake ninja mingw-mstorsjo-llvm-ucrt`). MSVC can't build the game code.
+Requires CMake, Ninja and [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (`scoop install cmake ninja mingw-mstorsjo-llvm-ucrt`). Works on x64 and ARM64. MSVC can't build the game code.
 
 ```sh
 git submodule update --init
