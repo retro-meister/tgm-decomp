@@ -139,6 +139,7 @@ static ScriptStep *script;
 static int script_len;
 static int script_pos;
 static Inputs script_now;
+static Inputs control_now;
 static FILE *record;
 static Inputs recorded;
 static Uint64 key_down_ns[SDL_SCANCODE_COUNT];
@@ -160,6 +161,25 @@ static const Control *FindControl(const char *name) {
         }
     }
     return NULL;
+}
+
+unsigned int PortInputControlButton(const char* name) {
+    const Control* c = FindControl(name);
+    if (c == NULL) {
+        return 0;
+    }
+    if (c->port == IN_P1) {
+        return c->bit;
+    }
+    if (c->port == IN_SYSTEM && (c->bit == 0x01 || c->bit == 0x10)) {
+        return (unsigned int)c->bit << 8;
+    }
+    return 0;
+}
+
+void PortInputSetControlButtons(unsigned int buttons) {
+    control_now.b[IN_P1] = (u8)buttons;
+    control_now.b[IN_SYSTEM] = (u8)(buttons >> 8);
 }
 
 static void LoadScript(const char *path) {
@@ -389,6 +409,13 @@ static void Sample(void) {
     PortMusicVBlank();
     PortSoundVBlank();
     SDL_PumpEvents();
+    if (PortControlEnabled()) {
+        Store(&control_now);
+        if (record != NULL) {
+            Record(&control_now);
+        }
+        return;
+    }
     ReadLive(&live);
     MeasureLag();
     if (record != NULL) {
@@ -410,7 +437,7 @@ void PortInputInit(void) {
     memset(&none, 0, sizeof(none));
     Store(&none);
     SDL_InitSubSystem(SDL_INIT_GAMEPAD);
-    if ((s = getenv("TGM_INPUT")) != NULL && *s) {
+    if (!PortControlEnabled() && (s = getenv("TGM_INPUT")) != NULL && *s) {
         LoadScript(s);
     }
     if ((s = getenv("TGM_RECORD")) != NULL && *s) {

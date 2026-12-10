@@ -70,6 +70,9 @@ set_source_files_properties(${GAME_SOURCES}
     PROPERTIES COMPILE_OPTIONS
     "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/game_sections.h")
 target_link_libraries(tgmj PRIVATE psyz miniz sevenzip_dec)
+if(WIN32)
+    target_link_libraries(tgmj PRIVATE ws2_32)
+endif()
 
 if(MSVC)
     message(FATAL_ERROR "Build with clang-cl or MinGW; the game source uses GNU C.")

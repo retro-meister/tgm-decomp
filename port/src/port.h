@@ -68,6 +68,13 @@ void PortTestInit(void);
 /* The board's input ports, from the keyboard, gamepads and input scripts
  * (input.c). */
 void PortInputInit(void);
+unsigned int PortInputControlButton(const char* name);
+void PortInputSetControlButtons(unsigned int buttons);
+
+/* Optional localhost lockstep control (control.c). */
+int PortControlInit(void);
+int PortControlEnabled(void);
+void PortControlBeforeBlank(void);
 
 /* Vertical blanks since the start: the test mode's frame numbers. */
 long PortVBlanks(void);

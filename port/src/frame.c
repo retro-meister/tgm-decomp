@@ -261,8 +261,11 @@ int PortDrawSync(int mode) {
     } else if (count == 0 || count == drawsync_last) {
         if (count == 0) {
             if (!PortRunAheadActive()) {
-                CheckStateKeys();
+                if (!PortControlEnabled()) {
+                    CheckStateKeys();
+                }
                 PortTestBeforeBlank();
+                PortControlBeforeBlank();
             }
             PortRunAheadBeforeBlank();
         }

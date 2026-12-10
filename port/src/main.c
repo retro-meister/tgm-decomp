@@ -26,6 +26,9 @@ int main(int argc, char** argv) {
         printf("ROM set OK\n");
         return 0;
     }
+    if (PortControlInit() != 0) {
+        return 1;
+    }
     PortFrameInit();
     PortQuirksInit();
     PortInputInit();

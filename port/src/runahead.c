@@ -36,6 +36,9 @@ void PortRunAheadInit(void) {
             frames = 0;
         }
     }
+    if (PortControlEnabled()) {
+        frames = 0;
+    }
     s = getenv("TGM_PRESENT_LOG");
     present_log = s != NULL && *s && *s != '0';
 }
