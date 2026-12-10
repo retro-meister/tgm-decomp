@@ -97,7 +97,7 @@ void Test_CheckSwitch(void) {
         g_coin.coins[1] = 0;
         g_coin.coins[0] = 0;
         g_coin.state.both = 0;
-        g_coin.unk_01 = 0;
+        g_coin.service_state = 0;
         g_coin.flags = 3;
         ZnCoinOutClear2(2);
         ZnCoinOutClear2(0x20);

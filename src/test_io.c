@@ -681,7 +681,7 @@ void Test_Output(void) {
         case 1:
             if (!(g_pad_history[0].u.p[0] & 0x10)) {
                 g_coin.state.p[0] = 0;
-                g_coin.unk_0A++;
+                g_coin.meter_pending++;
                 if (g_coin.coins[0] < 0xFF) {
                     g_coin.coins[0]++;
                 }

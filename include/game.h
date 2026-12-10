@@ -134,13 +134,13 @@ typedef union {
 
 typedef struct {
     u8 flags;
-    u8 unk_01;
+    u8 service_state;
     CoinPair state;
     u8 coins[2];
     u8 credits[2];
-    u8 unk_08;
-    u8 unk_09;
-    s16 unk_0A;
+    u8 meter_state;
+    u8 meter_timer;
+    s16 meter_pending;
     CoinPair timer;
     u8 pad_0E[2];
     s32 coin_counter;
@@ -414,8 +414,8 @@ extern s32 g_db_index;
 extern void MulRotMatrix0(MATRIX *a, MATRIX *b);
 
 /* Game functions */
-void func_80020120(s32 arg0, s32 arg1);
-void func_800202C4(s32 arg0, s32 arg1);
+void Coin_ReadSwitch(s32 mask, s32 id);
+void Coin_ReadSwitchShared(s32 mask, s32 id);
 void Sound_Play(s32 bank, s32 id, s32 voice);
 s32 File_Load(void *dst, char *name);
 Object *Object_Alloc(void);
@@ -430,7 +430,7 @@ void Task_Yield(void);
 s32 ZnSystemRead(void);
 void Player_UpdatePlay(PlayerState *p);
 void Coin_UseCredit(s32 player, s32 id);
-void func_80020454(s32 both);
+void Coin_AddServiceCreditDefault(s32 both);
 void Coin_SaveCounters(void);
 void Bg3D_DrawFloaters(void);
 void SetDispMask(s32 arg0);

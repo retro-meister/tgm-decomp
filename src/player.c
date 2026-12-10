@@ -26,7 +26,7 @@ extern s32 g_play_count;
 s32 g_vs_play_count;
 s32 Player_NoSecretModes(PlayerState *p);
 s32 Player_CheckStart(s32 player);
-void func_80020C38(void);
+void Rng_SaveSeed(void);
 typedef struct {
     u8 active;
     u8 arg;
@@ -730,7 +730,7 @@ void Player_StartGame(PlayerState *p) {
     if (!(g_mode_flags_latched & 3)) {
         p->mode = 4;
         p->phase = 0;
-        func_80020C38();
+        Rng_SaveSeed();
         p->flags |= 1;
         Player_Reset(p);
         flags = p->flags;

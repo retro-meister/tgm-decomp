@@ -10,7 +10,7 @@ extern u16 g_pad_repeat[2];
 extern u16 D_80172248;
 extern volatile u16 g_vblank_count;
 void ZnBiosB60(void);
-void func_8001E8DC(void);
+void Coin_Update(void);
 s32 D_80176920;
 s32 D_80176934;
 extern u16 D_801C5C10[4];
@@ -151,7 +151,7 @@ void VBlank_Handler(void) {
     if (D_80172248 == 0) {
         ZnBiosB60();
     }
-    func_8001E8DC();
+    Coin_Update();
     g_vblank_count++;
     if (g_vblank_count == 0) {
     }
@@ -631,7 +631,7 @@ void Coin_ThreadMain(void) {
             } else {
                 g_debug_flags &= ~8;
             }
-            g_coin.flags = g_coin.unk_01 = g_coin.state.both = g_coin.coins[0] =
+            g_coin.flags = g_coin.service_state = g_coin.state.both = g_coin.coins[0] =
                 g_coin.coins[1] = g_coin.credits[0] = g_coin.credits[1] =
                     g_coin.timer.both = 0;
             Country_ReadRegion();
@@ -1040,9 +1040,9 @@ void func_800434BC(void) {
 }
 
 void Coin_Reset(void) {
-    g_coin.flags = g_coin.unk_01 = g_coin.state.both = g_coin.coins[0] =
-        g_coin.coins[1] = g_coin.credits[0] = g_coin.credits[1] = g_coin.unk_08 =
-            g_coin.unk_09 = g_coin.unk_0A = g_coin.timer.both = 0;
+    g_coin.flags = g_coin.service_state = g_coin.state.both = g_coin.coins[0] =
+        g_coin.coins[1] = g_coin.credits[0] = g_coin.credits[1] = g_coin.meter_state =
+            g_coin.meter_timer = g_coin.meter_pending = g_coin.timer.both = 0;
 }
 
 void Eeprom_Format(void) {

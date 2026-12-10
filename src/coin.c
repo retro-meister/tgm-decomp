@@ -8,120 +8,120 @@ extern s32 g_play_time;
 void ZnCoinOutSet(u8 bits);
 void ZnCoinOutClear(u8 bits);
 
-void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_8001F5C0(s32 player);
-void func_8001F8D0(s32 arg0);
-void func_8001FD80(s32 arg0, s32 arg1, s32 arg2);
-void func_800200B4(s32 arg0);
-void func_80020120(s32 mask, s32 id);
-void func_800202C4(s32 mask, s32 id);
-void func_800207BC(s32 arg0);
-void func_80020CD8(void);
+void Coin_UnlockIfRoom(s32 mask, s32 out, s32 slot, s32 flag);
+void Coin_UnlockIfRoomShared(s32 mask, s32 out, s32 slot, s32 flag);
+void Coin_AddCredits(s32 player);
+void Coin_AddCreditsShared(s32 player);
+void Coin_LockIfFull(s32 player, s32 out, s32 flag);
+void Coin_LockIfFullShared(s32 player);
+void Coin_ReadSwitch(s32 mask, s32 id);
+void Coin_ReadSwitchShared(s32 mask, s32 id);
+void Coin_ReadService(s32 both);
+void Coin_UpdateMeter(void);
 
-void func_8001E8DC(void) {
+void Coin_Update(void) {
     ZnSystemRead();
-    func_80020CD8();
+    Coin_UpdateMeter();
     if (g_sys.test_mode == 1) {
         return;
     }
     switch ((g_system_settings >> 8) & 3) {
     case 1:
-        func_800207BC(1);
+        Coin_ReadService(1);
         if (!(g_coin.flags & 1)) {
-            func_80020120(1, 0);
+            Coin_ReadSwitch(1, 0);
         } else {
-            func_8001EDD8(1, 2, 0, 1);
+            Coin_UnlockIfRoom(1, 2, 0, 1);
         }
-        func_8001F5C0(0);
-        func_8001FD80(0, 2, 1);
+        Coin_AddCredits(0);
+        Coin_LockIfFull(0, 2, 1);
         if (!(g_coin.flags & 2)) {
-            func_80020120(2, 1);
+            Coin_ReadSwitch(2, 1);
         } else {
-            func_8001EDD8(2, 0x20, 1, 2);
+            Coin_UnlockIfRoom(2, 0x20, 1, 2);
         }
-        func_8001F5C0(1);
-        func_8001FD80(1, 0x20, 2);
+        Coin_AddCredits(1);
+        Coin_LockIfFull(1, 0x20, 2);
         break;
     case 0:
-        func_800207BC(0);
+        Coin_ReadService(0);
         if (!(g_coin.flags & 3)) {
-            func_800202C4(1, 0);
+            Coin_ReadSwitchShared(1, 0);
         } else {
-            func_8001F2A8(1, 2, 0, 1);
+            Coin_UnlockIfRoomShared(1, 2, 0, 1);
         }
-        func_8001F8D0(0);
-        func_800200B4(0);
+        Coin_AddCreditsShared(0);
+        Coin_LockIfFullShared(0);
         if (!(g_coin.flags & 3)) {
-            func_800202C4(2, 0);
+            Coin_ReadSwitchShared(2, 0);
         } else {
-            func_8001F2A8(2, 2, 0, 1);
+            Coin_UnlockIfRoomShared(2, 2, 0, 1);
         }
-        func_8001F8D0(0);
-        func_800200B4(0);
+        Coin_AddCreditsShared(0);
+        Coin_LockIfFullShared(0);
         break;
     case 2:
-        func_800207BC(0);
+        Coin_ReadService(0);
         if (!(g_coin.flags & 1)) {
-            func_80020120(1, 0);
+            Coin_ReadSwitch(1, 0);
         } else {
-            func_8001EDD8(1, 2, 0, 1);
+            Coin_UnlockIfRoom(1, 2, 0, 1);
         }
-        func_8001F8D0(0);
-        func_8001FD80(0, 2, 1);
+        Coin_AddCreditsShared(0);
+        Coin_LockIfFull(0, 2, 1);
         break;
     }
 }
 
-void func_8001EB00(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    g_coin.flags ^= arg3;
-    ZnCoinOutSet2(arg1);
+void Coin_Unlock(s32 mask, s32 out, s32 slot, s32 flag) {
+    g_coin.flags ^= flag;
+    ZnCoinOutSet2(out);
 }
 
-void func_8001EB30(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Coin_UnlockIfRoomHispanic(s32 mask, s32 out, s32 slot, s32 flag) {
     s32 mode = g_system_settings & 0x1F;
 
     switch (mode) {
     case 0:
     case 1:
-        if (g_coin.credits[arg2] + (mode + 1) < 10) {
-            g_coin.flags ^= arg3;
-            ZnCoinOutSet2(arg1);
+        if (g_coin.credits[slot] + (mode + 1) < 10) {
+            g_coin.flags ^= flag;
+            ZnCoinOutSet2(out);
         }
         break;
     case 2:
-        if (g_coin.credits[arg2] < 9) {
-            g_coin.flags ^= arg3;
-            ZnCoinOutSet2(arg1);
+        if (g_coin.credits[slot] < 9) {
+            g_coin.flags ^= flag;
+            ZnCoinOutSet2(out);
         }
         break;
     }
-    func_80020120(arg0, arg2);
+    Coin_ReadSwitch(mask, slot);
 }
 
-void func_8001EC0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Coin_UnlockIfRoomBrazil(s32 mask, s32 out, s32 slot, s32 flag) {
     s32 mode = g_system_settings & 0x1F;
 
     switch (mode) {
     case 0:
     case 1:
     case 2:
-        if (g_coin.credits[arg2] + (mode + 1) < 10) {
-            g_coin.flags ^= arg3;
-            ZnCoinOutSet2(arg1);
+        if (g_coin.credits[slot] + (mode + 1) < 10) {
+            g_coin.flags ^= flag;
+            ZnCoinOutSet2(out);
         }
         break;
     case 3:
-        if (g_coin.credits[arg2] < 9) {
-            g_coin.flags ^= arg3;
-            ZnCoinOutSet2(arg1);
+        if (g_coin.credits[slot] < 9) {
+            g_coin.flags ^= flag;
+            ZnCoinOutSet2(out);
         }
         break;
     }
-    func_80020120(arg0, arg2);
+    Coin_ReadSwitch(mask, slot);
 }
 
-void func_8001ECE8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Coin_UnlockIfRoomDefault(s32 mask, s32 out, s32 slot, s32 flag) {
     switch (g_system_settings & 0x1F) {
     case 0:
     case 1:
@@ -132,9 +132,9 @@ void func_8001ECE8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 6:
     case 7:
     case 8:
-        if (g_coin.credits[arg2] + ((g_system_settings & 0x1F) + 1) < 10) {
-            g_coin.flags ^= arg3;
-            ZnCoinOutSet2(arg1);
+        if (g_coin.credits[slot] + ((g_system_settings & 0x1F) + 1) < 10) {
+            g_coin.flags ^= flag;
+            ZnCoinOutSet2(out);
         }
         break;
     case 9:
@@ -145,18 +145,18 @@ void func_8001ECE8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 14:
     case 15:
     case 16:
-        if (g_coin.credits[arg2] < 9) {
-            g_coin.flags ^= arg3;
-            ZnCoinOutSet2(arg1);
+        if (g_coin.credits[slot] < 9) {
+            g_coin.flags ^= flag;
+            ZnCoinOutSet2(out);
         }
         break;
     case 17:
         break;
     }
-    func_80020120(arg0, arg2);
+    Coin_ReadSwitch(mask, slot);
 }
 
-void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Coin_UnlockIfRoom(s32 mask, s32 out, s32 slot, s32 flag) {
     s32 n;
 
     switch (g_sys.region) {
@@ -165,15 +165,15 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         switch (n) {
         case 0:
         case 1:
-            if (g_coin.credits[arg2] + (n + 1) < 10) {
-                g_coin.flags ^= arg3;
-                ZnCoinOutSet2(arg1);
+            if (g_coin.credits[slot] + (n + 1) < 10) {
+                g_coin.flags ^= flag;
+                ZnCoinOutSet2(out);
             }
             break;
         case 2:
-            if (g_coin.credits[arg2] < 9) {
-                g_coin.flags ^= arg3;
-                ZnCoinOutSet2(arg1);
+            if (g_coin.credits[slot] < 9) {
+                g_coin.flags ^= flag;
+                ZnCoinOutSet2(out);
             }
             break;
         }
@@ -184,15 +184,15 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 0:
         case 1:
         case 2:
-            if (g_coin.credits[arg2] + (n + 1) < 10) {
-                g_coin.flags ^= arg3;
-                ZnCoinOutSet2(arg1);
+            if (g_coin.credits[slot] + (n + 1) < 10) {
+                g_coin.flags ^= flag;
+                ZnCoinOutSet2(out);
             }
             break;
         case 3:
-            if (g_coin.credits[arg2] < 9) {
-                g_coin.flags ^= arg3;
-                ZnCoinOutSet2(arg1);
+            if (g_coin.credits[slot] < 9) {
+                g_coin.flags ^= flag;
+                ZnCoinOutSet2(out);
             }
             break;
         }
@@ -209,9 +209,9 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 6:
         case 7:
         case 8:
-            if (g_coin.credits[arg2] + ((g_system_settings & 0x1F) + 1) < 10) {
-                g_coin.flags ^= arg3;
-                ZnCoinOutSet2(arg1);
+            if (g_coin.credits[slot] + ((g_system_settings & 0x1F) + 1) < 10) {
+                g_coin.flags ^= flag;
+                ZnCoinOutSet2(out);
             }
             break;
         case 9:
@@ -222,9 +222,9 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 14:
         case 15:
         case 16:
-            if (g_coin.credits[arg2] < 9) {
-                g_coin.flags ^= arg3;
-                ZnCoinOutSet2(arg1);
+            if (g_coin.credits[slot] < 9) {
+                g_coin.flags ^= flag;
+                ZnCoinOutSet2(out);
             }
             break;
         case 17:
@@ -232,16 +232,16 @@ void func_8001EDD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         break;
     }
-    func_80020120(arg0, arg2);
+    Coin_ReadSwitch(mask, slot);
 }
 
-void func_8001EFCC(void) {
+void Coin_UnlockShared(void) {
     g_coin.flags ^= 3;
     ZnCoinOutSet2(2);
     ZnCoinOutSet2(0x20);
 }
 
-void func_8001F004(s32 arg0, s32 arg1, s32 arg2) {
+void Coin_UnlockIfRoomSharedHispanic(s32 mask, s32 out, s32 slot) {
     s32 mode = g_system_settings & 0x1F;
     s32 n;
 
@@ -263,10 +263,10 @@ void func_8001F004(s32 arg0, s32 arg1, s32 arg2) {
         }
         break;
     }
-    func_800202C4(arg0, arg2);
+    Coin_ReadSwitchShared(mask, slot);
 }
 
-void func_8001F0E0(s32 arg0, s32 arg1, s32 arg2) {
+void Coin_UnlockIfRoomSharedBrazil(s32 mask, s32 out, s32 slot) {
     s32 mode = g_system_settings & 0x1F;
     s32 n;
 
@@ -289,10 +289,10 @@ void func_8001F0E0(s32 arg0, s32 arg1, s32 arg2) {
         }
         break;
     }
-    func_800202C4(arg0, arg2);
+    Coin_ReadSwitchShared(mask, slot);
 }
 
-void func_8001F1BC(s32 arg0, s32 arg1, s32 arg2) {
+void Coin_UnlockIfRoomSharedDefault(s32 mask, s32 out, s32 slot) {
     switch (g_system_settings & 0x1F) {
     case 0:
     case 1:
@@ -326,10 +326,10 @@ void func_8001F1BC(s32 arg0, s32 arg1, s32 arg2) {
     case 17:
         break;
     }
-    func_800202C4(arg0, arg2);
+    Coin_ReadSwitchShared(mask, slot);
 }
 
-void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Coin_UnlockIfRoomShared(s32 mask, s32 out, s32 slot, s32 flag) {
     s32 n;
 
     switch (g_sys.region) {
@@ -411,57 +411,57 @@ void func_8001F2A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         break;
     }
-    func_800202C4(arg0, arg2);
+    Coin_ReadSwitchShared(mask, slot);
 }
 
-void func_8001F490(s32 arg0) {
+void Coin_AddCreditsHispanic(s32 player) {
     s32 mode = g_system_settings & 0x1F;
 
     switch (mode) {
     case 0:
     case 1: {
-        u8 n = g_coin.coins[arg0] * (mode + 1);
+        u8 n = g_coin.coins[player] * (mode + 1);
 
-        g_coin.coins[arg0] = 0;
-        g_coin.credits[arg0] += n;
+        g_coin.coins[player] = 0;
+        g_coin.credits[player] += n;
         break;
     }
     case 2: {
 
-        if (g_coin.coins[arg0] > 18) {
-            g_coin.coins[arg0] = 18;
+        if (g_coin.coins[player] > 18) {
+            g_coin.coins[player] = 18;
         }
-        g_coin.credits[arg0] = g_coin.coins[arg0] >> 1;
+        g_coin.credits[player] = g_coin.coins[player] >> 1;
         break;
     }
     }
 }
 
-void func_8001F528(s32 arg0) {
+void Coin_AddCreditsBrazil(s32 player) {
     s32 mode = g_system_settings & 0x1F;
 
     switch (mode) {
     case 0:
     case 1:
     case 2: {
-        u8 n = g_coin.coins[arg0] * (mode + 1);
+        u8 n = g_coin.coins[player] * (mode + 1);
 
-        g_coin.coins[arg0] = 0;
-        g_coin.credits[arg0] += n;
+        g_coin.coins[player] = 0;
+        g_coin.credits[player] += n;
         break;
     }
     case 3: {
 
-        if (g_coin.coins[arg0] > 18) {
-            g_coin.coins[arg0] = 18;
+        if (g_coin.coins[player] > 18) {
+            g_coin.coins[player] = 18;
         }
-        g_coin.credits[arg0] = g_coin.coins[arg0] >> 1;
+        g_coin.credits[player] = g_coin.coins[player] >> 1;
         break;
     }
     }
 }
 
-void func_8001F5C0(s32 player) {
+void Coin_AddCredits(s32 player) {
     s32 n;
 
     switch (g_sys.region) {
@@ -532,7 +532,7 @@ void func_8001F5C0(s32 player) {
     }
 }
 
-void func_8001F7A0(void) {
+void Coin_AddCreditsSharedHispanic(void) {
     s32 mode = g_system_settings & 0x1F;
 
     switch (mode) {
@@ -554,7 +554,7 @@ void func_8001F7A0(void) {
     }
 }
 
-void func_8001F838(void) {
+void Coin_AddCreditsSharedBrazil(void) {
     s32 mode = g_system_settings & 0x1F;
 
     switch (mode) {
@@ -577,7 +577,7 @@ void func_8001F838(void) {
     }
 }
 
-void func_8001F8D0(s32 arg0) {
+void Coin_AddCreditsShared(s32 player) {
     s32 n;
     s32 k;
 
@@ -656,29 +656,29 @@ void func_8001F8D0(s32 arg0) {
     }
 }
 
-void func_8001FAC4(s32 arg0, s32 arg1) {
-    g_coin.flags |= arg1;
-    ZnCoinOutClear2(arg0);
+void Coin_Lock(s32 out, s32 flag) {
+    g_coin.flags |= flag;
+    ZnCoinOutClear2(out);
 }
 
-void func_8001FAF0(s32 arg0, s32 arg1, s32 arg2) {
+void Coin_LockIfFullHispanic(s32 player, s32 out, s32 flag) {
     s32 mode = g_system_settings & 0x1F;
     CoinState *p;
 
     switch (mode) {
     case 0:
     case 1:
-        p = (CoinState *)((u8 *)&g_coin + arg0);
+        p = (CoinState *)((u8 *)&g_coin + player);
         if (p->credits[0] + (mode + 1) >= 10) {
-            g_coin.flags |= arg2;
-            ZnCoinOutClear2(arg1);
+            g_coin.flags |= flag;
+            ZnCoinOutClear2(out);
         }
         break;
     case 2:
-        p = (CoinState *)((u8 *)&g_coin + arg0);
+        p = (CoinState *)((u8 *)&g_coin + player);
         if (p->credits[0] >= 9) {
-            g_coin.flags |= arg2;
-            ZnCoinOutClear2(arg1);
+            g_coin.flags |= flag;
+            ZnCoinOutClear2(out);
         }
         break;
     default:
@@ -689,7 +689,7 @@ void func_8001FAF0(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_8001FBC4(s32 arg0, s32 arg1, s32 arg2) {
+void Coin_LockIfFullBrazil(s32 player, s32 out, s32 flag) {
     s32 mode = g_system_settings & 0x1F;
     CoinState *p;
 
@@ -697,17 +697,17 @@ void func_8001FBC4(s32 arg0, s32 arg1, s32 arg2) {
     case 0:
     case 1:
     case 2:
-        p = (CoinState *)((u8 *)&g_coin + arg0);
+        p = (CoinState *)((u8 *)&g_coin + player);
         if (p->credits[0] + (mode + 1) >= 10) {
-            g_coin.flags |= arg2;
-            ZnCoinOutClear2(arg1);
+            g_coin.flags |= flag;
+            ZnCoinOutClear2(out);
         }
         break;
     case 3:
-        p = (CoinState *)((u8 *)&g_coin + arg0);
+        p = (CoinState *)((u8 *)&g_coin + player);
         if (p->credits[0] >= 9) {
-            g_coin.flags |= arg2;
-            ZnCoinOutClear2(arg1);
+            g_coin.flags |= flag;
+            ZnCoinOutClear2(out);
         }
         break;
     default:
@@ -718,7 +718,7 @@ void func_8001FBC4(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_8001FC98(s32 arg0, s32 arg1, s32 arg2) {
+void Coin_LockIfFullDefault(s32 player, s32 out, s32 flag) {
     CoinState *p;
 
     switch (g_system_settings & 0x1F) {
@@ -731,10 +731,10 @@ void func_8001FC98(s32 arg0, s32 arg1, s32 arg2) {
     case 6:
     case 7:
     case 8:
-        p = (CoinState *)((u8 *)&g_coin + arg0);
+        p = (CoinState *)((u8 *)&g_coin + player);
         if (p->credits[0] + ((g_system_settings & 0x1F) + 1) >= 10) {
-            g_coin.flags |= arg2;
-            ZnCoinOutClear2(arg1);
+            g_coin.flags |= flag;
+            ZnCoinOutClear2(out);
         }
         break;
     case 9:
@@ -745,10 +745,10 @@ void func_8001FC98(s32 arg0, s32 arg1, s32 arg2) {
     case 14:
     case 15:
     case 16:
-        p = (CoinState *)((u8 *)&g_coin + arg0);
+        p = (CoinState *)((u8 *)&g_coin + player);
         if (p->credits[0] >= 9) {
-            g_coin.flags |= arg2;
-            ZnCoinOutClear2(arg1);
+            g_coin.flags |= flag;
+            ZnCoinOutClear2(out);
         }
         break;
     case 17:
@@ -761,28 +761,28 @@ void func_8001FC98(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_8001FD80(s32 arg0, s32 arg1, s32 arg2) {
+void Coin_LockIfFull(s32 player, s32 out, s32 flag) {
     switch (g_sys.region) {
     case 4:
-        func_8001FAF0(arg0, arg1, arg2);
+        Coin_LockIfFullHispanic(player, out, flag);
         break;
     case 5:
-        func_8001FBC4(arg0, arg1, arg2);
+        Coin_LockIfFullBrazil(player, out, flag);
         break;
     case 3:
     default:
-        func_8001FC98(arg0, arg1, arg2);
+        Coin_LockIfFullDefault(player, out, flag);
         break;
     }
 }
 
-void func_8001FDEC(void) {
+void Coin_LockShared(void) {
     g_coin.flags |= 3;
     ZnCoinOutClear2(2);
     ZnCoinOutClear2(0x20);
 }
 
-void func_8001FE24(void) {
+void Coin_LockIfFullSharedHispanic(void) {
     s32 mode = g_system_settings & 0x1F;
     CoinState *p;
 
@@ -812,7 +812,7 @@ void func_8001FE24(void) {
     }
 }
 
-void func_8001FEF8(void) {
+void Coin_LockIfFullSharedBrazil(void) {
     s32 mode = g_system_settings & 0x1F;
     CoinState *p;
 
@@ -843,7 +843,7 @@ void func_8001FEF8(void) {
     }
 }
 
-void func_8001FFCC(void) {
+void Coin_LockIfFullSharedDefault(void) {
     CoinState *p;
 
     switch (g_system_settings & 0x1F) {
@@ -888,22 +888,22 @@ void func_8001FFCC(void) {
     }
 }
 
-void func_800200B4(s32 arg0) {
+void Coin_LockIfFullShared(s32 player) {
     switch (g_sys.region) {
     case 4:
-        func_8001FE24();
+        Coin_LockIfFullSharedHispanic();
         break;
     case 5:
-        func_8001FEF8();
+        Coin_LockIfFullSharedBrazil();
         break;
     case 0:
     default:
-        func_8001FFCC();
+        Coin_LockIfFullSharedDefault();
         break;
     }
 }
 
-void func_80020120(s32 mask, s32 id) {
+void Coin_ReadSwitch(s32 mask, s32 id) {
     s32 buttons;
     s32 other;
 
@@ -922,7 +922,7 @@ void func_80020120(s32 mask, s32 id) {
                 g_coin.state.p[id] = 0;
                 Sound_Play(0, 7, -1);
                 g_coin.coin_counter++;
-                g_coin.unk_0A++;
+                g_coin.meter_pending++;
                 if (g_coin.coins[id] < 0xFF) {
                     g_coin.coins[id]++;
                 }
@@ -953,7 +953,7 @@ void func_80020120(s32 mask, s32 id) {
     }
 }
 
-void func_800202C4(s32 mask, s32 id) {
+void Coin_ReadSwitchShared(s32 mask, s32 id) {
     s32 buttons;
     s32 other;
 
@@ -972,7 +972,7 @@ void func_800202C4(s32 mask, s32 id) {
                 g_coin.state.p[other] = 0;
                 Sound_Play(0, 7, -1);
                 g_coin.coin_counter++;
-                g_coin.unk_0A++;
+                g_coin.meter_pending++;
                 if (g_coin.coins[0] < 0xFF) {
                     g_coin.coins[0]++;
                 }
@@ -1003,7 +1003,7 @@ void func_800202C4(s32 mask, s32 id) {
     }
 }
 
-void func_80020454(s32 both) {
+void Coin_AddServiceCreditDefault(s32 both) {
     switch (g_system_settings & 0x1F) {
     case 0:
     case 1:
@@ -1053,11 +1053,11 @@ void func_80020454(s32 both) {
     }
 }
 
-void func_8002058C(s32 arg0) {
+void Coin_AddServiceCreditHispanic(s32 both) {
     switch (g_system_settings & 0x1F) {
     case 0:
     case 1:
-        if (arg0 != 0) {
+        if (both != 0) {
             if (g_coin.credits[0] < 9) {
                 g_coin.credits[0]++;
             }
@@ -1069,7 +1069,7 @@ void func_8002058C(s32 arg0) {
         }
         break;
     case 2:
-        if (arg0 != 0) {
+        if (both != 0) {
             if (g_coin.credits[0] < 9) {
                 g_coin.coins[0] += 2;
             }
@@ -1083,12 +1083,12 @@ void func_8002058C(s32 arg0) {
     }
 }
 
-void func_800206A4(s32 arg0) {
+void Coin_AddServiceCreditBrazil(s32 both) {
     switch (g_system_settings & 0x1F) {
     case 0:
     case 1:
     case 2:
-        if (arg0 != 0) {
+        if (both != 0) {
             if (g_coin.credits[0] < 9) {
                 g_coin.credits[0]++;
             }
@@ -1100,7 +1100,7 @@ void func_800206A4(s32 arg0) {
         }
         break;
     case 3:
-        if (arg0 != 0) {
+        if (both != 0) {
             if (g_coin.credits[0] < 9) {
                 g_coin.coins[0] += 2;
             }
@@ -1114,32 +1114,32 @@ void func_800206A4(s32 arg0) {
     }
 }
 
-void func_800207BC(s32 arg0) {
+void Coin_ReadService(s32 both) {
     s32 buttons = ZnSystemRead();
     CoinState *cs = &g_coin;
 
-    switch (cs->unk_01) {
+    switch (cs->service_state) {
     case 0:
         if (buttons & 0x20) {
-            cs->unk_01 = 1;
+            cs->service_state = 1;
         }
         break;
     case 1:
         if (!(buttons & 0x20)) {
-            cs->unk_01 = 0;
+            cs->service_state = 0;
             Sound_Play(0, 7, -1);
             if ((g_system_settings & 0x1F) != 17) {
                 cs->service_counter++;
                 switch (g_sys.region) {
                 case 4:
-                    func_8002058C(arg0);
+                    Coin_AddServiceCreditHispanic(both);
                     break;
                 case 5:
-                    func_800206A4(arg0);
+                    Coin_AddServiceCreditBrazil(both);
                     break;
                 case 0:
                 default:
-                    func_80020454(arg0);
+                    Coin_AddServiceCreditDefault(both);
                     break;
                 }
             }
@@ -1148,41 +1148,41 @@ void func_800207BC(s32 arg0) {
     }
 }
 
-void func_800208C0(s32 arg0) {
+void Coin_UseCreditHispanic(s32 player) {
     switch (g_system_settings & 0x1F) {
     case 0:
     case 1: {
 
-        g_coin.credits[arg0]--;
+        g_coin.credits[player]--;
         break;
     }
     case 2: {
-        u8 val = g_coin.coins[arg0];
+        u8 val = g_coin.coins[player];
 
-        g_coin.credits[arg0]--;
+        g_coin.credits[player]--;
         if (val >= 2) {
-            g_coin.coins[arg0] = val - 2;
+            g_coin.coins[player] = val - 2;
         }
         break;
     }
     }
 }
 
-void func_80020940(s32 arg0) {
+void Coin_UseCreditBrazil(s32 player) {
     switch (g_system_settings & 0x1F) {
     case 0:
     case 1:
     case 2: {
 
-        g_coin.credits[arg0]--;
+        g_coin.credits[player]--;
         break;
     }
     case 3: {
-        u8 val = g_coin.coins[arg0];
+        u8 val = g_coin.coins[player];
 
-        g_coin.credits[arg0]--;
+        g_coin.credits[player]--;
         if (val >= 2) {
-            g_coin.coins[arg0] = val - 2;
+            g_coin.coins[player] = val - 2;
         }
         break;
     }
@@ -1280,7 +1280,7 @@ void Coin_SaveCounters(void) {
     g_sys.eeprom_busy = 0;
 }
 
-void func_80020C38(void) {
+void Rng_SaveSeed(void) {
     u32 i;
     s32 *buf;
     s32 v;
@@ -1298,28 +1298,28 @@ void func_80020C38(void) {
     g_sys.eeprom_busy = 0;
 }
 
-void func_80020CD8(void) {
+void Coin_UpdateMeter(void) {
     CoinState *cs = &g_coin;
 
-    switch (cs->unk_08) {
+    switch (cs->meter_state) {
     case 0:
-        if ((u16)cs->unk_0A != 0) {
-            cs->unk_08 = 1;
-            cs->unk_09 = 0x20;
+        if ((u16)cs->meter_pending != 0) {
+            cs->meter_state = 1;
+            cs->meter_timer = 0x20;
             ZnCoinOutSet(1);
         }
         break;
     case 1:
-        if (--cs->unk_09 == 0) {
-            cs->unk_09 = 0x20;
-            cs->unk_08++;
+        if (--cs->meter_timer == 0) {
+            cs->meter_timer = 0x20;
+            cs->meter_state++;
             ZnCoinOutClear(1);
-            cs->unk_0A--;
+            cs->meter_pending--;
         }
         break;
     case 2:
-        if (--cs->unk_09 == 0) {
-            cs->unk_08 = 0;
+        if (--cs->meter_timer == 0) {
+            cs->meter_state = 0;
         }
         break;
     }
