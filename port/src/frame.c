@@ -38,7 +38,8 @@ extern volatile unsigned short D_80172358;
  * drawing), and the frames that came late. Blanks are counted from the
  * blank hook (input.c), so the ones the game waits for with its own VSync
  * calls count too. A long frame whose work was short was spent in PsyZ's
- * present or wait. */
+ * present or wait. It also prints how long after the host's key event each
+ * press was read for the game (input.c). */
 #define STATS_BUCKETS 8
 #define STATS_WARMUP 120
 
@@ -87,6 +88,7 @@ static void PrintStats(void) {
     fprintf(stderr, "\n[stats] music emulation: %.2f ms per frame\n",
             PortMusicSeconds() / stats_frames * 1000);
     PortMusicPrintStats();
+    PortInputPrintStats();
 }
 
 static void StatsBeforeBlank(void) {

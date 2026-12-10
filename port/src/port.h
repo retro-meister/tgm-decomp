@@ -50,6 +50,7 @@ double PortMusicSeconds(void);
 
 /* Prints the live music output's queue health, for TGM_STATS. */
 void PortMusicPrintStats(void);
+void PortInputPrintStats(void);
 
 /* Adds the music to frames of effects samples for TGM_WAV. */
 void PortMusicMix(short* buf, int frames);

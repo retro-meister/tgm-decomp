@@ -9,9 +9,11 @@
  *   0x1FA00200 SERVICE  0x01 test switch, 0x02 service coin
  *   0x1FA00300 SYSTEM   0x01-0x08 start 1-4, 0x10-0x80 coin 1-4
  *
- * The bytes are sampled once per vertical blank, after PsyZ has read the
- * host's events and before the game's blank handler reads them, so a frame
- * number names the same input on every run.
+ * The bytes are sampled once per vertical blank, after the frame limiter's
+ * wait and before the game's blank handler reads them, so a frame number
+ * names the same input on every run. The host's events are pumped right
+ * before the read: PsyZ polls them before it waits, so a key pressed during
+ * the wait would otherwise reach the game a blank later.
  *
  * Keys (as in MAME where it has a default):
  *   P1  arrows, Z X C (or Left Ctrl, Left Alt, Space) = A B C,
@@ -138,6 +140,13 @@ static int script_pos;
 static Inputs script_now;
 static FILE *record;
 static Inputs recorded;
+static Uint64 key_down_ns[SDL_SCANCODE_COUNT];
+static bool key_was_down[SDL_SCANCODE_COUNT];
+static long lag_hist[8];
+static long lag_count;
+static long lag_missed;
+static double lag_sum;
+static double lag_max;
 static long vblanks;
 
 long PortVBlanks(void) { return vblanks; }
@@ -289,6 +298,83 @@ static void Store(const Inputs *in) {
     }
 }
 
+static bool IsBound(SDL_Scancode key) {
+    size_t i;
+    for (i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+        if (keys[i].key == key) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool SDLCALL WatchKeys(void *userdata, SDL_Event *event) {
+    SDL_Scancode key;
+    (void)userdata;
+    if (event->type != SDL_EVENT_KEY_DOWN && event->type != SDL_EVENT_KEY_UP) {
+        return true;
+    }
+    key = event->key.scancode;
+    if (key >= SDL_SCANCODE_COUNT || !IsBound(key)) {
+        return true;
+    }
+    if (event->type == SDL_EVENT_KEY_DOWN) {
+        if (!event->key.repeat && key_down_ns[key] == 0) {
+            key_down_ns[key] = event->common.timestamp;
+        }
+    } else if (key_down_ns[key] != 0) {
+        lag_missed++;
+        key_down_ns[key] = 0;
+    }
+    return true;
+}
+
+static void MeasureLag(void) {
+    static const double limits[7] = {4, 8, 12, 17, 25, 34, 50};
+    const bool *kb = SDL_GetKeyboardState(NULL);
+    Uint64 now = SDL_GetTicksNS();
+    size_t i;
+    int b;
+
+    for (i = 0; kb != NULL && i < sizeof(keys) / sizeof(keys[0]); i++) {
+        SDL_Scancode key = keys[i].key;
+        if (kb[key] && !key_was_down[key] && key_down_ns[key] != 0 &&
+            now >= key_down_ns[key]) {
+            double ms = (double)(now - key_down_ns[key]) / 1e6;
+            lag_count++;
+            lag_sum += ms;
+            if (ms > lag_max) {
+                lag_max = ms;
+            }
+            for (b = 0; b < 7 && ms >= limits[b]; b++) {
+            }
+            lag_hist[b]++;
+        }
+        if (kb[key]) {
+            key_down_ns[key] = 0;
+        }
+        key_was_down[key] = kb[key];
+    }
+}
+
+void PortInputPrintStats(void) {
+    static const char *const names[8] = {"<4",    "4-8",   "8-12", "12-17",
+                                         "17-25", "25-34", "34-50", ">50"};
+    int b;
+    if (lag_count == 0) {
+        return;
+    }
+    fprintf(stderr,
+            "[stats] input: %ld presses read %.2f ms after the key event on "
+            "average, at most %.2f ms; %ld taps released before a read\n"
+            "[stats] input lag ms:",
+            lag_count, lag_sum / lag_count, lag_max, lag_missed);
+    for (b = 0; b < 8; b++) {
+        fprintf(stderr, " %s %ld", names[b], lag_hist[b]);
+    }
+    fprintf(stderr, "\n");
+}
+
 static void Sample(void) {
     Inputs live;
     Inputs in;
@@ -298,7 +384,9 @@ static void Sample(void) {
     PortStatsVBlank();
     PortMusicVBlank();
     PortSoundVBlank();
+    SDL_PumpEvents();
     ReadLive(&live);
+    MeasureLag();
     if (record != NULL) {
         Record(&live);
     }
@@ -329,5 +417,6 @@ void PortInputInit(void) {
             fprintf(record, "# recorded by tgmj; frames are vertical blanks\n");
         }
     }
+    SDL_AddEventWatch(WatchKeys, NULL);
     Psyz_SetVSyncCb(Sample);
 }
