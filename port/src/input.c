@@ -295,6 +295,7 @@ static void Sample(void) {
     int i;
 
     vblanks++;
+    PortMusicVBlank();
     PortSoundVBlank();
     ReadLive(&live);
     if (record != NULL) {

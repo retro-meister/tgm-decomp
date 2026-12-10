@@ -35,7 +35,8 @@ list(FILTER GAME_SOURCES EXCLUDE REGEX "/(flash_rom|rom_writer|cd_test)\\.c$")
 file(GLOB PORT_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c)
 
 add_executable(tgmj ${GAME_SOURCES} ${PORT_SOURCES})
-target_include_directories(tgmj PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_include_directories(tgmj PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include
+    ${CMAKE_CURRENT_SOURCE_DIR}/chips)
 
 # The game keeps its own main(); the port starts first and then calls it.
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../src/main.c

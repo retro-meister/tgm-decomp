@@ -31,6 +31,23 @@ void PortSoundInit(void);
 /* Writes one vertical blank of samples to the TGM_WAV recording. */
 void PortSoundVBlank(void);
 
+/* Takes the sound board's ROMs (malloc'd; music.c keeps or frees them):
+ * the Z80 program, the QSound sample ROM as dumped (word-swapped) and the
+ * QSound DSP's ROM. */
+void PortMusicLoad(unsigned char* program, unsigned char* samples,
+                   unsigned char* dsp);
+
+enum { MUSIC_DEVICE, MUSIC_WAV, MUSIC_SILENT };
+
+/* Starts the music output: its own audio stream, the TGM_WAV mix, or none. */
+void PortMusicInit(int output);
+
+/* Runs the sound board for one vertical blank. */
+void PortMusicVBlank(void);
+
+/* Adds the music to frames of effects samples for TGM_WAV. */
+void PortMusicMix(short* buf, int frames);
+
 /* Sets PsyZ's frame limiter to the arcade board's refresh rate. */
 void PortFrameInit(void);
 

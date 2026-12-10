@@ -10,7 +10,7 @@
  * TGM_AUDIO=none runs without an audio device. TGM_WAV=file writes the
  * mix to a WAV file instead, a vertical blank's worth of samples per blank,
  * so a recording lines up with the input scripts' frame numbers whatever
- * speed the game runs at. */
+ * speed the game runs at. The music (music.c) is mixed into it. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,6 +30,12 @@
 #define ROM_BASE 0x1F000000u
 #define ROM_SIZE 0x400000u
 #define BLANK_RATE 59.8260978565
+
+/* The board mixes the SPU at 0.35 of the QSound music's level, as MAME has
+ * it (zn.cpp). PsyZ's SPU and the QSound port each come out at MAME's
+ * level (measured on the attract mode), so the same factor gives MAME's
+ * balance. */
+#define SPU_GAIN 0.35f
 
 unsigned char D_8007A820[VAB_BODY - VAB_HEAD];
 /* The SPU upload rounds the body up to 16 bytes and reads a few bytes past
@@ -113,6 +119,7 @@ static void WavClose(void) {
 void PortSoundInit(void) {
     const char* s = getenv("TGM_WAV");
 
+    Psyz_SpuSetOutputGain(SPU_GAIN);
     if (s != NULL && *s) {
         wav = fopen(s, "wb");
         if (wav == NULL) {
@@ -122,15 +129,18 @@ void PortSoundInit(void) {
         Psyz_SpuInit();
         WavHeader();
         atexit(WavClose);
+        PortMusicInit(MUSIC_WAV);
         return;
     }
     s = getenv("TGM_AUDIO");
     if (s != NULL && strcmp(s, "none") == 0) {
+        PortMusicInit(MUSIC_SILENT);
         return;
     }
     if (Psyz_AudioInit() != 0) {
         fprintf(stderr, "[sound] no audio device; running silent\n");
     }
+    PortMusicInit(MUSIC_DEVICE);
 }
 
 void PortSoundVBlank(void) {
@@ -147,6 +157,7 @@ void PortSoundVBlank(void) {
         int batch = n < 2048 ? n : 2048;
 
         Psyz_SpuPullSamples(buf, batch);
+        PortMusicMix(buf, batch);
         fwrite(buf, 4, batch, wav);
         wav_frames += batch;
         n -= batch;

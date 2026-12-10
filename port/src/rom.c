@@ -7,7 +7,12 @@
  *
  * The board BIOS (its kanji font draws the Japanese demo text) is looked for
  * in the set, then, as MAME keeps it, in coh3002c.zip, coh3002c.7z or a
- * coh3002c folder next to the set. */
+ * coh3002c folder next to the set.
+ *
+ * The sound board's ROMs give the music: the Z80 program and the sample ROM
+ * from the set, and the QSound chip's own ROM from the set or MAME's
+ * qsound.zip (or .7z, or folder) next to it. Without them the game still
+ * runs, with sound effects only. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,6 +23,9 @@
 
 #define ROM_SIZE 0x400000
 #define BIOS_SIZE 0x80000
+#define MUSIC_PROGRAM_SIZE 0x20000
+#define MUSIC_SAMPLE_SIZE 0x400000
+#define QSOUND_DSP_SIZE 0x2000
 
 static const char* const FIXED_ROM = "ate-05m.3h";
 static const char* const BANK_ROM = "ate-06m.4h";
@@ -27,6 +35,14 @@ static const char* const BIOS_SETS[] = {
     "coh3002c.zip",
     "coh3002c.7z",
     "coh3002c",
+};
+static const char* const MUSIC_PROGRAM_ROM = "ate_02.2e";
+static const char* const MUSIC_SAMPLE_ROM = "ate-01m.3a";
+static const char* const QSOUND_DSP_ROM = "dl-1425.bin";
+static const char* const QSOUND_SETS[] = {
+    "qsound.zip",
+    "qsound.7z",
+    "qsound",
 };
 
 enum { LOADED, NO_GAME, NO_BIOS };
@@ -55,17 +71,22 @@ static unsigned char* read_file(const char* src, const char* name,
     return data;
 }
 
-static unsigned char* read_bios(const char* set) {
+/* Reads one file from the set, else from the first of the parent sets next
+ * to it that has it (MAME keeps BIOS and device ROMs in sets of their own).
+ * A file shorter than min_size counts as missing. */
+static unsigned char* read_beside(const char* set, const char* const* parents,
+                                  int parent_count, const char* name,
+                                  size_t min_size, size_t* size) {
     char parent[2048];
     char path[2048];
-    size_t size = 0, n;
-    unsigned char* bios = read_file(set, BIOS_ROM, &size);
+    size_t n;
+    unsigned char* data = read_file(set, name, size);
     int i;
 
-    if (bios && size == BIOS_SIZE) {
-        return bios;
+    if (data && *size >= min_size) {
+        return data;
     }
-    free(bios);
+    free(data);
     snprintf(parent, sizeof(parent), "%s", set);
     n = strlen(parent);
     while (n > 1 && (parent[n - 1] == '/' || parent[n - 1] == '\\')) {
@@ -77,16 +98,68 @@ static unsigned char* read_bios(const char* set) {
     if (n == 0) {
         snprintf(parent, sizeof(parent), "./");
     }
-    for (i = 0; i < (int)(sizeof(BIOS_SETS) / sizeof(BIOS_SETS[0])); i++) {
-        snprintf(path, sizeof(path), "%s%s", parent, BIOS_SETS[i]);
-        size = 0;
-        bios = read_file(path, BIOS_ROM, &size);
-        if (bios && size == BIOS_SIZE) {
-            return bios;
+    for (i = 0; i < parent_count; i++) {
+        snprintf(path, sizeof(path), "%s%s", parent, parents[i]);
+        *size = 0;
+        data = read_file(path, name, size);
+        if (data && *size >= min_size) {
+            return data;
         }
-        free(bios);
+        free(data);
     }
     return NULL;
+}
+
+static unsigned char* read_bios(const char* set) {
+    size_t size = 0;
+    unsigned char* bios =
+        read_beside(set, BIOS_SETS, 3, BIOS_ROM, BIOS_SIZE, &size);
+
+    if (bios && size != BIOS_SIZE) {
+        free(bios);
+        bios = NULL;
+    }
+    return bios;
+}
+
+/* The sound board's ROMs. A missing one is not fatal: the game runs
+ * without music and says which file it lacked. */
+static void load_music(const char* dir) {
+    size_t program_size = 0, samples_size = 0, dsp_size = 0;
+    unsigned char* program = read_file(dir, MUSIC_PROGRAM_ROM, &program_size);
+    unsigned char* samples = read_file(dir, MUSIC_SAMPLE_ROM, &samples_size);
+    unsigned char* dsp = read_beside(dir, QSOUND_SETS, 3, QSOUND_DSP_ROM,
+                                     QSOUND_DSP_SIZE, &dsp_size);
+
+    if (program && program_size < MUSIC_PROGRAM_SIZE) {
+        free(program);
+        program = NULL;
+    }
+    if (samples && samples_size != MUSIC_SAMPLE_SIZE) {
+        free(samples);
+        samples = NULL;
+    }
+    if (!program) {
+        fprintf(stderr, "[music] %s is missing from the ROM set; no music\n",
+                MUSIC_PROGRAM_ROM);
+    }
+    if (!samples) {
+        fprintf(stderr, "[music] %s is missing from the ROM set; no music\n",
+                MUSIC_SAMPLE_ROM);
+    }
+    if (!dsp) {
+        fprintf(stderr,
+                "[music] %s is missing (it is in the set or in MAME's "
+                "qsound.zip next to it); no music\n",
+                QSOUND_DSP_ROM);
+    }
+    if (!program || !samples || !dsp) {
+        free(program);
+        free(samples);
+        free(dsp);
+        return;
+    }
+    PortMusicLoad(program, samples, dsp);
 }
 
 static int load_from(const char* dir) {
@@ -113,6 +186,7 @@ static int load_from(const char* dir) {
     PortHwInit(fixed, bank, 1, country, country_size);
     PortKanjiSetBios(bios);
     PortSoundLoad(fixed);
+    load_music(dir);
     free(fixed);
     free(country);
     return LOADED;
