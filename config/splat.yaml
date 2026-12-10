@@ -156,6 +156,7 @@ segments:
       - [0x6a0e4, .data, name_entry]
       - [0x6a500, .data, staff_roll]
       - [0x6a6f8, .data, rom_file_table]
-      - [0x6a820, bin, vab_soundbank]
+      - [0x6a820, bin, vab_header]
+      - [0x6b844, bin, vab_body]
       - [0xd0e30, data, data_sdk]
   - [0xd8370]

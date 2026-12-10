@@ -124,6 +124,33 @@ def target_units(name="MAIN.BIN"):
     return units
 
 
+OFFSET_RE = re.compile(r"^\s*(\w+)\s*=\s*(\w+(?:\s*[-+]\s*(?:0x[0-9A-Fa-f]+|\d+))?)\s*$")
+
+
+def symbol_offsets_path(name="MAIN.BIN"):
+    return config_dir(name) / "symbol-offsets.txt"
+
+
+def apply_symbol_offsets(name, folder):
+    """Write each address in config/symbol-offsets.txt as its expression in the asm splat wrote."""
+    path = symbol_offsets_path(name)
+    if not path.is_file():
+        return
+    exprs = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = OFFSET_RE.match(line)
+        if m:
+            exprs[m.group(1)] = m.group(2)
+    if not exprs:
+        return
+    word_re = re.compile(r"\b(" + "|".join(map(re.escape, exprs)) + r")\b")
+    for asm in (folder / "asm").rglob("*.s"):
+        text = asm.read_text(encoding="utf-8")
+        new = word_re.sub(lambda m: exprs[m.group(1)], text)
+        if new != text:
+            asm.write_text(new, encoding="utf-8")
+
+
 def write_symbols_ld(name, folder):
     lines = []
     for line in symbols_path(name).read_text(encoding="utf-8").splitlines():
@@ -147,6 +174,8 @@ def split(name="MAIN.BIN", force=False):
     verify((BASEROM / name).read_bytes(), target["sha256"], name)
     yaml_text = splat_yaml_path(name).read_text(encoding="utf-8")
     sym_text = symbols_path(name).read_text(encoding="utf-8")
+    if symbol_offsets_path(name).is_file():
+        sym_text += symbol_offsets_path(name).read_text(encoding="utf-8")
     fp = hashlib.sha256(
         (splat_versions() + "\n" + yaml_text + "\n" + sym_text + Path(__file__).read_text(encoding="utf-8")).encode("utf-8")
     ).hexdigest()
@@ -173,6 +202,7 @@ def split(name="MAIN.BIN", force=False):
         run(sys.executable, "-m", "splat", "split", splat_yaml_path(name).relative_to(ROOT), cwd=ROOT)
         fix_non_mips1_words(folder)
         fix_linker_script(folder)
+        apply_symbol_offsets(name, folder)
         write_symbols_ld(name, folder)
         state.write_text(json.dumps({"fingerprint": fp}, indent=2) + "\n", encoding="utf-8")
         return folder

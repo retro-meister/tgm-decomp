@@ -3,7 +3,7 @@
 splat assigns every symbol in config/symbols.txt its retail address, and an
 assignment in the linker script overrides the object's own definition. Those
 pins would keep code that moved pointing at the old addresses, so this drops
-every pin an object defines. The rest are addresses the SDK and the
+every pin an object defines, and every pin nothing references. The rest are addresses the SDK and the
 hand-written asm use without a label of their own (SDK variables inside
 .data, SDK .bss in the gaps of config/bss-layout.txt). A pin inside the image
 is written relative to the nearest defined symbol at or below it, so it moves
@@ -25,16 +25,21 @@ IMAGE_START = 0x80010000
 
 def object_symbols(readelf, objects):
     out = subprocess.run([readelf, "-sW", *objects], check=True, capture_output=True, text=True).stdout
-    defined, globals_ = set(), set()
+    defined, globals_, used = set(), set(), set()
     for line in out.splitlines():
         parts = line.split()
-        if len(parts) < 8 or not parts[0].endswith(":") or parts[6] in ("UND", "ABS"):
+        if len(parts) < 8 or not parts[0].endswith(":"):
+            continue
+        if parts[6] == "UND":
+            used.add(parts[7])
+            continue
+        if parts[6] == "ABS":
             continue
         if parts[3] in ("FUNC", "OBJECT", "NOTYPE"):
             defined.add(parts[7])
             if parts[4] == "GLOBAL":
                 globals_.add(parts[7])
-    return defined, globals_
+    return defined, globals_, used
 
 
 def main():
@@ -45,7 +50,7 @@ def main():
     parser.add_argument("--image-end", type=lambda s: int(s, 0), required=True, help="end of .bss in the retail image")
     parser.add_argument("objects", nargs="+")
     args = parser.parse_args()
-    defined, globals_ = object_symbols(require_local()["binutils"]["readelf"], args.objects)
+    defined, globals_, used = object_symbols(require_local()["binutils"]["readelf"], args.objects)
 
     retail = {}
     for line in Path(args.symbols).read_text(encoding="utf-8").splitlines():
@@ -64,7 +69,7 @@ def main():
             if not m:
                 continue
             name, addr = m.group(1), int(m.group(2), 0)
-            if name not in defined:
+            if name not in defined and name in used:
                 pins.append((name, addr))
     anchors = {}
     for name in sorted(globals_):

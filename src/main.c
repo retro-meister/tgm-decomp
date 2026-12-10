@@ -12,8 +12,8 @@ extern u16 g_frame_count;
 s32 D_80172270;
 extern s32 D_80176920;
 extern u8 g_sfx_entries[];
-extern u8 D_8007A820[];
-extern u8 D_8007B844[];
+extern u8 g_vab_header[];
+extern u8 g_vab_body[];
 
 void File_InitDirectory(void);
 void Display_Init(s32, s32, s32);
@@ -57,7 +57,7 @@ int main(void) {
     Thread_Start(0, Coin_ThreadMain);
     Thread_Start(2, func_8002AC54);
     Sound_Init();
-    Sound_LoadVab(0, D_8007A820, D_8007B844, g_sfx_entries);
+    Sound_LoadVab(0, g_vab_header, g_vab_body, g_sfx_entries);
     func_80042F24();
     a = ZnPadRead(1);
     b = ZnPadRead(2);

@@ -1,0 +1,22 @@
+// Addresses the hand-written and SDK asm use that are an offset from a real
+// symbol rather than a variable of their own. tools/split.py writes each one in
+// the asm as the expression, so the reference moves with the symbol.
+
+// libgte rsin/rcos index rsin_tbl with the angle still biased by a quadrant
+D_800DFB70 = rsin_tbl - 0x1800
+D_800E0370 = rsin_tbl - 0x1000
+D_800E0B70 = rsin_tbl - 0x800
+
+// crt0 hands the RAM after .bss to InitHeap
+D_801C5CA8 = main_BSS_END
+
+// func_8005DE44 clears this matrix through a pointer to its middle
+D_80179798 = D_80179788 + 0x10
+
+// libspu keeps KON..EON (SPU registers 0xC4-0xCD) in _spu_RQ while transfers
+// are deferred; func_80066354 indexes it by register number
+D_80177330 = _spu_RQ - 0x188
+
+// Plain constants splat named: crt0's KSEG0 bit for the heap, an I/O register
+D_80000004 = 0x80000004
+D_1FAF0001 = 0x1FAF0001

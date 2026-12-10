@@ -665,6 +665,8 @@ print_matrix = 0x8005f6f8; // type:func
 print_vector = 0x8005f768; // type:func
 GsGetLw = 0x8005f79c; // type:func
 rsin = 0x8005fa5c; // type:func
+rsin_tbl = 0x800E1370;
+_spu_RQ = 0x801774B8; // size:0x14
 sin_1 = 0x8005fa98; // type:func
 rcos = 0x8005fb2c; // type:func
 csqrt_1 = 0x8005fbcc; // type:func
@@ -937,3 +939,7 @@ D_80071C80 = 0x80071C80;
 D_80071C8C = 0x80071C8C;
 D_80071C98 = 0x80071C98;
 D_80071D5C = 0x80071D5C;
+
+// Named symbols (tools/rename.py)
+g_vab_header = 0x8007a820;
+g_vab_body = 0x8007b844;

@@ -54,7 +54,7 @@ class Layout:
         first_ro = min(s[0] for s in self.subs if s[1] in (".rodata", "rodata"))
         self.rodata = (VRAM + first_ro, VRAM + named["rodata_sdk"])
         data0 = min(s[0] for s in self.subs if s[1] in (".data", "data") and s[0] > named["rodata_sdk"])
-        self.data = (VRAM + data0, VRAM + named["vab_soundbank"])
+        self.data = (VRAM + data0, VRAM + min(s[0] for s in self.subs if s[1] == "bin"))
         self.sdk_data = (VRAM + named["data_sdk"], VRAM + self.end)
         self.bss = (VRAM + self.end, VRAM + self.end + self.bss_size)
         self.asm_files = [s[2] for s in self.subs if s[1] == "asm" and s[2] not in ("crt0", "sdk")]

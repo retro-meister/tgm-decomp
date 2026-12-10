@@ -14,8 +14,8 @@ typedef struct {
 } Bar;
 #define BARS ((Bar *)RAM_PTR(0x801E6000))
 extern u8 g_sfx_entries[];
-extern u8 D_8007A820[];
-extern u8 D_8007B844[];
+extern u8 g_vab_header[];
+extern u8 g_vab_body[];
 void Sound_LoadVab(s32 arg0, void *arg1, void *arg2, void *arg3);
 extern u32 D_801711D8;
 extern u32 D_80179778;
@@ -370,7 +370,7 @@ void func_8002C374(void) {
         g_cur_thread->state[1]++;
         g_cur_thread->work[0] = 0;
         g_cur_thread->work[1] = 0;
-        Sound_LoadVab(0, D_8007A820, D_8007B844, g_sfx_entries);
+        Sound_LoadVab(0, g_vab_header, g_vab_body, g_sfx_entries);
     case 1:
         if ((g_pad_pressed[0] & 0x1000) && !(g_pad_history[0].u.p[0] & 0xE000)) {
             g_cur_thread->work[0]++;

@@ -6,8 +6,11 @@ import subprocess
 import sys
 
 from common import ROOT, TOOLCHAINS, require_local, target_compiler
-from split import load_splat_config, split, target_units
+from split import load_splat_config, load_symbols, split, target_units
 
+# Objects main.ld doesn't list: the .bss of the SDK and of the hand-written task
+# allocator (placed by config/bss-layout.txt)
+EXTRA_ASM = ["asm/sdk_bss.s", "asm/task_bss.s"]
 LD_OBJ_RE = re.compile(r"^\s*(build/split/[^\s(]+\.o)\s*\(", re.MULTILINE)
 
 
@@ -41,6 +44,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
     as_flags = " ".join(TOOLCHAINS["as_flags"])
 
     ld_objs = extract_ld_objects(ld_path)
+    bin_symbols = bin_start_symbols(target)
     image_end = main_image_end(target)
     units = target_units(target)
     unit_by_ld_obj = {
@@ -63,7 +67,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         "  description = AS $in",
         "",
         "rule bin2o",
-        "  command = $ld -EL -r -b binary -o $out $in",
+        "  command = $ld -EL -r -b binary -o $out $in && $objcopy --redefine-sym _binary_${mangled}_start=$sym $out",
         "  description = BIN $in",
         "",
         "rule cc",
@@ -80,7 +84,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         "  description = PINS $out",
         "",
         "rule ld",
-        f"  command = $ld -EL -Map $map -T $pins -T {ninja_escape(ld_path.relative_to(ROOT))} -o $out",
+        f"  command = $ld -EL -Map $map -T $pins -T {ninja_escape(ld_path.relative_to(ROOT))} $extra -o $out",
         "  description = LD $out",
         "",
         "rule objcopy",
@@ -131,8 +135,17 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
             prefix = "build/split/objects/"
             src_rel = obj_rel[len(prefix) : -2] if obj_rel.startswith(prefix) else obj_rel[:-2]
             lines.append(f"build {ninja_escape(obj_rel)}: bin2o {ninja_escape(src_rel)}")
+            lines.append(f"  mangled = {re.sub(r'[^A-Za-z0-9]', '_', src_rel)}")
+            lines.append(f"  sym = {bin_symbols[Path(src_rel).stem]}")
         else:
             raise ValueError(f"Unhandled object in linker script: {obj_rel}")
+
+    extra_objs = []
+    for src_rel in EXTRA_ASM:
+        obj_rel = f"build/{Path(src_rel).as_posix()}.o"
+        lines.append(f"build {ninja_escape(obj_rel)}: as {ninja_escape(src_rel)}")
+        link_inputs.append(obj_rel)
+        extra_objs.append(obj_rel)
 
     elf_out = f"build/{target}.elf"
     map_out = f"build/{target}.map"
@@ -156,6 +169,7 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         f"build {ninja_escape(elf_out)}: ld {' '.join(ninja_escape(x) for x in link_inputs)} | {ninja_escape(pins_out)} {ninja_escape(ld_path.relative_to(ROOT).as_posix())}",
         f"  map = {ninja_escape(map_out)}",
         f"  pins = {ninja_escape(pins_out)}",
+        f"  extra = {' '.join(ninja_escape(x) for x in extra_objs)}",
         "",
         f"build {ninja_escape(bin_out)}: objcopy {ninja_escape(elf_out)}",
         "",
@@ -182,6 +196,22 @@ def write_build_ninja(local, folder, target="MAIN.BIN"):
         "units": objdiff_units,
     }
     (ROOT / "objdiff.json").write_text(json.dumps(objdiff_cfg, indent=2) + "\n", encoding="utf-8")
+
+
+def bin_start_symbols(target="MAIN.BIN"):
+    """Name each bin segment's first byte after the config/symbols.txt name at its address."""
+    cfg = load_splat_config(target)
+    main = next(seg for seg in cfg["segments"] if isinstance(seg, dict) and seg.get("name") == "main")
+    base = int(main["vram"]) - int(main["start"])
+    by_addr = {addr: name for name, (addr, _) in load_symbols(target).items()}
+    names = {}
+    for sub in main["subsegments"]:
+        if isinstance(sub, list) and len(sub) >= 3 and sub[1] == "bin":
+            addr = base + int(sub[0])
+            if addr not in by_addr:
+                raise ValueError(f"bin segment {sub[2]} at {addr:#x} has no name in config/symbols.txt")
+            names[sub[2]] = by_addr[addr]
+    return names
 
 
 def main_image_end(target="MAIN.BIN"):

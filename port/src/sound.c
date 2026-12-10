@@ -37,10 +37,10 @@
  * balance. */
 #define SPU_GAIN 0.35f
 
-unsigned char D_8007A820[VAB_BODY - VAB_HEAD];
+unsigned char g_vab_header[VAB_BODY - VAB_HEAD];
 /* The SPU upload rounds the body up to 16 bytes and reads a few bytes past
  * it, into whatever follows (the SDK's data in MAIN.BIN). */
-unsigned char D_8007B844[VAB_END - VAB_BODY + 16];
+unsigned char g_vab_body[VAB_END - VAB_BODY + 16];
 
 static FILE* wav;
 static long wav_frames;
@@ -71,8 +71,8 @@ int PortSoundLoad(const unsigned char* fixed) {
             Le32(exe + (VAB_HEAD - EXE_BASE) + 12) != VAB_END - VAB_HEAD) {
             break;
         }
-        memcpy(D_8007A820, exe + (VAB_HEAD - EXE_BASE), sizeof(D_8007A820));
-        memcpy(D_8007B844, exe + (VAB_BODY - EXE_BASE), VAB_END - VAB_BODY);
+        memcpy(g_vab_header, exe + (VAB_HEAD - EXE_BASE), sizeof(g_vab_header));
+        memcpy(g_vab_body, exe + (VAB_BODY - EXE_BASE), VAB_END - VAB_BODY);
         return 0;
     }
     fprintf(stderr, "[sound] no sample bank in the ROM's MAIN.BIN\n");
