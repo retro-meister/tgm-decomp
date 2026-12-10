@@ -16,7 +16,7 @@ void Coin_DrawCounters(void);
 void Transition_Reset(void);
 s32 Transition_Start(u8, u8, s16);
 s32 File_Load(void *dst, char *name);
-void func_8003F8F0(u32 *, s32);
+void Tim_Load(u32 *, s32);
 void func_8004F038(void);
 void Thread_Exec(void (*fn)(void));
 s32 rand(void);
@@ -330,7 +330,7 @@ void Attract_ThreadMain(void) {
         case 1:
             g_cur_thread->state[0] = 2;
             File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
-            func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+            Tim_Load((u32 *)RAM_PTR(0x801C9000), 0);
             Music_Queue(0);
             SetDispMask(0);
             break;
@@ -680,7 +680,7 @@ void Attract_LoadFbiWarning(void) {
             break;
         }
     }
-    func_80040BBC((void *)RAM_PTR(0x801C9000));
+    Background_Upload((void *)RAM_PTR(0x801C9000));
     Background_InitSprites();
 }
 
@@ -729,9 +729,9 @@ void Attract_ShowTitle(void) {
         Transition_Start(1, 0, 30);
         g_sys.hud_hidden = 0;
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
-        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        Tim_Load((u32 *)RAM_PTR(0x801C9000), 0);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO6.TIM");
-        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        Tim_Load((u32 *)RAM_PTR(0x801C9000), 0);
         SetSprt(&w->logo[0]);
         SetSemiTrans(&w->logo[0], 0);
         w->logo[0].clut = 0x7C14;
@@ -993,7 +993,7 @@ s32 Demo_Tutorial1(void) {
         Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
-        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        Tim_Load((u32 *)RAM_PTR(0x801C9000), 0);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
         Tim_Upload((void *)RAM_PTR(0x801C9000), 0x340, 0x100, 0x7C34);
         memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
@@ -1363,7 +1363,7 @@ s32 Demo_Tutorial2(void) {
         Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
-        func_8003F8F0((void *)RAM_PTR(0x801C9000), 0);
+        Tim_Load((void *)RAM_PTR(0x801C9000), 0);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
         Tim_Upload((void *)RAM_PTR(0x801C9000), 0x340, 0x100, 0x7C34);
         memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
@@ -1724,7 +1724,7 @@ void Demo_S3Player(void) {
         Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
-        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        Tim_Load((u32 *)RAM_PTR(0x801C9000), 0);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
         Tim_Upload((void *)RAM_PTR(0x801C9000), (s16)0x340, (s16)0x100, (s16)0x7C34);
         memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
@@ -1943,7 +1943,7 @@ void Demo_GmPlayer(void) {
         Transition_Start(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
-        func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
+        Tim_Load((u32 *)RAM_PTR(0x801C9000), 0);
         File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
         Tim_Upload((void *)RAM_PTR(0x801C9000), (s16)0x340, (s16)0x100, (s16)0x7C34);
         memset((void *)RAM_PTR(0x80200000), 0, 0xA000);

@@ -45,12 +45,12 @@ var g_music_queue_write
 var g_music_send_step
 gap 0x1
 var g_music_queue
-var D_8013C758
+var g_cd_mode
 gap 0xf
-var D_8013C768
-var D_8013C780
+var g_rom_reader
+var g_bg_loader
 gap 0x3c
-var D_8013C7D0
+var g_bg_vs_fade_state
 gap 0x7
 var D_8013C7D8
 gap 0xc
@@ -300,7 +300,7 @@ var D_801797A8
 var g_text_buf
 var D_801857B0
 gap 0x4
-var D_801857B8
+var g_bg_sprites
 var D_80185828
 var g_matrix_stack
 gap 0x4

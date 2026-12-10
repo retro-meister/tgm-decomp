@@ -18,7 +18,7 @@ typedef struct {
 } RomReader;
 void ZnBusRegSet(s32 arg0, s32 arg1);
 s32 ZnBusRegGet(s32 arg0);
-RomReader D_8013C768;
+RomReader g_rom_reader;
 RomEntry g_rom_directory[0x200];
 typedef struct {
     s32 w[8];
@@ -46,8 +46,8 @@ s32 CdControl(u8 com, u8 *param, u8 *result);
 CdlFILE *CdSearchFile(CdlFILE *fp, char *name);
 s32 CdRead(s32 sectors, void *buf, s32 mode);
 s32 CdReadSync(s32 mode, u8 *result);
-u8 D_8013C758;
-SprtPair D_801857B8[2];
+u8 g_cd_mode;
+SprtPair g_bg_sprites[2];
 typedef struct {
     s16 unk_00;
     s16 unk_02;
@@ -55,129 +55,129 @@ typedef struct {
     u8 *unk_08;
     s16 unk_0C;
     char *unk_10;
-} Unk8013C780;
-Unk8013C780 D_8013C780;
-u8 D_8013C7D0;
+} BgLoader;
+BgLoader g_bg_loader;
+u8 g_bg_vs_fade_state;
 
-s32 func_8003F5AC(char *arg0);
-s32 func_8003F7C8(u32 *dst);
-void func_8003F8E8(void);
-s32 func_8003FE08(void *arg0);
-void func_80040184(s16 *state);
-s32 func_800401FC(FileLoader *arg0);
-s32 func_80040304(FileLoader *r);
+s32 File_Open(char *name);
+s32 File_ReadAll(u32 *dst);
+void File_Release(void);
+s32 RomFile_Write(void *name);
+void Loader_StepRom(s16 *state);
+s32 Loader_OpenRom(FileLoader *name);
+s32 Loader_ReadRom(FileLoader *loader);
 void Background_InitSprites(void);
-u8 *func_800406D4(void);
+u8 *Background_GetLoader(void);
 
-char D_800741B4[] = { 0, 0, 0, 0 };
+char g_file_prefix[] = { 0, 0, 0, 0 };
 
-extern char *D_800741B8[10];
-extern RECT D_800741E0[2];
-extern s32 D_800741F0;
-extern s32 D_800741F4;
-extern s32 D_800741F8;
+extern char *g_bg_files[10];
+extern RECT g_bg_rects[2];
+extern s32 g_bg_page;
+extern s32 g_bg_dim;
+extern s32 g_bg_vs_fade;
 
 s32 File_Load(void *dst, char *name) {
     s32 ret;
 
     DrawSync(0);
-    strcpy((char *)HW_PTR(0x1F800000), D_800741B4);
+    strcpy((char *)HW_PTR(0x1F800000), g_file_prefix);
     strcat((char *)HW_PTR(0x1F800000), name);
-    if (func_8003F5AC(name) == -1) {
-        func_8003F8E8();
+    if (File_Open(name) == -1) {
+        File_Release();
         return -1;
     }
-    ret = func_8003F7C8(dst);
-    func_8003F8E8();
+    ret = File_ReadAll(dst);
+    File_Release();
     if (g_sys.eeprom_busy == 0) {
         COUNTRY_ROM_ENTRY(void (*)(void *, char *))(dst, name);
     }
     return ret;
 }
 
-s32 func_8003F5AC(char *arg0) {
+s32 File_Open(char *name) {
     s32 i;
     RomEntry *entry;
 
-    D_8013C768.saved0 = ZnBusRegGet(0);
-    ZnBusRegSet(0, (D_8013C768.saved0 & ~0xF0) | 0x20);
-    D_8013C768.saved2 = ZnBusRegGet(2);
-    ZnBusRegSet(2, (D_8013C768.saved2 & ~0x2FF) | 0x267);
-    D_8013C768.saved3 = ZnBusRegGet(3);
-    ZnBusRegSet(3, (D_8013C768.saved3 & ~0x2FF) | 0x267);
+    g_rom_reader.saved0 = ZnBusRegGet(0);
+    ZnBusRegSet(0, (g_rom_reader.saved0 & ~0xF0) | 0x20);
+    g_rom_reader.saved2 = ZnBusRegGet(2);
+    ZnBusRegSet(2, (g_rom_reader.saved2 & ~0x2FF) | 0x267);
+    g_rom_reader.saved3 = ZnBusRegGet(3);
+    ZnBusRegSet(3, (g_rom_reader.saved3 & ~0x2FF) | 0x267);
 
     entry = g_rom_directory;
     for (i = 0; i < 0x200; entry++, i++) {
         if (entry->name[0] == 0) {
             break;
         }
-        if (strcmp(entry->name, arg0) == 0) {
-            D_8013C768.bank = (entry->offset - 0x1F400000) >> 22;
+        if (strcmp(entry->name, name) == 0) {
+            g_rom_reader.bank = (entry->offset - 0x1F400000) >> 22;
             if ((s32)entry->offset < 0x5FB80000) {
-                D_8013C768.ptr.w = (u32 *)((entry->offset & 0x3FFFFF) + HW_PTR(0x1F400000));
+                g_rom_reader.ptr.w = (u32 *)((entry->offset & 0x3FFFFF) + HW_PTR(0x1F400000));
             } else {
-                D_8013C768.ptr.w = (u32 *)HW_ADDR(entry->offset);
+                g_rom_reader.ptr.w = (u32 *)HW_ADDR(entry->offset);
             }
-            D_8013C768.size = entry->size;
-            ROM_SET_BANK(D_8013C768.bank);
+            g_rom_reader.size = entry->size;
+            ROM_SET_BANK(g_rom_reader.bank);
             return 0;
         }
     }
     return -1;
 }
 
-s32 func_8003F70C(u16 *dst, s32 size) {
+s32 File_Read16(u16 *dst, s32 size) {
     s32 n;
 
     while (size >= 0x400) {
         for (n = 0x400; n != 0; n -= 2) {
-            *dst++ = *D_8013C768.ptr.h++;
+            *dst++ = *g_rom_reader.ptr.h++;
         }
-        if (HW_PS1(D_8013C768.ptr.w) > 0x1F7FFFFF) {
-            D_8013C768.bank++;
-            D_8013C768.ptr.w = (u32 *)HW_PTR(0x1F400000);
-            ROM_SET_BANK(D_8013C768.bank);
+        if (HW_PS1(g_rom_reader.ptr.w) > 0x1F7FFFFF) {
+            g_rom_reader.bank++;
+            g_rom_reader.ptr.w = (u32 *)HW_PTR(0x1F400000);
+            ROM_SET_BANK(g_rom_reader.bank);
         }
         size -= 0x400;
     }
     for (; size > 0; size -= 2) {
-        *dst++ = *D_8013C768.ptr.h++;
+        *dst++ = *g_rom_reader.ptr.h++;
     }
-    return D_8013C768.size;
+    return g_rom_reader.size;
 }
 
-s32 func_8003F7C8(u32 *dst) {
+s32 File_ReadAll(u32 *dst) {
     s32 n;
 
-    n = D_8013C768.size;
-    if (HW_PS1(D_8013C768.ptr.w) < 0x5FB80000) {
-        if ((HW_PS1(D_8013C768.ptr.w) & 0xFFC00000) == ((HW_PS1(D_8013C768.ptr.w) + n) & 0xFFC00000)) {
+    n = g_rom_reader.size;
+    if (HW_PS1(g_rom_reader.ptr.w) < 0x5FB80000) {
+        if ((HW_PS1(g_rom_reader.ptr.w) & 0xFFC00000) == ((HW_PS1(g_rom_reader.ptr.w) + n) & 0xFFC00000)) {
             for (; n != 0; n -= 4) {
-                *dst++ = *D_8013C768.ptr.w++;
+                *dst++ = *g_rom_reader.ptr.w++;
             }
         } else {
             for (; n != 0; n -= 4) {
-                *dst++ = *D_8013C768.ptr.w++;
-                if (HW_PS1(D_8013C768.ptr.w) > 0x1F7FFFFF) {
-                    D_8013C768.bank++;
-                    ROM_SET_BANK(D_8013C768.bank);
-                    D_8013C768.ptr.w = (u32 *)HW_PTR(0x1F400000);
+                *dst++ = *g_rom_reader.ptr.w++;
+                if (HW_PS1(g_rom_reader.ptr.w) > 0x1F7FFFFF) {
+                    g_rom_reader.bank++;
+                    ROM_SET_BANK(g_rom_reader.bank);
+                    g_rom_reader.ptr.w = (u32 *)HW_PTR(0x1F400000);
                 }
             }
         }
     } else {
-        D_8013C768.ptr.w = (u32 *)HW_ADDR(HW_PS1(D_8013C768.ptr.w) - 0x40000000);
+        g_rom_reader.ptr.w = (u32 *)HW_ADDR(HW_PS1(g_rom_reader.ptr.w) - 0x40000000);
         for (; n != 0; n -= 4) {
-            *dst++ = *D_8013C768.ptr.w++;
+            *dst++ = *g_rom_reader.ptr.w++;
         }
     }
-    return D_8013C768.size;
+    return g_rom_reader.size;
 }
 
-void func_8003F8E8(void) {
+void File_Release(void) {
 }
 
-void func_8003F8F0(u32 *addr, s32 id) {
+void Tim_Load(u32 *addr, s32 id) {
     TIM_IMAGE tim;
 
     OpenTIM(addr);
@@ -237,7 +237,7 @@ void func_8003F8F0(u32 *addr, s32 id) {
     DrawSync(0);
 }
 
-void func_8003FB3C(u32 *data, s32 count, s16 x, s16 y) {
+void Vram_LoadTiles(u32 *data, s32 count, s16 x, s16 y) {
     RECT rect;
     s32 i;
 
@@ -256,7 +256,7 @@ void func_8003FB3C(u32 *data, s32 count, s16 x, s16 y) {
     }
 }
 
-void func_8003FBEC(u32 *data, s32 count, s16 x, s16 y) {
+void Vram_LoadLines(u32 *data, s32 count, s16 x, s16 y) {
     RECT rect;
     s32 i;
 
@@ -299,13 +299,13 @@ void Country_ReadRegion(void) {
     g_sys.region = *(u8 *)HW_PTR(0x1FBFFFFF);
 }
 
-s16 func_8003FD9C(void *arg0, u16 arg1) {
-    sprintf((char *)HW_PTR(0x1F800000), "sim:ROMFILE/ATE%04X.ROM", arg1);
-    sprintf((char *)HW_PTR(0x1F800080), "sim:ROMFILE/ATE%04X.SUM", arg1);
-    return func_8003FE08(arg0);
+s16 RomFile_Dump(void *data, u16 chip) {
+    sprintf((char *)HW_PTR(0x1F800000), "sim:ROMFILE/ATE%04X.ROM", chip);
+    sprintf((char *)HW_PTR(0x1F800080), "sim:ROMFILE/ATE%04X.SUM", chip);
+    return RomFile_Write(data);
 }
 
-s32 func_8003FE08(void *arg0) {
+s32 RomFile_Write(void *data) {
     s32 fd;
     u32 i;
     s32 j;
@@ -315,8 +315,8 @@ s32 func_8003FE08(void *arg0) {
     u16 sum8;
     u16 *out;
 
-    p16 = (u16 *)arg0;
-    p8 = (u8 *)arg0;
+    p16 = (u16 *)data;
+    p8 = (u8 *)data;
     sum16 = 0;
     sum8 = 0;
     out = (u16 *)HW_PTR(0x1F800100);
@@ -324,7 +324,7 @@ s32 func_8003FE08(void *arg0) {
     if (fd == -1) {
         return 1;
     }
-    write(fd, arg0, 0x80000);
+    write(fd, data, 0x80000);
     close(fd);
     for (i = 0; i < 0x40000; i++) {
         sum16 += *p16++;
@@ -344,125 +344,125 @@ s32 func_8003FE08(void *arg0) {
     return 0;
 }
 
-void func_8003FF4C(void) {
-    func_80040184(func_800406D4());
+void Background_StepLoad(void) {
+    Loader_StepRom(Background_GetLoader());
 }
 
-void func_8003FF74(FileLoader *arg0) {
+void Loader_StepPc(FileLoader *loader) {
     s32 len;
     s32 *dst;
     s32 *src;
 
-    switch (arg0->state) {
+    switch (loader->state) {
     case 1:
-        if (arg0->fd != 0) {
-            PCclose(arg0->fd);
-            arg0->fd = 0;
+        if (loader->fd != 0) {
+            PCclose(loader->fd);
+            loader->fd = 0;
         }
-        strcpy((char *)HW_PTR(0x1F800000), arg0->filename);
-        arg0->fd = PCopen((char *)HW_PTR(0x1F800000), 0, 0);
-        if (arg0->fd == -1) {
+        strcpy((char *)HW_PTR(0x1F800000), loader->filename);
+        loader->fd = PCopen((char *)HW_PTR(0x1F800000), 0, 0);
+        if (loader->fd == -1) {
             Text_Print(0x96, 0x1E, "OPEN ERROR", 2);
             return;
         }
-        arg0->state = 2;
+        loader->state = 2;
         return;
     case 2:
-        if ((len = PCwrite(arg0->fd, (void *)RAM_PTR(0x807F0000), 0x8000)) == 0) {
-            PCclose(arg0->fd);
-            arg0->fd = 0;
-            arg0->state = 3;
+        if ((len = PCwrite(loader->fd, (void *)RAM_PTR(0x807F0000), 0x8000)) == 0) {
+            PCclose(loader->fd);
+            loader->fd = 0;
+            loader->state = 3;
             return;
         } else {
             s32 i;
-            dst = arg0->dst;
+            dst = loader->dst;
             src = (s32 *)RAM_PTR(0x807F0000);
             for (i = len; i > 0; i -= 4) {
                 *dst++ = *src++;
             }
-            arg0->dst = dst;
+            loader->dst = dst;
             return;
         }
     }
 }
 
-void func_80040080(FileLoader *arg0) {
-    if (arg0->state == 0) {
+void Loader_StepCd(FileLoader *loader) {
+    if (loader->state == 0) {
         return;
     }
-    switch (arg0->state) {
+    switch (loader->state) {
     case 0:
         break;
     case 1:
-        strcpy((char *)HW_PTR(0x1F800000), D_800741B4);
-        strcat((char *)HW_PTR(0x1F800000), arg0->filename);
-        if (CdSearchFile(&arg0->file, (char *)HW_PTR(0x1F800000)) != 0) {
-            D_8013C758 = 0x80;
-            CdControl(0xE, &D_8013C758, 0);
-            CdControl(2, arg0->file.pos, 0);
-            arg0->state = 2;
+        strcpy((char *)HW_PTR(0x1F800000), g_file_prefix);
+        strcat((char *)HW_PTR(0x1F800000), loader->filename);
+        if (CdSearchFile(&loader->file, (char *)HW_PTR(0x1F800000)) != 0) {
+            g_cd_mode = 0x80;
+            CdControl(0xE, &g_cd_mode, 0);
+            CdControl(2, loader->file.pos, 0);
+            loader->state = 2;
             break;
         }
-        arg0->state = 3;
+        loader->state = 3;
         break;
     case 2:
-        CdRead((arg0->file.size + 0x7FF) >> 11, arg0->dst, D_8013C758);
+        CdRead((loader->file.size + 0x7FF) >> 11, loader->dst, g_cd_mode);
         CdReadSync(0, 0);
-        arg0->state = 3;
+        loader->state = 3;
         break;
     case 3:
-        arg0->state = 0;
+        loader->state = 0;
         break;
     }
 }
 
-void func_80040184(s16 *state) {
+void Loader_StepRom(s16 *state) {
     switch (*state) {
     case 0:
         break;
     case 1:
-        if (func_800401FC(state)) {
+        if (Loader_OpenRom(state)) {
             *state = 0;
         } else {
             *state = 2;
         }
         break;
     case 2:
-        if (func_80040304(state) == 0) {
+        if (Loader_ReadRom(state) == 0) {
             *state = 3;
         }
         break;
     }
 }
 
-s32 func_800401FC(FileLoader *arg0) {
+s32 Loader_OpenRom(FileLoader *loader) {
     s32 i;
     RomEntry *entry;
 
-    arg0->rom.saved0 = ZnBusRegGet(0);
-    ZnBusRegSet(0, (arg0->rom.saved0 & ~0xF0) | 0x20);
-    arg0->rom.saved2 = ZnBusRegGet(2);
-    ZnBusRegSet(2, (arg0->rom.saved2 & ~0x2FF) | 0x267);
-    arg0->rom.saved3 = ZnBusRegGet(3);
-    ZnBusRegSet(3, (arg0->rom.saved3 & ~0x2FF) | 0x267);
+    loader->rom.saved0 = ZnBusRegGet(0);
+    ZnBusRegSet(0, (loader->rom.saved0 & ~0xF0) | 0x20);
+    loader->rom.saved2 = ZnBusRegGet(2);
+    ZnBusRegSet(2, (loader->rom.saved2 & ~0x2FF) | 0x267);
+    loader->rom.saved3 = ZnBusRegGet(3);
+    ZnBusRegSet(3, (loader->rom.saved3 & ~0x2FF) | 0x267);
 
     entry = ((RomEntry *)&g_rom_directory);
     for (i = 0; i < 0x200; i++, entry++) {
         if (entry->name[0] == 0) {
             break;
         }
-        if (strcmp(entry->name, arg0->filename) == 0) {
-            arg0->rom.bank = 0;
-            arg0->rom.ptr.w = (u32 *)HW_ADDR(entry->offset);
-            ROM_SET_BANK(arg0->rom.bank);
-            arg0->rom.size = entry->size;
+        if (strcmp(entry->name, loader->filename) == 0) {
+            loader->rom.bank = 0;
+            loader->rom.ptr.w = (u32 *)HW_ADDR(entry->offset);
+            ROM_SET_BANK(loader->rom.bank);
+            loader->rom.size = entry->size;
             return 0;
         }
     }
     return -1;
 }
 
-s32 func_80040304(FileLoader *r) {
+s32 Loader_ReadRom(FileLoader *r) {
     s32 *dst = r->dst;
     s32 n = 0;
 
@@ -483,28 +483,28 @@ s32 func_80040304(FileLoader *r) {
     return 1;
 }
 
-char *func_80040398(s32 arg0) {
+char *Background_GetName(s32 n) {
     s32 i;
 
-    if (arg0 >= 0) {
-        if (arg0 < 10) {
-            i = arg0;
+    if (n >= 0) {
+        if (n < 10) {
+            i = n;
         } else {
             i = 9;
         }
     } else {
         i = 0;
     }
-    return D_800741B8[i];
+    return g_bg_files[i];
 }
 
 s32 Background_Load(s32 n) {
     s32 i;
 
-    D_800741F0 = 0;
-    D_800741F4 = 0;
+    g_bg_page = 0;
+    g_bg_dim = 0;
     if (n != -1 && (n & 0x100)) {
-        D_800741F4 = 1;
+        g_bg_dim = 1;
         n -= 0x100;
     }
     if (n < 0) {
@@ -516,11 +516,11 @@ s32 Background_Load(s32 n) {
         g_scene.bg = 9;
     }
     for (i = 0; i < 10; i++) {
-        if (File_Load((void *)RAM_PTR(0x801C9000), D_800741B8[g_scene.bg]) >= 0) {
+        if (File_Load((void *)RAM_PTR(0x801C9000), g_bg_files[g_scene.bg]) >= 0) {
             break;
         }
     }
-    func_80040BBC((u32 *)RAM_PTR(0x801C9000));
+    Background_Upload((u32 *)RAM_PTR(0x801C9000));
     Background_InitSprites();
     return 1;
 }
@@ -533,16 +533,16 @@ void Background_InitSprites(void) {
     SPRT *s;
 
     for (i = 0; i < 2; i++) {
-        p = &D_801857B8[i];
+        p = &g_bg_sprites[i];
         for (j = 0; j < 2; j++) {
-            x = D_800741E0[j].x + D_800741F0 * 0xC0;
-            SetDrawTPage(&p->tpage[j], 1, 0, GetTPage(1, 1, j != 0 ? x - 0x80 : x, D_800741E0[j].y) & 0xFFFF);
+            x = g_bg_rects[j].x + g_bg_page * 0xC0;
+            SetDrawTPage(&p->tpage[j], 1, 0, GetTPage(1, 1, j != 0 ? x - 0x80 : x, g_bg_rects[j].y) & 0xFFFF);
             s = &p->sprt[j];
             SetSprt(s);
-            s->clut = (D_800741F0 + 0x1E2) << 6;
-            s->x0 = D_800741E0[j].x - 0x140;
+            s->clut = (g_bg_page + 0x1E2) << 6;
+            s->x0 = g_bg_rects[j].x - 0x140;
             s->y0 = 0;
-            if (D_800741F4 != 0) {
+            if (g_bg_dim != 0) {
                 s->r0 = 0x60;
                 s->g0 = 0x60;
                 s->b0 = 0x60;
@@ -553,29 +553,29 @@ void Background_InitSprites(void) {
             }
             (&p->sprt[j])->u0 = 0;
             (&p->sprt[j])->v0 = 0;
-            (&p->sprt[j])->w = D_800741E0[j].w;
-            (&p->sprt[j])->h = D_800741E0[j].h;
+            (&p->sprt[j])->w = g_bg_rects[j].w;
+            (&p->sprt[j])->h = g_bg_rects[j].h;
         }
     }
 }
 
-void func_80040678(s16 a, s16 b) {
+void Background_StartLoad(s16 state, s16 n) {
     char buf[64];
-    D_8013C780.unk_00 = a;
-    D_8013C780.unk_0C = b;
-    D_8013C780.unk_04 = RAM_PTR(0x801C9000);
-    D_8013C780.unk_08 = RAM_PTR(0x801C9000);
-    D_8013C780.unk_02 = D_800741F0 ^ 1;
-    D_8013C780.unk_10 = D_800741B8[b];
+    g_bg_loader.unk_00 = state;
+    g_bg_loader.unk_0C = n;
+    g_bg_loader.unk_04 = RAM_PTR(0x801C9000);
+    g_bg_loader.unk_08 = RAM_PTR(0x801C9000);
+    g_bg_loader.unk_02 = g_bg_page ^ 1;
+    g_bg_loader.unk_10 = g_bg_files[n];
 }
 
-u8 *func_800406D4(void) {
-    return ((u8 *)&D_8013C780);
+u8 *Background_GetLoader(void) {
+    return ((u8 *)&g_bg_loader);
 }
 
 void Background_Draw(void) {
     s32 i;
-    SprtPair *p = &D_801857B8[g_db_index];
+    SprtPair *p = &g_bg_sprites[g_db_index];
 
     for (i = 0; i < 2; i++) {
         Ot_AddPrim(&g_db->ot[0x80], &p->sprt[i]);
@@ -600,10 +600,10 @@ static inline s32 clamp8(s32 x) {
 static inline s32 load_font(s32 n) {
     s32 i;
 
-    D_800741F0 = 0;
-    D_800741F4 = 0;
+    g_bg_page = 0;
+    g_bg_dim = 0;
     if (n != -1 && (n & 0x100)) {
-        D_800741F4 = 1;
+        g_bg_dim = 1;
         n -= 0x100;
     }
     if (n < 0) {
@@ -615,16 +615,16 @@ static inline s32 load_font(s32 n) {
         g_scene.bg = 9;
     }
     for (i = 0; i < 10; i++) {
-        if (File_Load((void *)RAM_PTR(0x801C9000), D_800741B8[g_scene.bg]) >= 0) {
+        if (File_Load((void *)RAM_PTR(0x801C9000), g_bg_files[g_scene.bg]) >= 0) {
             break;
         }
     }
-    func_80040BBC((u32 *)RAM_PTR(0x801C9000));
+    Background_Upload((u32 *)RAM_PTR(0x801C9000));
     Background_InitSprites();
     return 1;
 }
 
-s32 func_80040788(void) {
+s32 Background_UpdateVsFade(void) {
     s32 i;
     s32 j;
     s32 r;
@@ -632,17 +632,17 @@ s32 func_80040788(void) {
     s32 b;
     SPRT *s;
     SprtPair *p;
-    u8 *state = &D_8013C7D0;
+    u8 *state = &g_bg_vs_fade_state;
 
     if (!(g_mode_flags_latched & 8)) {
-        D_800741F8 = 0;
+        g_bg_vs_fade = 0;
         return 0;
     }
-    if (D_800741F8 == 0) {
+    if (g_bg_vs_fade == 0) {
         *state = 0;
-        D_800741F8 = 1;
+        g_bg_vs_fade = 1;
     }
-    p = &D_801857B8[g_db_index];
+    p = &g_bg_sprites[g_db_index];
     switch (*state) {
     case 0:
         for (i = 0; i < 2; i++) {
@@ -684,7 +684,7 @@ s32 func_80040788(void) {
             (*state)++;
             load_font(-1);
             for (j = 0; j < 2; j++) {
-                p = &D_801857B8[j];
+                p = &g_bg_sprites[j];
                 for (i = 0; i < 2; i++) {
                     p->sprt[i].r0 = 0;
                     p->sprt[i].g0 = 0;
@@ -715,7 +715,7 @@ s32 func_80040788(void) {
         break;
     case 3:
         for (j = 0; j < 2; j++) {
-            p = &D_801857B8[j];
+            p = &g_bg_sprites[j];
             for (i = 0; i < 2; i++) {
                 p->sprt[i].r0 = 0x80;
                 p->sprt[i].g0 = 0x80;
@@ -725,32 +725,32 @@ s32 func_80040788(void) {
         (*state)++;
         break;
     }
-    return D_800741F8;
+    return g_bg_vs_fade;
 }
 
-void func_80040BBC(u32 *arg0) {
+void Background_Upload(u32 *tim_data) {
     TIM_IMAGE tim;
 
-    OpenTIM(arg0);
+    OpenTIM(tim_data);
     ReadTIM(&tim);
-    tim.prect->x = D_800741E0[0].x + D_800741F0 * 0xC0;
-    tim.prect->y = D_800741E0[0].y;
+    tim.prect->x = g_bg_rects[0].x + g_bg_page * 0xC0;
+    tim.prect->y = g_bg_rects[0].y;
     LoadImage(tim.prect, tim.paddr);
     tim.crect->x = 0;
-    tim.crect->y = D_800741F0 + 0x1E2;
+    tim.crect->y = g_bg_page + 0x1E2;
     LoadImage(tim.crect, tim.caddr);
     DrawSync(0);
 }
 
-char *D_800741B8[10] = {
+char *g_bg_files[10] = {
     "TIM/TBG00.TIM", "TIM/TBG01.TIM", "TIM/TBG02.TIM", "TIM/TBG03.TIM", "TIM/TBG04.TIM",
     "TIM/TBG05.TIM", "TIM/TBG06.TIM", "TIM/TBG07.TIM", "TIM/TBG08.TIM", "TIM/TBG09.TIM",
 };
 
-RECT D_800741E0[2] = { { 320, 256, 256, 240 }, { 576, 256, 64, 240 } };
+RECT g_bg_rects[2] = { { 320, 256, 256, 240 }, { 576, 256, 64, 240 } };
 
-s32 D_800741F0 = 0;
+s32 g_bg_page = 0;
 
-s32 D_800741F4 = 0;
+s32 g_bg_dim = 0;
 
-s32 D_800741F8 = 0;
+s32 g_bg_vs_fade = 0;

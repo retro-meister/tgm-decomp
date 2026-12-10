@@ -142,8 +142,8 @@
       }
     },
     {
-      "name": "func_800303F0",
-      "target_path": "build/objdiff/func_800303F0.target.o",
+      "name": "Test_RomWriter",
+      "target_path": "build/objdiff/Test_RomWriter.target.o",
       "base_path": "build/split/objects/src/rom_writer.c.o",
       "metadata": {
         "complete": true

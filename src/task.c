@@ -968,7 +968,7 @@ void Logo_LoadQSound(void) {
             break;
         }
     }
-    func_80040BBC((void *)RAM_PTR(0x801C9000));
+    Background_Upload((void *)RAM_PTR(0x801C9000));
     Background_InitSprites();
 }
 

@@ -102,7 +102,7 @@ void GameCommon_Update(SprtSet *h) {
             func_80047BE4();
         }
     }
-    func_80040788();
+    Background_UpdateVsFade();
     Background_Draw();
 }
 

@@ -27,11 +27,11 @@ s32 ZnBusRegSet(s32 arg0, s32 arg1);
 s32 ZnBusRegGet(s32 arg0);
 s32 func_80054074(u8 arg0);
 s32 func_80054228(u32 dst, u32 src, u32 size);
-s16 func_8003FD9C(s32 arg0, s16 arg1);
-s32 func_8003FE08(s32 arg0);
+s16 RomFile_Dump(s32 data, s16 chip);
+s32 RomFile_Write(s32 data);
 void Transition_Reset(void);
 
-void func_800303F0(void) {
+void Test_RomWriter(void) {
     u32 i;
     u32 j;
     s32 addr;
@@ -239,14 +239,14 @@ void func_800303F0(void) {
         case 2:
             addr = 0x1F000000;
             for (i = 0; i < 8; i++) {
-                func_8003FD9C(addr, i);
+                RomFile_Dump(addr, i);
                 addr += 0x80000;
             }
             for (j = 0; j < 1; j++) {
                 *(u16 *)0x1FB00000 = j;
                 addr = 0x1F400000;
                 for (i = 0; i < 8; i++) {
-                    func_8003FD9C(addr, i + 8 + j * 8);
+                    RomFile_Dump(addr, i + 8 + j * 8);
                     addr += 0x80000;
                 }
             }
@@ -269,7 +269,7 @@ void func_800303F0(void) {
         case 2:
             sprintf((char *)0x1F800000, "sim:ROMFILE/DEBUG%02X.ROM", *(u8 *)0x1FBFFFFF);
             sprintf((char *)0x1F800080, "sim:ROMFILE/DEBUG%02X.SUM", *(u8 *)0x1FBFFFFF);
-            func_8003FE08(0x1FB80000);
+            RomFile_Write(0x1FB80000);
             g_cur_thread->state[2]++;
             break;
         default:
