@@ -58,6 +58,9 @@ endif()
 if(MSVC)
     message(FATAL_ERROR "Build with clang-cl or MinGW; the game source uses GNU C.")
 endif()
+if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "Build with clang (-DCMAKE_C_COMPILER=clang): save states need its section pragmas.")
+endif()
 target_compile_options(tgmj PRIVATE
     -fno-strict-aliasing -fwrapv -fsigned-char -fno-common -fgnu89-inline
     -Wno-everything

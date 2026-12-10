@@ -11,7 +11,7 @@
 #elif defined(_WIN32)
 #pragma clang section data=".tgmdata$m" bss=".tgmbss$m"
 #elif defined(__linux__)
-#pragma clang section data=".tgmdata" bss=".tgmbss"
+#pragma clang section data="tgm_data" bss="tgm_bss"
 #endif
 #endif
 

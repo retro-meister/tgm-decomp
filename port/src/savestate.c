@@ -1,7 +1,7 @@
 /* Complete in-memory save-state capture and restore for the PC port.
  *
  * Captures:
- *  1. Game globals (__DATA,__tgm_data + __DATA,__tgm_bss via game_sections.h)
+ *  1. Game globals (the tgm data and bss sections, see game_sections.h)
  *     plus g_cur_thread (stubs.c).
  *  2. Mutable hardware page (scratchpad, inputs, board regs, rom_bank_now,
  *     BIOS TCB) and active port_ram_mem range (0x801C9000..0x80240000).
@@ -16,6 +16,9 @@
  *     libsnd voice manager, and Z80/QSound music board.
  *  7. VRAM: either CPU readback/upload (2 MB RGBA8888, serializable) or
  *     GPU-to-GPU texture copy (no CPU-GPU stall, run-ahead fast path). */
+#ifdef __linux__
+#define _GNU_SOURCE
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +30,13 @@
 #endif
 #ifdef _WIN32
 #include <windows.h>
+#endif
+#ifdef __linux__
+#include <link.h>
+
+/* The linker defines these for sections named like C identifiers. */
+extern unsigned char __start_tgm_data[], __stop_tgm_data[];
+extern unsigned char __start_tgm_bss[], __stop_tgm_bss[];
 #endif
 
 #include <SDL3/SDL.h>
@@ -74,6 +84,11 @@ static int FindGameSections(unsigned char** out_data, size_t* out_data_size,
 #elif defined(_WIN32)
     dp = FindPeSection(".tgmdata", &dsz);
     bp = FindPeSection(".tgmbss", &bsz);
+#elif defined(__linux__)
+    dp = __start_tgm_data;
+    dsz = (size_t)(__stop_tgm_data - __start_tgm_data);
+    bp = __start_tgm_bss;
+    bsz = (size_t)(__stop_tgm_bss - __start_tgm_bss);
 #endif
     if (dp == NULL || bp == NULL || dsz == 0 || bsz == 0) {
         fprintf(stderr, "[savestate] the game's data sections are missing\n");
@@ -85,6 +100,30 @@ static int FindGameSections(unsigned char** out_data, size_t* out_data_size,
     *out_bss_size = bsz;
     return 0;
 }
+
+#ifdef __linux__
+typedef struct {
+    const unsigned char* p;
+    size_t n;
+} CodeRange;
+
+/* The executable's code segment. The first object listed is the
+ * executable itself. */
+static int FindCode(struct dl_phdr_info* info, size_t size, void* data) {
+    CodeRange* code = data;
+    int i;
+    (void)size;
+    for (i = 0; i < info->dlpi_phnum; i++) {
+        const ElfW(Phdr)* ph = &info->dlpi_phdr[i];
+        if (ph->p_type == PT_LOAD && (ph->p_flags & PF_X)) {
+            code->p = (const unsigned char*)(info->dlpi_addr + ph->p_vaddr);
+            code->n = ph->p_filesz;
+            break;
+        }
+    }
+    return 1;
+}
+#endif
 
 /* The executable's code, to tell whether a state file came from this build. */
 static unsigned long long BuildId(void) {
@@ -102,6 +141,13 @@ static unsigned long long BuildId(void) {
     }
 #elif defined(_WIN32)
     p = FindPeSection(".text", &n);
+#elif defined(__linux__)
+    {
+        CodeRange code = {NULL, 0};
+        dl_iterate_phdr(FindCode, &code);
+        p = code.p;
+        n = code.n;
+    }
 #endif
     id = 14695981039346656037ULL;
     for (i = 0; p != NULL && i < n; i++) {

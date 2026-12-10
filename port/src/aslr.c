@@ -9,7 +9,10 @@
  * started without address randomization, as debuggers do. On a randomized
  * start, the program replaces itself (same process) with a copy started that
  * way. If that fails it carries on: states then only load in the run that
- * saved them, and loading says why. */
+ * saved them, and loading says why.
+ *
+ * Linux: the same, with the process's personality: it runs itself again
+ * with address randomization off. */
 #include "port.h"
 
 #ifdef __APPLE__
@@ -44,6 +47,27 @@ void PortFixedAddress(char** argv) {
     posix_spawnattr_destroy(&attr);
     fprintf(stderr, "[state] could not restart at a fixed address (%d)\n",
             err);
+}
+#elif defined(__linux__)
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/personality.h>
+#include <unistd.h>
+
+void PortFixedAddress(char** argv) {
+    int persona = personality(0xffffffff);
+
+    if (persona == -1 || (persona & ADDR_NO_RANDOMIZE) ||
+        getenv("TGM_RELAUNCHED") != NULL) {
+        return;
+    }
+    if (personality((unsigned long)persona | ADDR_NO_RANDOMIZE) == -1) {
+        fprintf(stderr, "[state] could not turn off address randomization\n");
+        return;
+    }
+    setenv("TGM_RELAUNCHED", "1", 1);
+    execv("/proc/self/exe", argv);
+    fprintf(stderr, "[state] could not restart at a fixed address\n");
 }
 #else
 void PortFixedAddress(char** argv) { (void)argv; }

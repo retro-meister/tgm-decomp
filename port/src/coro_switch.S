@@ -146,3 +146,7 @@ SYM(PortCoroBoot):
 #else
 #error "no coroutine switch for this architecture"
 #endif
+
+#if defined(__ELF__)
+    .section .note.GNU-stack, "", %progbits
+#endif

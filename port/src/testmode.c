@@ -24,6 +24,9 @@
  *
  * On macOS the game still needs a window: the offscreen video driver has
  * no GPU backend there. */
+#ifdef __linux__
+#define _GNU_SOURCE
+#endif
 #ifndef _WIN32
 #include <dlfcn.h>
 #endif
