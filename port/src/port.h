@@ -45,8 +45,17 @@ void PortMusicInit(int output);
 /* Runs the sound board for one vertical blank. */
 void PortMusicVBlank(void);
 
+/* Time spent running the sound board so far, for TGM_STATS. */
+double PortMusicSeconds(void);
+
+/* Prints the live music output's queue health, for TGM_STATS. */
+void PortMusicPrintStats(void);
+
 /* Adds the music to frames of effects samples for TGM_WAV. */
 void PortMusicMix(short* buf, int frames);
+
+/* Times one vertical blank for TGM_STATS (frame.c). */
+void PortStatsVBlank(void);
 
 /* Sets PsyZ's frame limiter to the arcade board's refresh rate. */
 void PortFrameInit(void);

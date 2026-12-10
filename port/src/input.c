@@ -295,6 +295,7 @@ static void Sample(void) {
     int i;
 
     vblanks++;
+    PortStatsVBlank();
     PortMusicVBlank();
     PortSoundVBlank();
     ReadLive(&live);

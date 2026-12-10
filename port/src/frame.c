@@ -13,6 +13,7 @@
  * whether drawing has finished and only waits for another blank if it has
  * not, which never happens in the port. Treating that check as a wait gave
  * two blanks per update and ran the game at half speed. */
+#include <stdio.h>
 #include <stdlib.h>
 
 #include <SDL3/SDL.h>
@@ -20,6 +21,8 @@
 #include <psyz.h>
 #include <libetc.h>
 #include <libgpu.h>
+
+#include "port.h"
 
 /* MAME's rate for the PlayStation GPU in NTSC non-interlaced mode with the
  * ZN board's 53.693175 MHz video clock: 53693175 / (3412.5 * 263). */
@@ -29,9 +32,119 @@
 
 extern volatile unsigned short D_80172358;
 
+/* TGM_STATS=1 times every vertical blank and prints a summary at exit: the
+ * rate reached, the work per frame (from the end of one blank's wait to
+ * the start of the next: the sound board, the game's update and its
+ * drawing), and the frames that came late. Blanks are counted from the
+ * blank hook (input.c), so the ones the game waits for with its own VSync
+ * calls count too. A long frame whose work was short was spent in PsyZ's
+ * present or wait. */
+#define STATS_BUCKETS 8
+#define STATS_WARMUP 120
+
+static int stats;
+static Uint64 stats_freq;
+static Uint64 stats_start;
+static Uint64 last_blank;
+static long stats_frames;
+static long stats_late;
+static double work_sum;
+static double work_max;
+static double interval_max;
+static long interval_max_frame;
+static Uint64 steady_start;
+static long work_hist[STATS_BUCKETS];
+
+static void PrintStats(void) {
+    static const char* const names[STATS_BUCKETS] = {
+        "<2ms", "2-4ms", "4-8ms", "8-12ms", "12-16.7ms", "16.7-20ms",
+        "20-33ms", ">33ms"};
+    double total = (double)(SDL_GetPerformanceCounter() - stats_start) /
+                   stats_freq;
+    int i;
+
+    if (stats_frames == 0) {
+        return;
+    }
+    fprintf(stderr, "[stats] %ld frames in %.2f s: %.3f fps (target %.3f)\n",
+            stats_frames, total, stats_frames / total, ARCADE_FRAME_RATE);
+    if (stats_frames > STATS_WARMUP * 2) {
+        double steady = (double)(last_blank - steady_start) / stats_freq;
+
+        fprintf(stderr, "[stats] after the first %d frames: %.3f fps\n",
+                STATS_WARMUP, (stats_frames - STATS_WARMUP) / steady);
+    }
+    fprintf(stderr,
+            "[stats] work per frame: mean %.2f ms, max %.2f ms; longest "
+            "frame %.2f ms (frame %ld); %ld frames over 1.5x the frame "
+            "time\n",
+            work_sum / stats_frames * 1000, work_max * 1000,
+            interval_max * 1000, interval_max_frame, stats_late);
+    fprintf(stderr, "[stats] work histogram:");
+    for (i = 0; i < STATS_BUCKETS; i++) {
+        fprintf(stderr, " %s %ld", names[i], work_hist[i]);
+    }
+    fprintf(stderr, "\n[stats] music emulation: %.2f ms per frame\n",
+            PortMusicSeconds() / stats_frames * 1000);
+    PortMusicPrintStats();
+}
+
+static void StatsBeforeBlank(void) {
+    static const double limits[STATS_BUCKETS - 1] = {
+        0.002, 0.004, 0.008, 0.012, 1 / 60.0, 0.020, 1 / 30.0};
+    Uint64 now = SDL_GetPerformanceCounter();
+    double work;
+    int i;
+
+    if (last_blank == 0) {
+        return;
+    }
+    work = (double)(now - last_blank) / stats_freq;
+    work_sum += work;
+    if (work > work_max) {
+        work_max = work;
+    }
+    for (i = 0; i < STATS_BUCKETS - 1 && work >= limits[i]; i++) {
+    }
+    work_hist[i]++;
+}
+
+void PortStatsVBlank(void) {
+    Uint64 now = SDL_GetPerformanceCounter();
+
+    if (!stats) {
+        return;
+    }
+    if (last_blank == 0) {
+        stats_start = now;
+    } else {
+        double interval = (double)(now - last_blank) / stats_freq;
+
+        stats_frames++;
+        if (interval > interval_max) {
+            interval_max = interval;
+            interval_max_frame = stats_frames;
+        }
+        if (stats_frames == STATS_WARMUP) {
+            steady_start = now;
+        }
+        if (interval > 1.5 / ARCADE_FRAME_RATE) {
+            stats_late++;
+        }
+    }
+    last_blank = now;
+}
+
 void PortFrameInit(void) {
+    const char* s = getenv("TGM_STATS");
+
     Psyz_VideoSetFrameRate(ARCADE_FRAME_RATE);
     Psyz_SetTitle(TITLE);
+    if (s != NULL && *s && *s != '0') {
+        stats = 1;
+        stats_freq = SDL_GetPerformanceFrequency();
+        atexit(PrintStats);
+    }
 }
 
 /* Tab toggles fast-forward: the frame limiter is switched off, so the game
@@ -68,6 +181,9 @@ int PortDrawSync(int mode) {
         after_blank = 0;
     } else if (count == 0 || count == last) {
         after_blank = 1;
+        if (stats) {
+            StatsBeforeBlank();
+        }
         VSync(0);
         if (Psyz_QuitRequested()) {
             exit(0);

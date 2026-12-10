@@ -15,6 +15,7 @@
  *   TGM_EXIT=n         quit after frame n
  *   TGM_INPUT, TGM_RECORD  input scripts, see input.c
  *   TGM_EEPROM         settings file, see zn.c ("none" for a fresh board)
+ *   TGM_STATS=1        print frame timing at exit, see frame.c
  *
  * On macOS the game still needs a window: the offscreen video driver has
  * no GPU backend there. */

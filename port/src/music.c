@@ -213,14 +213,46 @@ static void Run(long ticks) {
     }
 }
 
+/* Live output health, for TGM_STATS. */
+static long feeds;
+static long underruns;
+static long overflows;
+static long refills;
+static int queue_min = -1;
+static int queue_max;
+
 static void FeedDevice(void) {
-    int queued;
+    int queued = SDL_GetAudioStreamQueued(device_stream) / 4;
     float ratio;
 
+    /* The first second fills the queue. */
+    if (++feeds > 60) {
+        if (queued == 0) {
+            underruns++;
+        }
+        if (queue_min < 0 || queued < queue_min) {
+            queue_min = queued;
+        }
+        if (queued > queue_max) {
+            queue_max = queued;
+        }
+    }
+    if (queued < QUEUE_TARGET / 4) {
+        /* Starting, or the game stalled: put back a full queue of silence
+         * so the output does not run dry at every device pull. */
+        static const short silence[QUEUE_TARGET * 2];
+
+        SDL_PutAudioStreamData(device_stream, silence,
+                               (QUEUE_TARGET - queued) * 4);
+        if (feeds > 1) {
+            refills++;
+        }
+    }
     SDL_PutAudioStreamData(device_stream, blank_out, blank_count * 4);
     queued = SDL_GetAudioStreamQueued(device_stream) / 4;
     if (queued > QUEUE_MAX) {
         SDL_ClearAudioStream(device_stream);
+        overflows++;
         SDL_PutAudioStreamData(device_stream, blank_out, blank_count * 4);
         queued = blank_count;
     }
@@ -235,13 +267,32 @@ static void FeedDevice(void) {
     SDL_SetAudioStreamFrequencyRatio(device_stream, ratio);
 }
 
+static Uint64 busy_ticks;
+
+double PortMusicSeconds(void) {
+    return (double)busy_ticks / SDL_GetPerformanceFrequency();
+}
+
+void PortMusicPrintStats(void) {
+    if (device_stream == NULL || feeds <= 60) {
+        return;
+    }
+    fprintf(stderr,
+            "[stats] music queue: %d to %d frames before each blank's "
+            "samples (target %d), %ld underruns, %ld refills, %ld "
+            "overflows dropped\n",
+            queue_min, queue_max, QUEUE_TARGET, underruns, refills, overflows);
+}
+
 void PortMusicVBlank(void) {
     uint16_t* word;
     long n;
+    Uint64 start;
 
     if (!loaded) {
         return;
     }
+    start = SDL_GetPerformanceCounter();
     word = LatchWord();
     if (*word != LATCH_IDLE) {
         latch = (unsigned char)*word;
@@ -262,6 +313,7 @@ void PortMusicVBlank(void) {
     if (wav_stream != NULL) {
         SDL_PutAudioStreamData(wav_stream, blank_out, blank_count * 4);
     }
+    busy_ticks += SDL_GetPerformanceCounter() - start;
 }
 
 void PortMusicInit(int output) {
