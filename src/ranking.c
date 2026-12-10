@@ -33,10 +33,10 @@ SPRT g_ranking_grade_sprites[2][8];
 u16 g_ranking_grade_count[2];
 u16 g_ranking_cluts[16];
 u16 g_ranking_tpage;
-DR_TPAGE D_8013D878[2];
-DR_TPAGE D_8013D888[2];
-DR_TPAGE D_8013D898[2];
-DR_TPAGE D_8013D8A8[2];
+DR_TPAGE g_ranking_tpage_sub1[2];
+DR_TPAGE g_ranking_tpage_add1[2];
+DR_TPAGE g_ranking_tpage_sub2[2];
+DR_TPAGE g_ranking_tpage_add2[2];
 u16 Tex_GetTPage(s32 id);
 u16 Tex_GetClutRow(s32 x, s32 y);
 u16 GetClut(s32 arg0, s32 arg1);
@@ -85,15 +85,15 @@ RankEntry g_ranking_defaults[6] = {
     { 4, { 78, 65, 71, 0, 0, 0, 0 }, 14400, 0x0064, 0, { 0, 0, 0, 0, 0 } },
 };
 
-s32 D_80074750[] = { 5526321, 0, 4476466, 0, 4477491, 0 };
+s32 g_ranking_ordinals[] = { 5526321, 0, 4476466, 0, 4477491, 0 };
 
-SprDef D_80074768[2] = { { 208, 16, 0, 76, 20, 30 }, { 152, 16, 0, 60, 150, 130 } };
+SprDef g_ranking_header_defs[2] = { { 208, 16, 0, 76, 20, 30 }, { 152, 16, 0, 60, 150, 130 } };
 
-SprDef D_80074780[3] = { { 26, 6, 0, 92, 78, 0 }, { 28, 6, 40, 92, 135, 0 }, { 22, 6, 80, 92, 235, 0 } };
+SprDef g_ranking_column_defs[3] = { { 26, 6, 0, 92, 78, 0 }, { 28, 6, 40, 92, 135, 0 }, { 22, 6, 80, 92, 235, 0 } };
 
 Pos16 g_ranking_pos[6] = { { 30, 63 }, { 35, 80 }, { 40, 97 }, { 30, 162 }, { 25, 179 }, { 20, 196 } };
 
-Pos16 D_800747BC[2] = { { 330, 63 }, { -270, 162 } };
+Pos16 g_ranking_slide_start[2] = { { 330, 63 }, { -270, 162 } };
 
 u16 g_ranking_blink = 0;
 
@@ -209,13 +209,13 @@ void Ranking_InitSprites(void) {
         g->y3 = 0x93;
 
         k = GetTPage(0, 2, 0, 0);
-        SetDrawTPage(&D_8013D878[i], 0, 1, k);
+        SetDrawTPage(&g_ranking_tpage_sub1[i], 0, 1, k);
         k = GetTPage(1, 1, 0, 0);
-        SetDrawTPage(&D_8013D888[i], 0, 1, k);
+        SetDrawTPage(&g_ranking_tpage_add1[i], 0, 1, k);
         k = GetTPage(0, 2, 0, 0);
-        SetDrawTPage(&D_8013D898[i], 0, 1, k);
+        SetDrawTPage(&g_ranking_tpage_sub2[i], 0, 1, k);
         k = GetTPage(1, 1, 0, 0);
-        SetDrawTPage(&D_8013D8A8[i], 0, 1, k);
+        SetDrawTPage(&g_ranking_tpage_add2[i], 0, 1, k);
 
         for (j = 0; j < 6; j++) {
             g = &h->shadeA[j];
@@ -271,15 +271,15 @@ void Ranking_InitSprites(void) {
             s = &h->spr[k];
             SetSprt(s);
             SetShadeTex(s, 1);
-            s->w = D_80074768[k].w;
-            s->h = D_80074768[k].h;
-            s->u0 = D_80074768[k].u;
-            s->v0 = D_80074768[k].v;
+            s->w = g_ranking_header_defs[k].w;
+            s->h = g_ranking_header_defs[k].h;
+            s->u0 = g_ranking_header_defs[k].u;
+            s->v0 = g_ranking_header_defs[k].v;
             s->r0 = 0x80;
             s->g0 = 0x80;
             s->b0 = 0x80;
-            s->x0 = D_80074768[k].x;
-            s->y0 = D_80074768[k].y;
+            s->x0 = g_ranking_header_defs[k].x;
+            s->y0 = g_ranking_header_defs[k].y;
             s->clut = g_ranking_cluts[0];
         }
 
@@ -288,14 +288,14 @@ void Ranking_InitSprites(void) {
                 s = &h->row[j][k];
                 SetSprt(s);
                 SetShadeTex(s, 1);
-                s->w = D_80074780[k].w;
-                s->h = D_80074780[k].h;
-                s->u0 = D_80074780[k].u;
-                s->v0 = D_80074780[k].v;
+                s->w = g_ranking_column_defs[k].w;
+                s->h = g_ranking_column_defs[k].h;
+                s->u0 = g_ranking_column_defs[k].u;
+                s->v0 = g_ranking_column_defs[k].v;
                 s->r0 = 0x80;
                 s->g0 = 0x80;
                 s->b0 = 0x80;
-                s->x0 = D_80074780[k].x;
+                s->x0 = g_ranking_column_defs[k].x;
                 s->y0 = j ? 0x98 : 0x34;
                 s->clut = g_ranking_cluts[0];
             }
@@ -462,13 +462,13 @@ s32 Ranking_Update(void) {
         for (j = 0; j < 2; j++) {
             for (i = 0; i < 3; i++) {
                 p = &h->shadeB[j * 3 + i];
-                k = D_800747BC[j].x;
+                k = g_ranking_slide_start[j].x;
                 if (j == 0) {
                     x = k - s->timer * 3;
                 } else {
                     x = k + s->timer * 3;
                 }
-                y = D_800747BC[j].y;
+                y = g_ranking_slide_start[j].y;
                 p->x0 = x;
                 p->x1 = x + 0x10A;
                 p->x2 = x;
@@ -479,7 +479,7 @@ s32 Ranking_Update(void) {
                 p->y3 = y + 0xC;
             }
         }
-        if (D_800747BC[0].x - s->timer * 3 == g_ranking_pos[0].x) {
+        if (g_ranking_slide_start[0].x - s->timer * 3 == g_ranking_pos[0].x) {
             g_ranking_shades[g_db_index ^ 1] = g_ranking_shades[g_db_index];
             Sound_Play(0, 3, -1);
             s->timer = 40;
@@ -589,9 +589,9 @@ s32 Ranking_Update(void) {
             Ot_AddPrim(g_ranking_ot, &h->shadeB[i]);
         }
         if (s->state >= 5) {
-            Ot_AddPrim(g_ranking_ot, &D_8013D8A8[g_db_index]);
+            Ot_AddPrim(g_ranking_ot, &g_ranking_tpage_add2[g_db_index]);
         } else {
-            Ot_AddPrim(g_ranking_ot, &D_8013D898[g_db_index]);
+            Ot_AddPrim(g_ranking_ot, &g_ranking_tpage_sub2[g_db_index]);
         }
     } else {
         s->state++;
@@ -717,7 +717,7 @@ void Ranking_Draw(void) {
             Ot_AddPrim(g_ranking_ot + 1, p);
         }
     }
-    Ot_AddPrim(g_ranking_ot + 1, &D_8013D888[g_db_index]);
+    Ot_AddPrim(g_ranking_ot + 1, &g_ranking_tpage_add1[g_db_index]);
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
@@ -745,7 +745,7 @@ void Ranking_Draw(void) {
             Ot_AddPrim(g_ranking_ot + 1, p);
         }
     }
-    Ot_AddPrim(g_ranking_ot + 1, &D_8013D878[g_db_index]);
+    Ot_AddPrim(g_ranking_ot + 1, &g_ranking_tpage_sub1[g_db_index]);
     Background_Draw();
 }
 

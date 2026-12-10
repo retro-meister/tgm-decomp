@@ -1224,3 +1224,81 @@ g_ending_x = 0x8007a6d0;
 g_ending_text_colors = 0x8007a6f0;
 g_ending_states = 0x801606d0;
 g_staff_roll_sprites = 0x801606e0;
+
+// Named symbols (tools/rename.py)
+g_caption_move_ja = 0x8007a310;
+g_caption_move_en = 0x8007a324;
+g_caption_rotate_ja = 0x8007a338;
+g_caption_rotate_en = 0x8007a34c;
+g_caption_drop_ja = 0x8007a360;
+g_caption_drop_en = 0x8007a374;
+g_caption_line_clear_ja = 0x8007a388;
+g_caption_line_clear_en = 0x8007a39c;
+g_caption_game_over_ja = 0x8007a3b4;
+g_caption_game_over_en = 0x8007a3c8;
+g_caption_lock_delay_ja = 0x8007a3dc;
+g_caption_lock_delay_en = 0x8007a3f0;
+g_caption_lock_rotate_ja = 0x8007a404;
+g_caption_lock_rotate_en = 0x8007a418;
+g_caption_irs_ja = 0x8007a42c;
+g_caption_irs_en = 0x8007a444;
+g_caption_tight_spot_ja = 0x8007a458;
+g_caption_tight_spot_en = 0x8007a46c;
+g_caption_tight_spot_lever_ja = 0x8007a488;
+g_caption_tight_spot_lever_en = 0x8007a49c;
+
+// Named symbols (tools/rename.py)
+g_status_label_pos_vs = 0x80072384;
+g_status_value_pos_vs = 0x8007245c;
+g_bravo_icon_pos = 0x8007248c;
+g_bravo_icon_pos_vs = 0x800724a4;
+g_win_streak_pos = 0x800724b0;
+g_level_bar_flash = 0x80072548;
+
+// Named symbols (tools/rename.py)
+g_ranking_ordinals = 0x80074750;
+g_ranking_header_defs = 0x80074768;
+g_ranking_column_defs = 0x80074780;
+g_ranking_slide_start = 0x800747bc;
+g_ranking_tpage_sub1 = 0x8013d878;
+g_ranking_tpage_add1 = 0x8013d888;
+g_ranking_tpage_sub2 = 0x8013d898;
+g_ranking_tpage_add2 = 0x8013d8a8;
+
+// Named symbols (tools/rename.py)
+g_item_block_uv = 0x800721a4;
+g_item_block_clut = 0x800721cc;
+g_field_before_lock = 0x80124950;
+g_game_over_sprites = 0x8012af70;
+g_well_tpages = 0x8012b010;
+g_debug_item_index = 0x80176930;
+g_field_opacity = 0x80179764;
+
+// Named symbols (tools/rename.py)
+g_default_color_matrix = 0x800741fc;
+
+// Named symbols (tools/rename.py)
+g_bg3d_clear_colors = 0x800727dc;
+g_bg3d_tims_1 = 0x80072824;
+g_bg3d_tims_2 = 0x80072878;
+g_bg3d_tims_3 = 0x800728d8;
+g_bg3d_tims_4 = 0x80072908;
+g_bg3d_tims_5 = 0x80072950;
+g_bg3d_tims_6 = 0x800729bc;
+g_bg3d_tims = 0x80072a04;
+g_bg3d_floater_models = 0x80072a20;
+g_bg3d_bob_angles = 0x8017947c;
+
+// Named symbols (tools/rename.py)
+g_laser_beam_colors = 0x80074960;
+g_laser_beam_x = 0x8007499c;
+g_laser_beam_w = 0x800749a4;
+
+// Named symbols (tools/rename.py)
+g_debug_unlock_code = 0x8007256c;
+
+// Named symbols (tools/rename.py)
+g_scene_funcs = 0x800721f8;
+g_cd_name_chars = 0x80072c50;
+g_item_activate_colors = 0x80074164;
+g_debug_edit_label = 0x801711f8;

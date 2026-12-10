@@ -130,7 +130,7 @@ PanelPos g_status_label_pos[2][2][10] = {
     },
 };
 
-PanelPos D_80072384[2][10] = {
+PanelPos g_status_label_pos_vs[2][10] = {
     {
         { 1, 12, 14 },
         { 0, 280, 20 },
@@ -188,7 +188,7 @@ PanelPos g_status_value_pos[2][2][4] = {
     },
 };
 
-PanelPos D_8007245C[2][4] = {
+PanelPos g_status_value_pos_vs[2][4] = {
     {
         { 1, 108, 67 },
         { 0, 107, 140 },
@@ -203,13 +203,13 @@ PanelPos D_8007245C[2][4] = {
     },
 };
 
-PanelPos D_8007248C[2] = { { 1, 93, 102 }, { 1, 210, 102 } };
+PanelPos g_bravo_icon_pos[2] = { { 1, 93, 102 }, { 1, 210, 102 } };
 
 s32 D_80072498[] = { 0, 0, 0 };
 
-PanelPos D_800724A4[2] = { { 1, 108, 102 }, { 1, 196, 102 } };
+PanelPos g_bravo_icon_pos_vs[2] = { { 1, 108, 102 }, { 1, 196, 102 } };
 
-PanelPos D_800724B0[][2] = {
+PanelPos g_win_streak_pos[][2] = {
     { { 1, 50, 215 }, { 1, 280, 215 } },
     { { 1, 30, 217 }, { 1, 290, 217 } },
     { { 1, 90, 25 }, { 1, 290, 25 } },
@@ -233,7 +233,7 @@ HudPos g_level_bar_pos[][2][3] = {
     },
 };
 
-s16 D_80072548 = 0;
+s16 g_level_bar_flash = 0;
 
 void Status_Flush(void) {
     SPRT *p;
@@ -594,7 +594,7 @@ void Status_DrawBravos(u8 mode) {
     if (mode == 0) {
         for (i = 0; i < 2; i++) {
             p = &g_players[i];
-            pos = &D_8007248C[i];
+            pos = &g_bravo_icon_pos[i];
             if (p->bravos != 0) {
                 break;
             }
@@ -614,9 +614,9 @@ void Status_DrawBravos(u8 mode) {
             Status_PrintSmall((u16)x, (u16)(pos->y + 6), buf, p);
         }
     } else {
-        pos = &D_800724A4[0];
+        pos = &g_bravo_icon_pos_vs[0];
         sprintf(buf, "%d", 2);
-        pos2 = &D_800724A4[1];
+        pos2 = &g_bravo_icon_pos_vs[1];
         if (p->bravos != 0) {
             s = &g_status_prims[g_db_index].d[0];
             s->x0 = pos->x;
@@ -767,7 +767,7 @@ void Status_DrawWinStreak(u8 mode, s32 alt) {
             alt = 1;
         }
     }
-    pos = &D_800724B0[mode][alt];
+    pos = &g_win_streak_pos[mode][alt];
     for (i = 0; i < 2; i++) {
         s = &g_status_prims[i].c;
         s->x0 = pos->x;
@@ -1017,7 +1017,7 @@ void Grade_ShowPromotion(PlayerState *p) {
     if (!(g_mode_flags_latched & 0x100)) {
         e = &g_status_label_pos[0][p->index][2];
     } else {
-        e = &D_80072384[p->index][2];
+        e = &g_status_label_pos_vs[p->index][2];
     }
     o = Object_Alloc();
     if (o != NULL) {
@@ -1149,7 +1149,7 @@ void Status_DrawLevel(u8 mode) {
             bg->y3 = y + 2;
             x++;
             if (lv >= 20) {
-                if (D_80072548 < 2) {
+                if (g_level_bar_flash < 2) {
                     bar->r0 = 0x60;
                     bar->g0 = 0xC0;
                     bar->b0 = 0x60;
@@ -1164,7 +1164,7 @@ void Status_DrawLevel(u8 mode) {
                     bar->g1 = 0xC0;
                     bar->b1 = 0;
                 }
-                D_80072548 = (D_80072548 + 1) % 4;
+                g_level_bar_flash = (g_level_bar_flash + 1) % 4;
             } else {
                 bar->r0 = 0x60;
                 bar->g0 = 0xC0;

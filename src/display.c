@@ -72,7 +72,7 @@ u16 g_lcg_seed;
 
 void CameraView_Update(CameraView *cam);
 
-MATRIX D_800741FC = {
+MATRIX g_default_color_matrix = {
     { { 4096, 4096, 4096 }, { 4096, 4096, 4096 }, { 4096, 4096, 4096 } },
     0,
     { 0, 0, 0 },
@@ -109,7 +109,7 @@ void Display_Init(s32 width, s32 height, s32 proj) {
     ClearImage(&rect, 0, 0, 0);
     SetBackColor(128, 128, 128);
     SetFarColor(0, 0, 0);
-    SetColorMatrix(&D_800741FC);
+    SetColorMatrix(&g_default_color_matrix);
     ClearOTagR(DB_BUF[0].ot, 0x41A);
     ClearOTagR(DB_BUF[1].ot, 0x41A);
     g_db_index = 0;

@@ -5,10 +5,10 @@ MATRIX *g_view_matrix;
 MATRIX *g_matrix;
 u32 g_mode_flags;
 u32 g_debug_flags;
-u8 D_80179764[2];
+u8 g_field_opacity[2];
 u16 g_random_seed;
 PlayerState g_players[2];
-u8 D_80176930;
+u8 g_debug_item_index;
 s32 g_code_progress[6][2];
 SceneState g_scene;
 u8 D_80124B60[16];
@@ -44,8 +44,8 @@ DB *g_db;
 u16 g_frame_count;
 s32 g_vs_play_time;
 s32 g_play_time;
-s16 D_80124950[22][12];
-POLY_FT4 D_8012AF70[2][2];
+s16 g_field_before_lock[22][12];
+POLY_FT4 g_game_over_sprites[2][2];
 void Player_ClearSecretModes(PlayerState *p);
 void Field_UpdateDanger(PlayerState *p);
 void SecretGrade_Show(PlayerState *p);
@@ -98,7 +98,7 @@ void Matrix_ScalePercent(s32 x, s32 y, s32 z);
 void func_80031384(void *arg);
 #define SCRATCH_ROT ((SVECTOR *)HW_PTR(0x1F800020))
 WellModel g_well_models[2];
-DR_TPAGE D_8012B010[2][2];
+DR_TPAGE g_well_tpages[2][2];
 void SetPolyFT4(POLY_FT4 *p);
 void SetPolyF4(POLY_F4 *p);
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
@@ -206,13 +206,13 @@ s16 g_well_vertices[][4][3] = {
     { { 80, 304, 5 }, { 80, 304, -5 }, { 80, 4, 5 }, { 80, 4, -5 } },
 };
 
-u8 D_800721A4[19][2] = {
+u8 g_item_block_uv[19][2] = {
     { 0, 10 }, { 10, 10 }, { 20, 10 }, { 30, 10 }, { 40, 10 }, { 50, 10 }, { 60, 10 }, { 70, 10 },
     { 0, 20 }, { 10, 20 }, { 20, 20 }, { 30, 20 }, { 40, 20 }, { 50, 20 }, { 60, 20 }, { 70, 20 },
     { 0, 30 }, { 10, 30 }, { 10, 30 },
 };
 
-u8 D_800721CC[] = { 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 4, 1, 4, 1, 1 };
+u8 g_item_block_clut[] = { 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 4, 1, 4, 1, 1 };
 
 u8 g_next_piece_sounds[] = { 0x18, 0x15, 0x16, 0x13, 0x14, 0x12, 0x17, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0x74, 0x44, 0x72 };
 
@@ -222,7 +222,7 @@ void Players_Init(void) {
     s32 j;
     s32 n;
 
-    D_80176930 = 0;
+    g_debug_item_index = 0;
     for (n = 0; n < 2; n++) {
         p = &g_players[n];
         p->other = &g_players[1 - n];
@@ -244,7 +244,7 @@ void Players_Init(void) {
                 }
             }
         }
-        D_80179764[n] = 60;
+        g_field_opacity[n] = 60;
         p->flags = 0x10;
     }
 }
@@ -1117,12 +1117,12 @@ void Player_UpdatePlay(PlayerState *p) {
         if (!(p->flags & 8)) {
             if (g_debug_flags & 2) {
                 if (g_pad_pressed[p->index] & 0x40) {
-                    D_80176930++;
-                    if (D_80176930 >= 0x12) {
-                        D_80176930 = 0;
+                    g_debug_item_index++;
+                    if (g_debug_item_index >= 0x12) {
+                        g_debug_item_index = 0;
                     }
                     p->next_piece = (p->next_piece | 0x100) & 0x7FF;
-                    p->next_piece |= (D_80176930 + 1) << 11;
+                    p->next_piece |= (g_debug_item_index + 1) << 11;
                 }
                 if (g_pad_history[0].u.p[p->index] & 0x20) {
                     p->flags |= 0x2000;
@@ -1260,7 +1260,7 @@ void Player_UpdatePlay(PlayerState *p) {
         if (g_mode_flags_latched & 8) {
             for (i = 1; i < 21; i++) {
                 for (j = 1; j < 11; j++) {
-                    D_80124950[i][j] = p->field[i][j];
+                    g_field_before_lock[i][j] = p->field[i][j];
                 }
             }
         }
@@ -1288,7 +1288,7 @@ void Player_UpdatePlay(PlayerState *p) {
                 lines |= 1 << i;
                 for (j = 1; j < 11; j++) {
                     if (other->garbage_count + cleared < 8 && (g_mode_flags_latched & 8)) {
-                        other->garbage[other->garbage_count + cleared][j - 1] = D_80124950[i][j];
+                        other->garbage[other->garbage_count + cleared][j - 1] = g_field_before_lock[i][j];
                     }
                     if (p->field[i][j] & 0x100) {
                         p->item = (u16)p->field[i][j] >> 11;
@@ -1406,20 +1406,20 @@ void Player_UpdatePlay(PlayerState *p) {
                         if (cleared >= 2) {
                             for (i = 0; i < cleared; i++) {
                                 for (j = 1; j < 11; j++) {
-                                    D_80124950[i][j] = other->garbage[other->garbage_count + i][j - 1];
+                                    g_field_before_lock[i][j] = other->garbage[other->garbage_count + i][j - 1];
                                 }
                             }
                             for (i = 0; i < cleared; i++) {
                                 for (j = 1; j < 11; j++) {
                                     if (other->garbage_count + i < 8) {
-                                        other->garbage[other->garbage_count + i][j - 1] = D_80124950[i][j];
+                                        other->garbage[other->garbage_count + i][j - 1] = g_field_before_lock[i][j];
                                     }
                                 }
                             }
                             for (i = 0; i < cleared; i++) {
                                 for (j = 1; j < 11; j++) {
                                     if (other->garbage_count + i + cleared < 8) {
-                                        other->garbage[other->garbage_count + i + cleared][j - 1] = D_80124950[i][j];
+                                        other->garbage[other->garbage_count + i + cleared][j - 1] = g_field_before_lock[i][j];
                                     }
                                 }
                             }
@@ -1754,8 +1754,8 @@ void Player_UpdatePlay(PlayerState *p) {
                 p->timer = 0xF0;
                 i = p->index;
                 p->phase++;
-                SetPolyFT4(&D_8012AF70[i][0]);
-                SetSemiTrans(&D_8012AF70[i][0], 0);
+                SetPolyFT4(&g_game_over_sprites[i][0]);
+                SetSemiTrans(&g_game_over_sprites[i][0], 0);
                 if (g_mode_flags_latched & 0x100) {
                     j = 0xB;
                     if (p->index != 0) {
@@ -1769,12 +1769,12 @@ void Player_UpdatePlay(PlayerState *p) {
                 } else {
                     j = 0x72;
                 }
-                setXY4(&D_8012AF70[i][0], j, 0x72, j + 0x5D, 0x72, j, 0x7E, j + 0x5D, 0x7E);
-                setUV4(&D_8012AF70[i][0], 0x70, 0x6E, 0xCD, 0x6E, 0x70, 0x7A, 0xCD, 0x7A);
-                setRGB0(&D_8012AF70[i][0], 0x80, 0x80, 0x80);
-                D_8012AF70[i][0].tpage = Tex_GetTPage(0);
-                D_8012AF70[i][0].clut = 0x43E;
-                D_8012AF70[i][1] = D_8012AF70[i][0];
+                setXY4(&g_game_over_sprites[i][0], j, 0x72, j + 0x5D, 0x72, j, 0x7E, j + 0x5D, 0x7E);
+                setUV4(&g_game_over_sprites[i][0], 0x70, 0x6E, 0xCD, 0x6E, 0x70, 0x7A, 0xCD, 0x7A);
+                setRGB0(&g_game_over_sprites[i][0], 0x80, 0x80, 0x80);
+                g_game_over_sprites[i][0].tpage = Tex_GetTPage(0);
+                g_game_over_sprites[i][0].clut = 0x43E;
+                g_game_over_sprites[i][1] = g_game_over_sprites[i][0];
                 p->flags |= 0x80000;
                 SecretGrade_Show(p);
             }
@@ -1834,11 +1834,11 @@ void Player_UpdatePlay(PlayerState *p) {
             }
         }
         if (g_frame_count & 2) {
-            D_8012AF70[p->index][g_db_index].clut = 0x43E;
+            g_game_over_sprites[p->index][g_db_index].clut = 0x43E;
         } else {
-            D_8012AF70[p->index][g_db_index].clut = 0x47E;
+            g_game_over_sprites[p->index][g_db_index].clut = 0x47E;
         }
-        Ot_AddPrim(&g_db->ot[4], &D_8012AF70[p->index][g_db_index]);
+        Ot_AddPrim(&g_db->ot[4], &g_game_over_sprites[p->index][g_db_index]);
         break;
     case 0x75:
         if (p->flags & 0x10) {
@@ -2031,7 +2031,7 @@ void Field_InitPrims(PlayerState *p, CellList *cl, BarList *bl) {
     bar->prim[0].tag = -1;
     Well_InitPrims(p, &g_well_models[p->index].bar_hdr);
     i = p->index;
-    tp = D_8012B010[i];
+    tp = g_well_tpages[i];
     SetDrawTPage(tp, 1, 0, 0x40);
     tp[1] = tp[0];
 }
@@ -2080,7 +2080,7 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
     u8 pal;
     u8 alpha;
 
-    alpha = D_80179764[p->index] * 255 / 100;
+    alpha = g_field_opacity[p->index] * 255 / 100;
     SetRotMatrix(&p->mat);
     SetTransMatrix(&p->mat);
     sv = (SVECTOR *)HW_PTR(0x1F800000);
@@ -2127,7 +2127,7 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
         for (j = 1; j < 11; j++) {
             c = p->field[i][j];
             if (c & 0x100) {
-                item = D_800721CC[((c >> 11) & 0x1F) - 1];
+                item = g_item_block_clut[((c >> 11) & 0x1F) - 1];
             } else {
                 item = 0;
             }
@@ -2188,8 +2188,8 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
                 if (item != 0) {
                     c = (c >> 11) & 0x1F;
                     c--;
-                    u = D_800721A4[c][0] + 10;
-                    v = D_800721A4[c][1] + 10;
+                    u = g_item_block_uv[c][0] + 10;
+                    v = g_item_block_uv[c][1] + 10;
                 }
                 if ((p->flags & 0x1000) && (c & 0xF) == g_drill_color[p->index]) {
                     u = 10;
@@ -2469,7 +2469,7 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
     if (j != 0) {
         Model_Draw(barModel, &g_db->ot[0x14], g_db_index);
     }
-    Ot_AddPrim(&g_db->ot[0x80], &D_8012B010[p->index][g_db_index]);
+    Ot_AddPrim(&g_db->ot[0x80], &g_well_tpages[p->index][g_db_index]);
     Well_Draw(p, &g_well_models[p->index].bar_hdr);
 }
 
@@ -2889,7 +2889,7 @@ void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p) {
     }
     pal = p->index * 3;
     if (pc->flags & 0x100) {
-        item = D_800721CC[(pc->flags >> 11) - 1];
+        item = g_item_block_clut[(pc->flags >> 11) - 1];
     } else {
         item = 0;
     }
@@ -2935,8 +2935,8 @@ void Piece_DrawActive(Piece *pc, PieceModel *model, PlayerState *p) {
                 }
                 if (item != 0) {
                     v = (pc->flags >> 11) - 1;
-                    u = D_800721A4[v][0] + 10;
-                    v = D_800721A4[v][1] + 10;
+                    u = g_item_block_uv[v][0] + 10;
+                    v = g_item_block_uv[v][1] + 10;
                 }
                 cell->v[0].vx = x0;
                 cell->v[0].vy = y1;
@@ -3128,7 +3128,7 @@ void Piece_DrawNext(Piece *pc, PieceModel *model, PlayerState *p) {
     y1 = y0 + 14;
     pal = p->index * 3;
     if (pc->flags & 0x100) {
-        item = D_800721CC[(pc->flags >> 11) - 1];
+        item = g_item_block_clut[(pc->flags >> 11) - 1];
     } else {
         item = 0;
     }
@@ -3172,8 +3172,8 @@ void Piece_DrawNext(Piece *pc, PieceModel *model, PlayerState *p) {
                 }
                 if (item != 0) {
                     v = (pc->flags >> 11) - 1;
-                    u = D_800721A4[v][0] + 10;
-                    v = D_800721A4[v][1] + 10;
+                    u = g_item_block_uv[v][0] + 10;
+                    v = g_item_block_uv[v][1] + 10;
                 }
                 cell->v[0].vx = x0;
                 cell->v[0].vy = y1;
@@ -3360,7 +3360,7 @@ void Piece_DrawGhost(Piece *pc, PieceModel *model, PlayerState *p) {
     y1 = y0 + 14;
     pal = p->index * 3;
     if (pc->flags & 0x100) {
-        item = D_800721CC[(pc->flags >> 11) - 1];
+        item = g_item_block_clut[(pc->flags >> 11) - 1];
     } else {
         item = 0;
     }
@@ -3405,8 +3405,8 @@ void Piece_DrawGhost(Piece *pc, PieceModel *model, PlayerState *p) {
                 }
                 if (item != 0) {
                     v = (pc->flags >> 11) - 1;
-                    u = D_800721A4[v][0] + 10;
-                    v = D_800721A4[v][1] + 10;
+                    u = g_item_block_uv[v][0] + 10;
+                    v = g_item_block_uv[v][1] + 10;
                 }
                 cell->v[0].vx = x0;
                 cell->v[0].vy = y1;

@@ -29,7 +29,7 @@ typedef struct {
 void ZnCoinOutSet2(s32);
 void ZnCoinOutClear2(s32);
 
-u16 D_8007256C[] = {
+u16 g_debug_unlock_code[] = {
     0x0010, 0x0010, 0x0020, 0x0040, 8, 0x0010, 8, 0x0010, 8, 8, 0x0080, 0x0010, 0x0080, 0x0020,
     0x0020, 0x0080, 2, 0x0010, 0x0010, 0x0020, 0x0040, 8, 0x0010, 8, 0x0010, 8, 8, 0x0080, 0x0010,
     0x0080, 0x0020, 0x0020, 0x0080, 2, 0xFFFF, 0,
@@ -200,13 +200,13 @@ void Test_CrossHatch(void) {
         }
         i = g_pad_pressed[0] & 0xF0FA;
         if (i != 0) {
-            if (i == D_8007256C[g->seq]) {
+            if (i == g_debug_unlock_code[g->seq]) {
                 g->seq++;
             } else {
                 g->seq = 0;
             }
         }
-        if (D_8007256C[g->seq] == 0xFFFF) {
+        if (g_debug_unlock_code[g->seq] == 0xFFFF) {
             g_debug_flags |= 2;
         }
         break;

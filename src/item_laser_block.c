@@ -48,7 +48,7 @@ char *g_grade_names_ja[] = {
     "\x8E\xB5\x92\x69", "\x94\xAA\x92\x69", "\x8B\xE3\x92\x69", "\x96\xBC\x90\x6C",
 };
 
-u8 D_80074960[5][12] = {
+u8 g_laser_beam_colors[5][12] = {
     { 0, 0, 0, 0, 0xC8, 0, 0, 0, 0, 0, 0xC8, 0 },
     { 0, 0xC8, 0, 0xFF, 0xFF, 0xFF, 0, 0xC8, 0, 0xFF, 0xFF, 0xFF },
     { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF },
@@ -56,9 +56,9 @@ u8 D_80074960[5][12] = {
     { 0, 0xC8, 0, 0, 0, 0, 0, 0xC8, 0, 0, 0, 0 },
 };
 
-u8 D_8007499C[] = { 0, 0x0A, 0x0D, 0x0F, 0x12, 0, 0, 0 };
+u8 g_laser_beam_x[] = { 0, 0x0A, 0x0D, 0x0F, 0x12, 0, 0, 0 };
 
-u8 D_800749A4[] = { 0x0A, 3, 2, 3 OVERREAD(0x0C) };
+u8 g_laser_beam_w[] = { 0x0A, 3, 2, 3 OVERREAD(0x0C) };
 
 void Grade_OpenKanjiFont(void) {
     s32 r;
@@ -154,7 +154,7 @@ void Item_LaserBlock(PlayerTask *task) {
             SetDrawTPage(&w->tpage[0], 0, 1, GetTPage(1, 1, 0, 0) & 0xFFFF);
             SetDrawTPage(&w->tpage[1], 0, 1, GetTPage(1, 1, 0, 0) & 0xFFFF);
             for (i = 0; i < 10; i++) {
-                u8 *c = D_80074960[i % 5];
+                u8 *c = g_laser_beam_colors[i % 5];
                 g = &w->poly[i];
                 SetPolyG4(g);
                 SetSemiTrans(g, 1);
@@ -294,13 +294,13 @@ void Item_LaserBlock(PlayerTask *task) {
             g = &w->poly[buf * 5 + i];
             g_scratch_svec->vz = 5;
             t = w->col * 0xE;
-            x = D_8007499C[i] + t - 0x4D;
+            x = g_laser_beam_x[i] + t - 0x4D;
             g_scratch_svec->vy = 0x126;
             g_scratch_svec->vx = x;
                 gte_ldv0(g_scratch_svec);
                 gte_rtps();
                 gte_stsxy(&g->x0);
-                g_scratch_svec->vx += D_800749A4[i];
+                g_scratch_svec->vx += g_laser_beam_w[i];
                 gte_ldv0(g_scratch_svec);
                 gte_rtps();
                 gte_stsxy(&g->x1);
@@ -357,13 +357,13 @@ void Item_LaserBlock(PlayerTask *task) {
             }
             g_scratch_svec->vz = 5;
             t = w->col * 0xE;
-            x = D_8007499C[i] + t - 0x4D;
+            x = g_laser_beam_x[i] + t - 0x4D;
             g_scratch_svec->vy = 0x126;
             g_scratch_svec->vx = x;
             gte_ldv0(g_scratch_svec);
             gte_rtps();
             gte_stsxy(&g->x0);
-            g_scratch_svec->vx += D_800749A4[i];
+            g_scratch_svec->vx += g_laser_beam_w[i];
             gte_ldv0(g_scratch_svec);
             gte_rtps();
             gte_stsxy(&g->x1);

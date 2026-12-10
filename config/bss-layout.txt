@@ -8,11 +8,11 @@ var g_piece_next_model
 gap 0x8
 var g_piece_ghost_model
 gap 0x8
-var D_80124950
+var g_field_before_lock
 var D_80124B60
 var g_field_lines
-var D_8012AF70
-var D_8012B010
+var g_game_over_sprites
+var g_well_tpages
 var g_soft_drop_frames
 var g_time_str
 var g_status_tpage
@@ -63,10 +63,10 @@ gap 0xc
 var g_ranking_cluts
 var g_ranking_tpage
 gap 0xe
-var D_8013D878
-var D_8013D888
-var D_8013D898
-var D_8013D8A8
+var g_ranking_tpage_sub1
+var g_ranking_tpage_add1
+var g_ranking_tpage_sub2
+var g_ranking_tpage_add2
 var g_ranking_anim
 var g_ranking_bravo_icons
 var g_vs_next_item_icons
@@ -201,7 +201,7 @@ var g_cur_thread
 var g_play_count
 gap 0x4
 var D_801711E0
-var D_801711F8
+var g_debug_edit_label
 gap 0x30
 var D_80171238
 var D_8017123C
@@ -250,7 +250,7 @@ var g_debug_switch_prev
 var g_scratch_sxy0
 var g_scratch_sxy1
 var g_scratch_sxy2
-var D_80176930
+var g_debug_item_index
 gap 0x3
 var g_debug_switch
 var g_players
@@ -276,7 +276,7 @@ var D_8017946E
 var g_random_seed
 var D_80179476
 var D_80179478
-var D_8017947C
+var g_bg3d_bob_angles
 var D_80179580
 var D_801795A0
 var D_801795A8
@@ -285,7 +285,7 @@ gap 0x2
 var D_801795B0
 var g_object_free_list
 var D_80179760
-var D_80179764
+var g_field_opacity
 gap 0x2
 var g_db
 var g_frame_count

@@ -78,7 +78,7 @@ char g_cd_mode_bits[8][2][20] = {
     },
 };
 
-char D_80072C50[4][10] = {
+char g_cd_name_chars[4][10] = {
     "ABCDEFGHIJ",
     "KLMNOPQRST",
     "UVWXYZ_.\\",
@@ -300,7 +300,7 @@ void CdTest_EditName(char *name, s32 len) {
         ((char *)0x1F800000)[1] = 0;
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 10; j++) {
-                ((char *)0x1F800000)[0] = D_80072C50[i][j];
+                ((char *)0x1F800000)[0] = g_cd_name_chars[i][j];
                 Text_Print(j * 16 + 0x54, i * 16 + 0x70, (char *)0x1F800000, 0);
             }
         }
@@ -312,8 +312,8 @@ void CdTest_EditName(char *name, s32 len) {
             if (name[pos] == 0) {
                 name[pos + 1] = 0;
             }
-            name[pos] = D_80072C50[row][col];
-            if (pos < len - 1 && D_80072C50[row][col] != 0) {
+            name[pos] = g_cd_name_chars[row][col];
+            if (pos < len - 1 && g_cd_name_chars[row][col] != 0) {
                 pos++;
             }
         }

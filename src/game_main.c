@@ -18,7 +18,7 @@ void Game_SceneInit();
 void Game_ScenePlay();
 void Game_SceneVs();
 
-void (*D_800721F8[])(void) = { Game_RunScene };
+void (*g_scene_funcs[])(void) = { Game_RunScene };
 
 void (*g_game_scenes[])(void) = { Game_SceneInit, Game_ScenePlay, Game_SceneVs };
 
@@ -49,7 +49,7 @@ void Game_ThreadMain(void) {
             g_mode_flags_latched = g_mode_flags &= ~2;
         }
         Task_RunAll();
-        D_800721F8[g_scene.unk_00]();
+        g_scene_funcs[g_scene.unk_00]();
     }
 }
 

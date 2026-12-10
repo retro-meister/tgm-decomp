@@ -7,7 +7,7 @@ typedef struct {
 } DebugMenuItem;
 u16 Task_Create(void (*fn)(void), s32 arg1, u16 *done);
 s32 g_play_count;
-char D_801711F8[16];
+char g_debug_edit_label[16];
 u16 g_pad_repeat[2];
 SVECTOR *g_scratch_svec;
 void Str_FromInt(char *buf, s32 x, s32 len);
@@ -305,24 +305,24 @@ void Debug_FieldEdit(s16 *done) {
         for (i = 0; i < 3; i++) {
             switch (i) {
             case 0:
-                strcpy(D_801711F8, "KIND:");
-                Str_FromInt(D_801711F8 + 5, cur & 0xF, 2);
+                strcpy(g_debug_edit_label, "KIND:");
+                Str_FromInt(g_debug_edit_label + 5, cur & 0xF, 2);
                 break;
             case 1:
-                strcpy(D_801711F8, "ATTR:");
-                Str_FromInt(D_801711F8 + 5, (cur & 0xF0) >> 4, 2);
+                strcpy(g_debug_edit_label, "ATTR:");
+                Str_FromInt(g_debug_edit_label + 5, (cur & 0xF0) >> 4, 2);
                 break;
             case 2:
-                strcpy(D_801711F8, "ITEM:");
+                strcpy(g_debug_edit_label, "ITEM:");
                 if (cur & 0x100) {
-                    strcat(D_801711F8, "ON");
+                    strcat(g_debug_edit_label, "ON");
                 } else {
-                    strcat(D_801711F8, "OFF");
+                    strcat(g_debug_edit_label, "OFF");
                 }
                 break;
             }
             color = sel == i ? (mode != 0) * 2 : 0;
-            Text_Print(x, y + i * 8, D_801711F8, color);
+            Text_Print(x, y + i * 8, g_debug_edit_label, color);
         }
         Debug_DrawBox(box, (s16)x, (s16)y, 0x40, 0x18, 5);
         if ((g_pad_pressed[0] | g_pad_pressed[1]) & 0x40) {

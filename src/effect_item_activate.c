@@ -11,7 +11,7 @@ void SetPolyG3(POLY_G3 *p);
 void Effect_ItemActivateInit(Task *task);
 void Effect_ItemActivateUpdate(Task *task);
 
-u8 D_80074164[][3] = {
+u8 g_item_activate_colors[][3] = {
     { 0xC0, 0, 0 },
     { 0xC0, 0, 0 },
     { 0xC0, 0, 0 },
@@ -80,9 +80,9 @@ void Effect_ItemActivateInit(Task *task) {
     gte_stsxy((u32 *)sv);
     task->unk_AA = sv->vx;
     task->unk_AE = sv->vy;
-    r = D_80074164[task->arg - 1][0];
-    g = D_80074164[task->arg - 1][1];
-    b = D_80074164[task->arg - 1][2];
+    r = g_item_activate_colors[task->arg - 1][0];
+    g = g_item_activate_colors[task->arg - 1][1];
+    b = g_item_activate_colors[task->arg - 1][2];
     black = 0;
     for (i = 0; i < 32; i++) {
         for (j = 0; j < 2; j++) {

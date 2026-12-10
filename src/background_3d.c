@@ -9,7 +9,7 @@ typedef struct {
     s16 cy;
 } BgTim;
 s32 D_80179478;
-s16 D_8017947C[130];
+s16 g_bg3d_bob_angles[130];
 void Matrix_Load(MATRIX *m);
 void Matrix_Translate(s32 x, s32 y, s32 z);
 void Matrix_ScalePercent(s32 x, s32 y, s32 z);
@@ -21,7 +21,7 @@ void Bg3D_Draw(void);
 void Bg3D_DrawFloaters(void);
 void Bg3D_DrawBobbing(void *obj, s32 idx, u16 *angles);
 
-u8 D_800727DC[][3] = {
+u8 g_bg3d_clear_colors[][3] = {
     { 0xC8, 0x78, 0x50 },
     { 0, 0, 0 },
     { 0, 0xA0, 0x46 },
@@ -38,38 +38,38 @@ char D_800727F4[][0x10] = {
     { 16, 0, -26, 1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-s32 D_80072824[] = {
+s32 g_bg3d_tims_1[] = {
     0, 24576960, 31850496, 6184, 29033408, 31850512, 12368, 16778176, 31850496, 15764, 16778190,
     31850496, 19160, 16778218, 31850512, 22556, 16778204, 31850512, -1, 0, 0,
 };
 
-s32 D_80072878[] = {
+s32 g_bg3d_tims_2[] = {
     0, 16778176, 31850496, 3264, 24642496, 31850560, 5888, 16778212, 31850512, 6912, 16778224,
     31850512, 7696, 22021072, 31850512, 8560, 22021056, 31850512, 9016, 22021063, 31850512, -1, 0,
     0,
 };
 
-s32 D_800728D8[] = { 0, 16778176, 31850496, 8256, 25166784, 31850528, 9472, 16778208, 31850512, -1, 0, 0 };
+s32 g_bg3d_tims_3[] = { 0, 16778176, 31850496, 8256, 25166784, 31850528, 9472, 16778208, 31850512, -1, 0, 0 };
 
-s32 D_80072908[] = {
+s32 g_bg3d_tims_4[] = {
     0, 16778176, 31850496, 2952, 16778195, 31850512, 4336, 16778210, 31850528, 6272, 21758912,
     31850544, 11036, 16778228, 31850560, -1, 0, 0,
 };
 
-s32 D_80072950[] = {
+s32 g_bg3d_tims_5[] = {
     0, 16778176, 31850496, 3264, 22021056, 31850528, 5376, 22021056, 31850544, 7488, 22021056,
     31850560, 9600, 16778196, 31850512, 12864, 22021072, 31850528, 14976, 22021072, 31850544, 17088,
     22021072, 31850560, -1, 0, 0,
 };
 
-s32 D_800729BC[] = {
+s32 g_bg3d_tims_6[] = {
     0, 16777728, 31784960, 1792, 21496320, 31784960, 3584, 26214912, 31784960, 5376, 16778176,
     31850496, 15296, 16778204, 31850512, -1, 0, 0,
 };
 
-BgTim *D_80072A04[] = { D_800727F4, D_80072824, D_80072878, D_800728D8, D_80072908, D_80072950, D_800729BC };
+BgTim *g_bg3d_tims[] = { D_800727F4, g_bg3d_tims_1, g_bg3d_tims_2, g_bg3d_tims_3, g_bg3d_tims_4, g_bg3d_tims_5, g_bg3d_tims_6 };
 
-void *D_80072A20[] = { (void *)RAM_PTR(0x801D8C70), (void *)RAM_PTR(0x801D9690), (void *)RAM_PTR(0x801DA024), (void *)RAM_PTR(0x801DAA44) };
+void *g_bg3d_floater_models[] = { (void *)RAM_PTR(0x801D8C70), (void *)RAM_PTR(0x801D9690), (void *)RAM_PTR(0x801DA024), (void *)RAM_PTR(0x801DAA44) };
 
 void Bg3D_ThreadMain(void) {
     for (;;) {
@@ -95,11 +95,11 @@ void Bg3D_Load(void) {
     s32 i;
 
     File_Load((void *)RAM_PTR(0x801C9000), D_800727F4[g_scene.bg]);
-    for (tim = D_80072A04[g_scene.bg]; (i = tim->offset) >= 0; tim++) {
+    for (tim = g_bg3d_tims[g_scene.bg]; (i = tim->offset) >= 0; tim++) {
         Tim_Upload(i + RAM_PTR(0x801C9000), tim->x, tim->y, (tim->cy << 6) | (((u16)tim->cx >> 4) & 0x3F));
     }
-    setRGB0(&DB_BUF[0].draw, D_800727DC[g_scene.bg][0], D_800727DC[g_scene.bg][1], D_800727DC[g_scene.bg][2]);
-    setRGB0(&DB_BUF[1].draw, D_800727DC[g_scene.bg][0], D_800727DC[g_scene.bg][1], D_800727DC[g_scene.bg][2]);
+    setRGB0(&DB_BUF[0].draw, g_bg3d_clear_colors[g_scene.bg][0], g_bg3d_clear_colors[g_scene.bg][1], g_bg3d_clear_colors[g_scene.bg][2]);
+    setRGB0(&DB_BUF[1].draw, g_bg3d_clear_colors[g_scene.bg][0], g_bg3d_clear_colors[g_scene.bg][1], g_bg3d_clear_colors[g_scene.bg][2]);
 
     p = &D_80179478;
     i = 0x41;
@@ -109,14 +109,14 @@ void Bg3D_Load(void) {
 
     switch (g_scene.bg) {
     case 1:
-        D_8017947C[0] = -0x800;
-        D_8017947C[2] = -0x200;
-        D_8017947C[1] = 0;
-        D_8017947C[3] = 0x300;
+        g_bg3d_bob_angles[0] = -0x800;
+        g_bg3d_bob_angles[2] = -0x200;
+        g_bg3d_bob_angles[1] = 0;
+        g_bg3d_bob_angles[3] = 0x300;
         break;
     case 5:
-        D_8017947C[0] = -0x800;
-        D_8017947C[1] = 0;
+        g_bg3d_bob_angles[0] = -0x800;
+        g_bg3d_bob_angles[1] = 0;
         break;
     }
 }
@@ -148,8 +148,8 @@ void Bg3D_Draw(void) {
         break;
     case 5:
         Model_Draw(RAM_PTR(0x801CDB04), &g_db->ot[0x40], g_db_index);
-        Bg3D_DrawBobbing(RAM_PTR(0x801D8C40), 0, D_8017947C);
-        Bg3D_DrawBobbing(RAM_PTR(0x801DBBD8), 1, D_8017947C);
+        Bg3D_DrawBobbing(RAM_PTR(0x801D8C40), 0, g_bg3d_bob_angles);
+        Bg3D_DrawBobbing(RAM_PTR(0x801DBBD8), 1, g_bg3d_bob_angles);
         break;
     case 6:
         Model_Draw(RAM_PTR(0x801CF284), &g_db->ot[0x40], g_db_index);
@@ -162,12 +162,12 @@ void Bg3D_DrawFloaters(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_8017947C[i] += 0x80;
+        g_bg3d_bob_angles[i] += 0x80;
         *m = D_80179788;
-        m->t[1] = rcos((s16)D_8017947C[i]) * 7 >> 12;
+        m->t[1] = rcos((s16)g_bg3d_bob_angles[i]) * 7 >> 12;
         CompMatrix(g_matrix_work, m, m);
         SetTransMatrix(m);
-        Model_Draw(D_80072A20[i], &g_db->ot[0x40], g_db_index);
+        Model_Draw(g_bg3d_floater_models[i], &g_db->ot[0x40], g_db_index);
     }
 }
 

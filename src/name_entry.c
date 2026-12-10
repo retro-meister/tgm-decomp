@@ -509,74 +509,74 @@ void NameEntry_DrawPanel(NameEntry *e, PlayerState *p) {
     Ranking_Print(pos->x, 158, buf, 0xFF);
 }
 
-char *D_8007A310[] = {
+char *g_caption_move_ja[] = {
     "\n", "\n",
     "\201@\203\214\203o\201[\215\266\211E\202\305\227\216\202\277\202\304\202\255\202\351\n",
     "\201@\203u\203\215\203b\203N\202\360\210\332\223\256\202\263\202\271\202\334\202\267\201B",
     NULL,
 };
 
-char *D_8007A324[] = { "\n", "The Tetraminos are\n", "moved horizontally\n", "by the lever.\n", NULL };
+char *g_caption_move_en[] = { "\n", "The Tetraminos are\n", "moved horizontally\n", "by the lever.\n", NULL };
 
-char *D_8007A338[] = {
+char *g_caption_rotate_ja[] = {
     "\n", "\n", "\201@\203{\203^\203\223\202\305\203u\203\215\203b\203N\202\360\211\361\223]\n",
     "\201@\202\263\202\271\202\334\202\267\201B", NULL,
 };
 
-char *D_8007A34C[] = { "\n", "\n", "The Tetraminos are\n", "rotated by the buttons.\n", NULL };
+char *g_caption_rotate_en[] = { "\n", "\n", "The Tetraminos are\n", "rotated by the buttons.\n", NULL };
 
-char *D_8007A360[] = {
+char *g_caption_drop_ja[] = {
     "\n", "\n", "\201@\203\214\203o\201[\202\360\211\272\202\311\223\374\202\352\202\351\202\306\n",
     "\201@\221\201\202\255\227\216\202\277\202\334\202\267\201B", NULL,
 };
 
-char *D_8007A374[] = { "\n", "You can drop the blocks\n", "quickly by putting the\n", "lever down. \n", NULL };
+char *g_caption_drop_en[] = { "\n", "You can drop the blocks\n", "quickly by putting the\n", "lever down. \n", NULL };
 
-char *D_8007A388[] = {
+char *g_caption_line_clear_ja[] = {
     "\n", "\n", "\201@\203\211\203C\203\223\202\360\202\273\202\353\202\246\202\351\202\306\201A\n",
     "\201@\203u\203\215\203b\203N\202\252\217\301\202\246\202\334\202\267\201B", NULL,
 };
 
-char *D_8007A39C[] = {
+char *g_caption_line_clear_en[] = {
     "When an entire\n", "horizontal line is\n", "filled with blocks,\n", "the line clears from\n",
     "the screen.\n", NULL,
 };
 
-char *D_8007A3B4[] = {
+char *g_caption_game_over_ja[] = {
     "\n", "\n",
     "\201@\203u\203\215\203b\203N\202\252\220\317\202\337\202\310\202\255\202\310\202\301\n",
     "\201@\202\275\202\347\203Q\201[\203\200\203I\201[\203o\201[\202\305\202\267\201B", NULL,
 };
 
-char *D_8007A3C8[] = { "\n", "If the stack of the\n", "blocks reaches the top,\n", "the game is over !\n", NULL };
+char *g_caption_game_over_en[] = { "\n", "If the stack of the\n", "blocks reaches the top,\n", "the game is over !\n", NULL };
 
-char *D_8007A3DC[] = {
+char *g_caption_lock_delay_ja[] = {
     "\n", "\n",
     "\201@\203u\203\215\203b\203N\202\252\212\256\221S\202\311\214\305\222\350\202\267\n",
     "\201@\202\351\202\334\202\305\202\311\216\236\212\324\202\252\202\240\202\350\202\334\202\267\201B",
     NULL,
 };
 
-char *D_8007A3F0[] = { "\n", "There is some time\n", "before the Tetramino\n", "becomes fixed.\n", NULL };
+char *g_caption_lock_delay_en[] = { "\n", "There is some time\n", "before the Tetramino\n", "becomes fixed.\n", NULL };
 
-char *D_8007A404[] = {
+char *g_caption_lock_rotate_ja[] = {
     "\n", "\n",
     "\201@\214\305\222\350\202\263\202\352\202\351\202\334\202\305\202\314\216\236\212\324\202\311\n",
     "\201@\211\361\223]\202\340\202\305\202\253\202\334\202\267\201B", NULL,
 };
 
-char *D_8007A418[] = { "\n", "The Tetramino can be\n", "rotated before it\n", "becomes fixed.\n", NULL };
+char *g_caption_lock_rotate_en[] = { "\n", "The Tetramino can be\n", "rotated before it\n", "becomes fixed.\n", NULL };
 
-char *D_8007A42C[] = {
+char *g_caption_irs_ja[] = {
     "\n", "\201@\203u\203\215\203b\203N\202\252\227\216\202\277\202\304\202\255\202\351\221O\n",
     "\201@\202\311\201A\203{\203^\203\223\202\360\211\237\202\265\202\275\202\334\202\334\n",
     "\201@\202\311\202\265\202\304\202\250\202\255\202\306\201A\211\361\223]\202\265\202\275\n",
     "\201@\214`\202\305\227\216\202\277\202\304\202\253\202\334\202\267\201B\n", NULL,
 };
 
-char *D_8007A444[] = { "\n", "Hold the button to\n", "rotate the Tetramino\n", "before it starts falling.\n", NULL };
+char *g_caption_irs_en[] = { "\n", "Hold the button to\n", "rotate the Tetramino\n", "before it starts falling.\n", NULL };
 
-char *D_8007A458[] = {
+char *g_caption_tight_spot_ja[] = {
     "\n",
     "\201@\214\305\222\350\202\263\202\352\202\351\202\334\202\305\202\314\212\324\202\311\201A\n",
     "\201@\202\244\202\334\202\255\211\361\223]\202\267\202\352\202\316\214\204\212\324\202\360\n",
@@ -584,29 +584,29 @@ char *D_8007A458[] = {
     NULL,
 };
 
-char *D_8007A46C[] = {
+char *g_caption_tight_spot_en[] = {
     "If you can rotate\n", "properly before the\n", "Tetramino becomes\n", "fixed, then it is\n",
     "possible to put it\n", "in a tight spot.\n", NULL,
 };
 
-char *D_8007A488[] = {
+char *g_caption_tight_spot_lever_ja[] = {
     "\n", "\201@\203\214\203o\201[\202\306\211\361\223]\202\360\221g\202\335\215\207\202\355\n",
     "\201@\202\271\202\351\202\261\202\306\202\311\202\346\202\350\201A\214\204\212\324\202\360\n",
     "\201@\226\204\202\337\202\351\202\261\202\306\202\340\202\305\202\253\202\334\202\267\201B\n",
     NULL,
 };
 
-char *D_8007A49C[] = {
+char *g_caption_tight_spot_lever_en[] = {
     "To fill tight spots,\n", "use the combination\n", "of the lever and\n", "rotation buttons.\n",
     NULL,
 };
 
 char **g_demo_captions_ja[] = {
-    D_8007A310, D_8007A338, D_8007A360, D_8007A388, D_8007A3B4,
-    D_8007A3DC, D_8007A404, D_8007A42C, D_8007A458, D_8007A488,
+    g_caption_move_ja, g_caption_rotate_ja, g_caption_drop_ja, g_caption_line_clear_ja, g_caption_game_over_ja,
+    g_caption_lock_delay_ja, g_caption_lock_rotate_ja, g_caption_irs_ja, g_caption_tight_spot_ja, g_caption_tight_spot_lever_ja,
 };
 
 char **g_demo_captions_en[] = {
-    D_8007A324, D_8007A34C, D_8007A374, D_8007A39C, D_8007A3C8,
-    D_8007A3F0, D_8007A418, D_8007A444, D_8007A46C, D_8007A49C,
+    g_caption_move_en, g_caption_rotate_en, g_caption_drop_en, g_caption_line_clear_en, g_caption_game_over_en,
+    g_caption_lock_delay_en, g_caption_lock_rotate_en, g_caption_irs_en, g_caption_tight_spot_en, g_caption_tight_spot_lever_en,
 };
