@@ -1,4 +1,3 @@
-[submodule "port/psyz"]
-	path = port/psyz
-	url = https://github.com/retro-meister/tgm-psyz
-	branch = tgm
+[submodule "port/psyz/external/SDL"]
+	path = port/psyz/external/SDL
+	url = https://github.com/libsdl-org/SDL.git
