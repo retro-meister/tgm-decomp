@@ -66,7 +66,7 @@ void Effect_ItemActivateInit(Task *task) {
     u8 b;
     s32 black;
 
-    task->unk_08 = 2;
+    task->u.item_activate.radius = 2;
     task->state++;
     Sound_Play(0, 4, -1);
     SetRotMatrix(owner);
@@ -101,7 +101,7 @@ void Effect_ItemActivateUpdate(Task *task) {
     ItemActivateWork *work = (ItemActivateWork *)&task->owner;
     s16 cx = task->pos_x;
     s16 cy = task->pos_y;
-    s16 r = task->unk_08;
+    s16 r = task->u.item_activate.radius;
     s16 ang = 0;
     s32 i;
     POLY_G3 *p;
@@ -127,8 +127,8 @@ void Effect_ItemActivateUpdate(Task *task) {
         p->b2 -= p->b2 >> 3;
     }
     Ot_AddPrim(&g_db->ot[5], &work->tpage[g_db_index]);
-    task->unk_08 += 12;
-    if ((s16)task->unk_08 > 280) {
+    task->u.item_activate.radius += 12;
+    if ((s16)task->u.item_activate.radius > 280) {
         task->state++;
     }
 }

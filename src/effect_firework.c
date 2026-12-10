@@ -20,7 +20,7 @@ typedef struct {
     s16 y;
 } Point16;
 typedef struct {
-    u32 unk000;
+    u32 owner;
     LINE_G2 line[10][3][2];
     DR_TPAGE tpage[2];
     Point32 pt[10][4];
@@ -72,9 +72,9 @@ void Effect_FireworkInit(Task *task) {
     s32 i;
     s32 j;
 
-    task->unk_08 = 0x78;
-    task->unk_0A = 0x2000;
-    task->unk_0C = 0;
+    task->u.firework.timer = 0x78;
+    task->u.firework.radius = 0x2000;
+    task->u.firework.unused_0C = 0;
     task->state++;
     task->arg = rand() & 7;
     for (i = 0; i < 10; i++) {

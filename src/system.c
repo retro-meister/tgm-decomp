@@ -13,7 +13,7 @@ void ZnBiosB60(void);
 void Coin_Update(void);
 s32 g_debug_switch_prev;
 s32 g_debug_switch;
-extern u16 D_801C5C10[4];
+extern u16 g_debug_pads[4];
 u32 ZnPadRead(s32 port);
 typedef struct {
     POLY_F4 f4[4];
@@ -39,10 +39,10 @@ TASK_LAYOUT(PlayerTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
 s32 ItemTask_ShouldStop(PlayerTask *task);
 s32 Item_IsAttackActive(PlayerState *p);
-s32 func_80049FD8(PlayerState *p);
+s32 Item_IsViewAttackActive(PlayerState *p);
 void ItemTask_End(PlayerTask *task);
-u8 D_80172376;
-u8 D_801C5BB0;
+u8 g_attract_unused_a;
+u8 g_attract_unused_b;
 void SetDispMask(s32);
 void Country_ReadDebugFlag(void);
 void Country_ReadRegion(void);
@@ -74,9 +74,9 @@ typedef struct {
     char *str;
 } TextEntry;
 typedef struct {
-    u16 id;
-    u8 unk_02;
-    u8 unk_03;
+    u16 x;
+    u8 y;
+    u8 attr;
     char *str;
 } SpawnEntry;
 s32 ZnEepromRead(u32 *, s32, s32);
@@ -240,10 +240,10 @@ u32 Input_ReadPads(void) {
     res = (g_pad_bit_map[p2 & 0xF] | (g_pad_bit_map + 16)[(p2 >> 4) & 7]) | (g_pad_bit_map + 24)[b2 | j2] | ((p2 << 2) & 0x800) | ((test << 8) & 0x100);
     res <<= 16;
     res |= (g_pad_bit_map[p1 & 0xF] | (g_pad_bit_map + 16)[(p1 >> 4) & 7]) | (g_pad_bit_map + 24)[b1 | j1] | ((p1 << 2) & 0x800) | ((test << 8) & 0x100);
-    D_801C5C10[3] = 0;
-    D_801C5C10[2] = 0;
-    D_801C5C10[1] = 0;
-    D_801C5C10[0] = 0;
+    g_debug_pads[3] = 0;
+    g_debug_pads[2] = 0;
+    g_debug_pads[1] = 0;
+    g_debug_pads[0] = 0;
     if (g_debug_flags & 0xA) {
         sw = ZnSystemRead();
         g_debug_switch = sw;
@@ -278,7 +278,7 @@ void Item_DelFieldUp(PlayerTask *task) {
     case 1:
         Field_ClearItemBlocks(p);
         if (!(p->flags & 0x20) && p->active_item == 0) {
-            if (func_80049FD8(other)) {
+            if (Item_IsViewAttackActive(other)) {
                 w->hit = 1;
             }
             if (Item_IsAttackActive(other)) {
@@ -660,10 +660,10 @@ void Coin_ThreadMain(void) {
             g_mode_flags = 0x800;
             g_mode_flags_latched = 0x800;
             g_sys.ranking_after_game = 0;
-            g_scene.unk_14 = 0;
-            D_80172376 = 0;
+            g_scene.unused_14 = 0;
+            g_attract_unused_a = 0;
             *(s32 *)&g_scene = 0;
-            D_801C5BB0 = 0;
+            g_attract_unused_b = 0;
             Text_LoadFont();
             Text_LoadLargeFont();
             Transition_Reset();
@@ -757,8 +757,8 @@ void Boot_DrawRegionScreen(void) {
 void Boot_DrawWarning(void) {
     SpawnEntry *e;
 
-    for (e = g_region_warnings[g_sys.region]; e->id != 0xFFFF; e++) {
-        Text_Print((u16)e->id, (u8)e->unk_02, e->str, e->unk_03 & 0xF);
+    for (e = g_region_warnings[g_sys.region]; e->x != 0xFFFF; e++) {
+        Text_Print((u16)e->x, (u8)e->y, e->str, e->attr & 0xF);
     }
 }
 

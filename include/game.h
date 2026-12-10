@@ -34,8 +34,8 @@ typedef struct {
     void *other;
     u8 mode;
     u8 phase;
-    u8 unk_26;
-    u8 unk_27;
+    u8 unused_26;
+    u8 unused_27;
     s16 timer;
     s16 sub_timer;
     u8 pad_2C[0x04];
@@ -45,9 +45,9 @@ typedef struct {
     u8 item_col;
     u8 item_row;
     s16 item_counter;
-    u16 unk_3A;
+    u16 clear_hold_frames;
     s16 lock_delay;
-    s16 unk_3E;
+    s16 unused_3E;
     s32 seed;
     u8 history[8];
     s32 clear_rows;
@@ -85,9 +85,9 @@ typedef struct {
     u8 pad_36C[0x14];
     u32 item_bag;
     s32 item_bag_count;
-    s32 unk_388;
-    s32 state;
-    s32 unk_390;
+    s32 unused_388;
+    s32 unused_38C;
+    s32 unused_390;
     u8 pad_394[0x200];
     struct NameEntry *name_entry;
     s32 doubles;
@@ -165,15 +165,42 @@ typedef struct {
 /* Pooled game object (g_objects, 0x6A entries); fields past the header are per-type work data. */
 typedef struct Object {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;
     u8 pad_05[0x03];
-    u16 unk_08;
-    u16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
+    union {
+        struct {
+            u16 row;
+            u16 col;
+            s16 cell;
+        } debris;
+        struct {
+            u16 timer;
+        } timed;
+        struct {
+            u16 timer;
+            u16 radius;
+        } burst;
+        struct {
+            u16 radius;
+        } item_activate;
+        struct {
+            u16 timer;
+            u16 radius;
+            s16 unused_0C;
+            s16 angle;
+        } firework;
+        struct {
+            u16 pad_08[3];
+            s16 play_flag;
+        } secret_grade;
+        struct {
+            u16 x;
+            u16 y;
+        } grade_up;
+    } u;
     u8 pad_10[0x9A];
     s16 pos_x;
     u8 pad_AC[0x02];
@@ -215,7 +242,7 @@ typedef struct {
 } SprtPair;
 
 typedef struct {
-    s16 unk_00;
+    s16 pad_00;
     s16 sp;
     MATRIX stack[1];
 } MatrixStack;
@@ -227,7 +254,7 @@ typedef struct {
 
 typedef struct {
     RECT rect;
-    u32 unk_08;
+    u32 pad_08;
     u16 clut[16];
     u32 stp_mask;
     s16 r[16];
@@ -242,11 +269,11 @@ typedef struct {
 
 typedef struct {
     u8 region;
-    u8 unk_01;
+    u8 allow_slowdown;
     u8 test_mode;
     u8 attract;
-    u8 unk_04;
-    u8 unk_05;
+    u8 pad_04;
+    u8 pad_05;
     u8 hud_hidden;
     u8 pad_07;
     s32 ranking_after_game;
@@ -267,16 +294,16 @@ typedef struct {
     u8 state;
     u8 sub;
     s16 timer;
-    s16 unk_06;
+    s16 round_winner;
     u8 pad_08[0x02];
-    s16 unk_0A;
+    s16 winner_presses;
     u8 bg;
     u8 round;
     u8 wins[2];
     u8 win_streak;
     u8 bgm_level;
     u8 pad_12[0x02];
-    s32 unk_14;
+    s32 unused_14;
     s32 field_x[2];
     s16 field_y1;
     s16 field_y2;
@@ -357,7 +384,7 @@ typedef struct {
     u8 pad_74C[0x41A0];
 } WellModel;
 typedef struct {
-    s32 unk0;
+    s32 unused_00;
     DR_TPAGE tpage[2];
     SPRT spr[2][16];
 } SprtSet;
@@ -402,7 +429,7 @@ extern SVECTOR *g_view_angles;
 extern MATRIX *g_view_matrix;
 extern s32 g_gravity_table[];
 extern u8 g_item_weights[10][19];
-extern u8 D_80124B60[];
+extern u8 g_player_unused_flags[];
 extern s32 g_code_progress[6][2];
 extern u8 g_debug_item_index;
 extern u8 g_field_opacity[2];

@@ -36,7 +36,7 @@ typedef struct {
 } DropWork;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     s16 timer;
     s16 color;
     s16 count;
@@ -55,9 +55,9 @@ extern u8 g_block_colors[][3];
 extern u16 g_frame_count;
 void SetTile(TILE *p);
 typedef struct {
-    s16 unk_00;
+    s16 x_frac;
     s16 x;
-    s16 unk_04;
+    s16 y_frac;
     s16 y;
     u8 pad_08[8];
 } DrillTrailPoint;
@@ -80,13 +80,13 @@ typedef struct Channel {
         struct {
             u8 active;
             u8 type;
-            u8 unk_02;
-            u8 unk_03;
+            u8 pad_02;
+            u8 pad_03;
         } s;
         u32 raw;
     } hdr;
     u8 pad_04[4];
-    s32 unk_08[1];
+    s32 step[1];
     TaskWork work;
     PlayerState *player;
     struct Channel *prev;
@@ -133,7 +133,7 @@ typedef struct {
     u16 data[1];
 } TimPixel;
 typedef struct {
-    u16 unk_00;
+    u16 pad_00;
     u16 mode;
     u16 w;
     u16 h;
@@ -194,9 +194,9 @@ TimLoadEntry g_game_textures[] = {
     { "" },
 };
 
-s16 D_80074A58[16] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+s16 g_unused_ones[16] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
 
-s16 D_80074A78[16] = {
+s16 g_unused_max[16] = {
     0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF,
     0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF,
 };
@@ -429,12 +429,12 @@ void Item_ColorDrill(DropTask *task) {
                     obj->active = 1;
                     obj->type = 0;
                     obj->arg = 0;
-                    obj->unk_08 = w->trail[0].y.w.hi;
-                    obj->unk_0A = w->trail[0].x.w.hi;
+                    obj->u.debris.row = w->trail[0].y.w.hi;
+                    obj->u.debris.col = w->trail[0].x.w.hi;
                     if (other->flags & 0x20000000) {
-                        obj->unk_0C = 1;
+                        obj->u.debris.cell = 1;
                     } else {
-                        obj->unk_0C = other->field[w->trail[0].y.w.hi][w->trail[0].x.w.hi];
+                        obj->u.debris.cell = other->field[w->trail[0].y.w.hi][w->trail[0].x.w.hi];
                     }
                     obj->owner = other;
                 }
@@ -465,12 +465,12 @@ void Item_ColorDrill(DropTask *task) {
                     obj->active = 1;
                     obj->type = 0;
                     obj->arg = 0;
-                    obj->unk_08 = w->trail[0].y.w.hi;
-                    obj->unk_0A = w->trail[0].x.w.hi;
+                    obj->u.debris.row = w->trail[0].y.w.hi;
+                    obj->u.debris.col = w->trail[0].x.w.hi;
                     if (other->flags & 0x20000000) {
-                        obj->unk_0C = 1;
+                        obj->u.debris.cell = 1;
                     } else {
-                        obj->unk_0C = other->field[w->trail[0].y.w.hi][w->trail[0].x.w.hi];
+                        obj->u.debris.cell = other->field[w->trail[0].y.w.hi][w->trail[0].x.w.hi];
                     }
                     obj->owner = other;
                 }
@@ -498,12 +498,12 @@ void Item_ColorDrill(DropTask *task) {
                     obj->active = 1;
                     obj->type = 0;
                     obj->arg = 0;
-                    obj->unk_08 = w->trail[0].y.w.hi;
-                    obj->unk_0A = w->trail[0].x.w.hi;
+                    obj->u.debris.row = w->trail[0].y.w.hi;
+                    obj->u.debris.col = w->trail[0].x.w.hi;
                     if (other->flags & 0x20000000) {
-                        obj->unk_0C = 1;
+                        obj->u.debris.cell = 1;
                     } else {
-                        obj->unk_0C = other->field[w->trail[0].y.w.hi][w->trail[0].x.w.hi];
+                        obj->u.debris.cell = other->field[w->trail[0].y.w.hi][w->trail[0].x.w.hi];
                     }
                     obj->owner = other;
                 }
@@ -605,7 +605,7 @@ void ItemTask_UpdatePlayers(void) {
 
     if (g_mode_flags_latched & 8) {
         for (i = 0; i < 2; i++) {
-            state = (s16)g_players[i].state;
+            state = (s16)g_players[i].unused_38C;
             if (state > 0 && state < 20) {
                 g_item_funcs[state](&g_players[i]);
             }
@@ -621,7 +621,7 @@ void ItemTask_Init(void) {
     g_item_task_tail = NULL;
     for (i = 0; i < 6; i++) {
         g_item_tasks[i].hdr.raw = 0;
-        *g_item_tasks[i].unk_08 = 0;
+        *g_item_tasks[i].step = 0;
         memset(&g_item_tasks[i].work, 0, 0x100);
     }
 }
@@ -688,7 +688,7 @@ void ItemTask_UpdateAll(void) {
                 node->next->prev = node->prev;
             }
             node->hdr.raw = 0;
-            node->unk_08[0] = 0;
+            node->step[0] = 0;
             memset(&node->work, 0, sizeof(node->work));
             g_item_task_free++;
         }
@@ -1085,11 +1085,11 @@ void Object_Free(s32 *p) {
     *--g_object_free_top = (Object *)p;
 }
 
-void func_8004FE60(void) {
+void Object_UpdateAllStub1(void) {
     Object_UpdateAll();
 }
 
-void func_8004FE80(void) {
+void Object_UpdateAllStub2(void) {
     Object_UpdateAll();
 }
 
@@ -1141,7 +1141,7 @@ u16 Image_Upload(RawImage *img, s16 x, s16 y) {
     return ret;
 }
 
-void func_800500F8(void) {
+void Bg3D_ThreadMainStub(void) {
     s32 buf[10];
 
     do {

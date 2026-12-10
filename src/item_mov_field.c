@@ -19,16 +19,16 @@ s32 ItemTask_ShouldStop(PlayerTask *task);
 s32 Item_IsAttackActive(PlayerState *p);
 void ItemTask_End(PlayerTask *task);
 
-u8 D_800748F4[] = {
+u8 g_view_attack_items[] = {
     3, 0x10, 0x12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x64, 0, 0x8C, 0, 0x32, 0, 0x50, 0, 0xA0,
     0, 0x8C, 0, 0x32, 0, 0x50, 0,
 };
 
-s32 func_80049FD8(PlayerState *p) {
+s32 Item_IsViewAttackActive(PlayerState *p) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (D_800748F4[i] == p->active_item) {
+        if (g_view_attack_items[i] == p->active_item) {
             return 1;
         }
     }
@@ -56,7 +56,7 @@ void Item_MovFieldRight(PlayerTask *task) {
     case 1:
         Field_ClearItemBlocks(p);
         if (!(p->flags & 0x20) && p->active_item == 0) {
-            if (func_80049FD8(other)) {
+            if (Item_IsViewAttackActive(other)) {
                 *hit = 1;
             }
             if (Item_IsAttackActive(other)) {
@@ -179,7 +179,7 @@ void Item_MovFieldLeft(PlayerTask *task) {
     case 1:
         Field_ClearItemBlocks(p);
         if (!(p->flags & 0x20) && p->active_item == 0) {
-            if (func_80049FD8(other)) {
+            if (Item_IsViewAttackActive(other)) {
                 *hit = 1;
             }
             if (Item_IsAttackActive(other)) {

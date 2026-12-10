@@ -11,7 +11,7 @@ PlayerState g_players[2];
 u8 g_debug_item_index;
 s32 g_code_progress[6][2];
 SceneState g_scene;
-u8 D_80124B60[16];
+u8 g_player_unused_flags[16];
 
 void Player_Reset(PlayerState *p);
 u8 g_soft_drop_frames[8];
@@ -83,8 +83,8 @@ typedef struct {
     u16 y;
     u16 flags;
     s16 rot;
-    s32 unk_8;
-    s32 unk_C;
+    s32 pad_08;
+    s32 pad_0C;
 } Piece;
 CellList g_field_cells[2];
 BarList g_field_bars[2];
@@ -133,7 +133,7 @@ typedef struct {
 } RepeatState;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 pad_04[0x04];
@@ -145,13 +145,13 @@ typedef struct {
 } BlockObj;
 typedef struct {
     POLY_F4 poly[2];
-    s32 unk30;
+    s32 pad_30;
     SVECTOR v[4];
     u8 pad54[8];
 } CubeFace;
 typedef struct {
     s16 count;
-    s16 unk02;
+    s16 code;
     CubeFace face[6];
     s32 end;
 } CubeModel;
@@ -253,7 +253,7 @@ void Player_Reset(PlayerState *p) {
     s32 i;
     s32 j;
 
-    D_80124B60[p->index] = 0;
+    g_player_unused_flags[p->index] = 0;
     p->grade = 0;
     p->score = 0;
     p->lines = 0;
@@ -272,7 +272,7 @@ void Player_Reset(PlayerState *p) {
     p->clear_rows = 0;
     p->time = 0;
     p->grade_time = 0;
-    p->unk_3E = 0;
+    p->unused_3E = 0;
     p->danger_blocks = 0;
     p->garbage_count = 0;
     p->item = 0;
@@ -301,9 +301,9 @@ void Player_Reset(PlayerState *p) {
     p->history[5] = 2;
     p->history[4] = 2;
     p->history[0] = p->next_piece - 2;
-    p->unk_388 = 0;
-    p->state = 0;
-    p->unk_390 = 0;
+    p->unused_388 = 0;
+    p->unused_38C = 0;
+    p->unused_390 = 0;
     p->bravos = 0;
     g_soft_drop_frames[p->index] = 0;
     p->tetrises = 0;
@@ -364,7 +364,7 @@ void Player_ResetStats(PlayerState *p) {
     s32 i;
     s32 j;
 
-    D_80124B60[p->index] = 0;
+    g_player_unused_flags[p->index] = 0;
     p->grade = 0;
     p->score = 0;
     p->lines = 0;
@@ -383,16 +383,16 @@ void Player_ResetStats(PlayerState *p) {
     p->time = 0;
     p->grade_time = 0;
     p->gm_checks = 0;
-    p->unk_3E = 0;
+    p->unused_3E = 0;
     p->danger_blocks = 0;
     p->garbage_count = 0;
     p->active_item = 0;
     p->item = 0;
     p->piece &= ~0x100;
     p->name_entry->active = 0;
-    p->unk_388 = 0;
-    p->state = 0;
-    p->unk_390 = 0;
+    p->unused_388 = 0;
+    p->unused_38C = 0;
+    p->unused_390 = 0;
     p->bravos = 0;
     p->doubles = p->triples = p->tetrises = 0;
     p->field_rot[0] = p->field_rot[1] = p->field_rot[2] = 0;
@@ -1379,15 +1379,15 @@ void Player_UpdatePlay(PlayerState *p) {
                             obj->active = 1;
                             obj->type = 0;
                             obj->arg = 0;
-                            obj->unk_08 = i;
-                            obj->unk_0A = j;
+                            obj->u.debris.row = i;
+                            obj->u.debris.col = j;
                             if (first == -1) {
                                 first = i;
                             }
                             if (p->flags & 0x20000000) {
-                                obj->unk_0C = 1;
+                                obj->u.debris.cell = 1;
                             } else {
-                                obj->unk_0C = p->field[i][j];
+                                obj->u.debris.cell = p->field[i][j];
                             }
                             obj->owner = p;
                         }
@@ -1509,7 +1509,7 @@ void Player_UpdatePlay(PlayerState *p) {
         p->phase = 0x3C;
         p->timer = 0x19;
         p->sub_timer = 0;
-        p->unk_3A = 0;
+        p->clear_hold_frames = 0;
         if (lines != 0) {
             i = 1;
             do {
@@ -1563,9 +1563,9 @@ void Player_UpdatePlay(PlayerState *p) {
             }
             p->timer--;
             if (g_pad_history[0].u.p[p->index] & 0xA000) {
-                p->unk_3A++;
+                p->clear_hold_frames++;
             } else {
-                p->unk_3A = 0;
+                p->clear_hold_frames = 0;
             }
         }
         if (p->timer == 0) {
@@ -3830,7 +3830,7 @@ void Block_FlyOut(MATRIX *mat, s32 row, s32 col, s32 color) {
     b = g_block_colors[color][2] * 3 / 4 + 0x40;
 
     model.count = 6;
-    model.unk02 = 0x28;
+    model.code = 0x28;
 
     f = &model.face[0];
     f->v[0].vx = -7;

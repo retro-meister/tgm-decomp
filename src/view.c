@@ -4,16 +4,16 @@ MATRIX *g_light_color_matrix;
 SVECTOR *g_view_angles;
 s16 g_light_colors[4][3];
 
-VECTOR *D_80170284;
+VECTOR *g_scratch_vec_unused0;
 VECTOR *g_view_scale;
 extern s32 *g_scratch_sxy0;
 extern s32 *g_scratch_sxy1;
 extern s32 *g_scratch_sxy2;
-VECTOR *D_80185BCC;
-VECTOR *D_80185BD4;
+VECTOR *g_scratch_vec_unused1;
+VECTOR *g_scratch_vec_unused2;
 MATRIX *g_view_scale_matrix;
-MATRIX *D_801C214C;
-u8 *D_80170C80;
+MATRIX *g_scratch_matrix_unused;
+u8 *g_view_color;
 void SetColorMatrix(MATRIX *m);
 void Light_Enable(s32 i, s32 enable);
 
@@ -32,16 +32,16 @@ void Matrix_InitScratch(void) {
     g_matrix = (MATRIX *)HW_PTR(0x1F800120);
     g_matrix_work = (MATRIX *)HW_PTR(0x1F800140);
     g_matrix_identity = (MATRIX *)HW_PTR(0x1F800160);
-    D_801C214C = (MATRIX *)HW_PTR(0x1F800180);
+    g_scratch_matrix_unused = (MATRIX *)HW_PTR(0x1F800180);
     g_light_matrix = (MATRIX *)HW_PTR(0x1F8001A0);
     g_light_color_matrix = (MATRIX *)HW_PTR(0x1F8001C0);
-    D_80170284 = (VECTOR *)HW_PTR(0x1F8001E0);
+    g_scratch_vec_unused0 = (VECTOR *)HW_PTR(0x1F8001E0);
     g_view_scale = (VECTOR *)HW_PTR(0x1F8001F0);
     g_scratch_svec = (SVECTOR *)HW_PTR(0x1F800200);
-    D_80185BCC = (VECTOR *)HW_PTR(0x1F800210);
-    D_80185BD4 = (VECTOR *)HW_PTR(0x1F800220);
+    g_scratch_vec_unused1 = (VECTOR *)HW_PTR(0x1F800210);
+    g_scratch_vec_unused2 = (VECTOR *)HW_PTR(0x1F800220);
     g_view_angles = (SVECTOR *)HW_PTR(0x1F800230);
-    D_80170C80 = (s32 *)HW_PTR(0x1F800238);
+    g_view_color = (s32 *)HW_PTR(0x1F800238);
     g_scratch_sxy0 = (s32 *)HW_PTR(0x1F80023C);
     g_scratch_sxy1 = (s32 *)HW_PTR(0x1F800240);
     g_scratch_sxy2 = (s32 *)HW_PTR(0x1F800244);
@@ -127,10 +127,10 @@ void View_LookAt(s32 x0, s32 y0, s32 z0, s32 x1, s32 y1, s32 z1, s32 roll) {
     CompMatrix(g_view_scale_matrix, g_view_matrix, g_view_matrix);
 }
 
-void func_80031A88(u8 arg0, u8 arg1, u8 arg2) {
-    D_80170C80[0] = arg0;
-    D_80170C80[1] = arg1;
-    D_80170C80[2] = arg2;
+void View_SetColor(u8 arg0, u8 arg1, u8 arg2) {
+    g_view_color[0] = arg0;
+    g_view_color[1] = arg1;
+    g_view_color[2] = arg2;
 }
 
 void Light_SetAmbient(s32 r, s32 g, s32 b) {

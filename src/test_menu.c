@@ -1,6 +1,6 @@
 #include "game.h"
 
-extern u16 D_801C5C10[4];
+extern u16 g_debug_pads[4];
 void Transition_Reset(void);
 void Sound_StopAll(void);
 void Thread_Stop(s32);
@@ -60,7 +60,7 @@ void Test_CheckSwitch(void) {
     PlayerState *p2;
 
     sw = ZnSystemRead();
-    if ((D_801C5C10[3] & 1) || (sw & 0x10)) {
+    if ((g_debug_pads[3] & 1) || (sw & 0x10)) {
         g_cur_thread->state[7]++;
         rect.w = 0x300;
         rect.x = 0;
@@ -85,7 +85,7 @@ void Test_CheckSwitch(void) {
         Transition_Reset();
         Music_Queue(0);
         Sound_StopAll();
-        g_sys.unk_01 = 1;
+        g_sys.allow_slowdown = 1;
         g_sys.attract = 0;
         g_sys.test_mode = 1;
         Thread_Stop(0);

@@ -33,7 +33,7 @@ typedef struct {
 
 void Sound_CloseVab(s32 i);
 
-s16 *D_800741AC = (void *)HW_PTR(0x1FB40040);
+s16 *g_zn_reg_1FB40040 = (void *)HW_PTR(0x1FB40040);
 
 u16 *g_music_latch = (void *)HW_PTR(0x1FB60000);
 
@@ -49,7 +49,7 @@ void Sound_Init(void) {
     for (i = 0; i < 16; i++) {
         VSync(0);
     }
-    *D_800741AC = 0x4000;
+    *g_zn_reg_1FB40040 = 0x4000;
     for (i = 0; i < 16; i++) {
         VSync(0);
     }

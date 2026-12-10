@@ -205,7 +205,7 @@ PanelPos g_status_value_pos_vs[2][4] = {
 
 PanelPos g_bravo_icon_pos[2] = { { 1, 93, 102 }, { 1, 210, 102 } };
 
-s32 D_80072498[] = { 0, 0, 0 };
+s32 g_status_unused_pos[] = { 0, 0, 0 };
 
 PanelPos g_bravo_icon_pos_vs[2] = { { 1, 108, 102 }, { 1, 196, 102 } };
 
@@ -1024,8 +1024,8 @@ void Grade_ShowPromotion(PlayerState *p) {
         o->active = 1;
         o->type = 10;
         o->arg = p->grade;
-        o->unk_08 = e->x;
-        o->unk_0A = e->y;
+        o->u.grade_up.x = e->x;
+        o->u.grade_up.y = e->y;
         o->owner = p;
     }
 }

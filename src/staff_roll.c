@@ -24,7 +24,7 @@ typedef struct {
     u8 pad_01[3];
     s16 timer;
     s16 count;
-    s16 unk_08;
+    s16 unused_08;
     s16 scroll;
     u16 layout;
     s16 x;
@@ -199,7 +199,7 @@ s32 StaffRoll_Update(PlayerState *p) {
         }
         s->count = 200;
         s->timer = 0;
-        s->unk_08 = 0;
+        s->unused_08 = 0;
         s->scroll = 0;
         s->speed_div = 3;
         for (j = 0; j < 2; j++) {
@@ -461,7 +461,7 @@ void Ending_SpawnFireworks(PlayerState *p) {
         o->active = 1;
         o->type = 6;
         o->arg = 0;
-        o->unk_0E = 0;
+        o->u.firework.angle = 0;
         o->pos_x = x;
         o->pos_y = y;
     }
@@ -470,7 +470,7 @@ void Ending_SpawnFireworks(PlayerState *p) {
         o->active = 1;
         o->type = 6;
         o->arg = 1;
-        o->unk_0E = 0xCC;
+        o->u.firework.angle = 0xCC;
         o->pos_x = x;
         o->pos_y = y;
     }

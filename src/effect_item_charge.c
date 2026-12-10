@@ -18,15 +18,15 @@ typedef struct {
 } ItemChargeWork;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;
     u8 pad_05[0x03];
-    s16 unk_08;
-    u16 unk_0A;
+    s16 timer;
+    u16 pad_0A;
     u8 pad_0C[0x02];
-    s16 unk_0E;
+    s16 pad_0E;
     u8 pad_10[0xA8];
     PlayerState *owner;
 } ItemChargeTask;
@@ -112,7 +112,7 @@ void Effect_ItemChargeUpdate(ItemChargeTask *task) {
         item = &work->item[i];
         switch (item->state) {
         case 0:
-            if (task->unk_08 != 0) {
+            if (task->timer != 0) {
                 item->state = 1;
                 item->scale = 0x10;
                 item->x = (cx + rand() % 120 - 0x3C) << 12;
@@ -151,7 +151,7 @@ void Effect_ItemChargeUpdate(ItemChargeTask *task) {
         }
     }
     Ot_AddPrim(&g_db->ot[4], &work->tpage[g_db_index]);
-    if (task->unk_08 == 0) {
+    if (task->timer == 0) {
         active = 0;
         for (i = 0; i < 16; i++) {
             if (work->item[i].state != 0) {
@@ -162,6 +162,6 @@ void Effect_ItemChargeUpdate(ItemChargeTask *task) {
             task->state++;
         }
     } else {
-        task->unk_08--;
+        task->timer--;
     }
 }

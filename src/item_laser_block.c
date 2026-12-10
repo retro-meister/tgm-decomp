@@ -24,9 +24,9 @@ typedef struct {
 struct PlayerTask {
     u8 active;
     u8 type;
-    s16 unk_02;
-    s16 unk_04;
-    s16 unk_06;
+    s16 timer;
+    s16 count;
+    s16 pad_06;
     u8 step;
     u8 pad_09[3];
     union {
@@ -99,16 +99,16 @@ void Item_HardBlock(PlayerTask *task) {
                 obj->active = 1;
                 obj->type = 2;
                 obj->arg = other->index;
-                obj->unk_08 = 45;
+                obj->u.timed.timer = 45;
             }
             other->flags |= 0x2008;
-            task->unk_02 = 60;
+            task->timer = 60;
             task->step++;
         }
         break;
     case 1:
-        task->unk_02--;
-        if (task->unk_02 == 0) {
+        task->timer--;
+        if (task->timer == 0) {
             other->next_piece = (other->next_piece & 0xFF0F) | 0x20;
             task->step++;
         }
@@ -189,15 +189,15 @@ void Item_LaserBlock(PlayerTask *task) {
             w->trail_count = 0;
             w->left_presses = 0;
             w->right_presses = 0;
-            task->unk_02 = 20;
+            task->timer = 20;
             task->step++;
         }
         break;
     case 1:
-        task->unk_02--;
-        if (task->unk_02 == 0) {
-            task->unk_02 = 30;
-            task->unk_04 = 0;
+        task->timer--;
+        if (task->timer == 0) {
+            task->timer = 30;
+            task->count = 0;
             task->step++;
         }
         break;
@@ -260,15 +260,15 @@ void Item_LaserBlock(PlayerTask *task) {
             }
         }
         if (w->reticle_size <= 0) {
-            task->unk_02--;
-            if (task->unk_02 == 0) {
-                task->unk_02 = 0;
-                task->unk_04 = 21;
+            task->timer--;
+            if (task->timer == 0) {
+                task->timer = 0;
+                task->count = 21;
                 task->step++;
             }
         } else {
-            task->unk_04++;
-            if ((task->unk_04 & 3) == 0) {
+            task->count++;
+            if ((task->count & 3) == 0) {
                 w->reticle_size -= 4;
                 if (w->reticle_size < 0) {
                     w->reticle_size = 0;
@@ -284,7 +284,7 @@ void Item_LaserBlock(PlayerTask *task) {
         }
         break;
     case 3:
-        if (task->unk_02 == 0) {
+        if (task->timer == 0) {
             Sound_PlayScaled(0, 0xE, -1, 0x64, 0);
         }
         SetRotMatrix(&other->mat);
@@ -305,7 +305,7 @@ void Item_LaserBlock(PlayerTask *task) {
                 gte_rtps();
                 gte_stsxy(&g->x1);
                 gte_stszotz(&z0);
-                g_scratch_svec->vy -= task->unk_02 * 0xE;
+                g_scratch_svec->vy -= task->timer * 0xE;
                 gte_ldv0(g_scratch_svec);
                 gte_rtps();
                 gte_stsxy(&g->x3);
@@ -318,9 +318,9 @@ void Item_LaserBlock(PlayerTask *task) {
             AddPrim(&g_db->ot[z1 / 4], g);
         }
         AddPrim(&g_db->ot[z1 / 4], &w->tpage[buf]);
-        i = task->unk_04;
+        i = task->count;
         if (i >= 2) {
-            task->unk_04--;
+            task->count--;
         }
         if (other->field[i][w->col + 1] != 0) {
             obj = Object_Alloc();
@@ -328,31 +328,31 @@ void Item_LaserBlock(PlayerTask *task) {
                 obj->active = 1;
                 obj->type = 0;
                 obj->arg = 0;
-                obj->unk_08 = i;
-                obj->unk_0A = w->col + 1;
-                obj->unk_0C = other->field[i][w->col + 1];
+                obj->u.debris.row = i;
+                obj->u.debris.col = w->col + 1;
+                obj->u.debris.cell = other->field[i][w->col + 1];
                 obj->owner = other;
             }
             other->field[i][w->col + 1] = 0;
             Sound_Play(0, 2, -1);
         }
-        task->unk_02++;
-        if (task->unk_02 >= 21) {
-            task->unk_02 = 15;
-            task->unk_04 = 30;
+        task->timer++;
+        if (task->timer >= 21) {
+            task->timer = 15;
+            task->count = 30;
             task->step++;
         }
         break;
     case 4:
-        if (task->unk_02 != 0) {
-            task->unk_02--;
+        if (task->timer != 0) {
+            task->timer--;
         }
         SetRotMatrix(&other->mat);
         SetTransMatrix(&other->mat);
         buf = g_db_index;
         for (i = 0; i < 5; i++) {
             g = &w->poly[buf * 5 + i];
-            if (task->unk_02 <= 0) {
+            if (task->timer <= 0) {
                 Poly_DarkenG4(g, 0x10);
             }
             g_scratch_svec->vz = 5;
@@ -381,17 +381,17 @@ void Item_LaserBlock(PlayerTask *task) {
             AddPrim(&g_db->ot[z1 / 4], g);
         }
         AddPrim(&g_db->ot[z1 / 4], &w->tpage[buf]);
-        if (task->unk_02 <= 0) {
-            task->unk_04--;
-            if (task->unk_04 == 0) {
-                task->unk_02 = 50;
+        if (task->timer <= 0) {
+            task->count--;
+            if (task->count == 0) {
+                task->timer = 50;
                 task->step++;
             }
         }
         break;
     case 5:
-        task->unk_02--;
-        if (task->unk_02 == 0) {
+        task->timer--;
+        if (task->timer == 0) {
             task->step++;
         }
         break;

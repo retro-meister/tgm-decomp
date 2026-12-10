@@ -27,7 +27,7 @@ TASK_LAYOUT(PlayerTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
 s32 ItemTask_ShouldStop(PlayerTask *task);
 s32 Item_IsAttackActive(PlayerState *p);
-s32 func_80049FD8(PlayerState *p);
+s32 Item_IsViewAttackActive(PlayerState *p);
 void ItemTask_End(PlayerTask *task);
 
 void Item_DelEven(PlayerTask *task) {
@@ -52,7 +52,7 @@ void Item_DelEven(PlayerTask *task) {
     case 1:
         Field_ClearItemBlocks(p);
         if (!(p->flags & 0x20) && p->active_item == 0) {
-            if (func_80049FD8(other)) {
+            if (Item_IsViewAttackActive(other)) {
                 w->hit = 1;
             }
             if (Item_IsAttackActive(other)) {

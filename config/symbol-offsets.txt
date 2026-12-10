@@ -11,7 +11,7 @@ D_800E0B70 = rsin_tbl - 0x800
 D_801C5CA8 = main_BSS_END
 
 // func_8005DE44 clears this matrix through a pointer to its middle
-D_80179798 = D_80179788 + 0x10
+D_80179798 = GsIDMATRIX + 0x10
 
 // libspu keeps KON..EON (SPU registers 0xC4-0xCD) in _spu_RQ while transfers
 // are deferred; func_80066354 indexes it by register number

@@ -134,7 +134,7 @@ void SecretGrade_Show(PlayerState *p) {
             o->active = 1;
             o->type = 7;
             o->arg = n - 1;
-            o->unk_0E = p->index == 0 ? 0x200 : 0x400;
+            o->u.secret_grade.play_flag = p->index == 0 ? 0x200 : 0x400;
             if (g_mode_flags_latched & 0x100) {
                 if (p->index) {
                     o->pos_x = 0xF7;

@@ -35,7 +35,7 @@ void Item_DeathBlock(PlayerTask *task) {
                 obj->active = 1;
                 obj->type = 4;
                 obj->arg = other->index;
-                obj->unk_08 = 65;
+                obj->u.burst.timer = 65;
             }
             other->flags |= 0x2008;
             task->timer = 60;

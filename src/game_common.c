@@ -14,7 +14,7 @@ void GameCommon_Init(SprtSet *h) {
     s32 i;
     SPRT *s;
 
-    h->unk0 = 0;
+    h->unused_00 = 0;
     for (i = 0; i < 16; i++) {
         SetSprt(&h->spr[0][i]);
         setRGB0(&h->spr[0][i], 0xC0, 0xC0, 0xC0);

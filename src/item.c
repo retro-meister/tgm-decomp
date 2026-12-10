@@ -43,9 +43,7 @@ typedef struct {
 } Gauge;
 typedef struct {
     u8 pad00[0xC];
-    s16 unk0C;
-    s16 unk0E;
-    s16 unk10;
+    s16 dir[3];
     u8 pad12[4];
 } GaugeState;
 typedef struct {
@@ -81,9 +79,10 @@ typedef struct {
     s16 state;
     s16 timer;
     s16 level;
-    s16 unk6[6];
+    s16 pad_06[3];
+    s16 dir[3];
     s16 flag;
-    s16 unk14;
+    s16 pad_14;
 } Meter;
 typedef struct {
     s16 mode;
@@ -91,8 +90,8 @@ typedef struct {
     s16 dir[3];
 } BgColorAnim;
 typedef struct ItemNode {
-    u8 unk_00;
-    u8 unk_01;
+    u8 active;
+    u8 type;
     u8 pad_02[0x0A];
     TaskWork work;
     PlayerState *player;
@@ -116,9 +115,9 @@ typedef struct {
 struct PlayerTask {
     u8 active;
     u8 type;
-    s16 unk_02;
-    s16 unk_04;
-    s16 unk_06;
+    s16 timer;
+    s16 count;
+    s16 wait;
     u8 step;
     u8 pad_09[3];
     union {
@@ -137,9 +136,9 @@ typedef struct {
 } Vec3;
 typedef struct {
     u8 pad_000[0xAB];
-    u8 unkAB;
+    u8 active_item;
     u8 pad_0AC[0x388 - 0xAC];
-    Vec3 unk388;
+    Vec3 unused_388;
 } Obj;
 void VsHud_InitWinLamps(void);
 void VsHud_InitItemIcons(void);
@@ -214,12 +213,12 @@ void Item_Field180(PlayerTask *task) {
         if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 9;
             other->flags |= 0x2008;
-            task->unk_02 = 50;
+            task->timer = 50;
             task->step++;
         }
         break;
     case 2:
-        task->unk_02 = 0;
+        task->timer = 0;
         s->count = 0;
         s->field = *(Field *)other->field;
         for (i = 1; i < 21; i++) {
@@ -239,7 +238,7 @@ void Item_Field180(PlayerTask *task) {
             other->field_offset[1] = 0x9A;
             other->field_pivot_rot[2] += 0x40;
             if (other->field_pivot_rot[2] >= 0x800) {
-                task->unk_04 = 20;
+                task->count = 20;
                 task->step++;
             }
         } else {
@@ -247,34 +246,34 @@ void Item_Field180(PlayerTask *task) {
             other->field_offset[1] = -0x9A;
             other->field_pivot_rot[2] -= 0x40;
             if (other->field_pivot_rot[2] <= -0x800) {
-                task->unk_04 = 20;
+                task->count = 20;
                 task->step++;
             }
         }
         break;
     case 4:
-        if (--task->unk_04 == 0) {
-            task->unk_04 = 4;
+        if (--task->count == 0) {
+            task->count = 4;
             task->step++;
         }
         break;
     case 5:
         other->field_offset[1] -= 8;
-        if (--task->unk_04 == 0) {
-            task->unk_04 = 2;
+        if (--task->count == 0) {
+            task->count = 2;
             task->step++;
         }
         break;
     case 6:
         other->field_offset[1] += 16;
-        if (--task->unk_04 == 0) {
+        if (--task->count == 0) {
             task->step++;
         }
         break;
     case 7:
         Sound_Play(0, 3, -1);
         if (s->count <= 0) {
-            task->unk_02 = 50;
+            task->timer = 50;
             task->step = 10;
             break;
         }
@@ -287,11 +286,11 @@ void Item_Field180(PlayerTask *task) {
                 break;
             }
         }
-        task->unk_04 = 20;
+        task->count = 20;
         task->step++;
         break;
     case 8:
-        if (--task->unk_04 == 0) {
+        if (--task->count == 0) {
             task->step++;
         }
         break;
@@ -316,12 +315,12 @@ void Item_Field180(PlayerTask *task) {
             other->field_pivot[i] = 0;
             other->field_offset[i] = 0;
         }
-        task->unk_02 = 50;
+        task->timer = 50;
         task->step++;
         break;
     case 1:
     case 10:
-        if (--task->unk_02 == 0) {
+        if (--task->timer == 0) {
             task->step++;
         }
         break;
@@ -494,7 +493,7 @@ void VsHud_InitGauges(void) {
     memset(g_vs_gauge_state, 0, sizeof(g_vs_gauge_state));
     for (i = 0; i < 2; i++) {
         g = &g_vs_gauges[i];
-        g_vs_gauge_state[i].unk0C = g_vs_gauge_state[i].unk0E = g_vs_gauge_state[i].unk10 = -1;
+        g_vs_gauge_state[i].dir[0] = g_vs_gauge_state[i].dir[1] = g_vs_gauge_state[i].dir[2] = -1;
         for (j = 0; j < 2; j++) {
             SetDrawTPage(&g->tpage1[j], 0, 1, GetTPage(1, 1, 0, 0));
             SetDrawTPage(&g->tpage2[j], 0, 1, GetTPage(0, 2, 0, 0));
@@ -680,9 +679,9 @@ void VsHud_ResetGauges(void) {
     memset(g_vs_gauge_state, 0, sizeof(g_vs_gauge_state));
 
     for (i = 0; i < 2; i++) {
-        g_vs_gauge_state[i].unk10 = -1;
-        g_vs_gauge_state[i].unk0E = -1;
-        g_vs_gauge_state[i].unk0C = -1;
+        g_vs_gauge_state[i].dir[2] = -1;
+        g_vs_gauge_state[i].dir[1] = -1;
+        g_vs_gauge_state[i].dir[0] = -1;
 
         s = &g_vs_gauges[i];
         for (j = 0; j < 2; j++) {
@@ -988,7 +987,7 @@ void VsHud_DrawItemQueue(ItemNode *node) {
     slot[0] = 0;
     ot = &g_db->ot[0x46];
     prims = &g_vs_item_queue_icons[g_db_index];
-    type = side = Item_GetKind(node->unk_01);
+    type = side = Item_GetKind(node->type);
     if (type != 0) {
         drawn = 0;
         p = node->player;
@@ -998,7 +997,7 @@ void VsHud_DrawItemQueue(ItemNode *node) {
         for (i = 0; i < 5 && cur != NULL; i++) {
             node = cur;
             cur = cur->next;
-            side = Item_GetKind(node->unk_01);
+            side = Item_GetKind(node->type);
             type = side;
             if (type != 0) {
                 p = node->player;
@@ -1007,10 +1006,10 @@ void VsHud_DrawItemQueue(ItemNode *node) {
                 kind[p->index] = type;
                 side ^= type - 1;
                 if (!(cnt[0] == 1 && cnt[1] == 1 && kind[0] == kind[1])) {
-                    if (!(cnt[p->index] == 1 && p->active_item == node->unk_01)) {
+                    if (!(cnt[p->index] == 1 && p->active_item == node->type)) {
                         slot[side]++;
                         s = &prims->sprt[side][i];
-                        k = node->unk_01;
+                        k = node->type;
                         if (k != 0) {
                             s->u0 = g_item_icon_uv[k - 1][0];
                             s->v0 = g_item_icon_uv[k - 1][1];
@@ -1062,7 +1061,7 @@ void Item_ExchangeField(PlayerTask *task) {
                 setRGB3(&w->g4[0][i], 0xF0, 0xF0, 0xF0);
                 w->g4[1][i] = w->g4[0][i];
             }
-            task->unk_04 = 1;
+            task->count = 1;
             w->x0 = -70;
             w->frame = 0;
             w->x1 = -56;
@@ -1070,12 +1069,12 @@ void Item_ExchangeField(PlayerTask *task) {
             p->flags |= 8;
             other->flags |= 8;
             p->flags |= 0x2000;
-            task->unk_02 = 50;
+            task->timer = 50;
             task->step++;
         }
         break;
     case 1:
-        if (--task->unk_02 == 0) {
+        if (--task->timer == 0) {
             task->step++;
             Sound_Play(0, 6, -1);
         }
@@ -1083,13 +1082,13 @@ void Item_ExchangeField(PlayerTask *task) {
     case 2:
         if (w->frame++ & 1) {
             for (SP_I = 1; SP_I < 21; SP_I++) {
-                SP_T = other->field[SP_I][task->unk_04];
+                SP_T = other->field[SP_I][task->count];
                 if (!(SP_T & 0x100)) {
-                    other->field[SP_I][task->unk_04] = p->field[SP_I][task->unk_04];
+                    other->field[SP_I][task->count] = p->field[SP_I][task->count];
                 }
-                p->field[SP_I][task->unk_04] = SP_T & ~0x100;
+                p->field[SP_I][task->count] = SP_T & ~0x100;
             }
-            task->unk_04++;
+            task->count++;
         }
         SP_RECT[0].w = 10;
         SP_RECT[0].x = w->x0;
@@ -1112,13 +1111,13 @@ void Item_ExchangeField(PlayerTask *task) {
             other->field[21][k] = 0;
             p->field[21][k] = 0;
         }
-        if (task->unk_04 == 11) {
-            task->unk_02 = 50;
+        if (task->count == 11) {
+            task->timer = 50;
             task->step++;
         }
         break;
     case 3:
-        if (--task->unk_02 == 0) {
+        if (--task->timer == 0) {
             p->flags &= ~8;
             other->flags &= ~8;
             other->flags &= ~0x2000;
@@ -1147,119 +1146,119 @@ void Item_NegaField(PlayerTask *task) {
         if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0) {
             p->active_item = 2;
             other->flags |= 0x2008;
-            task->unk_02 = 50;
+            task->timer = 50;
             task->step++;
         }
         break;
     case 1:
-        task->unk_02--;
-        if (task->unk_02 == 0) {
+        task->timer--;
+        if (task->timer == 0) {
             task->step++;
         }
         break;
     case 2:
-        task->unk_02 = 0;
+        task->timer = 0;
         for (i = 1; i < 21; i++) {
             for (j = 1; j < 11; j++) {
                 if (other->field[i][j] & 0xF) {
-                    task->unk_02 = i;
+                    task->timer = i;
                 }
             }
         }
-        if (task->unk_02 <= 0) {
+        if (task->timer <= 0) {
             other->flags &= ~8;
             p->active_item = 0;
             ItemTask_End(task);
         } else {
-            task->unk_04 = 1;
-            task->unk_06 = 4;
+            task->count = 1;
+            task->wait = 4;
             Sound_Play(0, 5, -1);
             task->step++;
         }
         break;
     case 3:
-        if (task->unk_04 > task->unk_02) {
-            task->unk_04 = 1;
-            task->unk_06 = 4;
+        if (task->count > task->timer) {
+            task->count = 1;
+            task->wait = 4;
             Sound_Play(0, 5, -1);
             task->step++;
             break;
         }
-        if (task->unk_06 == 4) {
+        if (task->wait == 4) {
             for (j = 1; j < 11; j++) {
-                v = other->field[task->unk_04][j];
+                v = other->field[task->count][j];
                 if (!(v & 0x100) && (v & 0xF)) {
-                    other->field[task->unk_04][j] = 1;
+                    other->field[task->count][j] = 1;
                 }
             }
         }
         for (j = 1; j < 11; j++) {
             other->field[21][j] = 0;
         }
-        if (--task->unk_06 == 0) {
-            task->unk_06 = 4;
-            task->unk_04++;
+        if (--task->wait == 0) {
+            task->wait = 4;
+            task->count++;
             Sound_Play(0, 5, -1);
         }
         break;
     case 4:
-        if (task->unk_04 > task->unk_02) {
-            task->unk_04 = 1;
-            task->unk_06 = 4;
+        if (task->count > task->timer) {
+            task->count = 1;
+            task->wait = 4;
             Sound_Play(0, 5, -1);
             task->step++;
             break;
         }
-        if (task->unk_06 == 4) {
+        if (task->wait == 4) {
             found = 0;
             for (j = 1; j < 11; j++) {
-                if (other->field[task->unk_04][j] & 0xF) {
+                if (other->field[task->count][j] & 0xF) {
                     found = 1;
                     break;
                 }
             }
             if (found) {
                 for (j = 1; j < 11; j++) {
-                    v = other->field[task->unk_04][j];
+                    v = other->field[task->count][j];
                     if (!(v & 0x100)) {
                         if (v & 0xF) {
-                            other->field[task->unk_04][j] = 0;
+                            other->field[task->count][j] = 0;
                         } else {
-                            other->field[task->unk_04][j] = 1;
+                            other->field[task->count][j] = 1;
                         }
                     }
                 }
             }
         }
-        if (--task->unk_06 == 0) {
-            task->unk_06 = 4;
-            task->unk_04++;
+        if (--task->wait == 0) {
+            task->wait = 4;
+            task->count++;
             Sound_Play(0, 5, -1);
         }
         break;
     case 5:
-        if (task->unk_04 > task->unk_02) {
-            task->unk_04 = 1;
-            task->unk_06 = 4;
+        if (task->count > task->timer) {
+            task->count = 1;
+            task->wait = 4;
             task->step++;
             Sound_Play(0, 5, -1);
             break;
         }
-        if (task->unk_06 == 4) {
+        if (task->wait == 4) {
             for (j = 1; j < 11; j++) {
-                if ((other->field[task->unk_04][j] & 0xF) == 1) {
-                    other->field[task->unk_04][j] = task->unk_04 % 7 + 2;
+                if ((other->field[task->count][j] & 0xF) == 1) {
+                    other->field[task->count][j] = task->count % 7 + 2;
                 }
             }
         }
-        if (--task->unk_06 == 0) {
-            task->unk_06 = 4;
-            task->unk_04++;
+        if (--task->wait == 0) {
+            task->wait = 4;
+            task->count++;
             Sound_Play(0, 5, -1);
         }
         break;
     case 6:
-        task->unk_02 = 0;
+        task->timer = 0;
         for (i = 1; i < 21; i++) {
             for (j = 1; j < 11; j++) {
                 if (!(other->field[i][j] & 0xF)) {
@@ -1267,23 +1266,23 @@ void Item_NegaField(PlayerTask *task) {
                 }
             }
             if (j >= 11) {
-                task->unk_02 = 1;
+                task->timer = 1;
                 break;
             }
         }
-        task->unk_04 = 50;
+        task->count = 50;
         task->step++;
         break;
     case 7:
-        task->unk_04--;
-        if (task->unk_04 == 0) {
+        task->count--;
+        if (task->count == 0) {
             task->step++;
         }
         break;
     case 8:
         other->flags &= ~8;
         other->flags &= ~0x2000;
-        if (task->unk_02 != 0) {
+        if (task->timer != 0) {
             other->phase = 30;
         }
         task->step++;
@@ -1293,12 +1292,12 @@ void Item_NegaField(PlayerTask *task) {
     }
 }
 
-void func_80049BD4(Obj *obj) {
-    Vec3 *v = &obj->unk388;
+void Item_ResetPlayer(Obj *obj) {
+    Vec3 *v = &obj->unused_388;
     v->a = 0;
     v->b = 0;
     v->c = 0;
-    obj->unkAB = 0;
+    obj->active_item = 0;
 }
 
 void Item_ProjectQuad(MATRIX *m, POLY_G4 *p) {

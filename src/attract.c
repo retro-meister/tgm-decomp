@@ -194,7 +194,7 @@ u8 g_demo_lever_uv[3][6][2] = {
     { { 0xBE, 0x40 }, { 0x98, 0x40 }, { 0x72, 0x40 }, { 0x4C, 0x40 }, { 0x26, 0x40 }, { 0, 0x40 } },
 };
 
-s32 D_80073EA4[] = { 1620598974, 1615618162, 1610637350 };
+s32 g_demo_unused_words[] = { 1620598974, 1615618162, 1610637350 };
 
 u8 g_demo_button_uv[7][2] = {
     { 0x78, 0x80 },
@@ -1203,8 +1203,8 @@ s32 Demo_Tutorial1(void) {
         Player_Reset(p1);
         p1->mode = 4;
         p1->phase = 0;
-        p1->unk_26 = 0;
-        p1->unk_27 = 0;
+        p1->unused_26 = 0;
+        p1->unused_27 = 0;
         p1->level = 70;
         g_mode_flags &= ~1;
         p1->flags &= ~8;
@@ -1264,8 +1264,8 @@ s32 Demo_Tutorial1(void) {
         Player_Reset(p1);
         p1->mode = 4;
         p1->phase = 0;
-        p1->unk_26 = 0;
-        p1->unk_27 = 0;
+        p1->unused_26 = 0;
+        p1->unused_27 = 0;
         g_mode_flags &= ~1;
         p1->flags &= ~8;
         p1->flags |= 1;
@@ -1618,8 +1618,8 @@ s32 Demo_Tutorial2(void) {
         Player_Reset(p);
         p->mode = 4;
         p->phase = 0;
-        p->unk_26 = 0;
-        p->unk_27 = 0;
+        p->unused_26 = 0;
+        p->unused_27 = 0;
         p->level = 40;
 
         SetPolyFT4(&w->bar[0]);

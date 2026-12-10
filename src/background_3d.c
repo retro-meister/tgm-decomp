@@ -8,12 +8,12 @@ typedef struct {
     s16 cx;
     s16 cy;
 } BgTim;
-s32 D_80179478;
+s32 g_bg3d_unused;
 s16 g_bg3d_bob_angles[130];
 void Matrix_Load(MATRIX *m);
 void Matrix_Translate(s32 x, s32 y, s32 z);
 void Matrix_ScalePercent(s32 x, s32 y, s32 z);
-MATRIX D_80179788;
+MATRIX GsIDMATRIX;
 #define SCRATCH_MTX ((MATRIX *)HW_PTR(0x1F800200))
 extern u16 g_pad_repeat[2];
 void Bg3D_Load(void);
@@ -32,7 +32,7 @@ u8 g_bg3d_clear_colors[][3] = {
     { 0, 0, 0 },
 };
 
-char D_800727F4[][0x10] = {
+char g_bg3d_tims_0[][0x10] = {
     { 0, 0, 0, 0, 0, 2, 0, 1, 0, 0, -27, 1, -128, 50, 0, 0 },
     { -64, 3, 0, 1, 0, 0, -26, 1, 0, 7, 0, 0, -32, 3, 0, 1 },
     { 16, 0, -26, 1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -67,7 +67,7 @@ s32 g_bg3d_tims_6[] = {
     31850496, 15296, 16778204, 31850512, -1, 0, 0,
 };
 
-BgTim *g_bg3d_tims[] = { D_800727F4, g_bg3d_tims_1, g_bg3d_tims_2, g_bg3d_tims_3, g_bg3d_tims_4, g_bg3d_tims_5, g_bg3d_tims_6 };
+BgTim *g_bg3d_tims[] = { g_bg3d_tims_0, g_bg3d_tims_1, g_bg3d_tims_2, g_bg3d_tims_3, g_bg3d_tims_4, g_bg3d_tims_5, g_bg3d_tims_6 };
 
 void *g_bg3d_floater_models[] = { (void *)RAM_PTR(0x801D8C70), (void *)RAM_PTR(0x801D9690), (void *)RAM_PTR(0x801DA024), (void *)RAM_PTR(0x801DAA44) };
 
@@ -94,14 +94,14 @@ void Bg3D_Load(void) {
     s32 *p;
     s32 i;
 
-    File_Load((void *)RAM_PTR(0x801C9000), D_800727F4[g_scene.bg]);
+    File_Load((void *)RAM_PTR(0x801C9000), g_bg3d_tims_0[g_scene.bg]);
     for (tim = g_bg3d_tims[g_scene.bg]; (i = tim->offset) >= 0; tim++) {
         Tim_Upload(i + RAM_PTR(0x801C9000), tim->x, tim->y, (tim->cy << 6) | (((u16)tim->cx >> 4) & 0x3F));
     }
     setRGB0(&DB_BUF[0].draw, g_bg3d_clear_colors[g_scene.bg][0], g_bg3d_clear_colors[g_scene.bg][1], g_bg3d_clear_colors[g_scene.bg][2]);
     setRGB0(&DB_BUF[1].draw, g_bg3d_clear_colors[g_scene.bg][0], g_bg3d_clear_colors[g_scene.bg][1], g_bg3d_clear_colors[g_scene.bg][2]);
 
-    p = &D_80179478;
+    p = &g_bg3d_unused;
     i = 0x41;
     do {
         *p++ = 0;
@@ -163,7 +163,7 @@ void Bg3D_DrawFloaters(void) {
 
     for (i = 0; i < 4; i++) {
         g_bg3d_bob_angles[i] += 0x80;
-        *m = D_80179788;
+        *m = GsIDMATRIX;
         m->t[1] = rcos((s16)g_bg3d_bob_angles[i]) * 7 >> 12;
         CompMatrix(g_matrix_work, m, m);
         SetTransMatrix(m);
@@ -172,7 +172,7 @@ void Bg3D_DrawFloaters(void) {
 }
 
 void Bg3D_DrawBobbing(void *obj, s32 idx, u16 *angles) {
-    *SCRATCH_MTX = D_80179788;
+    *SCRATCH_MTX = GsIDMATRIX;
     if (!(g_mode_flags_latched & 3)) {
         angles[idx] = (angles[idx] + 0x80) & 0xFFF;
     }
@@ -182,7 +182,7 @@ void Bg3D_DrawBobbing(void *obj, s32 idx, u16 *angles) {
     Model_Draw(obj, &g_db->ot[0x40], g_db_index);
 }
 
-void func_8002F7D0(void) {
+void Bg3D_Stub(void) {
 }
 
 s32 Pad_StepValue(s32 pad, s32 val, s32 min, s32 max) {

@@ -2,13 +2,13 @@
 
 typedef struct {
     POLY_F4 poly[2];
-    s32 unk30;
+    s32 pad_30;
     SVECTOR v[4];
     u8 pad54[8];
 } CubeFace;
 typedef struct {
     s16 count;
-    s16 unk02;
+    s16 code;
     CubeFace face[6];
     s32 end;
 } CubeModel;
@@ -96,7 +96,7 @@ void Effect_DebrisInit(CubeObj *o) {
     b = c[2] * 3 / 4 + 0x40;
 
     w->model.count = 6;
-    w->model.unk02 = 0x28;
+    w->model.code = 0x28;
 
     f = &w->model.face[0];
     f->v[0].vx = -sx / 2;

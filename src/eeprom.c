@@ -154,8 +154,8 @@ void Stats_SaveVs(void) {
     }
 }
 
-void func_8002F174(void) {
+void Stats_Stub1(void) {
 }
 
-void func_8002F17C(void) {
+void Stats_Stub2(void) {
 }

@@ -1,7 +1,7 @@
 #include "game.h"
 
 typedef struct {
-    u32 unk00;
+    u32 owner;
     POLY_G3 poly[32][2];
     DR_TPAGE tpage[2];
     s16 cx;
@@ -10,13 +10,13 @@ typedef struct {
 } TriangleBurstInitWork;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;
     u8 pad_05[0x03];
-    u16 unk_08;
-    u16 unk_0A;
+    u16 timer;
+    u16 radius;
     u8 pad_0C[0xAC];
     TriangleBurstInitWork work;
 } TriangleBurstInitTask;
@@ -65,7 +65,7 @@ void Effect_TriangleBurstInit(TriangleBurstInitTask *t) {
 
     w = &t->work;
     sv = (SVECTOR *)HW_PTR(0x1F800000);
-    t->unk_0A = 0x14;
+    t->radius = 0x14;
     t->state++;
     for (i = 0; i < 32; i++) {
         w->angles[i] = rand() & 0x7FF;
@@ -118,7 +118,7 @@ void Effect_TriangleBurstUpdate(Task *task) {
     if (!(g_mode_flags_latched & 2)) {
         tick = 1;
     }
-    r = task->unk_0A;
+    r = task->u.burst.radius;
     amp = r >> 2;
     for (; i < 32; i++) {
         len = r + (amp * rsin(work->ang[i])) / 4096;
@@ -127,15 +127,15 @@ void Effect_TriangleBurstUpdate(Task *task) {
         ang += 0x80;
         work->ang[i] += 0x80;
     }
-    if ((s16)task->unk_08 < 20) {
+    if ((s16)task->u.burst.timer < 20) {
         fade = 1;
-        if (tick && (s16)task->unk_0A >= 2) {
-            task->unk_0A -= 2;
+        if (tick && (s16)task->u.burst.radius >= 2) {
+            task->u.burst.radius -= 2;
         }
     } else {
         fade = 0;
-        if (tick && (s16)task->unk_0A < 40) {
-            task->unk_0A += 1;
+        if (tick && (s16)task->u.burst.radius < 40) {
+            task->u.burst.radius += 1;
         }
     }
     for (i = 0; i < 32; i++) {
@@ -160,8 +160,8 @@ void Effect_TriangleBurstUpdate(Task *task) {
     }
     Ot_AddPrim(&g_db->ot[4], &work->tpage[g_db_index]);
     if (tick) {
-        task->unk_08--;
-        if ((s16)task->unk_08 == 0) {
+        task->u.burst.timer--;
+        if ((s16)task->u.burst.timer == 0) {
             task->state++;
         }
     }

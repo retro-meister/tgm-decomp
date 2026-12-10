@@ -1,7 +1,7 @@
 #include "game.h"
 
 typedef struct {
-    u32 unk00;
+    u32 owner;
     POLY_FT4 ring[1][2];
     POLY_FT4 disc[1][2];
     DR_TPAGE tpage[2];
@@ -10,7 +10,7 @@ typedef struct {
 } RingPrims;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;

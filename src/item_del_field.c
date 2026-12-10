@@ -23,7 +23,7 @@ TASK_LAYOUT(DelFieldDownTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
 s32 ItemTask_ShouldStop(DelFieldDownTask *);
 s32 Item_IsAttackActive(PlayerState *p);
-s32 func_80049FD8(PlayerState *p);
+s32 Item_IsViewAttackActive(PlayerState *p);
 void ItemTask_End(DelFieldDownTask *);
 typedef struct {
     u8 active;
@@ -63,7 +63,7 @@ void Item_DelFieldDown(DelFieldDownTask *task) {
     case 1:
         Field_ClearItemBlocks(p);
         if (!(p->flags & 0x20) && p->active_item == 0) {
-            if (func_80049FD8(other)) {
+            if (Item_IsViewAttackActive(other)) {
                 w->hit = 1;
             }
             if (Item_IsAttackActive(other)) {
@@ -229,7 +229,7 @@ void Item_FreeFall(PlayerTask *task) {
     case 1:
         Field_ClearItemBlocks(p);
         if (!(p->flags & 0x20) && p->active_item == 0) {
-            if (func_80049FD8(other)) {
+            if (Item_IsViewAttackActive(other)) {
                 *hit = 1;
             }
             if (Item_IsAttackActive(other)) {

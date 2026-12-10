@@ -3,19 +3,19 @@
 typedef struct {
     SPRT sprt[2];
     DR_TPAGE tpage[2];
-    s16 unk_38;
+    s16 grade_up_spawned;
 } SprtWork;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;
     u8 pad_05[0x03];
-    u16 unk_08;
-    u16 unk_0A;
+    u16 unused_08;
+    u16 pad_0A;
     u8 pad_0C[0x02];
-    s16 unk_0E;
+    s16 play_flag;
     u8 pad_10[0x9A];
     s16 pos_x;
     u8 pad_AC[0x02];
@@ -52,8 +52,8 @@ void Effect_SecretGradeInit(SprtTask *t) {
     SPRT *s;
 
     w = &t->work;
-    w->unk_38 = 0;
-    t->unk_08 = 2;
+    w->grade_up_spawned = 0;
+    t->unused_08 = 2;
     t->state++;
     for (i = 0; i < 2; i++) {
         s = &w->sprt[i];
@@ -109,19 +109,19 @@ void Effect_SecretGradeUpdate(SprtTask *t) {
     s->v0 = v;
     Ot_AddPrim(ot, s);
     Ot_AddPrim(ot, &w->tpage[g_db_index]);
-    if (w->unk_38 == 0) {
-        w->unk_38 = 1;
+    if (w->grade_up_spawned == 0) {
+        w->grade_up_spawned = 1;
         obj = Object_Alloc();
         if (obj != NULL) {
             obj->type = 0xA;
             obj->active = 1;
             obj->arg = arg;
-            obj->unk_08 = x;
-            obj->unk_0A = y - 10;
+            obj->u.grade_up.x = x;
+            obj->u.grade_up.y = y - 10;
             obj->owner = NULL;
         }
     }
-    if (!(g_mode_flags_latched & t->unk_0E)) {
+    if (!(g_mode_flags_latched & t->play_flag)) {
         t->state++;
     }
 }

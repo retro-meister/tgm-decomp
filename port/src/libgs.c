@@ -11,9 +11,9 @@
 /* libgs globals the game reads directly: the identity matrix (GsIDMATRIX),
  * the identity matrix with the screen's aspect ratio in m[1][1]
  * (GsIDMATRIX2), and the world-to-screen matrix (GsWSMATRIX). */
-extern MATRIX D_80179788;
-extern MATRIX D_801859C0;
-extern MATRIX D_80185828;
+extern MATRIX GsIDMATRIX;
+extern MATRIX GsIDMATRIX2;
+extern MATRIX GsWSMATRIX;
 
 static s32 screen_w;
 static s32 screen_h;
@@ -27,9 +27,9 @@ void PortGsInitGraph(unsigned short x, unsigned short y, unsigned short intmode,
     GsInitGraph(x, y, intmode, dith, vrammode);
     screen_w = x;
     screen_h = y;
-    D_80179788 = id;
-    D_801859C0 = id;
-    D_801859C0.m[1][1] = ((screen_h << 14) / screen_w) / 3;
+    GsIDMATRIX = id;
+    GsIDMATRIX2 = id;
+    GsIDMATRIX2.m[1][1] = ((screen_h << 14) / screen_w) / 3;
 }
 
 /* The original also resets three libgs lighting and clip values that only
@@ -118,7 +118,7 @@ static u32 DivU(u32 a, u32 b) { return b == 0 ? 0 : a / b; }
 
 /* Rotation of angle (sine s, cosine c) about axis 'x', 'y' or 'z'. */
 static void Gssub_make_matrix(MATRIX *m, s16 s, s16 c, char axis) {
-    *m = D_80179788;
+    *m = GsIDMATRIX;
     switch (axis) {
     case 'X':
     case 'x':
@@ -175,8 +175,8 @@ void GsSetRefView2L(GsRVIEW2 *pv) {
     s32 c;
     s32 sh;
 
-    D_80185828 = D_801859C0;
-    gte_rotate_z_matrix(&D_80185828, -pv->rz);
+    GsWSMATRIX = GsIDMATRIX2;
+    gte_rotate_z_matrix(&GsWSMATRIX, -pv->rz);
     r2 = dx * dx + dy * dy + dz * dz;
     if (r2 == 0) {
         return;
@@ -191,19 +191,19 @@ void GsSetRefView2L(GsRVIEW2 *pv) {
         c = csqrt(DivU((u32)h2 << (12 - sh), (u32)r2 >> sh));
     }
     Gssub_make_matrix(&rot, s, c, 'x');
-    MulMatrix(&D_80185828, &rot);
+    MulMatrix(&GsWSMATRIX, &rot);
 
     if (h2 != 0) {
         s = Ratio(dx, dx * dx, h2, 1);
         c = Ratio(dz, dz * dz, h2, 0);
         Gssub_make_matrix(&rot, s, c, 'y');
-        MulMatrix(&D_80185828, &rot);
+        MulMatrix(&GsWSMATRIX, &rot);
     }
 
     v.vx = -pv->vpx;
     v.vy = -pv->vpy;
     v.vz = -pv->vpz;
-    ApplyMatrixLV(&D_80185828, &v, (VECTOR *)D_80185828.t);
+    ApplyMatrixLV(&GsWSMATRIX, &v, (VECTOR *)GsWSMATRIX.t);
     if (pv->super != NULL && !warned) {
         warned = 1;
         fprintf(stderr, "[libgs] GsSetRefView2L: parent coordinates ignored\n");

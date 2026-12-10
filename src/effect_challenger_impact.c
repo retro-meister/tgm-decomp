@@ -1,13 +1,13 @@
 #include "game.h"
 
 typedef struct {
-    u8 unk_00;
+    u8 state;
     u8 pad_01[7];
     LINE_G2 line[2];
 } ImpactLine;
 typedef struct {
-    u8 unk_00;
-    u8 unk_01;
+    u8 state;
+    u8 unused_01;
     u8 pad_02[6];
     POLY_FT4 poly[2];
 } ImpactShard;
@@ -27,7 +27,7 @@ typedef struct {
 } Spark;
 typedef struct {
     u8 state;
-    u8 unk_01;
+    u8 unused_01;
     u8 angle;
     u8 pad_03;
     s32 speed;
@@ -63,15 +63,15 @@ void Effect_ChallengerImpactInit(Task *task) {
     task->state++;
     for (i = 0; i < 27; i++) {
         a = &work->a[i];
-        a->unk_00 = 0;
+        a->state = 0;
         SetLineG2(&a->line[0]);
         SetSemiTrans(&a->line[0], 1);
         a->line[1] = a->line[0];
     }
     for (i = 0; i < 8; i++) {
         b = &work->b[i];
-        b->unk_00 = 0;
-        b->unk_01 = 0;
+        b->state = 0;
+        b->unused_01 = 0;
         SetPolyFT4(&b->poly[0]);
         SetSemiTrans(&b->poly[0], 1);
         b->poly[0].r0 = 0xC0;

@@ -6,7 +6,7 @@ void PadInit(s32);
 void InitGeom(void);
 void SetColorMatrix(MATRIX *);
 typedef struct {
-    s32 unk_00;
+    s32 unused_00;
     u8 pad_04[0x28];
     s32 scale_x;
     s32 scale_y;
@@ -19,7 +19,7 @@ typedef struct {
     s32 vry;
     s32 vrz;
     s32 rz;
-    s32 unk_58;
+    s32 unused_58;
 } CameraViewSetup;
 typedef struct {
     u8 pad_00[0x0C];
@@ -43,8 +43,8 @@ typedef struct {
     SVECTOR ang;
 } CameraView;
 CameraView g_camera_view;
-MATRIX D_801859C0;
-extern MATRIX D_80179788;
+MATRIX GsIDMATRIX2;
+extern MATRIX GsIDMATRIX;
 typedef struct {
     u8 pad_00[0x0C];
     MATRIX mat;
@@ -52,7 +52,7 @@ typedef struct {
     MATRIX rot;
     SVECTOR ang;
 } RefViewCamera;
-MATRIX D_80185828;
+MATRIX GsWSMATRIX;
 typedef struct {
     MATRIX m;
     MATRIX view;
@@ -60,13 +60,13 @@ typedef struct {
     u8 pad_60[0x28];
     SVECTOR rot;
 } Camera;
-u8 D_801C3A20;
-u8 D_80185BD8;
+u8 g_display_unused_a;
+u8 g_display_unused_b;
 void SetDispMask(s32 mask);
 typedef struct {
     s32 v[5];
 } WidthTable;
-u16 D_801C5C10[4];
+u16 g_debug_pads[4];
 u16 g_vblank_count;
 u16 g_lcg_seed;
 
@@ -120,7 +120,7 @@ void CameraView_Init(CameraViewSetup *cam) {
     cam->scale_z = 0x1000;
     cam->scale_y = 0x1000;
     cam->scale_x = 0x1000;
-    cam->unk_00 = 0;
+    cam->unused_00 = 0;
     cam->vrx = 0;
     cam->vry = 0;
     cam->vrz = 0;
@@ -128,7 +128,7 @@ void CameraView_Init(CameraViewSetup *cam) {
     cam->vpy = 0;
     cam->vpz = 0;
     cam->rz = 0;
-    cam->unk_58 = 0x4000;
+    cam->unused_58 = 0x4000;
     CameraView_Update(cam);
 }
 
@@ -146,7 +146,7 @@ void CameraView_Update(CameraView *cam) {
     s32 t;
 
     mat = &cam->mat;
-    *mat = D_801859C0;
+    *mat = GsIDMATRIX2;
     gte_rotate_z_matrix(mat, -((cam->rz << 12) / 360));
     len = SquareRoot0((cam->vrx - cam->vpx) * (cam->vrx - cam->vpx) + (cam->vry - cam->vpy) * (cam->vry - cam->vpy) + (cam->vrz - cam->vpz) * (cam->vrz - cam->vpz));
     if (len != 0) {
@@ -155,7 +155,7 @@ void CameraView_Update(CameraView *cam) {
         flat = SquareRoot0((cam->vrx - cam->vpx) * (cam->vrx - cam->vpx) + (cam->vrz - cam->vpz) * (cam->vrz - cam->vpz));
         c = (flat << 12) / len;
         mp = &m;
-        *mp = D_80179788;
+        *mp = GsIDMATRIX;
         mp->m[1][2] = s;
         mp->m[2][1] = -s;
         mp->m[1][1] = mp->m[2][2] = c;
@@ -168,7 +168,7 @@ void CameraView_Update(CameraView *cam) {
             flat = cam->vrz - cam->vpz;
             c = (flat << 12) / len;
             s /= len;
-            *mp = D_80179788;
+            *mp = GsIDMATRIX;
             mp->m[0][0] = mp->m[2][2] = c;
             mp->m[0][2] = t = -s;
             if (!len) t = 0;
@@ -206,7 +206,7 @@ void Camera_SetRefView(RefViewCamera *cam) {
     view->vry = g_camera_view.vry;
     view->vrz = g_camera_view.vrz;
     GsSetRefView2L(view);
-    cam->mat = D_80185828;
+    cam->mat = GsWSMATRIX;
     dx = g_camera_view.vrx - g_camera_view.vpx;
     dz = g_camera_view.vrz - g_camera_view.vpz;
     dy = g_camera_view.vry - g_camera_view.vpy;
@@ -216,7 +216,7 @@ void Camera_SetRefView(RefViewCamera *cam) {
     RotMatrixYXZ(&cam->ang, &cam->rot);
 }
 
-void func_80041434(Camera *cam) {
+void Camera_BuildBillboard(Camera *cam) {
     MATRIX m;
     SVECTOR v;
     VECTOR out;
@@ -277,8 +277,8 @@ void Display_Clear(void) {
     ClearImage(&rect, 0, 0, 0);
     ClearOTagR(DB_BUF[0].ot, 0x41A);
     ClearOTagR(DB_BUF[1].ot, 0x41A);
-    D_801C3A20 = 0;
-    D_80185BD8 = 0;
+    g_display_unused_a = 0;
+    g_display_unused_b = 0;
     SetDispMask(1);
 }
 
@@ -317,7 +317,7 @@ void Debug_VramViewer(void) {
         SetDefDispEnv(&disp, x, y, w_tbl.v[wi], h_tbl[hi]);
         VSync(0);
         PutDispEnv(&disp);
-    } while (D_801C5C10[3] & 0x2000);
+    } while (g_debug_pads[3] & 0x2000);
     g_vblank_count = 1;
 }
 

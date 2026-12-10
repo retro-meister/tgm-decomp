@@ -6,7 +6,7 @@ u16 Tex_GetClut(s32 id);
 s32 Tex_GetTPage(s32 id);
 extern s32 g_db_index;
 u16 g_vblank_ticks;
-u8 D_8017036C;
+u8 g_hud_show_in_attract;
 
 void Hud_Update(void);
 void Hud_DrawPlayer(s32 player);
@@ -158,7 +158,7 @@ void Hud_DrawFreePlay(s32 player) {
             mask = 0x400;
         }
         if (!(g_mode_flags_latched & mask)) {
-            if (!(g_mode_flags_latched & 0x800) || D_8017036C != 0) {
+            if (!(g_mode_flags_latched & 0x800) || g_hud_show_in_attract != 0) {
                 if (t < 0x60) {
                     (hud[player].spr[0] + g_db_index)->u0 = 0;
                     (hud[player].spr[0] + g_db_index)->v0 = 0xC3;

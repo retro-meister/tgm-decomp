@@ -2,13 +2,13 @@
 
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;
     u8 pad_05[0x03];
-    s16 unk_08;
-    s16 unk_0A;
+    s16 x;
+    s16 y;
     u8 pad_0C[0xAC];
     PlayerState *owner;
 } GradeUpInitTask;
@@ -31,7 +31,7 @@ typedef struct {
 } GradeUpWork;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;
@@ -70,8 +70,8 @@ void Effect_GradeUpInit(GradeUpInitTask *task) {
     work->shade = 0x50;
     work->phase = 0;
     work->shade_dir = -1;
-    x = task->unk_08;
-    y = task->unk_0A;
+    x = task->x;
+    y = task->y;
     task->state++;
     for (i = 0; i < 2; i++) {
         p = &work->poly[i];

@@ -4,21 +4,21 @@ typedef struct {
     PlayerState *owner;
     POLY_G4 poly[2];
     DR_TPAGE tpage[2];
-    s16 unk_5C;
-    s16 unk_5E;
+    s16 alpha;
+    s16 unused_5E;
 } ComboInitWork;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;
-    u8 unk_05;
+    u8 step;
     u8 pad_06[0x02];
-    s16 unk_08;
-    u16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
+    s16 row;
+    u16 timer;
+    s16 x;
+    s16 y;
     u8 pad_10[0xA8];
     ComboInitWork work;
 } ComboInitTask;
@@ -74,7 +74,7 @@ void Effect_ComboInit(ComboInitTask *t) {
     s16 y;
     s32 i;
 
-    t->unk_05 = 0;
+    t->step = 0;
     t->state++;
     w = &t->work;
     owner = w->owner;
@@ -87,7 +87,7 @@ void Effect_ComboInit(ComboInitTask *t) {
             x = 0xE9;
         }
     }
-    y = 0xC9 - t->unk_08 * 8;
+    y = 0xC9 - t->row * 8;
     for (i = 0; i < 2; i++) {
         p = &w->poly[i];
         SetPolyG4(p);
@@ -116,10 +116,10 @@ void Effect_ComboInit(ComboInitTask *t) {
     }
     SetDrawTPage(&w->tpage[0], 0, 1, GetTPage(0, 2, 0, 0) & 0xFFFF);
     SetDrawTPage(&w->tpage[1], 0, 1, GetTPage(0, 2, 0, 0) & 0xFFFF);
-    w->unk_5C = 0;
-    w->unk_5E = -0x10;
-    t->unk_0C = x;
-    t->unk_0E = y;
+    w->alpha = 0;
+    w->unused_5E = -0x10;
+    t->x = x;
+    t->y = y;
 }
 
 void Effect_ComboUpdate(ComboTask *task) {

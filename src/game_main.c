@@ -63,7 +63,7 @@ void Game_Init(void) {
     *(s32 *)&g_scene = 0;
     g_scene.bg = 0;
     g_scene.win_streak = 0;
-    g_scene.unk_14 = 0;
+    g_scene.unused_14 = 0;
     g_scene.field_y2 = 0;
     g_scene.field_y1 = 0;
     SetGeomOffset(160, 120);

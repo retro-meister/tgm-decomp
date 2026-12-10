@@ -38,7 +38,7 @@ void Item_Transform(PlayerTask *task) {
                 obj->active = 1;
                 obj->type = 2;
                 obj->arg = other->index;
-                obj->unk_08 = 45;
+                obj->u.timed.timer = 45;
             }
             task->wait = 50;
             task->step++;

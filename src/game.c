@@ -309,7 +309,7 @@ void Game_SceneVs(void) {
     case 1:
         switch (g_scene.sub) {
         case 0:
-            g_scene.unk_06 = 0x500;
+            g_scene.round_winner = 0x500;
             g_scene.sub = 1;
             g_scene.timer = 50;
         case 1:
@@ -393,8 +393,8 @@ void Game_SceneVs(void) {
             } else {
                 g_scene.field_x[1] = 0xAF000;
             }
-            g_scene.unk_06 += (0x400 - g_scene.unk_06) >> 5;
-            i = g_scene.unk_06 >> 4;
+            g_scene.round_winner += (0x400 - g_scene.round_winner) >> 5;
+            i = g_scene.round_winner >> 4;
             setRGB0(&vs->f4[g_db_index], i, i, i);
             if (g_mode_flags_latched & 4) {
                 vs->ft4[4][g_db_index].clut = ((vs->frame + 0x1E8) << 6) | 4;
@@ -605,7 +605,7 @@ void Game_SceneVs(void) {
         GameCommon_Update(&g_common_sprites);
         if (!(p1->flags & 1) || !(p2->flags & 1)) {
             g_scene.timer = 200;
-            g_scene.unk_0A = 0;
+            g_scene.winner_presses = 0;
             g_scene.sub = 0;
             g_scene.state++;
             Sound_StopAll();
@@ -614,7 +614,7 @@ void Game_SceneVs(void) {
             p1->flags |= 8;
             p2->flags |= 8;
             if (!(p1->flags & 1) && !(p2->flags & 1)) {
-                g_scene.unk_06 = 0;
+                g_scene.round_winner = 0;
                 g_scene.wins[0]++;
                 g_scene.wins[1]++;
                 SetSemiTrans(&vs->ft4[0][0], 0);
@@ -632,10 +632,10 @@ void Game_SceneVs(void) {
                 break;
             }
             if (p1->flags & 1) {
-                g_scene.unk_06 = 1;
+                g_scene.round_winner = 1;
                 g_scene.wins[0]++;
             } else {
-                g_scene.unk_06 = 2;
+                g_scene.round_winner = 2;
                 g_scene.wins[1]++;
             }
             SetSemiTrans(&vs->ft4[0][0], 0);
@@ -657,7 +657,7 @@ void Game_SceneVs(void) {
         if (g_scene.timer & 2) {
             j = 1;
         }
-        switch (g_scene.unk_06) {
+        switch (g_scene.round_winner) {
         case 0:
             if (j == 1) {
                 vs->ft4[1][g_db_index].clut = vs->ft4[0][g_db_index].clut = 0x43E;
@@ -693,21 +693,21 @@ void Game_SceneVs(void) {
             break;
         }
         if (!(g_mode_flags_latched & 2)) {
-            if (g_scene.unk_06 == 1 || g_scene.unk_06 == 2) {
-                if (g_pad_pressed[g_scene.unk_06 - 1] & 0xF0F0) {
-                    g_scene.unk_0A++;
+            if (g_scene.round_winner == 1 || g_scene.round_winner == 2) {
+                if (g_pad_pressed[g_scene.round_winner - 1] & 0xF0F0) {
+                    g_scene.winner_presses++;
                 }
-                if (g_frame_count % 25 == 0 || g_scene.unk_0A == 5) {
-                    if (g_scene.unk_0A >= 4) {
-                        g_scene.unk_0A = 0;
+                if (g_frame_count % 25 == 0 || g_scene.winner_presses == 5) {
+                    if (g_scene.winner_presses >= 4) {
+                        g_scene.winner_presses = 0;
                     }
                     obj = Object_Alloc();
                     if (obj != NULL) {
                         obj->active = 1;
                         obj->type = 6;
                         obj->arg = g_scene.sub;
-                        obj->unk_0E = 0;
-                        if (g_scene.unk_06 == 1) {
+                        obj->u.firework.angle = 0;
+                        if (g_scene.round_winner == 1) {
                             x = (rand() & 0x7F) - 7;
                         } else {
                             x = (rand() & 0x7F) + 0xC5;
@@ -722,7 +722,7 @@ void Game_SceneVs(void) {
                             obj->active = 1;
                             obj->type = 6;
                             obj->arg = g_scene.sub++;
-                            obj->unk_0E = 0xCC;
+                            obj->u.firework.angle = 0xCC;
                             obj->pos_x = x;
                             obj->pos_y = val;
                         }
@@ -745,8 +745,8 @@ void Game_SceneVs(void) {
                 g_scene.state = 10;
                 g_scene.timer = 0;
                 g_mode_flags &= ~0x800;
-                if (g_scene.unk_06 != 0) {
-                    if (g_scene.unk_06 == 1) {
+                if (g_scene.round_winner != 0) {
+                    if (g_scene.round_winner == 1) {
                         g_mode_flags &= ~0x400;
                         g_players[1].phase = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;

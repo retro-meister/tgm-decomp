@@ -9,16 +9,16 @@ typedef struct {
 } Obj;
 typedef struct {
     u8 active;
-    u8 unk_01;
+    u8 pad_01;
     u8 type;
     u8 arg;
     u8 state;
-    u8 unk_05;
+    u8 step;
     u8 pad_06[0x02];
-    s16 unk_08;
-    u16 unk_0A;
+    s16 timer;
+    u16 count;
     u8 pad_0C[0x02];
-    s16 unk_0E;
+    s16 pad_0E;
     u8 pad_10[0x9A];
     s16 pos_x;
     u8 pad_AC[0x02];
@@ -63,9 +63,9 @@ void Effect_BravoUpdate(BravoTask *t) {
     active = g_mode_flags_latched & 2;
     active = !active;
     owner = t->owner;
-    switch (t->unk_05) {
+    switch (t->step) {
     case 0:
-        t->unk_05 = 1;
+        t->step = 1;
         if (g_mode_flags_latched & 0x100) {
             x = (owner->index == 0) ? 0x3C : 0x104;
         } else if (g_mode_flags_latched & 8) {
@@ -79,7 +79,7 @@ void Effect_BravoUpdate(BravoTask *t) {
             obj->active = 1;
             obj->type = 6;
             obj->arg = 0;
-            obj->unk_0E = 0;
+            obj->u.firework.angle = 0;
             obj->pos_x = x;
             obj->pos_y = y;
         }
@@ -88,18 +88,18 @@ void Effect_BravoUpdate(BravoTask *t) {
             obj->active = 1;
             obj->type = 6;
             obj->arg = 1;
-            obj->unk_0E = 0xCC;
+            obj->u.firework.angle = 0xCC;
             obj->pos_x = x;
             obj->pos_y = y;
         }
         break;
     case 1:
         if (active) {
-            if (--t->unk_08 == 0) {
+            if (--t->timer == 0) {
                 t->state++;
             }
-            if ((t->unk_08 % 3) == 0) {
-                t->unk_0A++;
+            if ((t->timer % 3) == 0) {
+                t->count++;
             }
         }
         if (g_mode_flags_latched & 0x100) {
@@ -109,7 +109,7 @@ void Effect_BravoUpdate(BravoTask *t) {
         } else {
             x = 0x70;
         }
-        if (t->unk_08 & 2) {
+        if (t->timer & 2) {
             Text_PrintLarge(x + 0xC, 0x74, "BRAVO !!", 8);
         } else {
             Text_PrintLarge(x + 0xC, 0x74, "BRAVO !!", 0xF);

@@ -37,7 +37,7 @@ void Item_RollRoll(PlayerTask *task) {
                 obj->active = 1;
                 obj->type = 5;
                 obj->arg = other->index;
-                obj->unk_08 = 55;
+                obj->u.timed.timer = 55;
             }
             task->wait = 60;
             task->step++;
