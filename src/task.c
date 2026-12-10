@@ -1,7 +1,7 @@
 #include "game.h"
 #include "psyq.h"
 #include "gtemac.h"
-ClutFade D_801774D0[32];
+ClutFade g_clut_fades[32];
 
 typedef struct {
     s16 x;
@@ -52,7 +52,7 @@ typedef struct {
 TASK_LAYOUT(DropTask, player);
 extern u8 D_801859B8[];
 extern u8 D_8007A0C8[][3];
-extern u16 D_8017976C;
+extern u16 g_frame_count;
 void SetTile(TILE *p);
 typedef struct {
     s16 unk_00;
@@ -106,7 +106,7 @@ typedef struct {
     s16 unk_16;
 } TimLoadEntry;
 void func_80031558(void);
-void func_8001A9E4(void);
+void Game_ThreadMain(void);
 void func_8003AB60(void);
 typedef struct {
     u8 pad_00[0x94];
@@ -115,14 +115,14 @@ typedef struct {
 } ThreadCB;
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
-void func_80029D44(u32 *addr, TimPos *pos);
-SprtPair D_801793F8[2];
+void Tim_LoadAt(u32 *addr, TimPos *pos);
+SprtPair g_logo_sprites[2];
 void func_800404B4(void);
 void func_800406E0(void);
-extern Object D_80185BE0[0x6A];
-Object **D_80176890;
-s16 D_801795AC;
-Object *D_801795B8[0x6A];
+extern Object g_objects[0x6A];
+Object **g_object_free_top;
+s16 g_object_free_count;
+Object *g_object_free_list[0x6A];
 s32 D_80179760;
 typedef struct {
     u32 size;
@@ -139,15 +139,15 @@ typedef struct {
     u16 unk_06;
     u16 data[1];
 } Unk80050090;
-void func_8005186C(void);
+void Task_Yield(void);
 
 void func_8004E908(Unk8004E908Task *task);
 void func_8004EAC8(DropTask *task);
 void func_8004EDBC(u8 *arg0);
-void func_8004F294(void);
-void func_8004F808(void (*arg0)(void));
-void func_8004F90C(void);
-void func_8004FEA0(void);
+void ClutFade_StopAll(void);
+void Thread_Exec(void (*arg0)(void));
+void Logo_InitSprites(void);
+void Object_UpdateAll(void);
 
 void func_8004C370();
 void func_80049680();
@@ -201,7 +201,7 @@ s16 D_80074A78[16] = {
     0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF, 0x7FFF,
 };
 
-void (*D_80074A98[])(Object *obj) = {
+void (*g_object_funcs[])(Object *obj) = {
     func_80031C40, func_8003AB88, func_8003B078, func_8003B6B4, func_8003C168, func_8003C768,
     func_8003D0F0, func_8003DCDC, func_8003E028, func_8003E330, func_8003E86C,
 };
@@ -241,7 +241,7 @@ void func_8004DBFC(PlayerTask *task) {
         break;
     case 1:
         if (w->x == 100) {
-            func_8003F028(0, 15, -1);
+            Sound_Play(0, 15, -1);
         }
         if (w->x == 50) {
             task->step++;
@@ -267,7 +267,7 @@ void func_8004DBFC(PlayerTask *task) {
             task->step_timer = 1;
         }
         if (--task->timer <= 0) {
-            func_8003F028(0, 13, -1);
+            Sound_Play(0, 13, -1);
             task->step++;
         }
         break;
@@ -345,7 +345,7 @@ void func_8004DE74(DropTask *task) {
         if (--task->timer == 0) {
             task->timer = 0xEF;
             task->step++;
-            func_8003F028(0, 6, -1);
+            Sound_Play(0, 6, -1);
             other->flags |= 0x1000;
         }
         break;
@@ -363,8 +363,8 @@ void func_8004DE74(DropTask *task) {
         } else {
             x = 0xA0;
         }
-        func_8004AD28(x - 40, 100, "ROULETTE!!", 1);
-        if (!(D_8017976C & 7)) {
+        Text_Print(x - 40, 100, "ROULETTE!!", 1);
+        if (!(g_frame_count & 7)) {
             c = rand() % 7 + 2;
             w->tile[0].r0 = D_8007A0C8[c][0];
             w->tile[0].g0 = D_8007A0C8[c][1];
@@ -376,7 +376,7 @@ void func_8004DE74(DropTask *task) {
             D_801859B8[other->unk_34] = task->color;
         }
         func_8004EAC8(task);
-        if (D_801C2120[other->unk_34] & 0x98) {
+        if (g_pad_pressed[other->unk_34] & 0x98) {
             task->timer = 1;
         }
         if (--task->timer == 0) {
@@ -423,8 +423,8 @@ void func_8004DE74(DropTask *task) {
                     goto fall;
                 }
                 w->trail[0].y.w.hi--;
-                func_8003F028(0, 16, -1);
-                obj = func_8004FDF4();
+                Sound_Play(0, 16, -1);
+                obj = Object_Alloc();
                 if (obj != NULL) {
                     obj->active = 1;
                     obj->type = 0;
@@ -459,8 +459,8 @@ void func_8004DE74(DropTask *task) {
                 w->trail[0].x.l -= 0x10000;
                 task->sub = 10;
                 task->timer = 20;
-                func_8003F028(0, 16, -1);
-                obj = func_8004FDF4();
+                Sound_Play(0, 16, -1);
+                obj = Object_Alloc();
                 if (obj != NULL) {
                     obj->active = 1;
                     obj->type = 0;
@@ -492,8 +492,8 @@ void func_8004DE74(DropTask *task) {
                 w->trail[0].x.l += 0x10000;
                 task->sub = 10;
                 task->timer = 30;
-                func_8003F028(0, 16, -1);
-                obj = func_8004FDF4();
+                Sound_Play(0, 16, -1);
+                obj = Object_Alloc();
                 if (obj != NULL) {
                     obj->active = 1;
                     obj->type = 0;
@@ -560,11 +560,11 @@ void func_8004E908(Unk8004E908Task *task) {
         gte_ldv3(&v[0], &v[1], &v[2]);
         gte_rtpt();
         gte_ldv0(&v[3]);
-        gte_stsxy3_ft4(&work->poly[i][D_80179770]);
+        gte_stsxy3_ft4(&work->poly[i][g_db_index]);
         gte_rtps();
-        gte_stsxy(&work->poly[i][D_80179770].x3);
+        gte_stsxy(&work->poly[i][g_db_index].x3);
 
-        func_8005018C(&D_80179768->ot[5], &work->poly[i][D_80179770]);
+        Ot_AddPrim(&g_db->ot[5], &work->poly[i][g_db_index]);
     }
 }
 
@@ -590,13 +590,13 @@ void func_8004EAC8(DropTask *task) {
     gte_ldv0(&v[0]);
     gte_rtps();
     gte_ldv0(&v[1]);
-    gte_stsxy(&work->tile[D_80179770].x0);
+    gte_stsxy(&work->tile[g_db_index].x0);
     gte_rtps();
     gte_stsxy(&v[0]);
 
-    work->tile[D_80179770].w = v[0].vx - work->tile[D_80179770].x0;
-    work->tile[D_80179770].h = v[0].vy - work->tile[D_80179770].y0;
-    func_8005018C(&D_80179768->ot[5], &work->tile[D_80179770]);
+    work->tile[g_db_index].w = v[0].vx - work->tile[g_db_index].x0;
+    work->tile[g_db_index].h = v[0].vy - work->tile[g_db_index].y0;
+    Ot_AddPrim(&g_db->ot[5], &work->tile[g_db_index]);
 }
 
 void func_8004EBEC(void) {
@@ -605,9 +605,9 @@ void func_8004EBEC(void) {
 
     if (D_801C1208 & 8) {
         for (i = 0; i < 2; i++) {
-            state = (s16)D_80176938[i].state;
+            state = (s16)g_players[i].state;
             if (state > 0 && state < 20) {
-                D_800749A8[state](&D_80176938[i]);
+                D_800749A8[state](&g_players[i]);
             }
         }
     }
@@ -706,8 +706,8 @@ void func_8004EF04(void) {
 
     p = D_800749F8;
     while (p->name[0] != 0) {
-        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), p->name) > 0) {
-            func_8004FF24((void *)RAM_PTR(0x801C9000), p->unk_12, p->unk_14, p->unk_16);
+        if (File_Load((void *)RAM_PTR(0x801C9000), p->name) > 0) {
+            Tim_Upload((void *)RAM_PTR(0x801C9000), p->unk_12, p->unk_14, p->unk_16);
         }
         p++;
     }
@@ -733,10 +733,10 @@ void func_8004F038(void) {
     func_80031558();
     D_801C0068.unk_03 = 0;
     D_801C0068.unk_06 = 1;
-    func_8004F724(1);
-    func_8004F808(func_8001A9E4);
+    Thread_Wait(1);
+    Thread_Exec(Game_ThreadMain);
     while (1) {
-        func_8004F724(1);
+        Thread_Wait(1);
     }
 }
 
@@ -746,38 +746,38 @@ void func_8004F090(void) {
 }
 
 void func_8004F0B8(void) {
-    func_8004F294();
+    ClutFade_StopAll();
 }
 
-s32 func_8004F0D8(void) {
+s32 ClutFade_UpdateAll(void) {
     s16 i;
     s16 j;
 
     for (i = 0; i < 32; i++) {
-        if (D_801774D0[i].frames != 0) {
-            for (j = 0; j < D_801774D0[i].count; j++) {
-                D_801774D0[i].r[j] += D_801774D0[i].dr[j];
-                D_801774D0[i].g[j] += D_801774D0[i].dg[j];
-                D_801774D0[i].b[j] += D_801774D0[i].db[j];
-                D_801774D0[i].clut[j] = ((D_801774D0[i].r[j] & 0x7C00) >> 10) | ((D_801774D0[i].g[j] & 0x7C00) >> 5) | (D_801774D0[i].b[j] & 0x7C00);
-                if (D_801774D0[i].stp_mask & (1 << j)) {
-                    D_801774D0[i].clut[j] |= 0x8000;
+        if (g_clut_fades[i].frames != 0) {
+            for (j = 0; j < g_clut_fades[i].count; j++) {
+                g_clut_fades[i].r[j] += g_clut_fades[i].dr[j];
+                g_clut_fades[i].g[j] += g_clut_fades[i].dg[j];
+                g_clut_fades[i].b[j] += g_clut_fades[i].db[j];
+                g_clut_fades[i].clut[j] = ((g_clut_fades[i].r[j] & 0x7C00) >> 10) | ((g_clut_fades[i].g[j] & 0x7C00) >> 5) | (g_clut_fades[i].b[j] & 0x7C00);
+                if (g_clut_fades[i].stp_mask & (1 << j)) {
+                    g_clut_fades[i].clut[j] |= 0x8000;
                 }
             }
-            LoadImage(&D_801774D0[i].rect, (u32 *)D_801774D0[i].clut);
-            D_801774D0[i].frames--;
+            LoadImage(&g_clut_fades[i].rect, (u32 *)g_clut_fades[i].clut);
+            g_clut_fades[i].frames--;
         }
     }
 }
 
-void func_8004F264(s16 i) {
-    D_801774D0[i].frames = 0;
+void ClutFade_Stop(s16 i) {
+    g_clut_fades[i].frames = 0;
 }
 
-void func_8004F294(void) {
+void ClutFade_StopAll(void) {
     s16 i;
     for (i = 0; i < 32; i++) {
-        D_801774D0[i].frames = 0;
+        g_clut_fades[i].frames = 0;
     }
 }
 
@@ -800,8 +800,8 @@ s16 func_8004F330(u16 clut, s16 x_off, u16 *src, u16 *dst, s16 count, s16 frames
         count = 16;
     }
     for (i = 0; i < 32; i++) {
-        if (D_801774D0[i].frames == 0) {
-            p = &D_801774D0[i];
+        if (g_clut_fades[i].frames == 0) {
+            p = &g_clut_fades[i];
             p->rect.h = 1;
             p->rect.x = ((clut % 64) * 16) + x_off;
             p->rect.y = clut / 64;
@@ -832,7 +832,7 @@ s16 func_8004F330(u16 clut, s16 x_off, u16 *src, u16 *dst, s16 count, s16 frames
     return -1;
 }
 
-void func_8004F5C0(void) {
+void Thread_InitAll(void) {
     ThreadCB *tcb = BIOS_TCB_TABLE;
     Thread *t = THREADS;
     s32 i;
@@ -845,22 +845,22 @@ void func_8004F5C0(void) {
     }
 }
 
-void func_8004F60C(void) {
-    for (D_801711D4 = (Process *)RAM_PTR(0x801F2000); D_801711D4 < (Process *)RAM_PTR(0x801F2000) + 3; D_801711D4++) {
-        switch ((u16)D_801711D4->unk_00) {
+void Thread_Schedule(void) {
+    for (g_cur_thread = (Process *)RAM_PTR(0x801F2000); g_cur_thread < (Process *)RAM_PTR(0x801F2000) + 3; g_cur_thread++) {
+        switch ((u16)g_cur_thread->unk_00) {
         case 3:
             EnterCriticalSection();
-            D_801711D4->unk_04 = OpenTh(D_801711D4->unk_0C, (uptr)D_801711D4->unk_08, D_801711D4->unk_10);
+            g_cur_thread->unk_04 = OpenTh(g_cur_thread->unk_0C, (uptr)g_cur_thread->unk_08, g_cur_thread->unk_10);
             ExitCriticalSection();
         case 2:
-            D_801711D4->unk_00 = 4;
-            ChangeTh(D_801711D4->unk_04);
+            g_cur_thread->unk_00 = 4;
+            ChangeTh(g_cur_thread->unk_04);
             break;
         }
     }
 }
 
-void func_8004F6C4(s32 i, void *func) {
+void Thread_Start(s32 i, void *func) {
     Thread *t = &THREADS[i];
     t->flags = 2;
     EnterCriticalSection();
@@ -868,22 +868,22 @@ void func_8004F6C4(s32 i, void *func) {
     ExitCriticalSection();
 }
 
-void func_8004F724(s16 arg0) {
-    Process *p = D_801711D4;
+void Thread_Wait(s16 arg0) {
+    Process *p = g_cur_thread;
     p->unk_02 = arg0;
     p->unk_00 = 1;
     ChangeTh(0xFF000000);
 }
 
-void func_8004F758(void) {
-    D_801711D4->unk_00 = 0;
+void Thread_Exit(void) {
+    g_cur_thread->unk_00 = 0;
     EnterCriticalSection();
-    CloseTh(D_801711D4->unk_04);
+    CloseTh(g_cur_thread->unk_04);
     ExitCriticalSection();
     ChangeTh(0xFF000000);
 }
 
-void func_8004F7AC(s32 i) {
+void Thread_Stop(s32 i) {
     Thread *t = &THREADS[i];
     if (t->flags != 0) {
         t->flags = 0;
@@ -893,11 +893,11 @@ void func_8004F7AC(s32 i) {
     }
 }
 
-void func_8004F808(void (*arg0)(void)) {
-    D_801711D4->unk_00 = 3;
-    D_801711D4->unk_0C = arg0;
+void Thread_Exec(void (*arg0)(void)) {
+    g_cur_thread->unk_00 = 3;
+    g_cur_thread->unk_0C = arg0;
     EnterCriticalSection();
-    CloseTh(D_801711D4->unk_04);
+    CloseTh(g_cur_thread->unk_04);
     ExitCriticalSection();
     ChangeTh(0xFF000000);
 }
@@ -910,19 +910,19 @@ void func_8004F888(s32 i) {
     THREADS[i].flags &= ~0x10;
 }
 
-s32 func_8004F8AC(void) {
+s32 Logo_Load(void) {
     TimPos pos;
-    func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/LOGOS.TIM");
+    File_Load((void *)RAM_PTR(0x801C9000), "TIM/LOGOS.TIM");
     pos.px = 0x2C0;
     pos.py = 0x100;
     pos.cx = 0;
     pos.cy = 0x1E4;
-    func_80029D44((u32 *)RAM_PTR(0x801C9000), &pos);
-    func_8004F90C();
+    Tim_LoadAt((u32 *)RAM_PTR(0x801C9000), &pos);
+    Logo_InitSprites();
     return 1;
 }
 
-void func_8004F90C(void) {
+void Logo_InitSprites(void) {
     s16 i;
     s16 j;
     s16 h;
@@ -930,7 +930,7 @@ void func_8004F90C(void) {
     SPRT *sp;
 
     for (i = 0; i < 2; i++) {
-        pair = &D_801793F8[i];
+        pair = &g_logo_sprites[i];
         for (j = 0; j < 2; j++) {
             SetDrawTPage(&pair->tpage[j], 1, 0, GetTPage(1, 1, 0x2C0, 0x100));
             sp = &pair->sprt[j];
@@ -953,18 +953,18 @@ void func_8004F90C(void) {
     }
 }
 
-void func_8004FA5C(s32 i) {
-    SprtPair *p = &D_801793F8[D_80179770];
+void Logo_Draw(s32 i) {
+    SprtPair *p = &g_logo_sprites[g_db_index];
 
-    func_8005018C(&D_80179768->ot[0x80], &p->sprt[i]);
-    func_8005018C(&D_80179768->ot[0x80], &p->tpage[i]);
+    Ot_AddPrim(&g_db->ot[0x80], &p->sprt[i]);
+    Ot_AddPrim(&g_db->ot[0x80], &p->tpage[i]);
 }
 
 void func_8004FAE8(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/Q.TIM") >= 0) {
+        if (File_Load((void *)RAM_PTR(0x801C9000), "TIM/Q.TIM") >= 0) {
             break;
         }
     }
@@ -976,7 +976,7 @@ void func_8004FB54(s32 i) {
     func_800406E0();
 }
 
-void func_8004FB74(char *buf, s32 value, s32 bits) {
+void Str_FromBits(char *buf, s32 value, s32 bits) {
     while (--bits >= 0) {
         if ((value >> bits) & 1) {
             *buf = 'O';
@@ -988,7 +988,7 @@ void func_8004FB74(char *buf, s32 value, s32 bits) {
     *buf = 0;
 }
 
-void func_8004FBB8(char *buf, s32 val, s32 len) {
+void Str_FromInt(char *buf, s32 val, s32 len) {
     s32 neg;
     s32 i;
 
@@ -1011,7 +1011,7 @@ void func_8004FBB8(char *buf, s32 val, s32 len) {
     }
 }
 
-void func_8004FC6C(char *buf, s32 val, s32 len) {
+void Str_FromIntZeroPad(char *buf, s32 val, s32 len) {
     s32 neg;
     s32 i;
 
@@ -1034,7 +1034,7 @@ void func_8004FC6C(char *buf, s32 val, s32 len) {
     }
 }
 
-void func_8004FD20(char *buf, u32 value, s32 len) {
+void Str_FromHex(char *buf, u32 value, s32 len) {
     s32 i;
     s32 d;
     buf[len] = 0;
@@ -1049,62 +1049,62 @@ void func_8004FD20(char *buf, u32 value, s32 len) {
     }
 }
 
-void func_8004FD6C(void) {
+void Object_InitPool(void) {
     s32 i;
     u32 j;
     Object *p;
     u32 *q;
 
     for (i = 0; i < 0x6A; i++) {
-        p = &D_80185BE0[i];
+        p = &g_objects[i];
         q = (u32 *)p;
         for (j = 0; j < sizeof(Object) / 4; j++) {
             *q++ = 0;
         }
     }
-    p = &D_80185BE0[0x69];
-    D_80176890 = &D_801795B8[0x6A];
+    p = &g_objects[0x69];
+    g_object_free_top = &g_object_free_list[0x6A];
     for (i = 0; i < 0x6A; i++) {
-        *--D_80176890 = p--;
+        *--g_object_free_top = p--;
     }
-    D_801795AC = 0x6A;
+    g_object_free_count = 0x6A;
 }
 
-Object *func_8004FDF4(void) {
-    if (D_801795AC > 0) {
-        D_801795AC--;
-        return *D_80176890++;
+Object *Object_Alloc(void) {
+    if (g_object_free_count > 0) {
+        g_object_free_count--;
+        return *g_object_free_top++;
     }
     return NULL;
 }
 
-void func_8004FE30(s32 *p) {
+void Object_Free(s32 *p) {
     p[0] = 0;
     p[1] = 0;
-    D_801795AC++;
-    *--D_80176890 = (Object *)p;
+    g_object_free_count++;
+    *--g_object_free_top = (Object *)p;
 }
 
 void func_8004FE60(void) {
-    func_8004FEA0();
+    Object_UpdateAll();
 }
 
 void func_8004FE80(void) {
-    func_8004FEA0();
+    Object_UpdateAll();
 }
 
-void func_8004FEA0(void) {
-    Object *obj = D_80185BE0;
+void Object_UpdateAll(void) {
+    Object *obj = g_objects;
     s32 i;
 
     for (i = 0; i < 0x6A; i++, obj++) {
         if (obj->active) {
-            D_80074A98[obj->type](obj);
+            g_object_funcs[obj->type](obj);
         }
     }
 }
 
-u16 func_8004FF24(TimHeader *tim, s16 x, s16 y, u16 clut) {
+u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut) {
     u16 tpage;
     u32 flags;
     s32 mode;
@@ -1150,12 +1150,12 @@ void func_800500F8(void) {
         }
     loop:
         do {
-            func_8005186C();
+            Task_Yield();
         } while (D_801C1208 & 0x40);
         for (;;) {
         next:
             do {
-                func_8005186C();
+                Task_Yield();
             } while (D_801C1208 & 1);
             if (D_801C1208 & 0x40) {
                 goto loop;

@@ -46,7 +46,7 @@ void func_8003B078(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -84,14 +84,14 @@ void func_8003B104(Task *task) {
     sv->vx = 0;
     sv->vy = 0x134;
     sv->vz = 0;
-    SetRotMatrix(&D_80176938[task->arg]);
-    SetTransMatrix(&D_80176938[task->arg]);
+    SetRotMatrix(&g_players[task->arg]);
+    SetTransMatrix(&g_players[task->arg]);
     gte_ldv0(sv);
     gte_rtps();
     gte_stsxy((u32 *)sv);
     work->x = sv->vx;
     work->y = sv->vy;
-    func_8003F028(0, 0xD, -1);
+    Sound_Play(0, 0xD, -1);
 }
 
 void func_8003B328(Task3B328 *task) {
@@ -126,9 +126,9 @@ void func_8003B328(Task3B328 *task) {
             }
             break;
         case 1:
-            r = item->poly[D_80179770].r0;
+            r = item->poly[g_db_index].r0;
             r += (0xC0 - r) >> 1;
-            setRGB0(&item->poly[D_80179770], r, r >> 2, r >> 6);
+            setRGB0(&item->poly[g_db_index], r, r >> 2, r >> 6);
             item->x += (((cx - 8) << 12) - item->x) >> 3;
             item->y += (((cy - 8) << 12) - item->y) >> 3;
             u = item->unk_01;
@@ -137,20 +137,20 @@ void func_8003B328(Task3B328 *task) {
             size = u >> 4;
             r = item->x >> 12;
             y = item->y >> 12;
-            setXYWH(&item->poly[D_80179770], r, y, size, size);
+            setXYWH(&item->poly[g_db_index], r, y, size, size);
             r = cx - r - 8;
             y = cy - y - 8;
             if (SquareRoot0(r * r + y * y) < 8) {
                 item->unk_00 = 2;
             }
-            func_8005018C(&D_80179768->ot[4], &item->poly[D_80179770]);
+            Ot_AddPrim(&g_db->ot[4], &item->poly[g_db_index]);
             break;
         case 2:
             item->unk_00 = 0;
             break;
         }
     }
-    func_8005018C(&D_80179768->ot[4], &work->tpage[D_80179770]);
+    Ot_AddPrim(&g_db->ot[4], &work->tpage[g_db_index]);
     if (task->unk_08 == 0) {
         active = 0;
         for (i = 0; i < 16; i++) {

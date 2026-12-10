@@ -36,7 +36,7 @@ struct PlayerTask {
     PlayerState *player;
 };
 TASK_LAYOUT(PlayerTask, player);
-void func_8003F114(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
+void Sound_PlayScaled(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 void func_8004D878(Work4C7D0 *w, MATRIX *m);
 void func_8004DAEC(POLY_G4 *poly, s16 amount);
 s16 func_8004DB70(PlayerState *p);
@@ -73,7 +73,7 @@ void func_8004C590(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        sel[i] = D_80176938[i].grade;
+        sel[i] = g_players[i].grade;
         sel[i] = (sel[i] < 0) ? 0 : (sel[i] > 18) ? 18 : sel[i];
     }
     KanjiFntPrint("%s %s", D_80074914[sel[0]], D_80074914[sel[1]]);
@@ -94,7 +94,7 @@ void func_8004C634(PlayerTask *task) {
         func_80019FD0(p);
         if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
             p->unk_AB = 11;
-            obj = func_8004FDF4();
+            obj = Object_Alloc();
             if (obj != NULL) {
                 obj->active = 1;
                 obj->type = 2;
@@ -203,7 +203,7 @@ void func_8004C7D0(PlayerTask *task) {
         break;
     case 2:
         if (w->unk_35C > 0) {
-            if (D_801C2120[other->unk_34] & 0x2000) {
+            if (g_pad_pressed[other->unk_34] & 0x2000) {
                 w->unk_360++;
                 if ((u8)(w->unk_360 % 3) == 0) {
                     w->col++;
@@ -211,7 +211,7 @@ void func_8004C7D0(PlayerTask *task) {
                 w->col = (w->col < 0) ? 0 : (w->col >= 10) ? 9 : w->col;
                 w->cursorX = w->col * 0xE - 0x46;
             }
-            if (D_801C2120[other->unk_34] & 0x8000) {
+            if (g_pad_pressed[other->unk_34] & 0x8000) {
                 w->unk_361++;
                 if ((u8)(w->unk_361 % 3) == 0) {
                     w->col--;
@@ -224,7 +224,7 @@ void func_8004C7D0(PlayerTask *task) {
         if (w->unk_35C > 0) {
             SetRotMatrix(&other->mat);
             SetTransMatrix(&other->mat);
-            buf = D_80179770;
+            buf = g_db_index;
             D_80185BC8->vz = 5;
             D_80185BC8->vy = w->unk_35C + 0x134;
             D_80185BC8->vx = w->cursorX - w->unk_35C;
@@ -250,13 +250,13 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&l1->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            AddPrim(&D_80179768->ot[z1 / 4], l0);
-            AddPrim(&D_80179768->ot[z1 / 4], l1);
+            AddPrim(&g_db->ot[z1 / 4], l0);
+            AddPrim(&g_db->ot[z1 / 4], l1);
             for (i = 0; i < w->unk_35E; i++) {
                 setRGB0(&w->trail[buf][i * 2], 0x10, 0xA0, 0x10);
                 setRGB0(&w->trail[buf][i * 2 + 1], 0x10, 0xA0, 0x10);
-                AddPrim(&D_80179768->ot[z1 / 4], &w->trail[buf][i * 2]);
-                AddPrim(&D_80179768->ot[z1 / 4], &w->trail[buf][i * 2 + 1]);
+                AddPrim(&g_db->ot[z1 / 4], &w->trail[buf][i * 2]);
+                AddPrim(&g_db->ot[z1 / 4], &w->trail[buf][i * 2 + 1]);
             }
         }
         if (w->unk_35C <= 0) {
@@ -273,7 +273,7 @@ void func_8004C7D0(PlayerTask *task) {
                 if (w->unk_35C < 0) {
                     w->unk_35C = 0;
                 }
-                func_8003F028(0, 0x1A, -1);
+                Sound_Play(0, 0x1A, -1);
                 w->trail[0][w->unk_35F] = *l0;
                 (&w->trail[0][w->unk_35F])[1] = *l1;
                 w->trail[1][w->unk_35F] = *l0;
@@ -285,11 +285,11 @@ void func_8004C7D0(PlayerTask *task) {
         break;
     case 3:
         if (task->unk_02 == 0) {
-            func_8003F114(0, 0xE, -1, 0x64, 0);
+            Sound_PlayScaled(0, 0xE, -1, 0x64, 0);
         }
         SetRotMatrix(&other->mat);
         SetTransMatrix(&other->mat);
-        buf = D_80179770;
+        buf = g_db_index;
         for (i = 0; i < 5; i++) {
             g = &w->poly[buf * 5 + i];
             D_80185BC8->vz = 5;
@@ -315,15 +315,15 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&g->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            AddPrim(&D_80179768->ot[z1 / 4], g);
+            AddPrim(&g_db->ot[z1 / 4], g);
         }
-        AddPrim(&D_80179768->ot[z1 / 4], &w->tpage[buf]);
+        AddPrim(&g_db->ot[z1 / 4], &w->tpage[buf]);
         i = task->unk_04;
         if (i >= 2) {
             task->unk_04--;
         }
         if (other->field[i][w->col + 1] != 0) {
-            obj = func_8004FDF4();
+            obj = Object_Alloc();
             if (obj != NULL) {
                 obj->active = 1;
                 obj->type = 0;
@@ -334,7 +334,7 @@ void func_8004C7D0(PlayerTask *task) {
                 obj->owner = other;
             }
             other->field[i][w->col + 1] = 0;
-            func_8003F028(0, 2, -1);
+            Sound_Play(0, 2, -1);
         }
         task->unk_02++;
         if (task->unk_02 >= 21) {
@@ -349,7 +349,7 @@ void func_8004C7D0(PlayerTask *task) {
         }
         SetRotMatrix(&other->mat);
         SetTransMatrix(&other->mat);
-        buf = D_80179770;
+        buf = g_db_index;
         for (i = 0; i < 5; i++) {
             g = &w->poly[buf * 5 + i];
             if (task->unk_02 <= 0) {
@@ -378,9 +378,9 @@ void func_8004C7D0(PlayerTask *task) {
             gte_stsxy(&g->x2);
             gte_stszotz(&z1);
             z1 = (z1 + z0) / 2;
-            AddPrim(&D_80179768->ot[z1 / 4], g);
+            AddPrim(&g_db->ot[z1 / 4], g);
         }
-        AddPrim(&D_80179768->ot[z1 / 4], &w->tpage[buf]);
+        AddPrim(&g_db->ot[z1 / 4], &w->tpage[buf]);
         if (task->unk_02 <= 0) {
             task->unk_04--;
             if (task->unk_04 == 0) {
@@ -419,7 +419,7 @@ void func_8004D878(Work4C7D0 *w, MATRIX *m) {
 
     SetRotMatrix(m);
     SetTransMatrix(m);
-    buf = D_80179770;
+    buf = g_db_index;
     l0 = &w->line1[buf * 2];
     l1 = &w->line1[buf * 2 + 1];
     D_80185BC8->vz = 5;
@@ -460,8 +460,8 @@ void func_8004D878(Work4C7D0 *w, MATRIX *m) {
         l1->g0 = 0xFF;
         l1->b0 = 0;
     }
-    AddPrim(&D_80179768->ot[z1 / 4], l0);
-    AddPrim(&D_80179768->ot[z1 / 4], l1);
+    AddPrim(&g_db->ot[z1 / 4], l0);
+    AddPrim(&g_db->ot[z1 / 4], l1);
 }
 
 void func_8004DAEC(POLY_G4 *poly, s16 amount) {

@@ -6,7 +6,7 @@
  * Capcom QSound DL-1425 (qsound.c, a port of MAME's high-level emulation).
  * The game only talks to it through one byte latch at 0x1FB60000: a 16-bit
  * command goes out as its high byte, then its low byte, one per frame
- * (func_8003ED18). A latch write raises the Z80's NMI; reading the latch at
+ * (Music_Update). A latch write raises the Z80's NMI; reading the latch at
  * I/O port 0 clears it. The Z80 also gets a 250 Hz interrupt, held until
  * acknowledged.
  *

@@ -21,7 +21,7 @@ void func_8003A74C(SprtSet *h) {
         h->spr[1][i] = h->spr[0][i];
     }
     s = h->spr[0];
-    switch (D_80172300.unk_0C) {
+    switch (g_scene.unk_0C) {
     case 0:
         s->x0 = 0x84;
         break;
@@ -47,9 +47,9 @@ void func_8003A8B0(SprtSet *h) {
     s32 mode;
     s32 id;
 
-    func_8005018C(&D_80179768->ot[0x64], &h->tpage[D_80179770]);
-    p1 = &D_80176938[0];
-    p2 = &D_80176938[1];
+    Ot_AddPrim(&g_db->ot[0x64], &h->tpage[g_db_index]);
+    p1 = &g_players[0];
+    p2 = &g_players[1];
     if (!(D_801C1208 & 0x100)) {
         if (D_801C1208 & 8) {
             mode = 1;
@@ -79,14 +79,14 @@ void func_8003A8B0(SprtSet *h) {
                 func_8002A460(p2);
             }
             if (id != 0) {
-                if (!(p1->flags & 0x100000) && !(p2->flags & 0x100000) && id != D_80172300.unk_0C) {
+                if (!(p1->flags & 0x100000) && !(p2->flags & 0x100000) && id != g_scene.unk_0C) {
                     func_800403D0(id);
                 }
             } else {
-                if ((p1->flags & 1) && !(p2->flags & 0x100001) && D_80172300.unk_0C != p1->unk_66) {
+                if ((p1->flags & 1) && !(p2->flags & 0x100001) && g_scene.unk_0C != p1->unk_66) {
                     func_800403D0(p1->unk_66);
                 }
-                if ((p2->flags & 1) && !(p1->flags & 0x100001) && D_80172300.unk_0C != p2->unk_66) {
+                if ((p2->flags & 1) && !(p1->flags & 0x100001) && g_scene.unk_0C != p2->unk_66) {
                     func_800403D0(p2->unk_66);
                 }
             }

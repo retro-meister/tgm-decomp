@@ -2,37 +2,37 @@
 
 s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
 void func_80044630(s32 arg0);
-void func_80045088(void);
+void Ranking_Save(void);
 extern s32 D_801711D8;
 extern s32 D_801C42A8;
 extern s32 D_801C0150;
 extern s32 D_80179778;
 
 void func_8002EBA4(void) {
-    sprintf((char *)HW_PTR(0x1F800300), "%06d", D_80172378.unk_10);
-    func_8004AD28(8, 0xD8, (char *)HW_PTR(0x1F800300), 0);
-    sprintf((char *)HW_PTR(0x1F800300), "%06d", D_80172378.unk_14);
-    func_8004AD28(8, 0xE4, (char *)HW_PTR(0x1F800300), 0);
+    sprintf((char *)HW_PTR(0x1F800300), "%06d", g_coin.unk_10);
+    Text_Print(8, 0xD8, (char *)HW_PTR(0x1F800300), 0);
+    sprintf((char *)HW_PTR(0x1F800300), "%06d", g_coin.unk_14);
+    Text_Print(8, 0xE4, (char *)HW_PTR(0x1F800300), 0);
 }
 
-void func_8002EC34(void) {
+void Settings_Save(void) {
     u32 i;
     char *buf = (char *)HW_PTR(0x1F800100);
 
     D_801C0068.unk_12 = 1;
-    if (((u16)D_801C1204 ^ (u16)D_801711D4->work[1]) & 0x600) {
+    if (((u16)g_game_settings ^ (u16)g_cur_thread->work[1]) & 0x600) {
         func_80044630(-1);
-        func_80045088();
+        Ranking_Save();
     }
-    D_801859F0 = D_801711D4->work[0];
-    D_801C1204 = D_801711D4->work[1];
+    g_system_settings = g_cur_thread->work[0];
+    g_game_settings = g_cur_thread->work[1];
     strcpy((char *)HW_PTR(0x1F800100), (char *)HW_PTR(0x1FBFFFF8));
 
     i = 0;
     while (ZnEepromWrite(buf, 4, 0) != 4) {
         if (++i >= 3) {
             sprintf((char *)HW_PTR(0x1F800000), "NG:Write Code Data");
-            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
+            Text_Print(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             return;
         }
     }
@@ -40,64 +40,64 @@ void func_8002EC34(void) {
     while (ZnEepromWrite(buf, 4, 4) != 4) {
         if (++i >= 3) {
             sprintf((char *)HW_PTR(0x1F800000), "NG:Write Code Data");
-            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
+            Text_Print(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             return;
         }
     }
     i = 0;
-    while (ZnEepromWrite(&D_801859F0, 2, 8) != 2) {
+    while (ZnEepromWrite(&g_system_settings, 2, 8) != 2) {
         if (++i >= 3) {
             sprintf((char *)HW_PTR(0x1F800000), "NG:Write System DataA");
-            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
+            Text_Print(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             memcpy(buf, "NGNG", 5);
             ZnEepromWrite(buf, 4, 0);
             return;
         }
     }
     i = 0;
-    while (ZnEepromWrite(&D_801859F0, 2, 10) != 2) {
+    while (ZnEepromWrite(&g_system_settings, 2, 10) != 2) {
         if (++i >= 3) {
             sprintf((char *)HW_PTR(0x1F800000), "NG:Write System DataB");
-            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
+            Text_Print(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             memcpy(buf, "NGNG", 5);
             ZnEepromWrite(buf, 4, 0);
             return;
         }
     }
     i = 0;
-    while (ZnEepromWrite(&D_801C1204, 2, 12) != 2) {
+    while (ZnEepromWrite(&g_game_settings, 2, 12) != 2) {
         if (++i >= 3) {
             sprintf((char *)HW_PTR(0x1F800000), "NG:Write Game DataA");
-            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
+            Text_Print(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             memcpy(buf, "NGNG", 5);
             ZnEepromWrite(buf, 4, 0);
             return;
         }
     }
     i = 0;
-    while (ZnEepromWrite(&D_801C1204, 2, 14) != 2) {
+    while (ZnEepromWrite(&g_game_settings, 2, 14) != 2) {
         if (++i >= 3) {
             sprintf((char *)HW_PTR(0x1F800000), "NG:Write Game DataB");
-            func_8004AD28(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
+            Text_Print(0xB8, 0xA0, (char *)HW_PTR(0x1F800000), 2);
             memcpy(buf, "NGNG", 5);
             ZnEepromWrite(buf, 4, 0);
             return;
         }
     }
-    D_801711D4->state[2] = 3;
-    D_801711D4->state[3] = 0;
+    g_cur_thread->state[2] = 3;
+    g_cur_thread->state[3] = 0;
     D_801C0068.unk_12 = 0;
 }
 
-void func_8002EEE4(void) {
+void Settings_ShowSaving(void) {
     s32 i;
 
-    func_8004AD28(0x68, 0x70, "NOW  SAVING  NEW  CONFIGURATION", 0);
-    func_8004AD28(0x130, 0x80, "IN  EEPROM...", 0);
-    if (++D_801711D4->state[3] > 0x40) {
-        D_801711D4->state[0]--;
+    Text_Print(0x68, 0x70, "NOW  SAVING  NEW  CONFIGURATION", 0);
+    Text_Print(0x130, 0x80, "IN  EEPROM...", 0);
+    if (++g_cur_thread->state[3] > 0x40) {
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
     }
 }

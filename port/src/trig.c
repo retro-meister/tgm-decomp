@@ -1,5 +1,5 @@
 /* Arika's inverse sine and cosine, hand-written assembly in the original
- * (func_80051ABC and func_80051B5C, build/split/asm/game_041abc.s).
+ * (Math_Asin and Math_Acos, build/split/asm/game_041abc.s).
  *
  * Both take a 4.12 fixed-point value and return an angle in 4096ths of a
  * turn, found by a binary search over rsin/rcos: start at 0x200 with a step
@@ -40,14 +40,14 @@ static s32 Search(s32 x, int (*table)(int), int rising) {
     return angle;
 }
 
-s16 func_80051ABC(s32 x) {
+s16 Math_Asin(s32 x) {
     if (x < 0) {
         return -Search(-x, rsin, 1);
     }
     return Search(x, rsin, 1);
 }
 
-s16 func_80051B5C(s32 x) {
+s16 Math_Acos(s32 x) {
     if (x < 0) {
         return 0x800 - Search(-x, rcos, 0);
     }

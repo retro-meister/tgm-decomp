@@ -30,7 +30,7 @@ void func_8004C370(PlayerTask *task) {
         func_80019FD0(p);
         if (!(other->flags & 0x20) && p->unk_AB == 0 && func_80049EE4(other) == 0) {
             p->unk_AB = 1;
-            obj = func_8004FDF4();
+            obj = Object_Alloc();
             if (obj != NULL) {
                 obj->active = 1;
                 obj->type = 4;

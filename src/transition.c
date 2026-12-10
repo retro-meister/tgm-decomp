@@ -101,8 +101,8 @@ void func_800397B4(void) {
                 w->tile[i].g0 = w->alpha;
                 w->tile[i].b0 = w->alpha;
             }
-            AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            AddPrim(g_db->ot, &w->tile[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
             break;
         }
         D_801C0158.state.step = 1;
@@ -118,18 +118,18 @@ void func_800397B4(void) {
             w->tile[i].g0 = 0;
             w->tile[i].b0 = 0;
         }
-        AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-        AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+        AddPrim(g_db->ot, &w->tile[g_db_index]);
+        AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
         break;
     case 1:
         if (D_801C0158.state.unk_08[1]++ < D_801C0158.state.unk_08[0]) {
             w->level += w->step;
             w->alpha = w->level >> 16;
-            w->tile[D_80179770].r0 = w->alpha;
-            w->tile[D_80179770].g0 = w->alpha;
-            w->tile[D_80179770].b0 = w->alpha;
-            AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            w->tile[g_db_index].r0 = w->alpha;
+            w->tile[g_db_index].g0 = w->alpha;
+            w->tile[g_db_index].b0 = w->alpha;
+            AddPrim(g_db->ot, &w->tile[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
             break;
         }
         D_801C0158.state.step = 1;
@@ -142,12 +142,12 @@ void func_800397B4(void) {
         w->tile[1].r0 = 0;
         w->tile[1].g0 = 0;
         w->tile[1].b0 = 0;
-        AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-        AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+        AddPrim(g_db->ot, &w->tile[g_db_index]);
+        AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
         break;
     case 2:
-        AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-        AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+        AddPrim(g_db->ot, &w->tile[g_db_index]);
+        AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
         break;
     }
 }
@@ -178,8 +178,8 @@ void func_80039B34(void) {
                 w->tile[i].g0 = w->alpha;
                 w->tile[i].b0 = w->alpha;
             }
-            AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            AddPrim(g_db->ot, &w->tile[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
             break;
         }
         D_801C0158.state.step = 1;
@@ -189,11 +189,11 @@ void func_80039B34(void) {
         if (D_801C0158.state.unk_08[1]++ < D_801C0158.state.unk_08[0]) {
             w->level -= w->step;
             w->alpha = w->level >> 16;
-            w->tile[D_80179770].r0 = w->alpha;
-            w->tile[D_80179770].g0 = w->alpha;
-            w->tile[D_80179770].b0 = w->alpha;
-            AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            w->tile[g_db_index].r0 = w->alpha;
+            w->tile[g_db_index].g0 = w->alpha;
+            w->tile[g_db_index].b0 = w->alpha;
+            AddPrim(g_db->ot, &w->tile[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
             break;
         }
         D_801C0158.state.step = 1;
@@ -240,8 +240,8 @@ void func_80039DE8(void) {
                 w->tile[i].g0 = w->alpha;
                 w->tile[i].b0 = w->alpha;
             }
-            AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            AddPrim(g_db->ot, &w->tile[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
             break;
         }
         D_801C0158.state.step = 1;
@@ -257,18 +257,18 @@ void func_80039DE8(void) {
             w->tile[i].g0 = 0;
             w->tile[i].b0 = 0;
         }
-        AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-        AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+        AddPrim(g_db->ot, &w->tile[g_db_index]);
+        AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
         break;
     case 1:
         if (D_801C0158.state.unk_08[1]++ < D_801C0158.state.unk_08[0]) {
             w->level += w->step;
             w->alpha = w->level >> 16;
-            w->tile[D_80179770].r0 = w->alpha;
-            w->tile[D_80179770].g0 = w->alpha;
-            w->tile[D_80179770].b0 = w->alpha;
-            AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            w->tile[g_db_index].r0 = w->alpha;
+            w->tile[g_db_index].g0 = w->alpha;
+            w->tile[g_db_index].b0 = w->alpha;
+            AddPrim(g_db->ot, &w->tile[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
             break;
         }
         D_801C0158.state.step = 1;
@@ -281,12 +281,12 @@ void func_80039DE8(void) {
         w->tile[1].r0 = 0xFF;
         w->tile[1].g0 = 0xFF;
         w->tile[1].b0 = 0xFF;
-        AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-        AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+        AddPrim(g_db->ot, &w->tile[g_db_index]);
+        AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
         break;
     case 2:
-        AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-        AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+        AddPrim(g_db->ot, &w->tile[g_db_index]);
+        AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
         break;
     }
 }
@@ -317,8 +317,8 @@ void func_8003A16C(void) {
                 w->tile[i].g0 = w->alpha;
                 w->tile[i].b0 = w->alpha;
             }
-            AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            AddPrim(g_db->ot, &w->tile[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
             break;
         }
         D_801C0158.state.step = 1;
@@ -328,11 +328,11 @@ void func_8003A16C(void) {
         if (D_801C0158.state.unk_08[1]++ < D_801C0158.state.unk_08[0]) {
             w->level -= w->step;
             w->alpha = w->level >> 16;
-            w->tile[D_80179770].r0 = w->alpha;
-            w->tile[D_80179770].g0 = w->alpha;
-            w->tile[D_80179770].b0 = w->alpha;
-            AddPrim(D_80179768->ot, &w->tile[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            w->tile[g_db_index].r0 = w->alpha;
+            w->tile[g_db_index].g0 = w->alpha;
+            w->tile[g_db_index].b0 = w->alpha;
+            AddPrim(g_db->ot, &w->tile[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
             break;
         }
         D_801C0158.state.step = 1;
@@ -378,17 +378,17 @@ void func_8003A420(void) {
     case 1:
         w->y += 2;
         if (w->y < 0xF0) {
-            setXY4(&w->g4[D_80179770], 0, w->y, 0x200, w->y, 0, w->y + 0x40, 0x200, w->y + 0x40);
-            setXY4(&w->f4[D_80179770], 0, 0, 0x200, 0, 0, w->y, 0x200, w->y);
-            AddPrim(D_80179768->ot, &w->g4[D_80179770]);
-            AddPrim(D_80179768->ot, &w->f4[D_80179770]);
-            AddPrim(D_80179768->ot, &D_801C0158.tpage[D_80179770]);
+            setXY4(&w->g4[g_db_index], 0, w->y, 0x200, w->y, 0, w->y + 0x40, 0x200, w->y + 0x40);
+            setXY4(&w->f4[g_db_index], 0, 0, 0x200, 0, 0, w->y, 0x200, w->y);
+            AddPrim(g_db->ot, &w->g4[g_db_index]);
+            AddPrim(g_db->ot, &w->f4[g_db_index]);
+            AddPrim(g_db->ot, &D_801C0158.tpage[g_db_index]);
         } else {
             D_801C0158.state.step = 1;
             w->timer = 0x10;
             D_801C0158.state.unk_04[0]++;
-            setXY4(&w->f4[D_80179770], 0, 0, 0x200, 0, 0, 0xF0, 0x200, 0xF0);
-            AddPrim(D_80179768->ot, &w->f4[0]);
+            setXY4(&w->f4[g_db_index], 0, 0, 0x200, 0, 0, 0xF0, 0x200, 0xF0);
+            AddPrim(g_db->ot, &w->f4[0]);
         }
         break;
     case 2:
@@ -397,8 +397,8 @@ void func_8003A420(void) {
             D_801C0158.state.unk_04[0] = 0;
             D_801C0158.state.step = 0;
         } else {
-            setXY4(&w->f4[D_80179770], 0, 0, 0x200, 0, 0, 0xF0, 0x200, 0xF0);
-            AddPrim(D_80179768->ot, &w->f4[0]);
+            setXY4(&w->f4[g_db_index], 0, 0, 0x200, 0, 0, 0xF0, 0x200, 0xF0);
+            AddPrim(g_db->ot, &w->f4[0]);
         }
         break;
     }

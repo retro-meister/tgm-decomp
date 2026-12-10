@@ -50,7 +50,7 @@ void func_8003AB88(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -68,7 +68,7 @@ void func_8003AC14(Task *task) {
 
     task->unk_08 = 2;
     task->state++;
-    func_8003F028(0, 4, -1);
+    Sound_Play(0, 4, -1);
     SetRotMatrix(owner);
     SetTransMatrix(owner);
     D_80185BC8->vx = (task->unk_AA - 6) * 0xE + 7;
@@ -107,7 +107,7 @@ void func_8003AE0C(Task *task) {
     POLY_G3 *p;
 
     for (i = 0; i < 32; i++) {
-        p = &work->poly[i][D_80179770];
+        p = &work->poly[i][g_db_index];
         p->x0 = cx;
         p->y0 = cy;
         p->x1 = cx + (r * rsin(ang)) / 4096;
@@ -115,7 +115,7 @@ void func_8003AE0C(Task *task) {
         ang += 0x80;
         p->x2 = cx + (r * rsin(ang)) / 4096;
         p->y2 = cy + (r * rcos(ang)) / 4096;
-        func_8005018C(&D_80179768->ot[5], p);
+        Ot_AddPrim(&g_db->ot[5], p);
         p->r0 -= p->r0 >> 3;
         p->g0 -= p->g0 >> 3;
         p->b0 -= p->b0 >> 3;
@@ -126,7 +126,7 @@ void func_8003AE0C(Task *task) {
         p->g2 -= p->g2 >> 3;
         p->b2 -= p->b2 >> 3;
     }
-    func_8005018C(&D_80179768->ot[5], &work->tpage[D_80179770]);
+    Ot_AddPrim(&g_db->ot[5], &work->tpage[g_db_index]);
     task->unk_08 += 12;
     if ((s16)task->unk_08 > 280) {
         task->state++;

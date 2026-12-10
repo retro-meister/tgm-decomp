@@ -4,7 +4,7 @@
 extern char *D_8007A0E4[3];
 extern TimPos D_8007A0F0[3];
 void func_80052F18(void);
-void func_80029D44(u32 *addr, TimPos *pos);
+void Tim_LoadAt(u32 *addr, TimPos *pos);
 typedef struct {
     u16 x;
     u16 y;
@@ -43,7 +43,7 @@ typedef struct {
     s16 idx;
 } NameEntry;
 s32 func_800469F0(s32 value);
-void func_80045088(void);
+void Ranking_Save(void);
 typedef struct {
     u16 w;
 } Str2;
@@ -79,8 +79,8 @@ void func_80051D44(void) {
 
     func_80052F18();
     for (i = 0; i < 3;) {
-        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), D_8007A0E4[i]) >= 0) {
-            func_80029D44((u32 *)RAM_PTR(0x801C9000), &D_8007A0F0[i]);
+        if (File_Load((void *)RAM_PTR(0x801C9000), D_8007A0E4[i]) >= 0) {
+            Tim_LoadAt((u32 *)RAM_PTR(0x801C9000), &D_8007A0F0[i]);
             i++;
         }
     }
@@ -223,7 +223,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
             e->unk_13 = 0;
             return 0;
         }
-        func_8003F028(0, 9, -1);
+        Sound_Play(0, 9, -1);
         func_80052BF8(p->unk_34);
         e->timer = 1800;
         *(Str2 *)e->name = *(Str2 *)"A";
@@ -234,8 +234,8 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
         e->state++;
         break;
     case 1:
-        if (!(D_801C2128[0].u.p[p->unk_34] & 0x10)) {
-            if (D_801C2120[p->unk_34] & 0x80) {
+        if (!(g_pad_history[0].u.p[p->unk_34] & 0x10)) {
+            if (g_pad_pressed[p->unk_34] & 0x80) {
                 if (e->name[e->cursor] == 'y') {
                     e->state++;
                     break;
@@ -260,29 +260,29 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                 e->name[e->cursor + 1] = 0;
             }
         }
-        if (!(D_801C2128[0].u.p[p->unk_34] & 0x80)) {
-            if (D_801C2120[p->unk_34] & 0x10) {
+        if (!(g_pad_history[0].u.p[p->unk_34] & 0x80)) {
+            if (g_pad_pressed[p->unk_34] & 0x10) {
                 if (e->cursor > 0 && e->cursor < 4) {
                     e->name[e->cursor] = 0;
                     e->cursor--;
                 }
             }
         }
-        if (D_801C2128[0].u.p[p->unk_34] & 0x2000) {
+        if (g_pad_history[0].u.p[p->unk_34] & 0x2000) {
             if (e->holdL < 30) {
                 e->holdL++;
             }
         } else {
             e->holdL = 0;
         }
-        if ((D_801C2128[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30) {
+        if ((g_pad_history[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30) {
             if (e->rptL < 5) {
                 e->rptL++;
             }
         }
-        if ((D_801C2120[p->unk_34] & 0x2000) ||
-            ((D_801C2128[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30)) {
-            if ((D_801C2128[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30) {
+        if ((g_pad_pressed[p->unk_34] & 0x2000) ||
+            ((g_pad_history[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30)) {
+            if ((g_pad_history[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30) {
                 if (e->rptL < 5) {
                     break;
                 }
@@ -301,21 +301,21 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
             e->name[e->cursor] = *D_8007A1E8[e->idx];
             e->name[e->cursor + 1] = 0;
         }
-        if (D_801C2128[0].u.p[p->unk_34] & 0x8000) {
+        if (g_pad_history[0].u.p[p->unk_34] & 0x8000) {
             if (e->holdR < 30) {
                 e->holdR++;
             }
         } else {
             e->holdR = 0;
         }
-        if ((D_801C2128[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30) {
+        if ((g_pad_history[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30) {
             if (e->rptR < 5) {
                 e->rptR++;
             }
         }
-        if ((D_801C2120[p->unk_34] & 0x8000) ||
-            ((D_801C2128[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30)) {
-            if ((D_801C2128[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30) {
+        if ((g_pad_pressed[p->unk_34] & 0x8000) ||
+            ((g_pad_history[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30)) {
+            if ((g_pad_history[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30) {
                 if (e->rptR < 5) {
                     break;
                 }
@@ -341,7 +341,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
         e->state++;
         break;
     case 3:
-        func_80045088();
+        Ranking_Save();
         e->holdL = 120;
         e->state++;
         break;
@@ -496,9 +496,9 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
     Pos2D *pos;
     SPRT *sp;
 
-    ot = &D_80179768->ot[1];
+    ot = &g_db->ot[1];
     mode = ((D_801C1208 & 0x100) != 0) ? 2 : 0;
-    hud = &D_801602A0[D_80179770];
+    hud = &D_801602A0[g_db_index];
 
     for (i = 0; i < 7; i++) {
         pos = &D_8007A178[mode + p->unk_34][i];
@@ -519,9 +519,9 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
         sp = &hud->sprt[p->unk_34][D_8007A308[i]];
         sp->x0 = pos->x;
         sp->y0 = pos->y;
-        func_8005018C(ot, sp);
+        Ot_AddPrim(ot, sp);
     }
-    func_8005018C(ot, &hud->tpage[p->unk_34]);
+    Ot_AddPrim(ot, &hud->tpage[p->unk_34]);
 
     pos = &D_8007A178[mode + p->unk_34][0];
     strcpy(buf, func_800295B8(p->unk_58));

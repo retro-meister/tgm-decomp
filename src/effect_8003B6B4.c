@@ -49,7 +49,7 @@ void func_8003B6B4(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -119,36 +119,36 @@ void func_8003B900(Task *task) {
             a->line[1] = a->line[0];
             break;
         case 1:
-            if (D_80179770 == 0) {
-                a->line[D_80179770].r1 = a->line[D_80179770].r0;
-                a->line[D_80179770].g1 = a->line[D_80179770].g0;
-                a->line[D_80179770].b1 = a->line[D_80179770].b0;
-                a->line[D_80179770].x1 = a->line[D_80179770].x0;
-                a->line[D_80179770].y1 = a->line[D_80179770].y0;
-                a->line[D_80179770].r0 += (0x64 - a->line[D_80179770].r0) >> 4;
-                a->line[D_80179770].g0 += (0xA - a->line[D_80179770].g0) >> 2;
-                a->line[D_80179770].b0 += -a->line[D_80179770].b0 >> 2;
+            if (g_db_index == 0) {
+                a->line[g_db_index].r1 = a->line[g_db_index].r0;
+                a->line[g_db_index].g1 = a->line[g_db_index].g0;
+                a->line[g_db_index].b1 = a->line[g_db_index].b0;
+                a->line[g_db_index].x1 = a->line[g_db_index].x0;
+                a->line[g_db_index].y1 = a->line[g_db_index].y0;
+                a->line[g_db_index].r0 += (0x64 - a->line[g_db_index].r0) >> 4;
+                a->line[g_db_index].g0 += (0xA - a->line[g_db_index].g0) >> 2;
+                a->line[g_db_index].b0 += -a->line[g_db_index].b0 >> 2;
                 a->speed += -a->speed >> 5;
                 if ((a->speed >> 12) <= 0) {
                     a->state = 2;
                 }
                 ang = a->angle << 6;
                 spd = a->speed >> 12;
-                a->line[D_80179770].x0 += spd * rsin(ang) / 4096;
-                a->line[D_80179770].y0 += spd * rcos(ang) / 4096;
+                a->line[g_db_index].x0 += spd * rsin(ang) / 4096;
+                a->line[g_db_index].y0 += spd * rcos(ang) / 4096;
             } else {
-                a->line[D_80179770].r0 = a->line[D_80179770 - 1].r0;
-                a->line[D_80179770].g0 = a->line[D_80179770 - 1].g0;
-                a->line[D_80179770].b0 = a->line[D_80179770 - 1].b0;
-                a->line[D_80179770].r1 = a->line[D_80179770 - 1].r1;
-                a->line[D_80179770].g1 = a->line[D_80179770 - 1].g1;
-                a->line[D_80179770].b1 = a->line[D_80179770 - 1].b1;
-                a->line[D_80179770].x0 = a->line[D_80179770 - 1].x0;
-                a->line[D_80179770].y0 = a->line[D_80179770 - 1].y0;
-                a->line[D_80179770].x1 = a->line[D_80179770 - 1].x1;
-                a->line[D_80179770].y1 = a->line[D_80179770 - 1].y1;
+                a->line[g_db_index].r0 = a->line[g_db_index - 1].r0;
+                a->line[g_db_index].g0 = a->line[g_db_index - 1].g0;
+                a->line[g_db_index].b0 = a->line[g_db_index - 1].b0;
+                a->line[g_db_index].r1 = a->line[g_db_index - 1].r1;
+                a->line[g_db_index].g1 = a->line[g_db_index - 1].g1;
+                a->line[g_db_index].b1 = a->line[g_db_index - 1].b1;
+                a->line[g_db_index].x0 = a->line[g_db_index - 1].x0;
+                a->line[g_db_index].y0 = a->line[g_db_index - 1].y0;
+                a->line[g_db_index].x1 = a->line[g_db_index - 1].x1;
+                a->line[g_db_index].y1 = a->line[g_db_index - 1].y1;
             }
-            func_8005018C(&D_80179768->ot[5], &a->line[D_80179770]);
+            Ot_AddPrim(&g_db->ot[5], &a->line[g_db_index]);
             break;
         case 2:
             break;
@@ -175,30 +175,30 @@ void func_8003B900(Task *task) {
             b->poly[1] = b->poly[0];
             break;
         case 1:
-            if (D_80179770 == 0) {
-                b->poly[D_80179770].r0 += -b->poly[D_80179770].r0 >> 2;
-                b->poly[D_80179770].g0 += -b->poly[D_80179770].g0 >> 2;
-                b->poly[D_80179770].b0 += -b->poly[D_80179770].b0 >> 2;
+            if (g_db_index == 0) {
+                b->poly[g_db_index].r0 += -b->poly[g_db_index].r0 >> 2;
+                b->poly[g_db_index].g0 += -b->poly[g_db_index].g0 >> 2;
+                b->poly[g_db_index].b0 += -b->poly[g_db_index].b0 >> 2;
                 b->speed += -b->speed >> 4;
                 if ((b->speed >> 12) <= 0) {
                     b->state = 2;
                 }
                 ang = b->angle << 6;
                 spd = b->speed >> 12;
-                b->poly[D_80179770].x0 += spd * rsin(ang) / 4096;
-                b->poly[D_80179770].y0 += spd * rcos(ang) / 4096;
-                setXYWH(&b->poly[D_80179770], b->poly[D_80179770].x0, b->poly[D_80179770].y0, 8, 8);
+                b->poly[g_db_index].x0 += spd * rsin(ang) / 4096;
+                b->poly[g_db_index].y0 += spd * rcos(ang) / 4096;
+                setXYWH(&b->poly[g_db_index], b->poly[g_db_index].x0, b->poly[g_db_index].y0, 8, 8);
             } else {
-                b->poly[D_80179770].r0 = b->poly[D_80179770 - 1].r0;
-                b->poly[D_80179770].g0 = b->poly[D_80179770 - 1].g0;
-                b->poly[D_80179770].b0 = b->poly[D_80179770 - 1].b0;
-                setXYWH(&b->poly[D_80179770], b->poly[D_80179770 - 1].x0, b->poly[D_80179770 - 1].y0, 8, 8);
+                b->poly[g_db_index].r0 = b->poly[g_db_index - 1].r0;
+                b->poly[g_db_index].g0 = b->poly[g_db_index - 1].g0;
+                b->poly[g_db_index].b0 = b->poly[g_db_index - 1].b0;
+                setXYWH(&b->poly[g_db_index], b->poly[g_db_index - 1].x0, b->poly[g_db_index - 1].y0, 8, 8);
             }
-            func_8005018C(&D_80179768->ot[5], &b->poly[D_80179770]);
+            Ot_AddPrim(&g_db->ot[5], &b->poly[g_db_index]);
             break;
         case 2:
             break;
         }
     }
-    func_8005018C(&D_80179768->ot[5], &work->tpage[D_80179770]);
+    Ot_AddPrim(&g_db->ot[5], &work->tpage[g_db_index]);
 }

@@ -2,8 +2,8 @@
 
 extern u16 D_801C5C10[4];
 void func_800396E4(void);
-void func_8003EECC(void);
-void func_8004F7AC(s32);
+void Sound_StopAll(void);
+void Thread_Stop(s32);
 void ZnCoinOutClear2(s32);
 s16 D_8012B548;
 typedef struct {
@@ -14,7 +14,7 @@ typedef struct {
 typedef struct {
     MenuItem item[9];
 } Menu;
-void func_80042710(void);
+void Coin_ThreadMain(void);
 
 void func_8002ACF4(void);
 void func_8002AEF8(void);
@@ -38,10 +38,10 @@ void func_8002AC54(void) {
     s32 i;
 
     for (i = 7; i >= 0; i--) {
-        D_801711D4->state[i] = 0;
+        g_cur_thread->state[i] = 0;
     }
     while (1) {
-        switch (D_801711D4->state[7]) {
+        switch (g_cur_thread->state[7]) {
         case 0:
             func_8002ACF4();
             break;
@@ -49,7 +49,7 @@ void func_8002AC54(void) {
             func_8002AEF8();
             break;
         }
-        func_8004F724(1);
+        Thread_Wait(1);
     }
 }
 
@@ -61,13 +61,13 @@ void func_8002ACF4(void) {
 
     sw = ZnSystemRead();
     if ((D_801C5C10[3] & 1) || (sw & 0x10)) {
-        D_801711D4->state[7]++;
+        g_cur_thread->state[7]++;
         rect.w = 0x300;
         rect.x = 0;
         rect.y = 0;
         rect.h = 0x1E0;
-        p1 = &D_80176938[0];
-        p2 = &D_80176938[1];
+        p1 = &g_players[0];
+        p2 = &g_players[1];
         p1->flags &= ~0x80000;
         p2->flags &= ~0x80000;
         ClearImage(&rect, 0, 0, 0);
@@ -83,29 +83,29 @@ void func_8002ACF4(void) {
         DB_BUF[0].draw.dtd = DB_BUF[1].draw.dtd = 1;
         SetDispMask(1);
         func_800396E4();
-        func_8003EDF4(0);
-        func_8003EECC();
+        Music_Queue(0);
+        Sound_StopAll();
         D_801C0068.unk_01 = 1;
         D_801C0068.unk_03 = 0;
         D_801C0068.unk_02 = 1;
-        func_8004F7AC(0);
-        func_8004F7AC(1);
+        Thread_Stop(0);
+        Thread_Stop(1);
         func_80020B34();
-        D_80172378.timer.both = 0;
-        D_80172378.credits[1] = 0;
-        D_80172378.credits[0] = 0;
-        D_80172378.coins[1] = 0;
-        D_80172378.coins[0] = 0;
-        D_80172378.state.both = 0;
-        D_80172378.unk_01 = 0;
-        D_80172378.flags = 3;
+        g_coin.timer.both = 0;
+        g_coin.credits[1] = 0;
+        g_coin.credits[0] = 0;
+        g_coin.coins[1] = 0;
+        g_coin.coins[0] = 0;
+        g_coin.state.both = 0;
+        g_coin.unk_01 = 0;
+        g_coin.flags = 3;
         ZnCoinOutClear2(2);
         ZnCoinOutClear2(0x20);
     }
 }
 
 void func_8002AEF8(void) {
-    Process *p = D_801711D4;
+    Process *p = g_cur_thread;
 
     switch (p->state[0]) {
     case 0:
@@ -149,34 +149,34 @@ s32 func_8002AF98(Process *arg0) {
     }
     setRGB0(&DB_BUF[0].draw, 0, 0, 0);
     setRGB0(&DB_BUF[1].draw, 0, 0, 0);
-    if (D_801C2120[0] & 0x1000) {
+    if (g_pad_pressed[0] & 0x1000) {
         if (--D_8012B548 < 0) {
             D_8012B548 = 8;
         }
     }
-    if (D_801C2120[0] & 0x4000) {
+    if (g_pad_pressed[0] & 0x4000) {
         if (++D_8012B548 >= 9) {
             D_8012B548 = 0;
         }
     }
-    func_8004AD28(0xB8, 0x18, "T E S T  M E N U", 0);
-    func_8004AD28(0xA8, 0xD8, "SELECT = 1P UP or DOWN", 0);
-    func_8004AD28(0xA8, 0xE0, "START  = 1P SHOT1", 0);
-    func_8004AD28(0xA0, D_8012B548 * 0x10 + 0x30, ">", 1);
+    Text_Print(0xB8, 0x18, "T E S T  M E N U", 0);
+    Text_Print(0xA8, 0xD8, "SELECT = 1P UP or DOWN", 0);
+    Text_Print(0xA8, 0xE0, "START  = 1P SHOT1", 0);
+    Text_Print(0xA0, D_8012B548 * 0x10 + 0x30, ">", 1);
     for (i = 0; i < 9; i++) {
         if (i == D_8012B548) {
-            func_8004AD28(menu.item[i].x, menu.item[i].y, menu.item[i].text, 1);
+            Text_Print(menu.item[i].x, menu.item[i].y, menu.item[i].text, 1);
         } else if (i == 6) {
-            if (mode != (s16)D_801859F0 || D_801C1204 != 0) {
-                func_8004AD28(menu.item[i].x, menu.item[i].y, menu.item[i].text, 2);
+            if (mode != (s16)g_system_settings || g_game_settings != 0) {
+                Text_Print(menu.item[i].x, menu.item[i].y, menu.item[i].text, 2);
             } else {
-                func_8004AD28(menu.item[i].x, menu.item[i].y, menu.item[i].text, 0);
+                Text_Print(menu.item[i].x, menu.item[i].y, menu.item[i].text, 0);
             }
         } else {
-            func_8004AD28(menu.item[i].x, menu.item[i].y, menu.item[i].text, 0);
+            Text_Print(menu.item[i].x, menu.item[i].y, menu.item[i].text, 0);
         }
     }
-    if (D_801C2120[0] & 0x80) {
+    if (g_pad_pressed[0] & 0x80) {
         if (D_8012B548 == 8) {
             rect.w = 0x3FF;
             rect.x = 0;
@@ -184,9 +184,9 @@ s32 func_8002AF98(Process *arg0) {
             rect.h = 0x1FF;
             ClearImage(&rect, 0, 0, 0);
             SetDispMask(0);
-            func_8004F6C4(0, func_80042710);
+            Thread_Start(0, Coin_ThreadMain);
             for (i = 7; i >= 0; i--) {
-                D_801711D4->state[i] = 0;
+                g_cur_thread->state[i] = 0;
             }
             DrawSync(0);
             GsInitGraph(0x140, 0xF0, 0, 0, 0);
@@ -199,7 +199,7 @@ s32 func_8002AF98(Process *arg0) {
             DB_BUF[0].draw.dtd = DB_BUF[1].draw.dtd = 1;
             SetDispMask(1);
         } else {
-            D_801711D4->state[0]++;
+            g_cur_thread->state[0]++;
         }
     }
 }

@@ -1,12 +1,12 @@
 #include "game.h"
 
 void SsInitHot(void);
-s16 D_8012B588;
-u8 D_8013C744;
-u8 D_8013C745;
-u8 D_8013C746;
-u16 D_8013C748[8];
-s16 D_801C5C00[8];
+s16 g_next_sfx_voice;
+u8 g_music_queue_read;
+u8 g_music_queue_write;
+u8 g_music_send_step;
+u16 g_music_queue[8];
+s16 g_vab_ids[8];
 void SsVabClose(s16 id);
 typedef struct {
     u8 unk_00;
@@ -15,12 +15,12 @@ typedef struct {
     u8 unk_03;
     u8 unk_04;
 } SfxEntry;
-SfxEntry *D_8013C708[8];
+SfxEntry *g_sfx_tables[8];
 typedef struct {
     s16 unk_0;
     s16 pad[6];
 } Unk8013C728;
-Unk8013C728 D_8013C728[2];
+Unk8013C728 g_sfx_echoes[2];
 typedef struct {
     s16 timer;
     s16 vab;
@@ -40,20 +40,20 @@ typedef struct {
     s16 unk_0C;
 } Flash;
 
-void func_8003EFD8(s32 i);
+void Sound_CloseVab(s32 i);
 
 s16 *D_800741AC = (void *)HW_PTR(0x1FB40040);
 
-u16 *D_800741B0 = (void *)HW_PTR(0x1FB60000);
+u16 *g_music_latch = (void *)HW_PTR(0x1FB60000);
 
-void func_8003EC28(void) {
+void Sound_Init(void) {
     s32 i;
 
-    D_8013C745 = 0;
-    D_8013C744 = 0;
-    D_8013C746 = 0;
+    g_music_queue_write = 0;
+    g_music_queue_read = 0;
+    g_music_send_step = 0;
     for (i = 0; i < 8; i++) {
-        D_8013C748[i] = 0xFFFF;
+        g_music_queue[i] = 0xFFFF;
     }
     for (i = 0; i < 16; i++) {
         VSync(0);
@@ -66,42 +66,42 @@ void func_8003EC28(void) {
     SsSetTickMode(1);
     SsStart();
     SsSetMVol(0x7F, 0x7F);
-    D_8012B588 = 8;
+    g_next_sfx_voice = 8;
     for (i = 7; i >= 0; i--) {
-        D_801C5C00[i] = -1;
+        g_vab_ids[i] = -1;
     }
 }
 
-void func_8003ED18(void) {
-    if (D_8013C744 != D_8013C745) {
-        switch (D_8013C746) {
+void Music_Update(void) {
+    if (g_music_queue_read != g_music_queue_write) {
+        switch (g_music_send_step) {
         case 2:
-            D_8013C746 = 1;
-            *D_800741B0 = D_8013C748[D_8013C744] >> 8;
+            g_music_send_step = 1;
+            *g_music_latch = g_music_queue[g_music_queue_read] >> 8;
             break;
         case 1:
-            D_8013C746 = 0;
-            *D_800741B0 = (u8)D_8013C748[D_8013C744];
-            D_8013C748[D_8013C744] = 0xFFFF;
-            D_8013C744 = (D_8013C744 + 1) & 7;
+            g_music_send_step = 0;
+            *g_music_latch = (u8)g_music_queue[g_music_queue_read];
+            g_music_queue[g_music_queue_read] = 0xFFFF;
+            g_music_queue_read = (g_music_queue_read + 1) & 7;
             break;
         case 0:
-            D_8013C746 = 2;
+            g_music_send_step = 2;
             break;
         }
     }
 }
 
-void func_8003EDF4(s16 arg0) {
-    if (!(D_801859A0 & 0x10)) {
-        if (D_801C0068.unk_03 == 0 || (D_801859F0 >> 6) & 1) {
-            ((s16 *)D_8013C748)[D_8013C745] = arg0;
-            D_8013C745 = (D_8013C745 + 1) & 7;
+void Music_Queue(s16 arg0) {
+    if (!(g_debug_flags & 0x10)) {
+        if (D_801C0068.unk_03 == 0 || (g_system_settings >> 6) & 1) {
+            ((s16 *)g_music_queue)[g_music_queue_write] = arg0;
+            g_music_queue_write = (g_music_queue_write + 1) & 7;
         }
     }
 }
 
-void func_8003EE68(s16 arg0) {
+void Sound_SetMasterVolume(s16 arg0) {
     SpuCommonAttr s;
 
     s.mask = SPU_COMMON_MVOLL | SPU_COMMON_MVOLR | SPU_COMMON_MVOLMODEL |
@@ -115,23 +115,23 @@ void func_8003EE68(s16 arg0) {
     SpuSetCommonAttr(&s);
 }
 
-void func_8003EEA8(s16 arg0) {
+void Sound_KeyOff(s16 arg0) {
     SsUtKeyOffV(arg0);
 }
 
-void func_8003EECC(void) {
+void Sound_StopAll(void) {
     SpuSetKey(0, 0xFFFFFF);
 }
 
-s32 func_8003EEF4(s32 i, char *name, void *buf, SfxEntry *arg3) {
+s32 Sound_LoadVab(s32 i, char *name, void *buf, SfxEntry *arg3) {
     s32 fd;
     s16 ret;
     s32 retry;
 
-    D_8013C708[i] = arg3;
+    g_sfx_tables[i] = arg3;
     retry = 3;
     do {
-        func_8003EFD8(i);
+        Sound_CloseVab(i);
         fd = SsVabOpenHead(name, -1);
         if (fd >= 0) {
             if (SsVabTransBody(buf, fd) != fd) {
@@ -139,65 +139,65 @@ s32 func_8003EEF4(s32 i, char *name, void *buf, SfxEntry *arg3) {
             }
             SsVabTransCompleted(1);
         }
-        D_801C5C00[i] = fd;
+        g_vab_ids[i] = fd;
         ret = fd;
     } while (ret < 0 && retry-- > 0);
     return ret < 0;
 }
 
-void func_8003EFD8(s32 i) {
-    if (D_801C5C00[i] >= 0) {
-        SsVabClose(D_801C5C00[i]);
+void Sound_CloseVab(s32 i) {
+    if (g_vab_ids[i] >= 0) {
+        SsVabClose(g_vab_ids[i]);
     }
-    D_801C5C00[i] = -1;
+    g_vab_ids[i] = -1;
 }
 
-void func_8003F028(s32 arg0, s32 arg1, s32 arg2) {
+void Sound_Play(s32 arg0, s32 arg1, s32 arg2) {
     SfxEntry *entry;
     s32 ch;
     s32 vol;
 
     ch = arg2;
-    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((D_801859F0 >> 6) & 1)) {
+    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
-    entry = &D_8013C708[arg0][arg1];
+    entry = &g_sfx_tables[arg0][arg1];
     if (ch < 0) {
-        ch = D_8012B588++;
-        if (D_8012B588 >= 0x18) {
-            D_8012B588 = 8;
+        ch = g_next_sfx_voice++;
+        if (g_next_sfx_voice >= 0x18) {
+            g_next_sfx_voice = 8;
         }
     }
     vol = entry->unk_04;
-    SsUtKeyOnV(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, entry->unk_03, vol, vol);
+    SsUtKeyOnV(ch, g_vab_ids[arg0], entry->unk_00, entry->unk_01, entry->unk_02, entry->unk_03, vol, vol);
 }
 
-void func_8003F114(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void Sound_PlayScaled(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     SfxEntry *entry;
     s32 ch;
     s16 vol;
 
     ch = arg2;
-    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((D_801859F0 >> 6) & 1)) {
+    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
-    entry = &D_8013C708[arg0][arg1];
+    entry = &g_sfx_tables[arg0][arg1];
     if (ch < 0) {
-        ch = D_8012B588++;
-        if (D_8012B588 >= 0x18) {
-            D_8012B588 = 8;
+        ch = g_next_sfx_voice++;
+        if (g_next_sfx_voice >= 0x18) {
+            g_next_sfx_voice = 8;
         }
     }
     vol = (entry->unk_04 * arg3) / 100;
-    SsUtKeyOnV(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
+    SsUtKeyOnV(ch, g_vab_ids[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
 }
 
-void func_8003F23C(void) {
+void Sound_ResetEchoes(void) {
     s32 i;
     s16 v = -1;
 
     for (i = 1; i >= 0; i--) {
-        D_8013C728[i].unk_0 = v;
+        g_sfx_echoes[i].unk_0 = v;
     }
 }
 
@@ -207,26 +207,26 @@ static inline void play_sfx_ex(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     s16 vol;
 
     ch = arg2;
-    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((D_801859F0 >> 6) & 1)) {
+    if (arg1 != 7 && D_801C0068.unk_03 != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
-    entry = &D_8013C708[arg0][arg1];
+    entry = &g_sfx_tables[arg0][arg1];
     if (ch < 0) {
-        ch = D_8012B588++;
-        if (D_8012B588 >= 0x18) {
-            D_8012B588 = 8;
+        ch = g_next_sfx_voice++;
+        if (g_next_sfx_voice >= 0x18) {
+            g_next_sfx_voice = 8;
         }
     }
     vol = (entry->unk_04 * arg3) / 100;
-    SsUtKeyOnV(ch, D_801C5C00[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
+    SsUtKeyOnV(ch, g_vab_ids[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
 }
 
-void func_8003F268(void) {
+void Sound_UpdateEchoes(void) {
     s32 i;
     s16 pitch;
     SfxEcho *tbl;
 
-    tbl = ((SfxEcho *)D_8013C728);
+    tbl = ((SfxEcho *)g_sfx_echoes);
     for (i = 0; i < 2; i++) {
         SfxEcho *p = &tbl[i];
         if (p->timer >= 0) {
@@ -249,14 +249,14 @@ void func_8003F268(void) {
 void func_8003F474(s16 x, s16 y, s16 count, s16 period, s16 arg4, s16 arg5) {
     s32 i;
     for (i = 0; i < 2; i++) {
-        if (((Flash *)D_8013C728)[i].timer < 0) {
-            ((Flash *)D_8013C728)[i].x = x;
-            ((Flash *)D_8013C728)[i].y = y;
-            ((Flash *)D_8013C728)[i].timer = (count - 1) * period;
-            ((Flash *)D_8013C728)[i].period = period;
-            ((Flash *)D_8013C728)[i].unk_08 = arg4;
-            ((Flash *)D_8013C728)[i].unk_0A = 100;
-            ((Flash *)D_8013C728)[i].unk_0C = arg5;
+        if (((Flash *)g_sfx_echoes)[i].timer < 0) {
+            ((Flash *)g_sfx_echoes)[i].x = x;
+            ((Flash *)g_sfx_echoes)[i].y = y;
+            ((Flash *)g_sfx_echoes)[i].timer = (count - 1) * period;
+            ((Flash *)g_sfx_echoes)[i].period = period;
+            ((Flash *)g_sfx_echoes)[i].unk_08 = arg4;
+            ((Flash *)g_sfx_echoes)[i].unk_0A = 100;
+            ((Flash *)g_sfx_echoes)[i].unk_0C = arg5;
             return;
         }
     }

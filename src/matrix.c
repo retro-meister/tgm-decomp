@@ -4,7 +4,7 @@ MATRIX *D_801C1200;
 MatrixStack *D_80185848;
 MATRIX *D_80170298;
 
-s16 func_80051ABC(s32 x);
+s16 Math_Asin(s32 x);
 
 void func_80031068(s32 *arg0);
 
@@ -173,7 +173,7 @@ void func_800313D8(s32 angle, u8 axis) {
 }
 
 void func_800314BC(SVECTOR *rot, MATRIX *m) {
-    rot->vy = func_80051ABC(m->m[0][2]);
+    rot->vy = Math_Asin(m->m[0][2]);
     if (m->m[0][0] == 0 && m->m[0][1] == 0) {
         if (m->m[1][1] > 0) {
             rot->vx = 0;

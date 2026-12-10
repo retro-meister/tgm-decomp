@@ -5,13 +5,13 @@ typedef struct {
     char name[12];
     void (*fn)(void);
 } DebugMenuItem;
-u16 func_80051738(void (*fn)(void), s32 arg1, u16 *done);
+u16 Task_Create(void (*fn)(void), s32 arg1, u16 *done);
 s32 D_801711D8;
 char D_801711F8[16];
-u16 D_801C1210[2];
+u16 g_pad_repeat[2];
 SVECTOR *D_80185BC8;
-void func_8004FBB8(char *buf, s32 x, s32 len);
-void func_80051890(s32 arg0);
+void Str_FromInt(char *buf, s32 x, s32 len);
+void Task_Sleep(s32 arg0);
 void SetTile(TILE *p);
 
 void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);
@@ -39,13 +39,13 @@ void func_8001DB70(void) {
     done = 0;
     prev = 0;
     while (1) {
-        func_8005186C();
-        if (!(D_801859A0 & 2)) {
+        Task_Yield();
+        if (!(g_debug_flags & 2)) {
             continue;
         }
-        pad = D_801C2120[0] | D_801C2120[1];
+        pad = g_pad_pressed[0] | g_pad_pressed[1];
         now = ZnSystemRead();
-        if ((~prev & now & 1) && (D_801C2128[0].u.p[0] & 0x800)) {
+        if ((~prev & now & 1) && (g_pad_history[0].u.p[0] & 0x800)) {
             active ^= 1;
             if (active == 1) {
                 D_801C005C |= 2;
@@ -75,18 +75,18 @@ void func_8001DB70(void) {
         }
         for (i = 0; D_80072208[i].fn != NULL; i++) {
             color = (i == sel) * 2;
-            func_8004AD28(0xA0 - strlen(D_80072208[i].name) * 4, 0x80 + i * 8, D_80072208[i].name, color);
+            Text_Print(0xA0 - strlen(D_80072208[i].name) * 4, 0x80 + i * 8, D_80072208[i].name, color);
         }
         func_8001E700(tiles, 0x74, 0x80, 0x58, (s16)(i * 8), 5);
         if (!(pad & 0x20)) {
             continue;
         }
-        done = func_80051738(D_80072208[sel].fn, 1, &done);
+        done = Task_Create(D_80072208[sel].fn, 1, &done);
         if (!done) {
             continue;
         }
         while (done != 0) {
-            func_8005186C();
+            Task_Yield();
         }
     }
 }
@@ -125,15 +125,15 @@ void func_8001DE14(s16 *done) {
     who = 0;
     edit = 0;
     while (D_801C1208 & 2) {
-        func_8005186C();
-        if ((D_801C2120[0] | D_801C2120[1]) & 0x100) {
+        Task_Yield();
+        if ((g_pad_pressed[0] | g_pad_pressed[1]) & 0x100) {
             p->field[row][col] = held;
             who = 1 - who;
             held = ((PlayerState *)p->other)->field[row][col];
         }
-        trg = D_801C2128[0].u.p[0] | D_801C2128[0].u.p[1];
+        trg = g_pad_history[0].u.p[0] | g_pad_history[0].u.p[1];
         mode = (trg >> 3) & 1;
-        p = &D_80176938[who];
+        p = &g_players[who];
         if (trg & 2) {
             mode = 2;
         }
@@ -143,7 +143,7 @@ void func_8001DE14(s16 *done) {
         if (mode != 3) {
             p->field[row][col] = held;
         }
-        rep = D_801C1210[0] | D_801C1210[1];
+        rep = g_pad_repeat[0] | g_pad_repeat[1];
         if (mode != 0) {
             if (rep & 0x1000) {
                 sel += 2;
@@ -227,10 +227,10 @@ void func_8001DE14(s16 *done) {
             if ((rep & 0x2000) && col < 10) {
                 col++;
             }
-            if ((D_801C2128[0].u.p[0] | D_801C2128[0].u.p[1]) & 0x20) {
+            if ((g_pad_history[0].u.p[0] | g_pad_history[0].u.p[1]) & 0x20) {
                 p->field[row][col] = edit;
             }
-            if ((D_801C2128[0].u.p[0] | D_801C2128[0].u.p[1]) & 0x80) {
+            if ((g_pad_history[0].u.p[0] | g_pad_history[0].u.p[1]) & 0x80) {
                 p->field[row][col] = 0;
             }
         }
@@ -259,7 +259,7 @@ void func_8001DE14(s16 *done) {
             D_80185BC8->vz = 5;
             D_80185BC8->vy = y * 14 + 7;
             D_80185BC8->vx = (x - 6) * 14 + 7;
-            t = &cursor[D_80179770];
+            t = &cursor[g_db_index];
             gte_ldv0(D_80185BC8);
             gte_rtps();
             gte_stsxy(&t->x0);
@@ -276,7 +276,7 @@ void func_8001DE14(s16 *done) {
                 t->w -= 0x22;
             }
             t->h = 0x8E;
-            addPrim(&D_80179768->ot[5], t);
+            addPrim(&g_db->ot[5], t);
         }
         switch (mode) {
         case 1:
@@ -306,11 +306,11 @@ void func_8001DE14(s16 *done) {
             switch (i) {
             case 0:
                 strcpy(D_801711F8, "KIND:");
-                func_8004FBB8(D_801711F8 + 5, cur & 0xF, 2);
+                Str_FromInt(D_801711F8 + 5, cur & 0xF, 2);
                 break;
             case 1:
                 strcpy(D_801711F8, "ATTR:");
-                func_8004FBB8(D_801711F8 + 5, (cur & 0xF0) >> 4, 2);
+                Str_FromInt(D_801711F8 + 5, (cur & 0xF0) >> 4, 2);
                 break;
             case 2:
                 strcpy(D_801711F8, "ITEM:");
@@ -322,19 +322,19 @@ void func_8001DE14(s16 *done) {
                 break;
             }
             color = sel == i ? (mode != 0) * 2 : 0;
-            func_8004AD28(x, y + i * 8, D_801711F8, color);
+            Text_Print(x, y + i * 8, D_801711F8, color);
         }
         func_8001E700(box, (s16)x, (s16)y, 0x40, 0x18, 5);
-        if ((D_801C2120[0] | D_801C2120[1]) & 0x40) {
+        if ((g_pad_pressed[0] | g_pad_pressed[1]) & 0x40) {
             break;
         }
     }
-    func_80051890(2);
+    Task_Sleep(2);
     *done = 0;
 }
 
 void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z) {
-    TILE *p = &tiles[D_80179770];
+    TILE *p = &tiles[g_db_index];
     s16 x0 = x - 2;
     s16 y0 = y - 2;
     s16 tw = w + 4;
@@ -348,5 +348,5 @@ void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z) {
     p->y0 = y0;
     p->w = tw;
     p->h = th;
-    addPrim(&D_80179768->ot[z], p);
+    addPrim(&g_db->ot[z], p);
 }

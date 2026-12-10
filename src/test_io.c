@@ -16,7 +16,7 @@ typedef struct {
 extern u8 D_80079DB8[];
 extern u8 D_8007A820[];
 extern u8 D_8007B844[];
-void func_8003EEF4(s32 arg0, void *arg1, void *arg2, void *arg3);
+void Sound_LoadVab(s32 arg0, void *arg1, void *arg2, void *arg3);
 extern u32 D_801711D8;
 extern u32 D_80179778;
 extern u32 D_801C0150;
@@ -50,77 +50,77 @@ void func_8002B380(void) {
     s32 i;
 
     SetDispMask(1);
-    func_8004AD28(0xBC, 0x18, "**** I/O TEST ****", 0);
-    func_8004AD28(0x94, 0xE0, "Exit .. Push Start & Select", 6);
+    Text_Print(0xBC, 0x18, "**** I/O TEST ****", 0);
+    Text_Print(0x94, 0xE0, "Exit .. Push Start & Select", 6);
     sprintf((char *)HW_PTR(0x1F800000), "LEVER");
-    func_8004AD28(0x78, 0x28, (char *)HW_PTR(0x1F800000), 6);
-    sprintf((char *)HW_PTR(0x1F800000), "%d", (D_801C2128[0].u.p[0] >> 12) & 1);
-    func_8004AD28(0x78, 0x30, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "%d", (D_801C2128[0].u.p[0] >> 14) & 1);
-    func_8004AD28(0x78, 0x40, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "%d", (D_801C2128[0].u.p[0] >> 13) & 1);
-    func_8004AD28(0x80, 0x38, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "%d", D_801C2128[0].u.p[0] >> 15);
-    func_8004AD28(0x70, 0x38, (char *)HW_PTR(0x1F800000), 0);
+    Text_Print(0x78, 0x28, (char *)HW_PTR(0x1F800000), 6);
+    sprintf((char *)HW_PTR(0x1F800000), "%d", (g_pad_history[0].u.p[0] >> 12) & 1);
+    Text_Print(0x78, 0x30, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "%d", (g_pad_history[0].u.p[0] >> 14) & 1);
+    Text_Print(0x78, 0x40, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "%d", (g_pad_history[0].u.p[0] >> 13) & 1);
+    Text_Print(0x80, 0x38, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "%d", g_pad_history[0].u.p[0] >> 15);
+    Text_Print(0x70, 0x38, (char *)HW_PTR(0x1F800000), 0);
     sprintf((char *)HW_PTR(0x1F800000), "SHOT");
-    func_8004AD28(0x78, 0x58, (char *)HW_PTR(0x1F800000), 6);
-    sprintf((char *)HW_PTR(0x1F800000), "UP     %d", (D_801C2128[0].u.p[0] >> 4) & 1);
-    func_8004AD28(0x78, 0x60, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "DOWN   %d", (D_801C2128[0].u.p[0] >> 6) & 1);
-    func_8004AD28(0x78, 0x68, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "RIGHT  %d", (D_801C2128[0].u.p[0] >> 5) & 1);
-    func_8004AD28(0x78, 0x70, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "LEFT   %d", (D_801C2128[0].u.p[0] >> 7) & 1);
-    func_8004AD28(0x78, 0x78, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "R1     %d", (D_801C2128[0].u.p[0] >> 3) & 1);
-    func_8004AD28(0x78, 0x80, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "R2     %d", (D_801C2128[0].u.p[0] >> 1) & 1);
-    func_8004AD28(0x78, 0x88, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "L1     %d", (D_801C2128[0].u.p[0] >> 2) & 1);
-    func_8004AD28(0x78, 0x90, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "L2     %d", D_801C2128[0].u.p[0] & 1);
-    func_8004AD28(0x78, 0x98, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "SELECT %d", (D_801C2128[0].u.p[0] >> 8) & 1);
-    func_8004AD28(0x78, 0xA0, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "START  %d", (D_801C2128[0].u.p[0] >> 11) & 1);
-    func_8004AD28(0x78, 0xA8, (char *)HW_PTR(0x1F800000), 0);
+    Text_Print(0x78, 0x58, (char *)HW_PTR(0x1F800000), 6);
+    sprintf((char *)HW_PTR(0x1F800000), "UP     %d", (g_pad_history[0].u.p[0] >> 4) & 1);
+    Text_Print(0x78, 0x60, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "DOWN   %d", (g_pad_history[0].u.p[0] >> 6) & 1);
+    Text_Print(0x78, 0x68, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "RIGHT  %d", (g_pad_history[0].u.p[0] >> 5) & 1);
+    Text_Print(0x78, 0x70, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "LEFT   %d", (g_pad_history[0].u.p[0] >> 7) & 1);
+    Text_Print(0x78, 0x78, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "R1     %d", (g_pad_history[0].u.p[0] >> 3) & 1);
+    Text_Print(0x78, 0x80, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "R2     %d", (g_pad_history[0].u.p[0] >> 1) & 1);
+    Text_Print(0x78, 0x88, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "L1     %d", (g_pad_history[0].u.p[0] >> 2) & 1);
+    Text_Print(0x78, 0x90, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "L2     %d", g_pad_history[0].u.p[0] & 1);
+    Text_Print(0x78, 0x98, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "SELECT %d", (g_pad_history[0].u.p[0] >> 8) & 1);
+    Text_Print(0x78, 0xA0, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "START  %d", (g_pad_history[0].u.p[0] >> 11) & 1);
+    Text_Print(0x78, 0xA8, (char *)HW_PTR(0x1F800000), 0);
     sprintf((char *)HW_PTR(0x1F800000), "LEVER");
-    func_8004AD28(0xC8, 0x28, (char *)HW_PTR(0x1F800000), 6);
-    sprintf((char *)HW_PTR(0x1F800000), "UP     %d", (D_801C2128[0].u.p[1] >> 12) & 1);
-    func_8004AD28(0xC8, 0x30, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "DOWN   %d", (D_801C2128[0].u.p[1] >> 14) & 1);
-    func_8004AD28(0xC8, 0x38, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "RIGHT  %d", (D_801C2128[0].u.p[1] >> 13) & 1);
-    func_8004AD28(0xC8, 0x40, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "LEFT   %d", D_801C2128[0].u.p[1] >> 15);
-    func_8004AD28(0xC8, 0x48, (char *)HW_PTR(0x1F800000), 0);
+    Text_Print(0xC8, 0x28, (char *)HW_PTR(0x1F800000), 6);
+    sprintf((char *)HW_PTR(0x1F800000), "UP     %d", (g_pad_history[0].u.p[1] >> 12) & 1);
+    Text_Print(0xC8, 0x30, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "DOWN   %d", (g_pad_history[0].u.p[1] >> 14) & 1);
+    Text_Print(0xC8, 0x38, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "RIGHT  %d", (g_pad_history[0].u.p[1] >> 13) & 1);
+    Text_Print(0xC8, 0x40, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "LEFT   %d", g_pad_history[0].u.p[1] >> 15);
+    Text_Print(0xC8, 0x48, (char *)HW_PTR(0x1F800000), 0);
     sprintf((char *)HW_PTR(0x1F800000), "SHOT");
-    func_8004AD28(0xC8, 0x58, (char *)HW_PTR(0x1F800000), 6);
-    sprintf((char *)HW_PTR(0x1F800000), "UP     %d", (D_801C2128[0].u.p[1] >> 4) & 1);
-    func_8004AD28(0xC8, 0x60, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "DOWN   %d", (D_801C2128[0].u.p[1] >> 6) & 1);
-    func_8004AD28(0xC8, 0x68, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "RIGHT  %d", (D_801C2128[0].u.p[1] >> 5) & 1);
-    func_8004AD28(0xC8, 0x70, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "LEFT   %d", (D_801C2128[0].u.p[1] >> 7) & 1);
-    func_8004AD28(0xC8, 0x78, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "R1     %d", (D_801C2128[0].u.p[1] >> 3) & 1);
-    func_8004AD28(0xC8, 0x80, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "R2     %d", (D_801C2128[0].u.p[1] >> 1) & 1);
-    func_8004AD28(0xC8, 0x88, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "L1     %d", (D_801C2128[0].u.p[1] >> 2) & 1);
-    func_8004AD28(0xC8, 0x90, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "L2     %d", D_801C2128[0].u.p[1] & 1);
-    func_8004AD28(0xC8, 0x98, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "SELECT %d", (D_801C2128[0].u.p[1] >> 8) & 1);
-    func_8004AD28(0xC8, 0xA0, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "START  %d", (D_801C2128[0].u.p[1] >> 11) & 1);
-    func_8004AD28(0xC8, 0xA8, (char *)HW_PTR(0x1F800000), 0);
+    Text_Print(0xC8, 0x58, (char *)HW_PTR(0x1F800000), 6);
+    sprintf((char *)HW_PTR(0x1F800000), "UP     %d", (g_pad_history[0].u.p[1] >> 4) & 1);
+    Text_Print(0xC8, 0x60, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "DOWN   %d", (g_pad_history[0].u.p[1] >> 6) & 1);
+    Text_Print(0xC8, 0x68, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "RIGHT  %d", (g_pad_history[0].u.p[1] >> 5) & 1);
+    Text_Print(0xC8, 0x70, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "LEFT   %d", (g_pad_history[0].u.p[1] >> 7) & 1);
+    Text_Print(0xC8, 0x78, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "R1     %d", (g_pad_history[0].u.p[1] >> 3) & 1);
+    Text_Print(0xC8, 0x80, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "R2     %d", (g_pad_history[0].u.p[1] >> 1) & 1);
+    Text_Print(0xC8, 0x88, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "L1     %d", (g_pad_history[0].u.p[1] >> 2) & 1);
+    Text_Print(0xC8, 0x90, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "L2     %d", g_pad_history[0].u.p[1] & 1);
+    Text_Print(0xC8, 0x98, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "SELECT %d", (g_pad_history[0].u.p[1] >> 8) & 1);
+    Text_Print(0xC8, 0xA0, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "START  %d", (g_pad_history[0].u.p[1] >> 11) & 1);
+    Text_Print(0xC8, 0xA8, (char *)HW_PTR(0x1F800000), 0);
 
-    if ((D_801C2128[0].u.p[0] & 0x900) == 0x900 || (D_801C2128[0].u.p[1] & 0x900) == 0x900) {
-        D_801711D4->state[0]--;
+    if ((g_pad_history[0].u.p[0] & 0x900) == 0x900 || (g_pad_history[0].u.p[1] & 0x900) == 0x900) {
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
     }
 }
@@ -134,10 +134,10 @@ void func_8002BA1C(void) {
 
     g = GRID;
     p = GRID->lines;
-    ot = &D_80179768->ot[0x405];
-    switch (D_801711D4->state[2]) {
+    ot = &g_db->ot[0x405];
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->state[2] = 1;
+        g_cur_thread->state[2] = 1;
         setRGB0(&DB_BUF[0].draw, 0, 0, 0);
         setRGB0(&DB_BUF[1].draw, 0, 0, 0);
         SetLineF2(&g->lines[47].line[0]);
@@ -197,9 +197,9 @@ void func_8002BA1C(void) {
         g->seq = 0;
     case 1:
         for (i = 0; i < 49; i++, p++) {
-            func_8005018C(ot, &p->line[D_80179770]);
+            Ot_AddPrim(ot, &p->line[g_db_index]);
         }
-        i = D_801C2120[0] & 0xF0FA;
+        i = g_pad_pressed[0] & 0xF0FA;
         if (i != 0) {
             if (i == D_8007256C[g->seq]) {
                 g->seq++;
@@ -208,19 +208,19 @@ void func_8002BA1C(void) {
             }
         }
         if (D_8007256C[g->seq] == 0xFFFF) {
-            D_801859A0 |= 2;
+            g_debug_flags |= 2;
         }
         break;
     }
-    func_8004AD28(0xA0, 0x18, "5. D O T  C R O S S  H A T C H", 0);
-    func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
-    if (D_801859A0 & 2) {
-        func_8004AD28(0x14, 0xBD, "PUB ON", 6);
+    Text_Print(0xA0, 0x18, "5. D O T  C R O S S  H A T C H", 0);
+    Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
+    if (g_debug_flags & 2) {
+        Text_Print(0x14, 0xBD, "PUB ON", 6);
     }
-    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
-        D_801711D4->state[0]--;
+    if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
     }
 }
@@ -232,10 +232,10 @@ void func_8002BE24(void) {
     Bar *p;
 
     p = BARS;
-    ot = &D_80179768->ot[0x405];
-    switch (D_801711D4->state[2]) {
+    ot = &g_db->ot[0x405];
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->state[2] = 1;
+        g_cur_thread->state[2] = 1;
         setRGB0(&DB_BUF[0].draw, 0, 0, 0);
         setRGB0(&DB_BUF[1].draw, 0, 0, 0);
         for (i = 0; i < 32; i++) {
@@ -328,28 +328,28 @@ void func_8002BE24(void) {
         }
     case 1:
         for (i = 0; i < 128; i++, p++) {
-            func_8005018C(ot, &p->poly[D_80179770]);
+            Ot_AddPrim(ot, &p->poly[g_db_index]);
         }
         for (i = 0; i < 16; i++) {
             sprintf((char *)HW_PTR(0x1F800000), "%x", i);
-            func_8004AD28(0x6A + i * 20, 0x32, (char *)HW_PTR(0x1F800000), 0);
+            Text_Print(0x6A + i * 20, 0x32, (char *)HW_PTR(0x1F800000), 0);
         }
         for (i = 0; i < 15; i++) {
             sprintf((char *)HW_PTR(0x1F800000), "+", i);
-            func_8004AD28(0x74 + i * 20, 0x32, (char *)HW_PTR(0x1F800000), 0);
+            Text_Print(0x74 + i * 20, 0x32, (char *)HW_PTR(0x1F800000), 0);
         }
         break;
     }
-    func_8004AD28(0xB8, 0x18, "4. C O L O R  T E S T", 0);
-    func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
-    func_8004AD28(0x30, 0x43, "RED", 2);
-    func_8004AD28(0x30, 0x5F, "GREEN", 6);
-    func_8004AD28(0x30, 0x7B, "BLUE", 4);
-    func_8004AD28(0x30, 0x97, "WHITE", 0);
-    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
-        D_801711D4->state[0]--;
+    Text_Print(0xB8, 0x18, "4. C O L O R  T E S T", 0);
+    Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
+    Text_Print(0x30, 0x43, "RED", 2);
+    Text_Print(0x30, 0x5F, "GREEN", 6);
+    Text_Print(0x30, 0x7B, "BLUE", 4);
+    Text_Print(0x30, 0x97, "WHITE", 0);
+    if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
     }
 }
@@ -357,61 +357,61 @@ void func_8002BE24(void) {
 void func_8002C374(void) {
     s32 i;
 
-    func_8004AD28(0xA0, 0x18, "3. S O U N D  T E S T", 0);
-    func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
-    func_8004AD28(0xA8, 0x64, "CODE +01 = 1P UP", 0);
-    func_8004AD28(0xA8, 0x6E, "CODE -01 = 1P DOWN", 0);
-    func_8004AD28(0xA8, 0x78, "CODE +10 = 1P RIGHT", 0);
-    func_8004AD28(0xA8, 0x82, "CODE -10 = 1P LEFT", 0);
-    func_8004AD28(0xA8, 0x8C, "REQUEST  = 1P SHOT1", 0);
-    func_8004AD28(0xA8, 0x96, "STOP     = 1P SHOT2", 0);
-    switch (D_801711D4->state[1]) {
+    Text_Print(0xA0, 0x18, "3. S O U N D  T E S T", 0);
+    Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
+    Text_Print(0xA8, 0x64, "CODE +01 = 1P UP", 0);
+    Text_Print(0xA8, 0x6E, "CODE -01 = 1P DOWN", 0);
+    Text_Print(0xA8, 0x78, "CODE +10 = 1P RIGHT", 0);
+    Text_Print(0xA8, 0x82, "CODE -10 = 1P LEFT", 0);
+    Text_Print(0xA8, 0x8C, "REQUEST  = 1P SHOT1", 0);
+    Text_Print(0xA8, 0x96, "STOP     = 1P SHOT2", 0);
+    switch (g_cur_thread->state[1]) {
     case 0:
-        D_801711D4->state[1]++;
-        D_801711D4->work[0] = 0;
-        D_801711D4->work[1] = 0;
-        func_8003EEF4(0, D_8007A820, D_8007B844, D_80079DB8);
+        g_cur_thread->state[1]++;
+        g_cur_thread->work[0] = 0;
+        g_cur_thread->work[1] = 0;
+        Sound_LoadVab(0, D_8007A820, D_8007B844, D_80079DB8);
     case 1:
-        if ((D_801C2120[0] & 0x1000) && !(D_801C2128[0].u.p[0] & 0xE000)) {
-            D_801711D4->work[0]++;
-            if (D_801711D4->work[0] >= 9) {
-                D_801711D4->work[0] = 0;
+        if ((g_pad_pressed[0] & 0x1000) && !(g_pad_history[0].u.p[0] & 0xE000)) {
+            g_cur_thread->work[0]++;
+            if (g_cur_thread->work[0] >= 9) {
+                g_cur_thread->work[0] = 0;
             }
         }
-        if ((D_801C2120[0] & 0x4000) && !(D_801C2128[0].u.p[0] & 0xB000)) {
-            D_801711D4->work[0]--;
-            if (D_801711D4->work[0] < 0) {
-                D_801711D4->work[0] = 8;
+        if ((g_pad_pressed[0] & 0x4000) && !(g_pad_history[0].u.p[0] & 0xB000)) {
+            g_cur_thread->work[0]--;
+            if (g_cur_thread->work[0] < 0) {
+                g_cur_thread->work[0] = 8;
             }
         }
-        if ((D_801C2120[0] & 0x2000) && !(D_801C2128[0].u.p[0] & 0xD000)) {
-            D_801711D4->work[0] += 10;
-            if (D_801711D4->work[0] >= 9) {
-                D_801711D4->work[0] = 8;
+        if ((g_pad_pressed[0] & 0x2000) && !(g_pad_history[0].u.p[0] & 0xD000)) {
+            g_cur_thread->work[0] += 10;
+            if (g_cur_thread->work[0] >= 9) {
+                g_cur_thread->work[0] = 8;
             }
         }
-        if ((D_801C2120[0] & 0x8000) && !(D_801C2128[0].u.p[0] & 0x7000)) {
-            D_801711D4->work[0] -= 10;
-            if (D_801711D4->work[0] < 0) {
-                D_801711D4->work[0] = 0;
+        if ((g_pad_pressed[0] & 0x8000) && !(g_pad_history[0].u.p[0] & 0x7000)) {
+            g_cur_thread->work[0] -= 10;
+            if (g_cur_thread->work[0] < 0) {
+                g_cur_thread->work[0] = 0;
             }
         }
-        if (D_801C2120[0] & 0x80) {
-            func_8003EDF4(D_800725B4[D_801711D4->work[0]]);
+        if (g_pad_pressed[0] & 0x80) {
+            Music_Queue(D_800725B4[g_cur_thread->work[0]]);
         }
-        if (D_801C2120[0] & 0x10) {
-            func_8003EDF4(0);
+        if (g_pad_pressed[0] & 0x10) {
+            Music_Queue(0);
         }
-        sprintf((char *)HW_PTR(0x1F800000), "SOUND CODE No.  %d", D_801711D4->work[0]);
-        func_8004AD28(0xA8, 0x40, (char *)HW_PTR(0x1F800000), 0);
+        sprintf((char *)HW_PTR(0x1F800000), "SOUND CODE No.  %d", g_cur_thread->work[0]);
+        Text_Print(0xA8, 0x40, (char *)HW_PTR(0x1F800000), 0);
         break;
     }
-    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
-        D_801711D4->state[0]--;
+    if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
-        func_8003EDF4(0);
+        Music_Queue(0);
     }
 }
 
@@ -419,8 +419,8 @@ void func_8002C6F8(void) {
     u16 *sp = (u16 *)HW_PTR(0x1F800000);
     s32 i;
 
-    func_8004AD28(0xA8, 0x18, "6 . G A M E   D A T A", 0);
-    func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
+    Text_Print(0xA8, 0x18, "6 . G A M E   D A T A", 0);
+    Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
     if (D_801711D8 != 0) {
         sp[0] = D_801C42A8 / D_801711D8;
     } else {
@@ -430,7 +430,7 @@ void func_8002C6F8(void) {
     sp[1] = (sp[0] - sp[2] * 3600) / 60;
     sp[0] = sp[0] - sp[2] * 3600 - sp[1] * 60;
     sprintf((char *)HW_PTR(0x1F800000), "AVERAGE  TIME     %02d:%02d:%02d", sp[2], sp[1], sp[0]);
-    func_8004AD28(0x98, 0x30, (char *)HW_PTR(0x1F800000), 0);
+    Text_Print(0x98, 0x30, (char *)HW_PTR(0x1F800000), 0);
     if (D_801C0150 != 0) {
         sp[0] = D_80179778 / D_801C0150;
     } else {
@@ -440,19 +440,19 @@ void func_8002C6F8(void) {
     sp[1] = (sp[0] - sp[2] * 3600) / 60;
     sp[0] = sp[0] - sp[2] * 3600 - sp[1] * 60;
     sprintf((char *)HW_PTR(0x1F800000), "AVERAGE  TIME(VS) %02d:%02d:%02d", sp[2], sp[1], sp[0]);
-    func_8004AD28(0x98, 0x40, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "COIN     COUNTER    %06d", D_80172378.unk_10);
-    func_8004AD28(0x98, 0x50, (char *)HW_PTR(0x1F800000), 0);
-    sprintf((char *)HW_PTR(0x1F800000), "SERVICE  COUNTER    %06d", D_80172378.unk_14);
-    func_8004AD28(0x98, 0x60, (char *)HW_PTR(0x1F800000), 0);
+    Text_Print(0x98, 0x40, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "COIN     COUNTER    %06d", g_coin.unk_10);
+    Text_Print(0x98, 0x50, (char *)HW_PTR(0x1F800000), 0);
+    sprintf((char *)HW_PTR(0x1F800000), "SERVICE  COUNTER    %06d", g_coin.unk_14);
+    Text_Print(0x98, 0x60, (char *)HW_PTR(0x1F800000), 0);
     if (D_801C0068.region != 4 && D_801C0068.region != 5) {
-        sprintf((char *)HW_PTR(0x1F800000), "FREEPLAY COUNTER    %06d", D_80172378.unk_18);
-        func_8004AD28(0x98, 0x70, (char *)HW_PTR(0x1F800000), 0);
+        sprintf((char *)HW_PTR(0x1F800000), "FREEPLAY COUNTER    %06d", g_coin.unk_18);
+        Text_Print(0x98, 0x70, (char *)HW_PTR(0x1F800000), 0);
     }
-    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
-        D_801711D4->state[0]--;
+    if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
     }
 }
@@ -465,9 +465,9 @@ void func_8002CA34(void) {
     s32 flag;
     s32 i;
 
-    switch (D_801711D4->state[3]) {
+    switch (g_cur_thread->state[3]) {
     case 0:
-        D_801711D4->state[3]++;
+        g_cur_thread->state[3]++;
         break;
     case 1:
         out.vx = 0;
@@ -491,7 +491,7 @@ void func_8002CA34(void) {
             SetTransMatrix(&mat);
             RotTrans(&pos, &out, &flag);
             sprintf((char *)HW_PTR(0x1F800000), "%04X, %04X, %04X", (u16)out.vx, (u16)out.vy, (u16)out.vz);
-            func_8004AD28(0x20, 0x40 + i * 8, (char *)HW_PTR(0x1F800000), 0);
+            Text_Print(0x20, 0x40 + i * 8, (char *)HW_PTR(0x1F800000), 0);
         }
         pos.vy = 0x38;
         pos.vx = 0;
@@ -503,7 +503,7 @@ void func_8002CA34(void) {
             SetTransMatrix(&mat);
             RotTrans(&pos, &out, &flag);
             sprintf((char *)HW_PTR(0x1F800000), "%04X, %04X, %04X", (u16)out.vx, (u16)out.vy, (u16)out.vz);
-            func_8004AD28(0xB8, 0x40 + i * 8, (char *)HW_PTR(0x1F800000), 0);
+            Text_Print(0xB8, 0x40 + i * 8, (char *)HW_PTR(0x1F800000), 0);
         }
         pos.vy = 0x4E;
         pos.vx = 0;
@@ -515,14 +515,14 @@ void func_8002CA34(void) {
             SetTransMatrix(&mat);
             RotTrans(&pos, &out, &flag);
             sprintf((char *)HW_PTR(0x1F800000), "%04X, %04X, %04X", (u16)out.vx, (u16)out.vy, (u16)out.vz);
-            func_8004AD28(0x150, 0x40 + i * 8, (char *)HW_PTR(0x1F800000), 0);
+            Text_Print(0x150, 0x40 + i * 8, (char *)HW_PTR(0x1F800000), 0);
         }
         break;
     }
-    if (((D_801C2128[0].u.p[0] & 0x900) == 0x900) || ((D_801C2128[0].u.p[1] & 0x900) == 0x900)) {
-        D_801711D4->state[0]--;
+    if (((g_pad_history[0].u.p[0] & 0x900) == 0x900) || ((g_pad_history[0].u.p[1] & 0x900) == 0x900)) {
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
     }
 }
@@ -538,28 +538,28 @@ void func_8002CD10(void) {
     u8 up2, down2, left2, right2;
 
     SetDispMask(1);
-    func_8004AD28(0xA0, 0x18, "1 . I N P U T   T E S T", 0);
-    func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
-    func_8004AD28(0x40, 0x28, "SERVICE", 6);
-    func_8004AD28(0x40, 0x30, "TEST", 6);
-    func_8004AD28(0xC0, 0x40, "1P", 2);
-    func_8004AD28(0x160, 0x40, "2P", 2);
-    func_8004AD28(0x40, 0x48, "COIN", 6);
-    func_8004AD28(0x40, 0x50, "START", 6);
-    func_8004AD28(0x40, 0x60, "LEVER", 6);
-    func_8004AD28(0x40, 0x80, "SHOT", 6);
+    Text_Print(0xA0, 0x18, "1 . I N P U T   T E S T", 0);
+    Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
+    Text_Print(0x40, 0x28, "SERVICE", 6);
+    Text_Print(0x40, 0x30, "TEST", 6);
+    Text_Print(0xC0, 0x40, "1P", 2);
+    Text_Print(0x160, 0x40, "2P", 2);
+    Text_Print(0x40, 0x48, "COIN", 6);
+    Text_Print(0x40, 0x50, "START", 6);
+    Text_Print(0x40, 0x60, "LEVER", 6);
+    Text_Print(0x40, 0x80, "SHOT", 6);
     dip = ZnSystemRead();
     sprintf((char *)HW_PTR(0x1F800000), "%d", (dip & 0x20) != 0);
-    func_8004AD28(0xC8, 0x28, (char *)HW_PTR(0x1F800000), ((dip & 0x20) != 0) * 2);
+    Text_Print(0xC8, 0x28, (char *)HW_PTR(0x1F800000), ((dip & 0x20) != 0) * 2);
     sprintf((char *)HW_PTR(0x1F800000), "%d", (dip & 0x10) != 0);
-    func_8004AD28(0xC8, 0x30, (char *)HW_PTR(0x1F800000), ((dip & 0x10) != 0) * 2);
+    Text_Print(0xC8, 0x30, (char *)HW_PTR(0x1F800000), ((dip & 0x10) != 0) * 2);
     bit = dip & 1;
     sprintf((char *)HW_PTR(0x1F800000), "%d", bit);
-    func_8004AD28(0xC8, 0x48, (char *)HW_PTR(0x1F800000), bit * 2);
+    Text_Print(0xC8, 0x48, (char *)HW_PTR(0x1F800000), bit * 2);
     sprintf((char *)HW_PTR(0x1F800000), "%d", (dip >> 1) & 1);
-    func_8004AD28(0x168, 0x48, (char *)HW_PTR(0x1F800000), dip & 2);
+    Text_Print(0x168, 0x48, (char *)HW_PTR(0x1F800000), dip & 2);
 
-    pad = D_801C2128[0].u.p[0];
+    pad = g_pad_history[0].u.p[0];
     up = (pad & 0x1000) != 0;
     down = (pad & 0x4000) != 0;
     left = (pad & 0x8000) != 0;
@@ -586,10 +586,10 @@ void func_8002CD10(void) {
     }
     for (i = 0; i < 8; i++) {
         sprintf((char *)HW_PTR(0x1F800000), "%d", lever[i]);
-        func_8004AD28((D_80072600[i].x + 0x18) * 8, (D_80072600[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
+        Text_Print((D_80072600[i].x + 0x18) * 8, (D_80072600[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
     }
 
-    pad = D_801C2128[0].u.p[1];
+    pad = g_pad_history[0].u.p[1];
     up2 = (pad & 0x1000) != 0;
     down2 = (pad & 0x4000) != 0;
     left2 = (pad & 0x8000) != 0;
@@ -616,33 +616,33 @@ void func_8002CD10(void) {
     }
     for (i = 0; i < 8; i++) {
         sprintf((char *)HW_PTR(0x1F800000), "%d", lever[i]);
-        func_8004AD28((D_80072600[i].x + 0x2C) * 8, (D_80072600[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
+        Text_Print((D_80072600[i].x + 0x2C) * 8, (D_80072600[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
     }
 
-    pad = D_801C2128[0].u.p[0] & 0xFA;
+    pad = g_pad_history[0].u.p[0] & 0xFA;
     for (i = 0; i < 3; i++) {
         on = (pad & D_800725E8[i]) > 0;
         sprintf((char *)HW_PTR(0x1F800000), "%d", on);
-        func_8004AD28((i % 3 + 0x17) * 8, (i / 3 + 0x10) * 8, (char *)HW_PTR(0x1F800000), on * 2);
+        Text_Print((i % 3 + 0x17) * 8, (i / 3 + 0x10) * 8, (char *)HW_PTR(0x1F800000), on * 2);
     }
-    on = (D_801C2128[0].u.p[0] >> 11) & 1;
+    on = (g_pad_history[0].u.p[0] >> 11) & 1;
     sprintf((char *)HW_PTR(0x1F800000), "%d", on);
-    func_8004AD28(0xC8, 0x50, (char *)HW_PTR(0x1F800000), on * 2);
+    Text_Print(0xC8, 0x50, (char *)HW_PTR(0x1F800000), on * 2);
 
-    pad = D_801C2128[0].u.p[1] & 0xFA;
+    pad = g_pad_history[0].u.p[1] & 0xFA;
     for (i = 0; i < 3; i++) {
         on = (pad & D_800725E8[i]) > 0;
         sprintf((char *)HW_PTR(0x1F800000), "%d", on);
-        func_8004AD28((i % 3 + 0x2B) * 8, (i / 3 + 0x10) * 8, (char *)HW_PTR(0x1F800000), on * 2);
+        Text_Print((i % 3 + 0x2B) * 8, (i / 3 + 0x10) * 8, (char *)HW_PTR(0x1F800000), on * 2);
     }
-    on = (D_801C2128[0].u.p[1] >> 11) & 1;
+    on = (g_pad_history[0].u.p[1] >> 11) & 1;
     sprintf((char *)HW_PTR(0x1F800000), "%d", on);
-    func_8004AD28(0x168, 0x50, (char *)HW_PTR(0x1F800000), on * 2);
+    Text_Print(0x168, 0x50, (char *)HW_PTR(0x1F800000), on * 2);
 
-    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
-        D_801711D4->state[0]--;
+    if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {
+        g_cur_thread->state[0]--;
         for (pad = 1; pad < 7; pad++) {
-            D_801711D4->state[pad] = 0;
+            g_cur_thread->state[pad] = 0;
         }
     }
 }
@@ -650,62 +650,62 @@ void func_8002CD10(void) {
 void func_8002D2C0(void) {
     s32 i;
 
-    func_8004AD28(0x98, 0x18, "2 . O U T P U T   T E S T", 0);
-    func_8004AD28(0x90, 0x38, "COIN LOCK 1P      (1P SHOT1)", 0);
-    func_8004AD28(0x90, 0x48, "COIN LOCK 2P      (2P SHOT1)", 0);
-    func_8004AD28(0x90, 0x60, "ELECTRIC COUNTER  (1P SHOT2)", 0);
-    func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
+    Text_Print(0x98, 0x18, "2 . O U T P U T   T E S T", 0);
+    Text_Print(0x90, 0x38, "COIN LOCK 1P      (1P SHOT1)", 0);
+    Text_Print(0x90, 0x48, "COIN LOCK 2P      (2P SHOT1)", 0);
+    Text_Print(0x90, 0x60, "ELECTRIC COUNTER  (1P SHOT2)", 0);
+    Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
 
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->state[2]++;
+        g_cur_thread->state[2]++;
         ZnCoinOutSet2(2);
         ZnCoinOutSet2(0x20);
     case 1:
-        if (D_801C2128[0].u.p[0] & 0x80) {
+        if (g_pad_history[0].u.p[0] & 0x80) {
             ZnCoinOutClear2(2);
         } else {
             ZnCoinOutSet2(2);
         }
-        if (D_801C2128[0].u.p[1] & 0x80) {
+        if (g_pad_history[0].u.p[1] & 0x80) {
             ZnCoinOutClear2(0x20);
         } else {
             ZnCoinOutSet2(0x20);
         }
-        switch (D_80172378.state.p[0]) {
+        switch (g_coin.state.p[0]) {
         case 0:
-            if (D_801C2128[0].u.p[0] & 0x10) {
-                D_80172378.state.p[0] = 1;
-                D_80172378.timer.p[0] = 50;
+            if (g_pad_history[0].u.p[0] & 0x10) {
+                g_coin.state.p[0] = 1;
+                g_coin.timer.p[0] = 50;
             }
             break;
         case 1:
-            if (!(D_801C2128[0].u.p[0] & 0x10)) {
-                D_80172378.state.p[0] = 0;
-                D_80172378.unk_0A++;
-                if (D_80172378.coins[0] < 0xFF) {
-                    D_80172378.coins[0]++;
+            if (!(g_pad_history[0].u.p[0] & 0x10)) {
+                g_coin.state.p[0] = 0;
+                g_coin.unk_0A++;
+                if (g_coin.coins[0] < 0xFF) {
+                    g_coin.coins[0]++;
                 }
             }
-            if (--D_80172378.timer.p[0] == 0) {
-                D_80172378.state.p[0]++;
+            if (--g_coin.timer.p[0] == 0) {
+                g_coin.state.p[0]++;
             }
             break;
         case 2:
-            if (!(D_801C2128[0].u.p[0] & 0x10)) {
-                D_80172378.state.p[0] = 0;
+            if (!(g_pad_history[0].u.p[0] & 0x10)) {
+                g_coin.state.p[0] = 0;
             }
             break;
         }
         break;
     }
 
-    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
+    if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {
         ZnCoinOutClear2(2);
         ZnCoinOutClear2(0x20);
-        D_801711D4->state[0]--;
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
     }
 }

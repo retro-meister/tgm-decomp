@@ -240,21 +240,21 @@ void func_800283A8(void) {
     s32 n;
     OT_TYPE *ot;
 
-    p = D_801C1220[D_80179770].small;
-    n = D_8012B050[D_80179770];
-    ot = &D_80179768->ot[0x44];
+    p = D_801C1220[g_db_index].small;
+    n = D_8012B050[g_db_index];
+    ot = &g_db->ot[0x44];
     while (n-- > 0) {
-        func_8005018C(ot, p++);
+        Ot_AddPrim(ot, p++);
     }
-    func_8005018C(ot, &D_8012B058[D_80179770].tpage0);
-    n = D_8012B054[D_80179770];
-    p = D_801C1220[D_80179770].big;
+    Ot_AddPrim(ot, &D_8012B058[g_db_index].tpage0);
+    n = D_8012B054[g_db_index];
+    p = D_801C1220[g_db_index].big;
     while (n-- > 0) {
-        func_8005018C(ot, p++);
+        Ot_AddPrim(ot, p++);
     }
-    func_8005018C(ot, &D_8012B058[D_80179770].tpage1);
-    D_8012B054[D_80179770] = 0;
-    D_8012B050[D_80179770] = 0;
+    Ot_AddPrim(ot, &D_8012B058[g_db_index].tpage1);
+    D_8012B054[g_db_index] = 0;
+    D_8012B050[g_db_index] = 0;
 }
 
 void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
@@ -265,7 +265,7 @@ void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
 
     cx = x;
     cy = y;
-    p = &D_801C1220[D_80179770].small[D_8012B050[D_80179770]];
+    p = &D_801C1220[g_db_index].small[D_8012B050[g_db_index]];
     left = x;
     while (*str != 0) {
         if (*str == '\n') {
@@ -289,7 +289,7 @@ void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
                     }
                 }
                 p++;
-                D_8012B050[D_80179770]++;
+                D_8012B050[g_db_index]++;
             }
             str++;
             cx += 8;
@@ -305,7 +305,7 @@ void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
 
     cx = x;
     cy = y;
-    p = &D_801C1220[D_80179770].big[D_8012B054[D_80179770]];
+    p = &D_801C1220[g_db_index].big[D_8012B054[g_db_index]];
     left = x;
     while (*str != 0) {
         if (*str == '\n') {
@@ -332,7 +332,7 @@ void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
                     }
                 }
                 p++;
-                D_8012B054[D_80179770]++;
+                D_8012B054[g_db_index]++;
             }
             if (*str == ':') {
                 cx += 8;
@@ -446,7 +446,7 @@ void func_8002882C(void) {
     SetDrawTPage(&D_8012B058[1].tpage2, 0, 1, D_8012B048);
 
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((u32 *)RAM_PTR(0x801C9000), "TIM/COL.TIM") >= 0) {
+        if (File_Load((u32 *)RAM_PTR(0x801C9000), "TIM/COL.TIM") >= 0) {
             break;
         }
     }
@@ -475,7 +475,7 @@ void func_80028D50(u8 arg0) {
         b = D_8012B058[j].b;
         for (i = 0; i < 10; i++, a++, b++, p1++, p2++) {
             if (p1->active != 0) {
-                if (i == 0 && (D_80176938[0].flags & 0x10000000)) {
+                if (i == 0 && (g_players[0].flags & 0x10000000)) {
                     a->x0 = p1->x;
                     a->y0 = p1->y + 0xC3;
                 } else {
@@ -484,7 +484,7 @@ void func_80028D50(u8 arg0) {
                 }
             }
             if (arg0 != 0 && p2->active != 0) {
-                if (i == 0 && ((D_80176938 + 1)->flags & 0x10000000)) {
+                if (i == 0 && ((g_players + 1)->flags & 0x10000000)) {
                     b->x0 = p2->x;
                     b->y0 = p2->y + 0xC3;
                 } else {
@@ -509,13 +509,13 @@ void func_80028F10(u8 arg0) {
 
     pos1 = D_800723FC[arg0][0];
     pos2 = D_800723FC[arg0][1];
-    p1 = &D_80176938[0];
-    p2 = &D_80176938[1];
+    p1 = &g_players[0];
+    p2 = &g_players[1];
     if (arg0 == 0 && (D_801C1208 & 0x400)) {
         p1 = p2;
         pos1 = D_800723FC[0][1];
     }
-    if (D_80172300.unk_10 != 0) {
+    if (g_scene.unk_10 != 0) {
         func_80029BD4(arg0, ((u32)D_801C1208 >> 12) & 1);
     }
     for (i = 0; i < 4; i++, pos1++, pos2++) {
@@ -588,22 +588,22 @@ void func_800292E4(u8 arg0) {
     PlayerState *p;
     PlayerState *p2;
 
-    ot = &D_80179768->ot[0x48];
-    p = &D_80176938[0];
-    p2 = &D_80176938[1];
+    ot = &g_db->ot[0x48];
+    p = &g_players[0];
+    p2 = &g_players[1];
     if (arg0 == 0) {
         for (i = 0; i < 2; i++) {
-            p = &D_80176938[i];
+            p = &g_players[i];
             pos = &D_8007248C[i];
             if (p->unk_35 != 0) {
                 break;
             }
         }
         if (i < 2) {
-            s = &D_8012B058[D_80179770].d[0];
+            s = &D_8012B058[g_db_index].d[0];
             s->x0 = pos->x;
             s->y0 = pos->y;
-            func_8005018C(ot, s);
+            Ot_AddPrim(ot, s);
             sprintf(buf, "%d", p->unk_35);
             if (i == 0) {
                 w = strlen(buf) * 8 + 1;
@@ -618,19 +618,19 @@ void func_800292E4(u8 arg0) {
         sprintf(buf, "%d", 2);
         pos2 = &D_800724A4[1];
         if (p->unk_35 != 0) {
-            s = &D_8012B058[D_80179770].d[0];
+            s = &D_8012B058[g_db_index].d[0];
             s->x0 = pos->x;
             s->y0 = pos->y;
-            func_8005018C(ot, s);
+            Ot_AddPrim(ot, s);
             sprintf(buf, "%d", p->unk_35);
             x = pos->x + s->w + 2;
             func_80028518((u16)x, (u16)(pos->y + 6), buf, p);
         }
         if (p2->unk_35 != 0) {
-            s = &D_8012B058[D_80179770].d[1];
+            s = &D_8012B058[g_db_index].d[1];
             s->x0 = pos2->x;
             s->y0 = pos2->y;
-            func_8005018C(ot, s);
+            Ot_AddPrim(ot, s);
             sprintf(buf, "%d", p2->unk_35);
             w = strlen(buf) * 8 + 1;
             x = pos2->x - w;
@@ -665,20 +665,20 @@ void func_800296A4(u8 arg0) {
     s32 m;
     s32 off;
 
-    ot = &D_80179768->ot[0x48];
+    ot = &g_db->ot[0x48];
     func_80028D50(arg0);
     pos1 = D_80072294[0][arg0 << 1];
     pos2 = D_80072294[0][(arg0 << 1) + 1];
-    a = D_8012B058[D_80179770].a;
-    p = &D_80176938[0];
+    a = D_8012B058[g_db_index].a;
+    p = &g_players[0];
     p2 = p + 1;
-    b = D_8012B058[D_80179770].b;
+    b = D_8012B058[g_db_index].b;
     if (arg0 == 0 && (D_801C1208 & 0x400)) {
         p = p2;
         pos1 = D_80072294[0][1];
     }
-    if (D_80172300.unk_10 != 0) {
-        func_8005018C(ot, &D_8012B058[D_80179770].c);
+    if (g_scene.unk_10 != 0) {
+        Ot_AddPrim(ot, &D_8012B058[g_db_index].c);
     }
     if (!(D_801C1208 & 8)) {
         func_800292E4(arg0);
@@ -715,7 +715,7 @@ void func_800296A4(u8 arg0) {
             } else {
                 a->clut = D_8012B04A;
             }
-            func_8005018C(ot, a);
+            Ot_AddPrim(ot, a);
         }
         if (arg0 != 0 && pos2->active != 0) {
             if (i == 2) {
@@ -748,10 +748,10 @@ void func_800296A4(u8 arg0) {
             } else {
                 b->clut = D_8012B04A;
             }
-            func_8005018C(ot, b);
+            Ot_AddPrim(ot, b);
         }
     }
-    func_8005018C(ot, &D_8012B058[D_80179770].tpage2);
+    Ot_AddPrim(ot, &D_8012B058[g_db_index].tpage2);
 }
 
 void func_80029BD4(u8 mode, s32 alt) {
@@ -772,7 +772,7 @@ void func_80029BD4(u8 mode, s32 alt) {
         s = &D_8012B058[i].c;
         s->x0 = pos->x;
         s->y0 = pos->y;
-        if (D_80172300.unk_10 >= 2) {
+        if (g_scene.unk_10 >= 2) {
             s->u0 = 0x50;
             s->v0 = 0x44;
         } else {
@@ -780,7 +780,7 @@ void func_80029BD4(u8 mode, s32 alt) {
             s->v0 = 0x44;
         }
     }
-    sprintf(buf, "%d", D_80172300.unk_10);
+    sprintf(buf, "%d", g_scene.unk_10);
     if (mode != 0) {
         x = pos->x - 3 - strlen(buf) * 8;
         func_80028518((u16)x, (u16)(pos->y - 3), buf, NULL);
@@ -790,7 +790,7 @@ void func_80029BD4(u8 mode, s32 alt) {
     }
 }
 
-void func_80029D44(u32 *addr, TimPos *pos) {
+void Tim_LoadAt(u32 *addr, TimPos *pos) {
     TIM_IMAGE img;
 
     OpenTIM(addr);
@@ -812,8 +812,8 @@ s32 func_80029DDC(void) {
     s16 lv2;
 
     active = 0;
-    p1 = &D_80176938[0];
-    p2 = &D_80176938[1];
+    p1 = &g_players[0];
+    p2 = &g_players[1];
     if ((p1->flags & 0x100001) == 1) {
         active = 1;
     } else {
@@ -848,7 +848,7 @@ s32 func_80029DDC(void) {
                     p1->unk_66++;
                     func_8002A228(p1);
                     if (!(D_801C1208 & 8)) {
-                        func_8003F028(0, 0x1B, -1);
+                        Sound_Play(0, 0x1B, -1);
                     }
                     D_800724D4 = p1->unk_62;
                     if (p1->unk_62 >= p2->unk_62) {
@@ -871,7 +871,7 @@ s32 func_80029DDC(void) {
                     p2->unk_66++;
                     func_8002A228(p2);
                     if (!(D_801C1208 & 8)) {
-                        func_8003F028(0, 0x1B, -1);
+                        Sound_Play(0, 0x1B, -1);
                     }
                     D_800724D8 = p2->unk_62;
                     if (p2->unk_62 >= p1->unk_62) {
@@ -896,7 +896,7 @@ s32 func_80029DDC(void) {
                     p1->unk_66++;
                     func_8002A228(p1);
                     if (!(D_801C1208 & 8)) {
-                        func_8003F028(0, 0x1B, -1);
+                        Sound_Play(0, 0x1B, -1);
                     }
                 }
                 D_800724D4 = p1->unk_62;
@@ -917,7 +917,7 @@ s32 func_80029DDC(void) {
             p2->unk_66++;
             func_8002A228(p2);
             if (!(D_801C1208 & 8)) {
-                func_8003F028(0, 0x1B, -1);
+                Sound_Play(0, 0x1B, -1);
             }
             D_800724D8 = p2->unk_62;
             return p2->unk_66;
@@ -977,7 +977,7 @@ s32 func_8002A378(PlayerState *p) {
     }
     if (promoted) {
         func_8002A580(p);
-        func_8003F028(0, 0x1D, -1);
+        Sound_Play(0, 0x1D, -1);
         p->unk_58 = p->unk_54;
         p->unk_70 = func_8002A544(p->grade);
         return 1;
@@ -996,7 +996,7 @@ void func_8002A460(PlayerState *p) {
     p->flags |= 0x100000;
     if (p->grade > 16 && p->score >= func_8002A544(p->grade) && p->unk_54 <= D_80073D24 && p->unk_68 == 3) {
         func_8002A580(p);
-        func_8003F028(0, 0x1E, -1);
+        Sound_Play(0, 0x1E, -1);
         p->grade = 18;
         p->unk_58 = p->unk_54;
     }
@@ -1019,7 +1019,7 @@ void func_8002A580(PlayerState *p) {
     } else {
         e = &D_80072384[p->unk_34][2];
     }
-    o = func_8004FDF4();
+    o = Object_Alloc();
     if (o != NULL) {
         o->active = 1;
         o->type = 10;
@@ -1109,16 +1109,16 @@ void func_8002A7D4(u8 arg0) {
     u16 x;
     u16 y;
 
-    ps0 = D_80176938;
-    ot = &D_80179768->ot[0x44];
+    ps0 = g_players;
+    ot = &g_db->ot[0x44];
     pos[0] = D_800724DC[arg0][0];
     pos[1] = D_800724DC[arg0][1];
-    ps1 = &D_80176938[1];
+    ps1 = &g_players[1];
     if (arg0 == 0 && (D_801C1208 & 0x400)) {
         ps0 = ps1;
         pos[0] = D_800724DC[0][1];
     }
-    row = D_8012B428[D_80179770];
+    row = D_8012B428[g_db_index];
     for (i = 0; i < 2; i++) {
         if (arg0 == 0 && i != 0) {
             continue;
@@ -1181,8 +1181,8 @@ void func_8002A7D4(u8 arg0) {
             bar->y2 = y + 2;
             bar->x3 = x + lv;
             bar->y3 = y + 2;
-            func_8005018C(ot + 1, bg);
-            func_8005018C(ot, bar);
+            Ot_AddPrim(ot + 1, bg);
+            Ot_AddPrim(ot, bar);
         }
         n = ps->unk_66;
         if (D_80073CC4[(s16)(n < 10 ? n : 9)] > D_80073CC4[9]) {

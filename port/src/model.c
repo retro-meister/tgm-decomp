@@ -1,4 +1,4 @@
-/* The game's model renderer, func_80050BD0, hand-written GTE assembly in the
+/* The game's model renderer, Model_Draw, hand-written GTE assembly in the
  * original (build/split/asm/game_04018c.s).
  *
  * A model is up to eight sections, always in this order: textured flat and
@@ -137,7 +137,7 @@ static int IsRaw(const void *p) {
            (b >= port_hw_mem && b < port_hw_mem + sizeof(port_hw_mem));
 }
 
-void func_80050BD0(void *model, OT_TYPE *ot, s32 idx) {
+void Model_Draw(void *model, OT_TYPE *ot, s32 idx) {
     u8 *a = model;
     int buf = idx != 0;
     int raw = IsRaw(model);

@@ -128,7 +128,7 @@ void func_8004387C(Task8004387C *task) {
         D_80185BC8->vz = 5;
         D_80185BC8->vy = 14;
         D_80185BC8->vx = -70;
-        j = D_80179770;
+        j = g_db_index;
         gte_ldv0(D_80185BC8);
         gte_rtps();
         pa = &w->f4[0][j];
@@ -151,11 +151,11 @@ void func_8004387C(Task8004387C *task) {
         gte_rtps();
         gte_stsxy(&pb->x1);
         z1 = (z1 + z0) / 2;
-        AddPrim(&D_80179768->ot[z1 / 4], pa);
-        AddPrim(&D_80179768->ot[z1 / 4], pb);
+        AddPrim(&g_db->ot[z1 / 4], pa);
+        AddPrim(&g_db->ot[z1 / 4], pb);
         if (task->timer[0] < 40 && (task->timer[0] & 1)) {
             if (task->timer[1] == 1) {
-                func_8003F028(0, 16, -1);
+                Sound_Play(0, 16, -1);
             }
             z0 = task->timer[1];
             for (j = 1; j <= w->lines; j++) {
@@ -179,7 +179,7 @@ void func_8004387C(Task8004387C *task) {
                 p->field[i][j] = 0;
             }
         }
-        func_8003F028(0, 3, -1);
+        Sound_Play(0, 3, -1);
         for (i = 1; i < 21 - w->lines; i++) {
             for (j = 1; j < 11; j++) {
                 p->field[i][j] = p->field[i + w->lines][j];
@@ -276,7 +276,7 @@ void func_80043FA8(PlayerTask *task) {
     case 6:
         p->unk_80[1] -= 16;
         if (--task->timer[1] == 0) {
-            func_8003F028(0, 3, -1);
+            Sound_Play(0, 3, -1);
             task->timer[1] = 12;
             task->step++;
         }
@@ -353,10 +353,10 @@ void func_80043FA8(PlayerTask *task) {
             }
             if (n >= 2) {
                 other->unk_AA += n;
-                func_8003F028(0, 6, -1);
+                Sound_Play(0, 6, -1);
             }
             if (i != 0) {
-                func_8003F028(0, 3, -1);
+                Sound_Play(0, 3, -1);
                 for (j = 1; j < 21 - i; j++) {
                     for (k = 1; k < 11; k++) {
                         p->field[j][k] = p->field[j + i][k];

@@ -120,7 +120,7 @@ void func_8004A018(PlayerTask *task) {
                 }
             }
         }
-        func_8003F028(0, 3, -1);
+        Sound_Play(0, 3, -1);
         task->step++;
         break;
     case 8:
@@ -134,7 +134,7 @@ void func_8004A018(PlayerTask *task) {
     case 9:
         if (--task->timer[0] <= 0) {
             if (func_80049D54(p)) {
-                func_8003F028(0, 3, -1);
+                Sound_Play(0, 3, -1);
             }
             task->timer[0] = 50;
             task->step++;
@@ -243,7 +243,7 @@ void func_8004A390(PlayerTask *task) {
                 }
             }
         }
-        func_8003F028(0, 3, -1);
+        Sound_Play(0, 3, -1);
         task->step++;
         break;
     case 8:
@@ -257,7 +257,7 @@ void func_8004A390(PlayerTask *task) {
     case 9:
         if (--task->timer[0] <= 0) {
             if (func_80049D54(p)) {
-                func_8003F028(0, 3, -1);
+                Sound_Play(0, 3, -1);
             }
             task->timer[0] = 50;
             task->step++;

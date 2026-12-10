@@ -1,10 +1,10 @@
 #include "game.h"
 
-CoinState D_80172378;
+CoinState g_coin;
 SysConfig D_801C0068;
 s32 D_801C1208;
-u16 D_801859F0;
-u16 D_801C2120[2];
+u16 g_system_settings;
+u16 g_pad_pressed[2];
 void func_800209C0(s32 arg0, s32 arg1);
 
 s32 func_8001D920(s32 player) {
@@ -20,13 +20,13 @@ s32 func_8001D920(s32 player) {
         if (player == 0) {
             mask = 0x200;
         }
-        mode = D_801859F0 & 0x1F;
-        if (mode == 0x11 || D_80172378.credits[player] != 0) {
-            if ((D_801C2120[player] & 0x800) && !(flags & mask)) {
+        mode = g_system_settings & 0x1F;
+        if (mode == 0x11 || g_coin.credits[player] != 0) {
+            if ((g_pad_pressed[player] & 0x800) && !(flags & mask)) {
                 if (mode != 0x11) {
                     func_800209C0(player, D_801C0068.unk_0E[player]);
                 } else {
-                    D_80172378.unk_18++;
+                    g_coin.unk_18++;
                 }
                 return 1;
             }
@@ -50,7 +50,7 @@ void func_8001DA04(void) {
     level = 0x1F00;
     while (1) {
         i = 0;
-        func_8005186C();
+        Task_Yield();
         rect->y = 0x1F8;
         y = 0x1F8;
         rect->w = 1;

@@ -30,8 +30,8 @@
       }
     },
     {
-      "name": "rng_step",
-      "target_path": "build/objdiff/rng_step.target.o",
+      "name": "Rng_Next",
+      "target_path": "build/objdiff/Rng_Next.target.o",
       "base_path": "build/split/objects/src/rng.c.o",
       "metadata": {
         "complete": true
@@ -278,32 +278,32 @@
       }
     },
     {
-      "name": "func_8003EC28",
-      "target_path": "build/objdiff/func_8003EC28.target.o",
+      "name": "Sound_Init",
+      "target_path": "build/objdiff/Sound_Init.target.o",
       "base_path": "build/split/objects/src/sound.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8003F4F4",
-      "target_path": "build/objdiff/func_8003F4F4.target.o",
+      "name": "File_Load",
+      "target_path": "build/objdiff/File_Load.target.o",
       "base_path": "build/split/objects/src/file.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_80040C68",
-      "target_path": "build/objdiff/func_80040C68.target.o",
+      "name": "Display_Init",
+      "target_path": "build/objdiff/Display_Init.target.o",
       "base_path": "build/split/objects/src/display.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_80041A68",
-      "target_path": "build/objdiff/func_80041A68.target.o",
+      "name": "VBlank_Handler",
+      "target_path": "build/objdiff/VBlank_Handler.target.o",
       "base_path": "build/split/objects/src/system.c.o",
       "metadata": {
         "complete": true

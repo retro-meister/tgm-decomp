@@ -40,7 +40,7 @@ void func_8003C768(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -74,14 +74,14 @@ void func_8003C7F4(RingEffect *t) {
     sv->vx = 0;
     sv->vy = 0x142;
     sv->vz = 0;
-    SetRotMatrix(&D_80176938[t->arg]);
-    SetTransMatrix(&D_80176938[t->arg]);
+    SetRotMatrix(&g_players[t->arg]);
+    SetTransMatrix(&g_players[t->arg]);
     gte_ldv0(sv);
     gte_rtps();
     gte_stsxy((u32 *)sv);
     w->cx = sv->vx;
     w->cy = sv->vy;
-    func_8003F028(0, 0xD, -1);
+    Sound_Play(0, 0xD, -1);
 }
 
 void func_8003CA6C(RingEffect *e) {
@@ -96,47 +96,47 @@ void func_8003CA6C(RingEffect *e) {
     p = &e->prims;
     tick = D_801C1208 & 2;
     tick = !tick;
-    p->ring[0][D_80179770].tpage = 0x25;
-    p->ring[0][D_80179770].clut = 0x2B94;
-    setUV4(&p->ring[0][D_80179770], 0, 0x82, 0x2B, 0x82, 0, 0xAD, 0x2B, 0xAD);
-    p->disc[0][D_80179770].tpage = 0x25;
-    p->disc[0][D_80179770].clut = 0x2B94;
-    setUV4(&p->disc[0][D_80179770], 0, 0x82, 0x2B, 0x82, 0, 0xAD, 0x2B, 0xAD);
+    p->ring[0][g_db_index].tpage = 0x25;
+    p->ring[0][g_db_index].clut = 0x2B94;
+    setUV4(&p->ring[0][g_db_index], 0, 0x82, 0x2B, 0x82, 0, 0xAD, 0x2B, 0xAD);
+    p->disc[0][g_db_index].tpage = 0x25;
+    p->disc[0][g_db_index].clut = 0x2B94;
+    setUV4(&p->disc[0][g_db_index], 0, 0x82, 0x2B, 0x82, 0, 0xAD, 0x2B, 0xAD);
 
     ang = e->angB;
     r = e->outer;
     cx = p->cx;
     cy = p->cy;
     c = 0x84 - r;
-    setRGB0(&p->disc[0][D_80179770], c, c, c);
-    p->disc[0][D_80179770].x0 = cx + (((r >> 1) * rsin(ang)) >> 12);
-    p->disc[0][D_80179770].y0 = cy + (((r >> 1) * rcos(ang)) >> 12);
+    setRGB0(&p->disc[0][g_db_index], c, c, c);
+    p->disc[0][g_db_index].x0 = cx + (((r >> 1) * rsin(ang)) >> 12);
+    p->disc[0][g_db_index].y0 = cy + (((r >> 1) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->disc[0][D_80179770].x1 = cx + (((r >> 1) * rsin(ang)) >> 12);
-    p->disc[0][D_80179770].y1 = cy + (((r >> 1) * rcos(ang)) >> 12);
+    p->disc[0][g_db_index].x1 = cx + (((r >> 1) * rsin(ang)) >> 12);
+    p->disc[0][g_db_index].y1 = cy + (((r >> 1) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->disc[0][D_80179770].x3 = cx + (((r >> 1) * rsin(ang)) >> 12);
-    p->disc[0][D_80179770].y3 = cy + (((r >> 1) * rcos(ang)) >> 12);
+    p->disc[0][g_db_index].x3 = cx + (((r >> 1) * rsin(ang)) >> 12);
+    p->disc[0][g_db_index].y3 = cy + (((r >> 1) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->disc[0][D_80179770].x2 = cx + (((r >> 1) * rsin(ang)) >> 12);
-    p->disc[0][D_80179770].y2 = cy + (((r >> 1) * rcos(ang)) >> 12);
+    p->disc[0][g_db_index].x2 = cx + (((r >> 1) * rsin(ang)) >> 12);
+    p->disc[0][g_db_index].y2 = cy + (((r >> 1) * rcos(ang)) >> 12);
 
     ang = e->angA;
     r = e->inner;
-    p->ring[0][D_80179770].x0 = cx + (((r / 2) * rsin(ang)) >> 12);
-    p->ring[0][D_80179770].y0 = cy + (((r / 2) * rcos(ang)) >> 12);
+    p->ring[0][g_db_index].x0 = cx + (((r / 2) * rsin(ang)) >> 12);
+    p->ring[0][g_db_index].y0 = cy + (((r / 2) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->ring[0][D_80179770].x1 = cx + (((r / 2) * rsin(ang)) >> 12);
-    p->ring[0][D_80179770].y1 = cy + (((r / 2) * rcos(ang)) >> 12);
+    p->ring[0][g_db_index].x1 = cx + (((r / 2) * rsin(ang)) >> 12);
+    p->ring[0][g_db_index].y1 = cy + (((r / 2) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->ring[0][D_80179770].x3 = cx + (((r / 2) * rsin(ang)) >> 12);
-    p->ring[0][D_80179770].y3 = cy + (((r / 2) * rcos(ang)) >> 12);
+    p->ring[0][g_db_index].x3 = cx + (((r / 2) * rsin(ang)) >> 12);
+    p->ring[0][g_db_index].y3 = cy + (((r / 2) * rcos(ang)) >> 12);
     ang -= 0x400;
-    p->ring[0][D_80179770].x2 = cx + (((r / 2) * rsin(ang)) >> 12);
-    p->ring[0][D_80179770].y2 = cy + (((r / 2) * rcos(ang)) >> 12);
+    p->ring[0][g_db_index].x2 = cx + (((r / 2) * rsin(ang)) >> 12);
+    p->ring[0][g_db_index].y2 = cy + (((r / 2) * rcos(ang)) >> 12);
 
-    func_8005018C(&D_80179768->ot[5], &p->disc[0][D_80179770]);
-    func_8005018C(&D_80179768->ot[5], &p->tpage[D_80179770]);
+    Ot_AddPrim(&g_db->ot[5], &p->disc[0][g_db_index]);
+    Ot_AddPrim(&g_db->ot[5], &p->tpage[g_db_index]);
 
     if (tick) {
         e->angA = (e->angA - 0x28) & 0xFFF;

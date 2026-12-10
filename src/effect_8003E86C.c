@@ -54,7 +54,7 @@ void func_8003E86C(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -107,8 +107,8 @@ void func_8003EA44(Task8003EA44 *t) {
     OT_TYPE *ot;
 
     w = &t->work;
-    ot = &D_80179768->ot[2];
-    p = &w->poly[D_80179770];
+    ot = &g_db->ot[2];
+    p = &w->poly[g_db_index];
     switch (w->unk_58) {
     case 0:
         w->unk_58++;
@@ -150,5 +150,5 @@ void func_8003EA44(Task8003EA44 *t) {
         t->state++;
         break;
     }
-    func_8005018C(ot, p);
+    Ot_AddPrim(ot, p);
 }

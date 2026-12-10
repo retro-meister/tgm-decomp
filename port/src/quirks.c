@@ -10,8 +10,8 @@
 static Unk594 unassigned_record[2];
 
 void PortQuirksInit(void) {
-    D_80176938[0].unk_594 = &unassigned_record[0];
-    D_80176938[1].unk_594 = &unassigned_record[1];
+    g_players[0].unk_594 = &unassigned_record[0];
+    g_players[1].unk_594 = &unassigned_record[1];
 }
 
 #include <string.h>

@@ -59,7 +59,7 @@ void func_80031C40(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -242,7 +242,7 @@ void func_80032328(CubeObj *o) {
     func_800313D8(w->rot, 'x');
     SetRotMatrix(D_801C1218);
     SetTransMatrix(D_801C1218);
-    func_80050BD0(&w->model, D_80179768->ot, D_80179770);
+    Model_Draw(&w->model, g_db->ot, g_db_index);
     if (!(D_801C1208 & 3)) {
         w->rot -= 500;
         w->x.l += w->vx;

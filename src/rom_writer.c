@@ -2,9 +2,9 @@
 #include "psyq.h"
 
 
-Process *D_801711D4;
+Process *g_cur_thread;
 
-s32 func_8003F4F4(void *dst, char *name);
+s32 File_Load(void *dst, char *name);
 void SetDispMask(s32 arg0);
 
 typedef struct {
@@ -36,91 +36,91 @@ void func_800303F0(void) {
     u32 j;
     s32 addr;
 
-    func_8004AD28(0xB8, 0x18, "6. R O M  W R I T E R", 0);
-    func_8004AD28(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
-    switch (D_801711D4->state[1]) {
+    Text_Print(0xB8, 0x18, "6. R O M  W R I T E R", 0);
+    Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
+    switch (g_cur_thread->state[1]) {
     case 0:
         D_8012B564 = 0;
         D_8012B566 = 0;
         D_8012B55C = 0x1F000000;
-        D_801711D4->state[2] = 0;
-        D_801711D4->state[1]++;
+        g_cur_thread->state[2] = 0;
+        g_cur_thread->state[1]++;
         SetDispMask(1);
         for (i = 0x804F8000; i < 0x80500000; i += 4) {
             *(u32 *)i = 0;
         }
         VSync(0);
         if (ZnBusRegSet(0, (ZnBusRegGet(0) & ~0xF0) | 0x20) == -1) {
-            D_801711D4->state[1] = 0x5A;
+            g_cur_thread->state[1] = 0x5A;
         }
         VSync(0);
         if (ZnBusRegSet(2, (ZnBusRegGet(2) & ~0x2FF) | 0x267) == -1) {
-            D_801711D4->state[1] = 0x5A;
+            g_cur_thread->state[1] = 0x5A;
         }
         VSync(0);
         if (ZnBusRegSet(3, (ZnBusRegGet(3) & ~0x2FF) | 0x267) == -1) {
-            D_801711D4->state[1] = 0x5A;
+            g_cur_thread->state[1] = 0x5A;
         }
-        if (D_801C2128[0].u.p[0] & 0x10) {
-            D_801711D4->state[1] = 0x64;
+        if (g_pad_history[0].u.p[0] & 0x10) {
+            g_cur_thread->state[1] = 0x64;
         }
-        if (D_801C2128[0].u.p[0] & 0x40) {
-            D_801711D4->state[1] = 0x65;
+        if (g_pad_history[0].u.p[0] & 0x40) {
+            g_cur_thread->state[1] = 0x65;
         }
         break;
     case 1:
-        switch (D_801711D4->state[2]) {
+        switch (g_cur_thread->state[2]) {
         case 0:
         case 1:
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             break;
         case 2:
             if (func_80054074(D_8012B564) == 0) {
-                D_801711D4->state[1] = 0x5B;
+                g_cur_thread->state[1] = 0x5B;
                 return;
             }
             if (D_8012B564 == 0) {
                 D_8012B564++;
             } else {
-                D_801711D4->state[1]++;
+                g_cur_thread->state[1]++;
             }
-            D_801711D4->state[2] = 0;
+            g_cur_thread->state[2] = 0;
             break;
         }
         break;
     case 2:
-        D_8012B550 = func_8003F4F4((void *)0x80800000, "rom/start.bin");
+        D_8012B550 = File_Load((void *)0x80800000, "rom/start.bin");
         if (D_8012B550 != -1) {
-            D_801711D4->state[1]++;
+            g_cur_thread->state[1]++;
         }
         break;
     case 3:
-        switch (D_801711D4->state[2]) {
+        switch (g_cur_thread->state[2]) {
         case 0:
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             break;
         case 1:
             D_8012B550 = (D_8012B550 + 8) & ~3;
             if (func_80054228(D_8012B55C, 0x80800000, D_8012B550)) {
                 D_8012B55C += D_8012B550 / 2 * 2;
-                D_801711D4->state[1]++;
+                g_cur_thread->state[1]++;
             } else {
-                D_801711D4->state[1] = 0x5C;
+                g_cur_thread->state[1] = 0x5C;
             }
-            D_801711D4->state[2] = 0;
+            g_cur_thread->state[2] = 0;
             break;
         }
         break;
     case 4:
-        D_8012B554 = func_8003F4F4((void *)0x80800000, "MAIN.BIN");
+        D_8012B554 = File_Load((void *)0x80800000, "MAIN.BIN");
         if (D_8012B554 != -1) {
-            D_801711D4->state[1]++;
+            g_cur_thread->state[1]++;
         }
         break;
     case 5:
-        switch (D_801711D4->state[2]) {
+        switch (g_cur_thread->state[2]) {
         case 0:
-            D_801711D4->state[2] = 1;
+            g_cur_thread->state[2] = 1;
             D_8012B560 = (RomEntry *)0x804F8000;
             break;
         case 1:
@@ -131,110 +131,110 @@ void func_800303F0(void) {
             if (func_80054228(D_8012B55C, 0x80800000, D_8012B554)) {
                 D_8012B566++;
                 D_8012B560++;
-                D_801711D4->state[1]++;
+                g_cur_thread->state[1]++;
                 D_8012B55C += D_8012B554 / 2 * 2;
             } else {
-                D_801711D4->state[1] = 0x5D;
+                g_cur_thread->state[1] = 0x5D;
             }
-            D_801711D4->state[2] = 0;
+            g_cur_thread->state[2] = 0;
             func_80054228(0x1F100000, 0x80800000, D_8012B554);
             break;
         }
         break;
     case 6:
-        switch (D_801711D4->state[2]) {
+        switch (g_cur_thread->state[2]) {
         case 0:
             D_8012B55C = 0x1F400000;
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             break;
         case 1:
             strcpy(D_8012B560->name, g_rom_file_table[D_8012B566]);
             D_8012B560->offset = D_8012B55C;
             if (strcmp(g_rom_file_table[D_8012B566], "FILEEND") == 0) {
-                D_801711D4->state[2] = 0;
-                D_801711D4->state[1]++;
+                g_cur_thread->state[2] = 0;
+                g_cur_thread->state[1]++;
             } else {
-                D_8012B558 = func_8003F4F4((void *)0x801C9000, g_rom_file_table[D_8012B566]);
+                D_8012B558 = File_Load((void *)0x801C9000, g_rom_file_table[D_8012B566]);
                 if (D_8012B558 != -1) {
-                    D_801711D4->state[2]++;
+                    g_cur_thread->state[2]++;
                 }
             }
             break;
         case 2:
             D_8012B558 = (D_8012B558 + 8) & ~3;
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             D_8012B560->size = D_8012B558;
             break;
         case 3:
             if (func_80054228(D_8012B55C, 0x801C9000, D_8012B558)) {
-                D_801711D4->state[2] = 4;
-                D_801711D4->work[0] = 1;
+                g_cur_thread->state[2] = 4;
+                g_cur_thread->work[0] = 1;
                 D_8012B566++;
                 D_8012B560++;
                 D_8012B55C += D_8012B558 / 2 * 2;
             } else {
-                D_801711D4->state[1] = 0x5E;
-                D_801711D4->state[2] = 0;
+                g_cur_thread->state[1] = 0x5E;
+                g_cur_thread->state[2] = 0;
             }
             break;
         case 4:
-            if (--D_801711D4->work[0] == 0) {
-                D_801711D4->state[2] = 1;
+            if (--g_cur_thread->work[0] == 0) {
+                g_cur_thread->state[2] = 1;
             }
             break;
         }
         break;
     case 7:
-        switch (D_801711D4->state[2]) {
+        switch (g_cur_thread->state[2]) {
         case 0:
         case 1:
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             break;
         case 2:
             if (func_80054228(0x1F3F8000, 0x804F8000, 0x8000)) {
-                D_801711D4->state[1]++;
+                g_cur_thread->state[1]++;
             } else {
-                D_801711D4->state[1] = 0x5F;
+                g_cur_thread->state[1] = 0x5F;
             }
-            D_801711D4->state[2] = 0;
+            g_cur_thread->state[2] = 0;
             break;
         }
         break;
     case 8:
         sprintf((char *)0x1F800000, "WRITE OK");
-        func_8004AD28(0xC8, 0x98, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x98, (char *)0x1F800000, 0);
         break;
     case 0x5A:
         sprintf((char *)0x1F800000, "INITIALIZE ERROR");
-        func_8004AD28(0xC8, 0x98, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x98, (char *)0x1F800000, 0);
         break;
     case 0x5B:
         sprintf((char *)0x1F800000, "ERASE ERROR");
-        func_8004AD28(0xC8, 0x98, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x98, (char *)0x1F800000, 0);
         break;
     case 0x5C:
         sprintf((char *)0x1F800000, "IPL WRITE ERROR");
-        func_8004AD28(0xC8, 0x98, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x98, (char *)0x1F800000, 0);
         break;
     case 0x5D:
         sprintf((char *)0x1F800000, "MAIN WRITE ERROR");
-        func_8004AD28(0xC8, 0x98, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x98, (char *)0x1F800000, 0);
         break;
     case 0x5E:
         sprintf((char *)0x1F800000, "DATA WRITE ERROR");
-        func_8004AD28(0xC8, 0x98, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x98, (char *)0x1F800000, 0);
         break;
     case 0x5F:
         sprintf((char *)0x1F800000, "DIR WRITE ERROR");
-        func_8004AD28(0xC8, 0x98, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x98, (char *)0x1F800000, 0);
         break;
     case 0x64:
         sprintf((char *)0x1F800000, "MAKE MAIN ROM FILE");
-        func_8004AD28(0xA0, 0x98, (char *)0x1F800000, 0);
-        switch (D_801711D4->state[2]) {
+        Text_Print(0xA0, 0x98, (char *)0x1F800000, 0);
+        switch (g_cur_thread->state[2]) {
         case 0:
         case 1:
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             break;
         case 2:
             addr = 0x1F000000;
@@ -250,76 +250,76 @@ void func_800303F0(void) {
                     addr += 0x80000;
                 }
             }
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             break;
         default:
             sprintf((char *)0x1F800000, "END");
-            func_8004AD28(0xC8, 0xB0, (char *)0x1F800000, 0);
+            Text_Print(0xC8, 0xB0, (char *)0x1F800000, 0);
             break;
         }
         break;
     case 0x65:
         sprintf((char *)0x1F800000, "MAKE DEBUG ROM FILE");
-        func_8004AD28(0xA0, 0x50, (char *)0x1F800000, 0);
-        switch (D_801711D4->state[2]) {
+        Text_Print(0xA0, 0x50, (char *)0x1F800000, 0);
+        switch (g_cur_thread->state[2]) {
         case 0:
         case 1:
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             break;
         case 2:
             sprintf((char *)0x1F800000, "sim:ROMFILE/DEBUG%02X.ROM", *(u8 *)0x1FBFFFFF);
             sprintf((char *)0x1F800080, "sim:ROMFILE/DEBUG%02X.SUM", *(u8 *)0x1FBFFFFF);
             func_8003FE08(0x1FB80000);
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             break;
         default:
             sprintf((char *)0x1F800000, "END");
-            func_8004AD28(0xC8, 0xB0, (char *)0x1F800000, 0);
+            Text_Print(0xC8, 0xB0, (char *)0x1F800000, 0);
             break;
         }
         break;
     }
-    switch (D_801711D4->state[1]) {
+    switch (g_cur_thread->state[1]) {
     case 8:
         sprintf((char *)0x1F800000, "COMPLETE");
-        func_8004AD28(0xC8, 0xA0, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0xA0, (char *)0x1F800000, 0);
     case 7:
     case 0x5F:
         sprintf((char *)0x1F800000, "DIR ENTRY WRITE");
-        func_8004AD28(0xC8, 0x80, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x80, (char *)0x1F800000, 0);
     case 6:
     case 0x5E:
         sprintf((char *)0x1F800000, "%s   %x", g_rom_file_table[D_8012B566], D_8012B558);
-        func_8004AD28(0xC8, 0x78, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x78, (char *)0x1F800000, 0);
     case 5:
     case 0x5D:
         sprintf((char *)0x1F800000, "MAIN WRITE");
-        func_8004AD28(0xC8, 0x70, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x70, (char *)0x1F800000, 0);
     case 4:
         sprintf((char *)0x1F800000, "MAIN LOAD  %x", D_8012B554);
-        func_8004AD28(0xC8, 0x68, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x68, (char *)0x1F800000, 0);
     case 3:
     case 0x5C:
         sprintf((char *)0x1F800000, "IPL WRITE");
-        func_8004AD28(0xC8, 0x60, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x60, (char *)0x1F800000, 0);
     case 2:
         sprintf((char *)0x1F800000, "IPL LOAD  %x", D_8012B550);
-        func_8004AD28(0xC8, 0x58, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x58, (char *)0x1F800000, 0);
     case 1:
     case 0x5B:
         sprintf((char *)0x1F800000, "ERASE  %d", D_8012B564);
-        func_8004AD28(0xC8, 0x50, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0x50, (char *)0x1F800000, 0);
     case 0:
     case 0x5A:
         sprintf((char *)0x1F800000, "****  FLASH ROM WRITER V0.001  ****");
-        func_8004AD28(0x78, 0x28, (char *)0x1F800000, 0);
+        Text_Print(0x78, 0x28, (char *)0x1F800000, 0);
         sprintf((char *)0x1F800000, "ROM ADDRESS  %x", D_8012B55C);
-        func_8004AD28(0xC8, 0xB8, (char *)0x1F800000, 0);
+        Text_Print(0xC8, 0xB8, (char *)0x1F800000, 0);
     }
-    if ((D_801C2128[0].u.p[0] & 0x880) == 0x880) {
-        D_801711D4->state[0]--;
+    if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {
+        g_cur_thread->state[0]--;
         for (i = 1; i < 7; i++) {
-            D_801711D4->state[i] = 0;
+            g_cur_thread->state[i] = 0;
         }
         func_800396E4();
     }

@@ -53,32 +53,32 @@ void func_8004A710(void) {
     OT_TYPE *ot1;
     OT_TYPE *ot2;
 
-    sp8 = D_801797B0[D_80179770].unk_0000;
-    n = D_801C3958[D_80179770];
-    ot1 = &D_80179768->ot[0x404];
-    ot2 = &D_80179768->ot[3];
+    sp8 = D_801797B0[g_db_index].unk_0000;
+    n = D_801C3958[g_db_index];
+    ot1 = &g_db->ot[0x404];
+    ot2 = &g_db->ot[3];
     while (n-- > 0) {
-        func_8005018C(ot1, sp8++);
+        Ot_AddPrim(ot1, sp8++);
     }
-    func_8005018C(ot1, &D_80172808[D_80179770]);
+    Ot_AddPrim(ot1, &D_80172808[g_db_index]);
 
-    n = D_801C5BB4[D_80179770];
-    sp8 = D_801797B0[D_80179770].unk_0800;
+    n = D_801C5BB4[g_db_index];
+    sp8 = D_801797B0[g_db_index].unk_0800;
     while (n-- > 0) {
-        func_8005018C(ot2, sp8++);
+        Ot_AddPrim(ot2, sp8++);
     }
-    func_8005018C(ot2, &D_80177488[D_80179770]);
+    Ot_AddPrim(ot2, &D_80177488[g_db_index]);
 
-    n = D_801C5C9C[D_80179770];
-    sp = D_801797B0[D_80179770].unk_3800;
+    n = D_801C5C9C[g_db_index];
+    sp = D_801797B0[g_db_index].unk_3800;
     while (n-- > 0) {
-        func_8005018C(ot2, sp++);
+        Ot_AddPrim(ot2, sp++);
     }
-    func_8005018C(ot2, &D_80179370[D_80179770]);
+    Ot_AddPrim(ot2, &D_80179370[g_db_index]);
 
-    D_801C3958[D_80179770] = 0;
-    D_801C5BB4[D_80179770] = 0;
-    D_801C5C9C[D_80179770] = 0;
+    D_801C3958[g_db_index] = 0;
+    D_801C5BB4[g_db_index] = 0;
+    D_801C5C9C[g_db_index] = 0;
 }
 
 void func_8004A8E0(void) {
@@ -148,7 +148,7 @@ void func_8004AC00(s32 x, s32 y, u8 *str, s32 color) {
     cx = x;
     cy = y;
     col = color;
-    sp = &D_801797B0[D_80179770].unk_0000[D_801C3958[D_80179770]];
+    sp = &D_801797B0[g_db_index].unk_0000[D_801C3958[g_db_index]];
     code = 0x75;
     {
         s16 sx = x;
@@ -172,7 +172,7 @@ void func_8004AC00(s32 x, s32 y, u8 *str, s32 color) {
                     sp->code = code;
                     sp->clut = D_801859F8[col];
                     sp++;
-                    D_801C3958[D_80179770]++;
+                    D_801C3958[g_db_index]++;
                 }
                 str++;
                 cx += 8;
@@ -181,7 +181,7 @@ void func_8004AC00(s32 x, s32 y, u8 *str, s32 color) {
     }
 }
 
-void func_8004AD28(s32 x, s32 y, u8 *str, s32 color) {
+void Text_Print(s32 x, s32 y, u8 *str, s32 color) {
     s16 cx;
     s16 cy;
     s16 sx;
@@ -193,7 +193,7 @@ void func_8004AD28(s32 x, s32 y, u8 *str, s32 color) {
     cy = y;
     col = color;
     code = 0x75;
-    sp = &D_801797B0[D_80179770].unk_0800[D_801C5BB4[D_80179770]];
+    sp = &D_801797B0[g_db_index].unk_0800[D_801C5BB4[g_db_index]];
     sx = x;
     if (color & 0x80) {
         col = color & 0x7F;
@@ -212,7 +212,7 @@ void func_8004AD28(s32 x, s32 y, u8 *str, s32 color) {
                 sp->v0 = (*str >> 4) * 8;
                 sp->code = code;
                 sp->clut = D_801859F8[col];
-                D_801C5BB4[D_80179770]++;
+                D_801C5BB4[g_db_index]++;
                 sp++;
             }
             if (*str == ' ') {
@@ -237,7 +237,7 @@ void func_8004AE68(s32 x, s32 y, u8 *str, s32 color) {
     cy = y;
     col = color;
     code = 0x65;
-    sp = &D_801797B0[D_80179770].unk_3800[D_801C5C9C[D_80179770]];
+    sp = &D_801797B0[g_db_index].unk_3800[D_801C5C9C[g_db_index]];
     sx = x;
     if (color & 0x80) {
         col = color & 0x7F;
@@ -258,7 +258,7 @@ void func_8004AE68(s32 x, s32 y, u8 *str, s32 color) {
                 sp->code = code;
                 sp->clut = D_801C3960[col];
                 sp++;
-                D_801C5C9C[D_80179770]++;
+                D_801C5C9C[g_db_index]++;
             }
             str++;
             cx += 9;
@@ -358,7 +358,7 @@ void func_8004B188(PlayerTask *task) {
                 }
             }
             if ((s16)(task->unk_04 % 60) == 0) {
-                func_8003F028(0, 0x11, -1);
+                Sound_Play(0, 0x11, -1);
             }
             task->unk_04++;
         } else {
@@ -435,7 +435,7 @@ void func_8004B43C(PlayerTask *task) {
         if (++task->unk_02 >= 30) {
             *(FieldCopy *)other->field = w->save;
             task->unk_02 = 0;
-            func_8003F028(0, 0x1C, -1);
+            Sound_Play(0, 0x1C, -1);
             task->step++;
         }
         break;
@@ -449,7 +449,7 @@ void func_8004B43C(PlayerTask *task) {
         other->unk_80[1] = (task->unk_02 & 2) ? 3 : -3;
         k = w->list[task->unk_02];
         if (k != 0) {
-            obj = func_8004FDF4();
+            obj = Object_Alloc();
             if (obj != NULL) {
                 obj->active = 1;
                 obj->type = 0;

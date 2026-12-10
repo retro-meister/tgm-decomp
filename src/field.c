@@ -1,6 +1,6 @@
 #include "game.h"
 
-void func_8003EEA8(s16 arg0);
+void Sound_KeyOff(s16 arg0);
 s32 func_8001A23C(PlayerState *p) {
     s32 level = 9;
     s32 sum;
@@ -77,11 +77,11 @@ void func_8001A3E0(PlayerState *p) {
     }
     if (count < 10) {
         p->unk_A8 = 0;
-        func_8003EEA8(p->unk_34 + 6);
+        Sound_KeyOff(p->unk_34 + 6);
         p->flags &= ~0x4000;
     } else if (count != p->unk_A8) {
         p->unk_A8 = count;
-        func_8003F028(0, 8, p->unk_34 + 6);
+        Sound_Play(0, 8, p->unk_34 + 6);
         SsUtSetVVol(p->unk_34 + 6, count * 2, count * 2);
     }
 }
@@ -129,7 +129,7 @@ void func_8001A5A8(PlayerState *p) {
     Object *o;
 
     if (n >= 5) {
-        o = func_8004FDF4();
+        o = Object_Alloc();
         if (o != NULL) {
             o->active = 1;
             o->type = 7;
@@ -162,7 +162,7 @@ void func_8001A664(PlayerState *p) {
                 x = 0xD6;
             }
         }
-        func_8004AD28(x, 0x96, (char *)HW_PTR(0x1F800000), 0xE);
+        Text_Print(x, 0x96, (char *)HW_PTR(0x1F800000), 0xE);
     }
 }
 
@@ -189,7 +189,7 @@ void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines) {
             }
         }
     }
-    o = func_8004FDF4();
+    o = Object_Alloc();
     if (o != NULL) {
         o->active = 1;
         o->type = 1;

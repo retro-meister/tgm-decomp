@@ -42,7 +42,7 @@ void func_8003E028(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -74,7 +74,7 @@ void func_8003E0D0(Task8003E0D0 *t) {
             x = 0xA0;
         }
         y = 0x78;
-        obj = func_8004FDF4();
+        obj = Object_Alloc();
         if (obj != NULL) {
             obj->active = 1;
             obj->type = 6;
@@ -83,7 +83,7 @@ void func_8003E0D0(Task8003E0D0 *t) {
             obj->unk_AA = x;
             obj->unk_AE = y;
         }
-        obj = func_8004FDF4();
+        obj = Object_Alloc();
         if (obj != NULL) {
             obj->active = 1;
             obj->type = 6;

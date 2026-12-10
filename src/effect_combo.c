@@ -61,7 +61,7 @@ void func_8003E330(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -133,7 +133,7 @@ void func_8003E554(Task3E554 *task) {
     s32 left;
 
     work = &task->work;
-    ot = &D_80179768->ot[1];
+    ot = &g_db->ot[1];
     if (work->owner->unk_50 < 2) {
         sprintf(buf, "%d", work->owner->unk_74);
     } else {
@@ -143,10 +143,10 @@ void func_8003E554(Task3E554 *task) {
     w = strlen(buf) * 4 - 40;
     y = task->y;
     x = left - w;
-    func_8004AD28(x, y, buf, 0);
-    poly = &work->poly[D_80179770];
-    func_8005018C(ot, poly);
-    func_8005018C(ot, &work->tpage[D_80179770]);
+    Text_Print(x, y, buf, 0);
+    poly = &work->poly[g_db_index];
+    Ot_AddPrim(ot, poly);
+    Ot_AddPrim(ot, &work->tpage[g_db_index]);
     if (D_801C1208 & 3) {
         return;
     }

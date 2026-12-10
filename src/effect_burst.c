@@ -45,7 +45,7 @@ typedef struct {
     u8 pad00[0x28];
     Point16 pt[8];
 } Scratch;
-extern u16 D_8017976C;
+extern u16 g_frame_count;
 
 void func_8003D17C(Task *task);
 void func_8003D4B0(BurstTask *t);
@@ -62,7 +62,7 @@ void func_8003D0F0(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -110,14 +110,14 @@ void func_8003D17C(Task *task) {
     case 1:
     case 2:
     case 3:
-        func_8003F028(0, 0x22, -1);
+        Sound_Play(0, 0x22, -1);
         break;
     case 4:
     case 5:
-        func_8003F028(0, 0xB, -1);
+        Sound_Play(0, 0xB, -1);
         break;
     default:
-        func_8003F028(0, 9, -1);
+        Sound_Play(0, 9, -1);
         break;
     }
 }
@@ -189,7 +189,7 @@ void func_8003D4B0(BurstTask *t) {
             if (--t->timer == 0) {
                 t->phase++;
             }
-            if (D_8017976C % 6 == 0) {
+            if (g_frame_count % 6 == 0) {
                 for (i = 0; i < 10; i++) {
                     for (j = 3; j > 0; j--) {
                         w->pt[i][j].x = w->pt[i][j - 1].x;
@@ -212,10 +212,10 @@ void func_8003D4B0(BurstTask *t) {
         }
         for (i = 0; i < 10; i++) {
             for (j = 0; j < 3; j++) {
-                setXY2(&w->line[i][j][D_80179770],
+                setXY2(&w->line[i][j][g_db_index],
                        w->pt[i][j].x >> 12, w->pt[i][j].y >> 12,
                        w->pt[i][j + 1].x >> 12, w->pt[i][j + 1].y >> 12);
-                func_8005018C(&D_80179768->ot[5], &w->line[i][j][D_80179770]);
+                Ot_AddPrim(&g_db->ot[5], &w->line[i][j][g_db_index]);
             }
         }
         val = t->timer;
@@ -223,30 +223,30 @@ void func_8003D4B0(BurstTask *t) {
         cx = w->cx;
         cy = w->cy;
         for (i = 0; i < 8; i++) {
-            setRGB0(&w->tri[i][D_80179770], val, val, val);
+            setRGB0(&w->tri[i][g_db_index], val, val, val);
             if (tick) {
                 if (mode & 1) {
-                    w->tri[i][D_80179770].r0 += 0x20;
+                    w->tri[i][g_db_index].r0 += 0x20;
                 }
                 if (mode & 2) {
-                    w->tri[i][D_80179770].g0 += 0x20;
+                    w->tri[i][g_db_index].g0 += 0x20;
                 }
                 if (mode & 4) {
-                    w->tri[i][D_80179770].b0 += 0x20;
+                    w->tri[i][g_db_index].b0 += 0x20;
                 }
             }
-            w->tri[i][D_80179770].x0 = cx;
-            w->tri[i][D_80179770].y0 = cy;
-            w->tri[i][D_80179770].x1 = sp->pt[i].x + cx;
-            w->tri[i][D_80179770].y1 = sp->pt[i].y + cy;
-            w->tri[i][D_80179770].x2 = sp->pt[(i + 1) % 8].x + cx;
-            w->tri[i][D_80179770].y2 = sp->pt[(i + 1) % 8].y + cy;
-            func_8005018C(&D_80179768->ot[5], &w->tri[i][D_80179770]);
+            w->tri[i][g_db_index].x0 = cx;
+            w->tri[i][g_db_index].y0 = cy;
+            w->tri[i][g_db_index].x1 = sp->pt[i].x + cx;
+            w->tri[i][g_db_index].y1 = sp->pt[i].y + cy;
+            w->tri[i][g_db_index].x2 = sp->pt[(i + 1) % 8].x + cx;
+            w->tri[i][g_db_index].y2 = sp->pt[(i + 1) % 8].y + cy;
+            Ot_AddPrim(&g_db->ot[5], &w->tri[i][g_db_index]);
         }
         break;
     case 2:
         t->state++;
         break;
     }
-    func_8005018C(&D_80179768->ot[5], &w->tpage[D_80179770]);
+    Ot_AddPrim(&g_db->ot[5], &w->tpage[g_db_index]);
 }

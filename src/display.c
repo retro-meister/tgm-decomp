@@ -67,7 +67,7 @@ typedef struct {
     s32 v[5];
 } WidthTable;
 u16 D_801C5C10[4];
-u16 D_80172358;
+u16 g_vblank_count;
 u16 D_80172374;
 
 void func_80040EB4(CameraView *cam);
@@ -78,7 +78,7 @@ MATRIX D_800741FC = {
     { 0, 0, 0 },
 };
 
-void func_80040C68(s32 arg0, s32 arg1, s32 arg2) {
+void Display_Init(s32 arg0, s32 arg1, s32 arg2) {
     MATRIX unused_mtx;
     RECT rect;
     s32 y;
@@ -112,8 +112,8 @@ void func_80040C68(s32 arg0, s32 arg1, s32 arg2) {
     SetColorMatrix(&D_800741FC);
     ClearOTagR(DB_BUF[0].ot, 0x41A);
     ClearOTagR(DB_BUF[1].ot, 0x41A);
-    D_80179770 = 0;
-    D_80179768 = &DB_BUF[0];
+    g_db_index = 0;
+    g_db = &DB_BUF[0];
 }
 
 void func_80040E60(Unk80040E60 *arg0) {
@@ -282,7 +282,7 @@ void func_80041744(void) {
     SetDispMask(1);
 }
 
-void func_800417C8(void) {
+void Debug_VramViewer(void) {
     s32 x = 0;
     s32 y = 0;
     s32 wi = 1;
@@ -292,24 +292,24 @@ void func_800417C8(void) {
     s32 h_tbl[2] = { 480, 240 };
 
     VSync(0);
-    D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
+    g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
     do {
-        if (D_801C2128[0].u.p[0] & 0x1000) {
+        if (g_pad_history[0].u.p[0] & 0x1000) {
             y -= 8;
         }
-        if (D_801C2128[0].u.p[0] & 0x4000) {
+        if (g_pad_history[0].u.p[0] & 0x4000) {
             y += 8;
         }
-        if (D_801C2128[0].u.p[0] & 0x8000) {
+        if (g_pad_history[0].u.p[0] & 0x8000) {
             x -= 8;
         }
-        if (D_801C2128[0].u.p[0] & 0x2000) {
+        if (g_pad_history[0].u.p[0] & 0x2000) {
             x += 8;
         }
-        if (D_801C2120[0] & 0x10) {
+        if (g_pad_pressed[0] & 0x10) {
             wi = (wi + 1) % 5;
         }
-        if (D_801C2120[0] & 0x40) {
+        if (g_pad_pressed[0] & 0x40) {
             hi = (hi + 1) % 2;
         }
         x = (x < 0) ? 0 : ((x <= 1023 - w_tbl.v[wi]) ? x : 1023 - w_tbl.v[wi]);
@@ -318,7 +318,7 @@ void func_800417C8(void) {
         VSync(0);
         PutDispEnv(&disp);
     } while (D_801C5C10[3] & 0x2000);
-    D_80172358 = 1;
+    g_vblank_count = 1;
 }
 
 s16 func_800419F0(void) {

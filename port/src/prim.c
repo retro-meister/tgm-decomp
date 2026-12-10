@@ -3,4 +3,4 @@
 #include "common.h"
 #include "psyq.h"
 
-void func_8005018C(OT_TYPE* ot, void* prim) { addPrim(ot, prim); }
+void Ot_AddPrim(OT_TYPE* ot, void* prim) { addPrim(ot, prim); }

@@ -352,7 +352,7 @@ void func_80044F94(void) {
     D_801C0068.unk_12 = 0;
 }
 
-void func_80045088(void) {
+void Ranking_Save(void) {
     u32 i;
     s32 size;
 
@@ -376,21 +376,21 @@ void func_8004512C(void) {
     s32 i;
     HudShades *h;
 
-    s = D_8013C7E8[D_80179770];
-    i = D_8013D6E8[D_80179770];
-    D_8013C7D8 = &D_80179768->ot[0x44];
-    h = &D_80170698[D_80179770];
+    s = D_8013C7E8[g_db_index];
+    i = D_8013D6E8[g_db_index];
+    D_8013C7D8 = &g_db->ot[0x44];
+    h = &D_80170698[g_db_index];
     while (i-- > 0) {
-        func_8005018C(D_8013C7D8, s++);
+        Ot_AddPrim(D_8013C7D8, s++);
     }
-    i = D_8013D838[D_80179770];
-    s = D_8013D6F8[D_80179770];
+    i = D_8013D838[g_db_index];
+    s = D_8013D6F8[g_db_index];
     while (i-- > 0) {
-        func_8005018C(D_8013C7D8, s++);
+        Ot_AddPrim(D_8013C7D8, s++);
     }
-    func_8005018C(D_8013C7D8, &h->tpage[0]);
-    D_8013D6E8[D_80179770] = 0;
-    D_8013D838[D_80179770] = 0;
+    Ot_AddPrim(D_8013C7D8, &h->tpage[0]);
+    D_8013D6E8[g_db_index] = 0;
+    D_8013D838[g_db_index] = 0;
 }
 
 void func_80045294(void) {
@@ -403,18 +403,18 @@ void func_800452C8(void) {
     s16 i;
     s16 j;
 
-    D_8013C7D8 = &D_80179768->ot[0x44];
-    h = &D_80170698[D_80179770];
-    func_8005018C(D_8013C7D8, &h->spr[0]);
-    func_8005018C(D_8013C7D8, &h->spr[1]);
-    func_8005018C(D_8013C7D8, &h->bg[0]);
-    func_8005018C(D_8013C7D8, &h->bg[1]);
+    D_8013C7D8 = &g_db->ot[0x44];
+    h = &D_80170698[g_db_index];
+    Ot_AddPrim(D_8013C7D8, &h->spr[0]);
+    Ot_AddPrim(D_8013C7D8, &h->spr[1]);
+    Ot_AddPrim(D_8013C7D8, &h->bg[0]);
+    Ot_AddPrim(D_8013C7D8, &h->bg[1]);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 3; j++) {
-            func_8005018C(D_8013C7D8, &h->row[i][j]);
+            Ot_AddPrim(D_8013C7D8, &h->row[i][j]);
         }
     }
-    func_8005018C(D_8013C7D8, &h->tpage[1]);
+    Ot_AddPrim(D_8013C7D8, &h->tpage[1]);
 }
 
 s32 func_800453F8(void) {
@@ -427,7 +427,7 @@ s32 func_800453F8(void) {
     s32 k;
     s16 t;
 
-    h = &D_80170698[D_80179770];
+    h = &D_80170698[g_db_index];
     s = &D_8013D8B8;
     if (s->state >= 5) {
         func_8004626C();
@@ -480,8 +480,8 @@ s32 func_800453F8(void) {
             }
         }
         if (D_800747BC[0].x - s->timer * 3 == D_800747A4[0].x) {
-            D_80170698[D_80179770 ^ 1] = D_80170698[D_80179770];
-            func_8003F028(0, 3, -1);
+            D_80170698[g_db_index ^ 1] = D_80170698[g_db_index];
+            Sound_Play(0, 3, -1);
             s->timer = 40;
             s->state++;
         }
@@ -534,7 +534,7 @@ s32 func_800453F8(void) {
         if (s->flags == 0xFF) {
             s->flags = 0;
             s->pos = 30;
-            D_80170698[D_80179770 ^ 1] = D_80170698[D_80179770];
+            D_80170698[g_db_index ^ 1] = D_80170698[g_db_index];
             s->state++;
         }
         break;
@@ -573,7 +573,7 @@ s32 func_800453F8(void) {
             p->b3 = b;
         }
         if (a <= 0 && b <= 0) {
-            D_80170698[D_80179770 ^ 1] = D_80170698[D_80179770];
+            D_80170698[g_db_index ^ 1] = D_80170698[g_db_index];
             s->timer = 0;
             s->pos = 0;
             s->state++;
@@ -583,15 +583,15 @@ s32 func_800453F8(void) {
     default:
         return 0;
     }
-    D_8013C7D8 = &D_80179768->ot[0x42];
+    D_8013C7D8 = &g_db->ot[0x42];
     if (s->state != 0) {
         for (i = 0; i < 6; i++) {
-            func_8005018C(D_8013C7D8, &h->shadeB[i]);
+            Ot_AddPrim(D_8013C7D8, &h->shadeB[i]);
         }
         if (s->state >= 5) {
-            func_8005018C(D_8013C7D8, &D_8013D8A8[D_80179770]);
+            Ot_AddPrim(D_8013C7D8, &D_8013D8A8[g_db_index]);
         } else {
-            func_8005018C(D_8013C7D8, &D_8013D898[D_80179770]);
+            Ot_AddPrim(D_8013C7D8, &D_8013D898[g_db_index]);
         }
     } else {
         s->state++;
@@ -682,14 +682,14 @@ s32 func_80046170(char *arg0) {
 }
 
 void func_8004626C(void) {
-    HudShades *h = &D_80170698[D_80179770];
+    HudShades *h = &D_80170698[g_db_index];
     POLY_G4 *p;
     s32 i;
     s32 hit;
 
     func_800452C8();
     func_80045CD0();
-    D_8013C7D8 = &D_80179768->ot[0x44];
+    D_8013C7D8 = &g_db->ot[0x44];
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
@@ -714,10 +714,10 @@ void func_8004626C(void) {
             p->b2 = 0;
             p->r3 = 0;
             p->b3 = 0;
-            func_8005018C(D_8013C7D8 + 1, p);
+            Ot_AddPrim(D_8013C7D8 + 1, p);
         }
     }
-    func_8005018C(D_8013C7D8 + 1, &D_8013D888[D_80179770]);
+    Ot_AddPrim(D_8013C7D8 + 1, &D_8013D888[g_db_index]);
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
@@ -742,10 +742,10 @@ void func_8004626C(void) {
             p->r3 = 0x80;
             p->g3 = 0x80;
             p->b3 = 0x80;
-            func_8005018C(D_8013C7D8 + 1, p);
+            Ot_AddPrim(D_8013C7D8 + 1, p);
         }
     }
-    func_8005018C(D_8013C7D8 + 1, &D_8013D878[D_80179770]);
+    Ot_AddPrim(D_8013C7D8 + 1, &D_8013D878[g_db_index]);
     func_800406E0();
 }
 
@@ -757,7 +757,7 @@ void func_80046524(u16 x, u16 y, u8 *str, u8 color) {
     s16 step;
     u8 c;
 
-    s = &D_8013C7E8[D_80179770][D_8013D6E8[D_80179770]];
+    s = &D_8013C7E8[g_db_index][D_8013D6E8[g_db_index]];
     start_x = x;
     step = 12;
     if (color == 0xFF) {
@@ -788,7 +788,7 @@ void func_80046524(u16 x, u16 y, u8 *str, u8 color) {
                 s->b0 = D_800746D4;
             }
             s++;
-            D_8013D6E8[D_80179770]++;
+            D_8013D6E8[g_db_index]++;
         }
         if (c == ':') {
             s16 narrow = step - 4;
@@ -806,7 +806,7 @@ void func_80046708(u16 x, u16 y, u8 *str, u8 color) {
     s16 start_x;
     u8 c;
 
-    s = &D_8013D6F8[D_80179770][D_8013D838[D_80179770]];
+    s = &D_8013D6F8[g_db_index][D_8013D838[g_db_index]];
     start_x = x;
     while ((c = *str) != 0) {
         if (c == '\n') {
@@ -820,7 +820,7 @@ void func_80046708(u16 x, u16 y, u8 *str, u8 color) {
                 s->x0 = x;
                 s->y0 = y;
                 s->clut = D_8013D848[color];
-                D_8013D838[D_80179770]++;
+                D_8013D838[g_db_index]++;
                 if (func_800469F0(-1) == 0) {
                     s->r0 = 0x80;
                     s->g0 = 0x80;
@@ -921,8 +921,8 @@ void func_80046AF8(void) {
     s32 y;
 
     count = 0;
-    g = &D_8013D8C8[D_80179770];
-    D_8013C7D8 = &D_80179768->ot[0x44];
+    g = &D_8013D8C8[g_db_index];
+    D_8013C7D8 = &g_db->ot[0x44];
     for (i = 0; i < 6; i++) {
         if (i < 3) {
             val = D_80170330[i].unk_0E;
@@ -937,12 +937,12 @@ void func_80046AF8(void) {
             func_80028518((u16)(x + 0x94), (u16)(y + 4), buf, NULL);
             s->x0 = x + 0x87;
             s->y0 = y + 1;
-            func_8005018C(D_8013C7D8, s);
+            Ot_AddPrim(D_8013C7D8, s);
             count++;
         }
     }
     if (count != 0) {
-        func_8005018C(D_8013C7D8, &g->tpage);
+        Ot_AddPrim(D_8013C7D8, &g->tpage);
     }
 }
 

@@ -53,7 +53,7 @@ void func_8003C168(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -83,14 +83,14 @@ void func_8003C1F4(Task8003C1F4 *t) {
     sv->vx = 0;
     sv->vy = 0x134;
     sv->vz = 0;
-    SetRotMatrix(&D_80176938[t->arg]);
-    SetTransMatrix(&D_80176938[t->arg]);
+    SetRotMatrix(&g_players[t->arg]);
+    SetTransMatrix(&g_players[t->arg]);
     gte_ldv0(sv);
     gte_rtps();
     gte_stsxy((u32 *)sv);
     w->cx = sv->vx;
     w->cy = sv->vy;
-    func_8003F028(0, 0xD, -1);
+    Sound_Play(0, 0xD, -1);
 }
 
 void func_8003C40C(Task *task) {
@@ -139,26 +139,26 @@ void func_8003C40C(Task *task) {
         }
     }
     for (i = 0; i < 32; i++) {
-        work->poly[i][D_80179770].x0 = cx;
-        work->poly[i][D_80179770].y0 = cy;
-        work->poly[i][D_80179770].x1 = pt->p[i].x;
-        work->poly[i][D_80179770].y1 = pt->p[i].y;
-        work->poly[i][D_80179770].x2 = pt->p[(i + 1) & 31].x;
-        work->poly[i][D_80179770].y2 = pt->p[(i + 1) & 31].y;
+        work->poly[i][g_db_index].x0 = cx;
+        work->poly[i][g_db_index].y0 = cy;
+        work->poly[i][g_db_index].x1 = pt->p[i].x;
+        work->poly[i][g_db_index].y1 = pt->p[i].y;
+        work->poly[i][g_db_index].x2 = pt->p[(i + 1) & 31].x;
+        work->poly[i][g_db_index].y2 = pt->p[(i + 1) & 31].y;
         if (fade) {
-            cr = work->poly[i][D_80179770].r0;
-            cg = work->poly[i][D_80179770].g0;
-            r = work->poly[i][D_80179770].b0;
+            cr = work->poly[i][g_db_index].r0;
+            cg = work->poly[i][g_db_index].g0;
+            r = work->poly[i][g_db_index].b0;
             cr += -cr >> 3;
-            (work->poly[i] + D_80179770)->r0 = cr;
+            (work->poly[i] + g_db_index)->r0 = cr;
             cg += -cg >> 3;
-            (work->poly[i] + D_80179770)->g0 = cg;
+            (work->poly[i] + g_db_index)->g0 = cg;
             r += -r >> 3;
-            (work->poly[i] + D_80179770)->b0 = r;
+            (work->poly[i] + g_db_index)->b0 = r;
         }
-        func_8005018C(&D_80179768->ot[4], &work->poly[i][D_80179770]);
+        Ot_AddPrim(&g_db->ot[4], &work->poly[i][g_db_index]);
     }
-    func_8005018C(&D_80179768->ot[4], &work->tpage[D_80179770]);
+    Ot_AddPrim(&g_db->ot[4], &work->tpage[g_db_index]);
     if (tick) {
         task->unk_08--;
         if ((s16)task->unk_08 == 0) {

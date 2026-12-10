@@ -170,7 +170,7 @@ static void Dump(OT_TYPE *start) {
 }
 
 static void Shot(void) {
-    RECT r = D_80179768->disp.disp;
+    RECT r = g_db->disp.disp;
     u16 *vram;
     u8 *rgb;
     void *png;

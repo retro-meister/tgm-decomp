@@ -152,7 +152,7 @@ typedef struct {
     u8 pad_69[0x17];
 } Process;
 
-/* Pooled game object (D_80185BE0, 0x6A entries); fields past the header are per-type work data. */
+/* Pooled game object (g_objects, 0x6A entries); fields past the header are per-type work data. */
 typedef struct Object {
     u8 active;
     u8 unk_01;
@@ -248,7 +248,7 @@ typedef struct {
 } SysConfig;
 
 /* Confirmed globals */
-extern ClutFade D_801774D0[];
+extern ClutFade g_clut_fades[];
 extern TextPrims D_801C1220[2];
 extern MatrixStack *D_80185848;
 typedef struct {
@@ -282,15 +282,15 @@ typedef struct {
     DR_TPAGE tpage[2];
 } HudPrims;
 
-extern PlayerState D_80176938[2];
+extern PlayerState g_players[2];
 extern HudPrims D_80172394;
 #ifdef __psyz
-#define HUD_COIN_STATE(h) (&D_80172378)
+#define HUD_COIN_STATE(h) (&g_coin)
 #else
 #define HUD_COIN_STATE(h) ((CoinState *)(h) - 1)
 #endif
-extern CoinState D_80172378;
-extern Process *D_801711D4;
+extern CoinState g_coin;
+extern Process *g_cur_thread;
 
 typedef struct {
     DISPENV disp;
@@ -300,9 +300,9 @@ typedef struct {
 
 #define DB_BUF ((DB *)RAM_PTR(0x801E8000))
 
-extern DB *D_80179768;
-void func_8005018C(OT_TYPE *ot, void *prim);
-void func_80050BD0(void *model, OT_TYPE *ot, s32 idx);
+extern DB *g_db;
+void Ot_AddPrim(OT_TYPE *ot, void *prim);
+void Model_Draw(void *model, OT_TYPE *ot, s32 idx);
 
 typedef struct {
     s16 count;
@@ -355,7 +355,7 @@ extern MATRIX *D_801C11FC;
 extern MATRIX *D_801C1214;
 extern s16 D_8012B568[][3];
 extern s32 D_80072C78[];
-extern u16 D_801C2120[2];
+extern u16 g_pad_pressed[2];
 typedef struct {
     union {
         u32 raw;
@@ -363,7 +363,7 @@ typedef struct {
     } u;
     u32 pad;
 } PadSlot;
-extern PadSlot D_801C2128[4];
+extern PadSlot g_pad_history[4];
 extern MATRIX *D_801C1218;
 extern MATRIX *D_80170298;
 extern MATRIX *D_801C1200;
@@ -373,12 +373,12 @@ extern s16 D_80073CC4[10];
 extern s32 D_800747F8;
 extern u8 D_800747FC[4];
 extern u8 D_80074800[4];
-extern s16 D_801C1204;
+extern s16 g_game_settings;
 extern s32 D_801C1208;
 extern u32 D_801C005C;
 extern SysConfig D_801C0068;
-extern SceneState D_80172300;
-extern u16 D_801859F0;
+extern SceneState g_scene;
+extern u16 g_system_settings;
 extern s16 D_801859B4;
 extern s16 D_801859B6;
 extern s16 D_801C120C;
@@ -397,26 +397,26 @@ extern s32 D_80172328[6][2];
 extern u8 D_80176930;
 extern u8 D_80179764[2];
 extern s32 D_800741F4;
-extern u8 D_8017688C;
-extern u32 D_801859A0;
-extern u16 D_80179474;
-extern s32 D_80179770;
+extern u8 g_pause_state;
+extern u32 g_debug_flags;
+extern u16 g_random_seed;
+extern s32 g_db_index;
 extern void MulRotMatrix0(MATRIX *a, MATRIX *b);
 
 /* Game functions */
 void func_80020120(s32 arg0, s32 arg1);
 void func_800202C4(s32 arg0, s32 arg1);
-void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
-s32 func_8003F4F4(void *dst, char *name);
-Object *func_8004FDF4(void);
-void func_8004FE30();
+void Sound_Play(s32 arg0, s32 arg1, s32 arg2);
+s32 File_Load(void *dst, char *name);
+Object *Object_Alloc(void);
+void Object_Free();
 void CloseTh(s32 arg0);
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void SetSemiTrans(void *p, s32 abe);
 s32 rsin(s32 a);
 s32 rcos(s32 a);
-void func_8005186C(void);
+void Task_Yield(void);
 s32 ZnSystemRead(void);
 void func_80011550(PlayerState *p);
 void func_800209C0(s32 player, s32 id);
@@ -429,11 +429,11 @@ void SetPolyFT4(POLY_FT4 *p);
 void SetPolyG4(POLY_G4 *p);
 void SetSprt(SPRT *p);
 u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-void func_80041D6C(void);
-void func_8003EFD8(s32 arg0);
+void Debug_PauseLoop(void);
+void Sound_CloseVab(s32 arg0);
 
 /* Matched game functions */
-s32 rng_step(s32 *seed, s32 advance);
+s32 Rng_Next(s32 *seed, s32 advance);
 
 s32 rand(void);
 
@@ -464,7 +464,7 @@ typedef struct {
 
 #ifdef __psyz
 u8 func_800491D0(void);
-u16 func_8004FF24(TimHeader *tim, s16 x, s16 y, u16 clut);
+u16 Tim_Upload(TimHeader *tim, s16 x, s16 y, u16 clut);
 #endif
 
 /* Functions called from more than one file. */
@@ -473,9 +473,9 @@ void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps);
 s32 func_800491AC(void);
 void func_8004FB54(s32 i);
 void func_8004AE68(s32 x, s32 y, u8 *str, s32 color);
-void func_8004AD28(s32 x, s32 y, u8 *str, s32 color);
-void func_8004F724(s16 arg0);
-void func_8004F6C4(s32 i, void *func);
+void Text_Print(s32 x, s32 y, u8 *str, s32 color);
+void Thread_Wait(s16 arg0);
+void Thread_Start(s32 i, void *func);
 void func_8004F2E4(u32 index, s16 x, u32 *data, s32 w);
 void func_8004AC00(s32 x, s32 y, u8 *str, s32 color);
 void func_80048ECC(s16 arg0);
@@ -484,7 +484,7 @@ s16 func_800419F0(void);
 void func_80040BBC(u32 *arg0);
 s32 func_80040788(void);
 s32 func_800403D0(s32 n);
-void func_8003EDF4(s16 arg0);
+void Music_Queue(s16 arg0);
 s32 func_8002A378(PlayerState *p);
 s32 func_80049EE4(PlayerState *p);
 void func_80053178(PlayerState *p);

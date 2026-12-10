@@ -15,16 +15,16 @@ s32 func_8001A374(PlayerState *p);
 void func_8002EBA4(void);
 void func_800396E4(void);
 s32 func_80039728(u8, u8, s16);
-s32 func_8003F4F4(void *dst, char *name);
+s32 File_Load(void *dst, char *name);
 void func_8003F8F0(u32 *, s32);
 void func_8004F038(void);
-void func_8004F808(void (*fn)(void));
+void Thread_Exec(void (*fn)(void));
 s32 rand(void);
 void SetSemiTrans(void *p, s32 abe);
 void SetSprt(SPRT *p);
-s32 func_8004F8AC(void);
+s32 Logo_Load(void);
 void func_8004FAE8(void);
-void func_8004FA5C(s32 i);
+void Logo_Draw(s32 i);
 void func_800406E0(void);
 void func_800404B4(void);
 extern char **D_8007A4B0[];
@@ -68,7 +68,7 @@ typedef struct {
 typedef struct {
     u8 data[32];
 } DemoHeader;
-u16 D_801C42C8[2];
+u16 g_pad_changed[2];
 void func_800100C4(void);
 void func_800107CC(PlayerState *p);
 void func_8001026C(PlayerState *p);
@@ -78,41 +78,41 @@ void func_8001A320(PlayerState *p);
 void func_8001E7E4(void);
 void func_80031558(void);
 void func_8004EF04(void);
-void func_8004FD6C(void);
-void func_8004FEA0(void);
+void Object_InitPool(void);
+void Object_UpdateAll(void);
 s32 KanjiFntOpen(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void SetTile(TILE *p);
 #define DEMO_FRAME()                                                    \
-    if (!(D_801C1208 & 1) && D_80176938[0].unk_25 < 110) {              \
+    if (!(D_801C1208 & 1) && g_players[0].unk_25 < 110) {              \
         pad = *w->demo & 0xFF9D;                                        \
-        D_801C2128[0].u.p[0] = pad;                                            \
-        D_801C2120[0] = pad & ~D_801C2128[1].u.p[0];                           \
-        D_801C42C8[0] = D_801C2128[1].u.p[0] ^ pad;                            \
+        g_pad_history[0].u.p[0] = pad;                                            \
+        g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];                           \
+        g_pad_changed[0] = g_pad_history[1].u.p[0] ^ pad;                            \
         w->demo++;                                                      \
-        D_801711D4->work[4]++;                                           \
+        g_cur_thread->work[4]++;                                           \
     } else {                                                            \
-        D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];                                  \
+        g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];                                  \
     }                                                                   \
-    p1 = &D_80176938[0];                                                \
+    p1 = &g_players[0];                                                \
     D_801C1208 = D_801C005C;                                            \
     func_800107CC(p1);                                                  \
-    func_8004FEA0();                                                    \
+    Object_UpdateAll();                                                    \
     func_800155B4();                                                    \
     func_80033DA4();                                                    \
-    func_8005018C(&D_80179768->ot[0x84], &w->back[D_80179770]);            \
-    func_8005018C(&D_80179768->ot[0x84], &w->frame[D_80179770]);           \
-    func_8005018C(&D_80179768->ot[0x84], &w->bgL[D_80179770]);             \
-    func_8005018C(&D_80179768->ot[0x84], &w->bgR[D_80179770])
+    Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);            \
+    Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);           \
+    Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);             \
+    Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index])
 #define DEMO_TIMER()                                                    \
-    if (--D_801711D4->work[5] == 0) {                                    \
+    if (--g_cur_thread->work[5] == 0) {                                    \
         D_801C005C &= ~1;                                               \
-        D_80176938[0].flags &= ~8;                                      \
+        g_players[0].flags &= ~8;                                      \
     }
 #define DEMO_NEXT(t)                                                    \
-    D_801711D4->work[5] = (t);                                           \
-    D_801711D4->state[3]++;                                             \
+    g_cur_thread->work[5] = (t);                                           \
+    g_cur_thread->state[3]++;                                             \
     D_801C005C |= 1;                                                    \
-    D_80176938[0].flags |= 8
+    g_players[0].flags |= 8
 #define setWH(p, _w, _h) \
     (p)->w = (_w), (p)->h = (_h)
 #define setUV0(p, _u0, _v0) \
@@ -257,18 +257,18 @@ DemoData D_80073F40 = {
 };
 
 s32 func_80032464(s32 player) {
-    if ((D_801859F0 & 0x1F) == 0x11) {
-        if (D_801711D4->state[0] >= 1 && D_801711D4->state[0] <= 4) {
-            if ((D_801C2120[player] & 0x800) && !(D_801C1208 & 0x20)) {
-                D_80172378.unk_18++;
+    if ((g_system_settings & 0x1F) == 0x11) {
+        if (g_cur_thread->state[0] >= 1 && g_cur_thread->state[0] <= 4) {
+            if ((g_pad_pressed[player] & 0x800) && !(D_801C1208 & 0x20)) {
+                g_coin.unk_18++;
                 func_80020B34();
                 return 1;
             }
-        } else if ((D_801C2120[player] & 0x800) && !(D_801C1208 & 0x20)) {
+        } else if ((g_pad_pressed[player] & 0x800) && !(D_801C1208 & 0x20)) {
             SetDispMask(0);
-            D_801711D4->state[0] = 1;
+            g_cur_thread->state[0] = 1;
         }
-    } else if (D_80172378.credits[player] != 0 && (D_801C2120[player] & 0x800) && !(D_801C1208 & 0x20)) {
+    } else if (g_coin.credits[player] != 0 && (g_pad_pressed[player] & 0x800) && !(D_801C1208 & 0x20)) {
         func_800209C0(player, D_801C0068.unk_0E[player]);
         func_80020B34();
         return 1;
@@ -284,58 +284,58 @@ void func_800325D0(void) {
     D_801C0068.unk_03 = 1;
     SetDispMask(0);
     for (x = 7; x >= 0; x--) {
-        D_801711D4->state[x] = 0;
+        g_cur_thread->state[x] = 0;
     }
     D_8012B580 = 0;
     D_801C0068.unk_13 = 0;
     D_801C1208 = D_801C005C |= 0x800;
     if (D_801C0068.unk_08 != 0) {
-        D_801711D4->state[1] = 5;
+        g_cur_thread->state[1] = 5;
         D_801C0068.unk_08 = 0;
     }
     while (1) {
-        D_80179474 = (u16)(D_80179474 + 1) + rand();
-        if (D_80172378.credits[D_801C0068.unk_0E[0]] != 0 || D_80172378.credits[D_801C0068.unk_0E[1]] != 0 ||
-            D_80172378.coins[D_801C0068.unk_0E[0]] != 0 || D_80172378.coins[D_801C0068.unk_0E[1]] != 0) {
+        g_random_seed = (u16)(g_random_seed + 1) + rand();
+        if (g_coin.credits[D_801C0068.unk_0E[0]] != 0 || g_coin.credits[D_801C0068.unk_0E[1]] != 0 ||
+            g_coin.coins[D_801C0068.unk_0E[0]] != 0 || g_coin.coins[D_801C0068.unk_0E[1]] != 0) {
             if (D_8012B580 == 0) {
                 D_8012B580 = 1;
                 SetDispMask(0);
-                D_801711D4->state[0] = 1;
+                g_cur_thread->state[0] = 1;
             }
         }
-        if (D_801711D4->state[0] < 0x63) {
+        if (g_cur_thread->state[0] < 0x63) {
             if (func_80032464(0) != 0) {
                 D_801C005C = (D_801C005C | 0x200) & ~0x1000;
-                if (func_8001A374(&D_80176938[0]) != 0) {
+                if (func_8001A374(&g_players[0]) != 0) {
                     D_801711D8++;
                 }
                 SetDispMask(0);
-                D_801711D4->state[0] = 0x63;
+                g_cur_thread->state[0] = 0x63;
                 func_800396E4();
             } else if (func_80032464(1) != 0) {
                 D_801C005C |= 0x1400;
-                if (func_8001A374(&D_80176938[1]) != 0) {
+                if (func_8001A374(&g_players[1]) != 0) {
                     D_801711D8++;
                 }
                 SetDispMask(0);
-                D_801711D4->state[0] = 0x63;
+                g_cur_thread->state[0] = 0x63;
                 func_800396E4();
             }
-            D_80172300.unk_10 = 0;
+            g_scene.unk_10 = 0;
         }
-        switch (D_801711D4->state[0]) {
+        switch (g_cur_thread->state[0]) {
         case 0:
             func_80033070();
             break;
         case 1:
-            D_801711D4->state[0] = 2;
-            func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
+            g_cur_thread->state[0] = 2;
+            File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
             func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
-            func_8003EDF4(0);
+            Music_Queue(0);
             SetDispMask(0);
             break;
         case 2:
-            D_801711D4->state[0] = 3;
+            g_cur_thread->state[0] = 3;
             D_801C005C &= ~0x200;
             D_801C005C &= ~0x400;
             for (x = 0; x < 6; x++) {
@@ -349,7 +349,7 @@ void func_800325D0(void) {
             D_801C005C &= ~0x800000;
             break;
         case 3:
-            D_801711D4->state[0]++;
+            g_cur_thread->state[0]++;
             SetSprt(&w->logo[0]);
             SetSemiTrans(&w->logo[0], 0);
             w->logo[0].clut = 0x7C14;
@@ -386,14 +386,14 @@ void func_800325D0(void) {
             SetDispMask(1);
             break;
         case 4:
-            func_8005018C(&D_80179768->ot[4], &w->logo[D_80179770]);
-            func_8005018C(&D_80179768->ot[5], &w->logo2[D_80179770]);
-            func_8005018C(&D_80179768->ot[4], &w->tpage[D_80179770]);
-            func_8005018C(&D_80179768->ot[5], &w->tpage2[D_80179770]);
+            Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);
+            Ot_AddPrim(&g_db->ot[5], &w->logo2[g_db_index]);
+            Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
+            Ot_AddPrim(&g_db->ot[5], &w->tpage2[g_db_index]);
             func_80039548();
             D_801C1208 = D_801C005C;
             for (i = 0; i < 2; i++) {
-                x = D_801C2120[i] & 0xF0FA;
+                x = g_pad_pressed[i] & 0xF0FA;
                 if (x != 0) {
                     if (x == D_80073DF8[D_80172328[0][i]]) {
                         D_80172328[0][i]++;
@@ -406,7 +406,7 @@ void func_800325D0(void) {
                 }
             }
             for (i = 0; i < 2; i++) {
-                x = D_801C2120[i] & 0xF0FA;
+                x = g_pad_pressed[i] & 0xF0FA;
                 if (x != 0) {
                     if (x == D_80073E10[D_80172328[1][i]]) {
                         D_80172328[1][i]++;
@@ -420,7 +420,7 @@ void func_800325D0(void) {
             }
             if (D_801C0068.region != 2) {
                 for (i = 0; i < 2; i++) {
-                    x = D_801C2120[i] & 0xF0FA;
+                    x = g_pad_pressed[i] & 0xF0FA;
                     if (x != 0) {
                         if (x == D_80073E24[D_80172328[2][i]]) {
                             D_80172328[2][i]++;
@@ -434,7 +434,7 @@ void func_800325D0(void) {
                 }
             }
             for (i = 0; i < 2; i++) {
-                x = D_801C2120[i] & 0xF0FA;
+                x = g_pad_pressed[i] & 0xF0FA;
                 if (x != 0) {
                     if (x == D_80073E48[D_80172328[3][i]]) {
                         D_80172328[3][i]++;
@@ -447,7 +447,7 @@ void func_800325D0(void) {
                 }
             }
             for (i = 0; i < 2; i++) {
-                x = D_801C2120[i] & 0xF0FA;
+                x = g_pad_pressed[i] & 0xF0FA;
                 if (x != 0) {
                     if (x == D_80073E58[D_80172328[4][i]]) {
                         D_80172328[4][i]++;
@@ -460,7 +460,7 @@ void func_800325D0(void) {
                 }
             }
             for (i = 0; i < 2; i++) {
-                x = D_801C2120[i] & 0xF0FA;
+                x = g_pad_pressed[i] & 0xF0FA;
                 if (x != 0) {
                     if (x == D_80073E68[D_80172328[5][i]]) {
                         D_80172328[5][i]++;
@@ -473,35 +473,35 @@ void func_800325D0(void) {
                 }
             }
             if (D_801C1208 & 0x800000) {
-                func_8004AD28(0xF0, 0xBC, "TLS  MODE", 2);
+                Text_Print(0xF0, 0xBC, "TLS  MODE", 2);
             }
             if (D_801C1208 & 0x10000) {
-                func_8004AD28(0xF0, 0xC4, "20G  MODE", 2);
+                Text_Print(0xF0, 0xC4, "20G  MODE", 2);
             }
             if (D_801C1208 & 0x40000) {
-                func_8004AD28(0xF0, 0xCC, "BIG  MODE", 2);
+                Text_Print(0xF0, 0xCC, "BIG  MODE", 2);
             }
             if (D_801C1208 & 0x80000) {
-                func_8004AD28(0xF0, 0xD4, "UKI  MODE", 2);
+                Text_Print(0xF0, 0xD4, "UKI  MODE", 2);
             }
             if (D_801C1208 & 0x100000) {
-                func_8004AD28(0xF0, 0xDC, "REV  MODE", 2);
+                Text_Print(0xF0, 0xDC, "REV  MODE", 2);
             }
             if (D_801C1208 & 0x200000) {
-                func_8004AD28(0xF0, 0xE4, "MONO MODE", 2);
+                Text_Print(0xF0, 0xE4, "MONO MODE", 2);
             }
             break;
         case 0x63:
             D_801C0068.unk_06 = 1;
-            D_801711D4->state[0] = 0;
-            func_8004F808(func_8004F038);
+            g_cur_thread->state[0] = 0;
+            Thread_Exec(func_8004F038);
             break;
         }
-        func_8004F724(1);
+        Thread_Wait(1);
         switch (D_801C0068.region) {
         case 4:
         case 5:
-            if (D_801C2128[0].u.p[0] & 0x80) {
+            if (g_pad_history[0].u.p[0] & 0x80) {
                 func_8002EBA4();
             }
             break;
@@ -510,20 +510,20 @@ void func_800325D0(void) {
 }
 
 s32 func_80033070(void) {
-    switch (D_801711D4->state[1]) {
+    switch (g_cur_thread->state[1]) {
     case 0:
         D_801C0068.unk_06 = 1;
-        switch (D_801711D4->state[2]) {
+        switch (g_cur_thread->state[2]) {
         case 0:
-            D_801711D4->state[2]++;
+            g_cur_thread->state[2]++;
             func_800396E4();
             func_800403D0(-1);
             D_801C0068.unk_13 = (D_801C0068.unk_13 + 1) % 4;
             break;
         case 1:
-            D_801711D4->state[2] = 0;
-            D_801711D4->work[1] = 0xF0;
-            D_801711D4->state[1]++;
+            g_cur_thread->state[2] = 0;
+            g_cur_thread->work[1] = 0xF0;
+            g_cur_thread->state[1]++;
             SetDispMask(1);
             break;
         }
@@ -537,7 +537,7 @@ s32 func_80033070(void) {
             D_801C0068.unk_06 = 1;
             func_800334A4();
         } else {
-            D_801711D4->state[1]++;
+            g_cur_thread->state[1]++;
         }
         break;
     case 3:
@@ -565,63 +565,63 @@ s32 func_80033070(void) {
         func_8003936C();
         break;
     case 6:
-        D_801711D4->state[1] = 0;
+        g_cur_thread->state[1] = 0;
         break;
     }
 }
 
 void func_80033284(void) {
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
         D_80073E7C = 0;
-        func_8004F8AC();
+        Logo_Load();
         func_8004FAE8();
-        D_801711D4->state[2]++;
+        g_cur_thread->state[2]++;
         break;
     case 1:
-        D_801711D4->state[2]++;
+        g_cur_thread->state[2]++;
         if (D_80073E7C == 2) {
-            D_801711D4->work[2] = 300;
+            g_cur_thread->work[2] = 300;
         } else {
-            D_801711D4->work[2] = 240;
+            g_cur_thread->work[2] = 240;
         }
-        D_801711D4->work[3] = 0;
+        g_cur_thread->work[3] = 0;
         func_800396E4();
         func_80039728(1, 0, 60);
         SetDispMask(1);
         break;
     case 2:
-        if (D_80073E7C == 2 && D_801711D4->work[2] == 270) {
-            func_8003EDF4((s16)0x409);
+        if (D_80073E7C == 2 && g_cur_thread->work[2] == 270) {
+            Music_Queue((s16)0x409);
         }
-        if (--D_801711D4->work[2] == 0) {
-            D_801711D4->work[2] = 60;
-            D_801711D4->state[2]++;
+        if (--g_cur_thread->work[2] == 0) {
+            g_cur_thread->work[2] = 60;
+            g_cur_thread->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
         }
         if (D_80073E7C < 2) {
-            func_8004FA5C(D_80073E7C);
+            Logo_Draw(D_80073E7C);
         } else {
             func_8004FB54(D_80073E7C);
         }
         break;
     case 3:
-        if (--D_801711D4->work[2] != 0) {
+        if (--g_cur_thread->work[2] != 0) {
             if (D_80073E7C < 2) {
-                func_8004FA5C(D_80073E7C);
+                Logo_Draw(D_80073E7C);
             } else {
                 func_8004FB54(D_80073E7C);
             }
         } else {
             D_80073E7C++;
             if (D_80073E7C < 3) {
-                D_801711D4->state[2] = 1;
+                g_cur_thread->state[2] = 1;
             } else {
-                D_801711D4->state[2] = 0;
-                D_801711D4->work[3] = 0;
-                D_801711D4->work[2] = 0;
-                D_801711D4->state[1]++;
+                g_cur_thread->state[2] = 0;
+                g_cur_thread->work[3] = 0;
+                g_cur_thread->work[2] = 0;
+                g_cur_thread->state[1]++;
                 func_800396E4();
             }
             SetDispMask(0);
@@ -631,40 +631,40 @@ void func_80033284(void) {
 }
 
 void func_800334A4(void) {
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
         func_80033630();
-        D_801711D4->work[2] = 180;
-        D_801711D4->work[3] = 0;
-        D_801711D4->state[2]++;
+        g_cur_thread->work[2] = 180;
+        g_cur_thread->work[3] = 0;
+        g_cur_thread->state[2]++;
         func_800396E4();
         func_80039728(1, 0, 60);
         SetDispMask(1);
     case 1:
-        if (--D_801711D4->work[2] == 0) {
-            D_801711D4->work[2] = 60;
-            D_801711D4->state[2]++;
+        if (--g_cur_thread->work[2] == 0) {
+            g_cur_thread->work[2] = 60;
+            g_cur_thread->state[2]++;
             func_800396E4();
         }
         func_800406E0();
         break;
     case 2:
-        if (--D_801711D4->work[2] == 0) {
-            D_801711D4->work[2] = 60;
-            D_801711D4->state[2]++;
+        if (--g_cur_thread->work[2] == 0) {
+            g_cur_thread->work[2] = 60;
+            g_cur_thread->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
         }
         func_800406E0();
         break;
     case 3:
-        if (--D_801711D4->work[2] != 0) {
+        if (--g_cur_thread->work[2] != 0) {
             func_800406E0();
         } else {
-            D_801711D4->state[2] = 0;
-            D_801711D4->work[3] = 0;
-            D_801711D4->work[2] = 0;
-            D_801711D4->state[1]++;
+            g_cur_thread->state[2] = 0;
+            g_cur_thread->work[3] = 0;
+            g_cur_thread->work[2] = 0;
+            g_cur_thread->state[1]++;
             func_800396E4();
             SetDispMask(0);
         }
@@ -676,7 +676,7 @@ void func_80033630(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/FBI.TIM") >= 0) {
+        if (File_Load((void *)RAM_PTR(0x801C9000), "TIM/FBI.TIM") >= 0) {
             break;
         }
     }
@@ -685,30 +685,30 @@ void func_80033630(void) {
 }
 
 void func_8003369C(void) {
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->state[2] = 1;
-        D_801711D4->work[2] = 360;
-        D_801711D4->work[3] = 0;
+        g_cur_thread->state[2] = 1;
+        g_cur_thread->work[2] = 360;
+        g_cur_thread->work[3] = 0;
         SetDispMask(1);
     case 1:
-        if (--D_801711D4->work[2] != 0) {
-            if ((++D_801711D4->work[3] & 0x3F) < 0x30) {
-                func_8004AD28(0x50, 0x50, "ADVERTISE DEMO", 0);
+        if (--g_cur_thread->work[2] != 0) {
+            if ((++g_cur_thread->work[3] & 0x3F) < 0x30) {
+                Text_Print(0x50, 0x50, "ADVERTISE DEMO", 0);
             }
         } else {
-            D_801711D4->work[2] = 60;
-            D_801711D4->state[2]++;
+            g_cur_thread->work[2] = 60;
+            g_cur_thread->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
         }
         break;
     case 2:
-        if (--D_801711D4->work[2] == 0) {
-            D_801711D4->state[2] = 0;
-            D_801711D4->work[3] = 0;
-            D_801711D4->work[2] = 0;
-            D_801711D4->state[1]++;
+        if (--g_cur_thread->work[2] == 0) {
+            g_cur_thread->state[2] = 0;
+            g_cur_thread->work[3] = 0;
+            g_cur_thread->work[2] = 0;
+            g_cur_thread->state[1]++;
             func_800396E4();
             SetDispMask(0);
         }
@@ -719,18 +719,18 @@ void func_8003369C(void) {
 void func_800337DC(void) {
     LogoWork *w = (LogoWork *)RAM_PTR(0x801C9000);
 
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->work[2] = 360;
-        D_801711D4->work[3] = 0;
-        D_801711D4->state[2]++;
+        g_cur_thread->work[2] = 360;
+        g_cur_thread->work[3] = 0;
+        g_cur_thread->state[2]++;
         SetDispMask(1);
         func_800396E4();
         func_80039728(1, 0, 30);
         D_801C0068.unk_06 = 0;
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO5.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO6.TIM");
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO6.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
         SetSprt(&w->logo[0]);
         SetSemiTrans(&w->logo[0], 0);
@@ -763,34 +763,34 @@ void func_800337DC(void) {
         SetDrawTPage(&w->tpage2[0], 1, 0, 0xB7);
         w->tpage2[1] = w->tpage2[0];
     case 1:
-        if (--D_801711D4->work[2] == 0) {
+        if (--g_cur_thread->work[2] == 0) {
             func_800396E4();
             func_80039728(0, 0, 30);
-            D_801711D4->work[2] = 30;
-            D_801711D4->state[2]++;
+            g_cur_thread->work[2] = 30;
+            g_cur_thread->state[2]++;
             D_801C0068.unk_06 = 1;
         }
         func_80039548();
-        func_8005018C(&D_80179768->ot[4], &w->logo[D_80179770]);
-        func_8005018C(&D_80179768->ot[5], &w->logo2[D_80179770]);
-        func_8005018C(&D_80179768->ot[4], &w->tpage[D_80179770]);
-        func_8005018C(&D_80179768->ot[5], &w->tpage2[D_80179770]);
+        Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);
+        Ot_AddPrim(&g_db->ot[5], &w->logo2[g_db_index]);
+        Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
+        Ot_AddPrim(&g_db->ot[5], &w->tpage2[g_db_index]);
         break;
     case 2:
-        if (--D_801711D4->work[2] == 0) {
-            D_801711D4->state[2]++;
+        if (--g_cur_thread->work[2] == 0) {
+            g_cur_thread->state[2]++;
             SetDispMask(0);
             break;
         }
         func_80039548();
-        func_8005018C(&D_80179768->ot[4], &w->logo[D_80179770]);
-        func_8005018C(&D_80179768->ot[5], &w->logo2[D_80179770]);
-        func_8005018C(&D_80179768->ot[4], &w->tpage[D_80179770]);
-        func_8005018C(&D_80179768->ot[5], &w->tpage2[D_80179770]);
+        Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);
+        Ot_AddPrim(&g_db->ot[5], &w->logo2[g_db_index]);
+        Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
+        Ot_AddPrim(&g_db->ot[5], &w->tpage2[g_db_index]);
         break;
     case 3:
-        D_801711D4->work[2] = 360;
-        D_801711D4->state[2]++;
+        g_cur_thread->work[2] = 360;
+        g_cur_thread->state[2]++;
         func_800396E4();
         func_80039728(1, 0, 30);
         SetDispMask(1);
@@ -804,31 +804,31 @@ void func_800337DC(void) {
         w->logo2[1].clut = 0x7C34;
         break;
     case 4:
-        if (--D_801711D4->work[2] == 0) {
+        if (--g_cur_thread->work[2] == 0) {
             func_800396E4();
             func_80039728(0, 0, 30);
-            D_801711D4->work[2] = 30;
-            D_801711D4->state[2]++;
+            g_cur_thread->work[2] = 30;
+            g_cur_thread->state[2]++;
         }
-        func_8005018C(&D_80179768->ot[4], &w->logo[D_80179770]);
-        func_8005018C(&D_80179768->ot[5], &w->logo2[D_80179770]);
-        func_8005018C(&D_80179768->ot[4], &w->tpage[D_80179770]);
-        func_8005018C(&D_80179768->ot[5], &w->tpage2[D_80179770]);
+        Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);
+        Ot_AddPrim(&g_db->ot[5], &w->logo2[g_db_index]);
+        Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
+        Ot_AddPrim(&g_db->ot[5], &w->tpage2[g_db_index]);
         break;
     case 5:
-        if (--D_801711D4->work[2] == 0) {
-            D_801711D4->state[2]++;
+        if (--g_cur_thread->work[2] == 0) {
+            g_cur_thread->state[2]++;
         }
-        func_8005018C(&D_80179768->ot[4], &w->logo[D_80179770]);
-        func_8005018C(&D_80179768->ot[5], &w->logo2[D_80179770]);
-        func_8005018C(&D_80179768->ot[4], &w->tpage[D_80179770]);
-        func_8005018C(&D_80179768->ot[5], &w->tpage2[D_80179770]);
+        Ot_AddPrim(&g_db->ot[4], &w->logo[g_db_index]);
+        Ot_AddPrim(&g_db->ot[5], &w->logo2[g_db_index]);
+        Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
+        Ot_AddPrim(&g_db->ot[5], &w->tpage2[g_db_index]);
         break;
     case 6:
-        D_801711D4->state[2] = 0;
-        D_801711D4->work[3] = 0;
-        D_801711D4->work[2] = 0;
-        D_801711D4->state[1]++;
+        g_cur_thread->state[2] = 0;
+        g_cur_thread->work[3] = 0;
+        g_cur_thread->work[2] = 0;
+        g_cur_thread->state[1]++;
         SetDispMask(0);
         break;
     }
@@ -847,7 +847,7 @@ void func_80033CC4(s32 index) {
         if (D_801C0068.region == 0) {
             KanjiFntPrint(lines[i]);
         } else {
-            func_8004AD28(0x82, 0x78 + i * 10, lines[i], 8);
+            Text_Print(0x82, 0x78 + i * 10, lines[i], 8);
         }
     }
     if (D_801C0068.region == 0) {
@@ -858,27 +858,27 @@ void func_80033CC4(s32 index) {
 void func_80033DA4(void) {
     PadView *p = (PadView *)RAM_PTR(0x801C9000);
 
-    if (D_801C2128[0].u.p[0] & 0x4000) {
+    if (g_pad_history[0].u.p[0] & 0x4000) {
         p->dirCnt.n[2] = 0;
         p->dirCnt.n[1] = 0;
-        (p->dir + D_80179770)->u0 = D_80073E80[0][p->dirCnt.n[0]][0];
-        (p->dir + D_80179770)->v0 = D_80073E80[0][p->dirCnt.n[0]][1];
+        (p->dir + g_db_index)->u0 = D_80073E80[0][p->dirCnt.n[0]][0];
+        (p->dir + g_db_index)->v0 = D_80073E80[0][p->dirCnt.n[0]][1];
         if (p->dirCnt.n[0] < 5) {
             p->dirCnt.n[0]++;
         }
-    } else if (D_801C2128[0].u.p[0] & 0x2000) {
+    } else if (g_pad_history[0].u.p[0] & 0x2000) {
         p->dirCnt.n[2] = 0;
         p->dirCnt.n[0] = 0;
-        (p->dir + D_80179770)->u0 = D_80073E80[1][p->dirCnt.n[1]][0];
-        (p->dir + D_80179770)->v0 = D_80073E80[1][p->dirCnt.n[1]][1];
+        (p->dir + g_db_index)->u0 = D_80073E80[1][p->dirCnt.n[1]][0];
+        (p->dir + g_db_index)->v0 = D_80073E80[1][p->dirCnt.n[1]][1];
         if (p->dirCnt.n[1] < 5) {
             p->dirCnt.n[1]++;
         }
-    } else if (D_801C2128[0].u.p[0] & 0x8000) {
+    } else if (g_pad_history[0].u.p[0] & 0x8000) {
         p->dirCnt.n[1] = 0;
         p->dirCnt.n[0] = 0;
-        (p->dir + D_80179770)->u0 = D_80073E80[2][p->dirCnt.n[2]][0];
-        (p->dir + D_80179770)->v0 = D_80073E80[2][p->dirCnt.n[2]][1];
+        (p->dir + g_db_index)->u0 = D_80073E80[2][p->dirCnt.n[2]][0];
+        (p->dir + g_db_index)->v0 = D_80073E80[2][p->dirCnt.n[2]][1];
         if (p->dirCnt.n[2] < 5) {
             p->dirCnt.n[2]++;
         }
@@ -886,70 +886,70 @@ void func_80033DA4(void) {
         p->dirCnt.n[2] = 0;
         p->dirCnt.n[1] = 0;
         p->dirCnt.n[0] = 0;
-        (p->dir + D_80179770)->u0 = 0xBE;
-        (p->dir + D_80179770)->v0 = 0x80;
+        (p->dir + g_db_index)->u0 = 0xBE;
+        (p->dir + g_db_index)->v0 = 0x80;
     }
 
-    if (D_801C2128[0].u.p[0] & 0x80) {
-        (p->btnA + D_80179770)->u0 = D_80073EB0[p->btnCnt.n[0]][0];
-        (p->btnA + D_80179770)->v0 = D_80073EB0[p->btnCnt.n[0]][1];
-        (p->btnA + D_80179770)->r0 = 0xFF;
-        (p->btnA + D_80179770)->g0 = 0xFF;
-        (p->btnA + D_80179770)->b0 = 0xFF;
+    if (g_pad_history[0].u.p[0] & 0x80) {
+        (p->btnA + g_db_index)->u0 = D_80073EB0[p->btnCnt.n[0]][0];
+        (p->btnA + g_db_index)->v0 = D_80073EB0[p->btnCnt.n[0]][1];
+        (p->btnA + g_db_index)->r0 = 0xFF;
+        (p->btnA + g_db_index)->g0 = 0xFF;
+        (p->btnA + g_db_index)->b0 = 0xFF;
         if (p->btnCnt.n[0] < 6) {
             p->btnCnt.n[0]++;
         }
     } else {
         p->btnCnt.n[0] = 0;
-        (p->btnA + D_80179770)->u0 = 0x8C;
-        (p->btnA + D_80179770)->v0 = 0x80;
-        (p->btnA + D_80179770)->r0 = 0x80;
-        (p->btnA + D_80179770)->g0 = 0x80;
-        (p->btnA + D_80179770)->b0 = 0x80;
+        (p->btnA + g_db_index)->u0 = 0x8C;
+        (p->btnA + g_db_index)->v0 = 0x80;
+        (p->btnA + g_db_index)->r0 = 0x80;
+        (p->btnA + g_db_index)->g0 = 0x80;
+        (p->btnA + g_db_index)->b0 = 0x80;
     }
 
-    if (D_801C2128[0].u.p[0] & 0x10) {
-        (p->btnB + D_80179770)->u0 = D_80073EB0[p->btnCnt.n[1]][0];
-        (p->btnB + D_80179770)->v0 = D_80073EB0[p->btnCnt.n[1]][1];
-        (p->btnB + D_80179770)->r0 = 0xFF;
-        (p->btnB + D_80179770)->g0 = 0xFF;
-        (p->btnB + D_80179770)->b0 = 0xFF;
+    if (g_pad_history[0].u.p[0] & 0x10) {
+        (p->btnB + g_db_index)->u0 = D_80073EB0[p->btnCnt.n[1]][0];
+        (p->btnB + g_db_index)->v0 = D_80073EB0[p->btnCnt.n[1]][1];
+        (p->btnB + g_db_index)->r0 = 0xFF;
+        (p->btnB + g_db_index)->g0 = 0xFF;
+        (p->btnB + g_db_index)->b0 = 0xFF;
         if (p->btnCnt.n[1] < 6) {
             p->btnCnt.n[1]++;
         }
     } else {
         p->btnCnt.n[1] = 0;
-        (p->btnB + D_80179770)->u0 = 0x8C;
-        (p->btnB + D_80179770)->v0 = 0x80;
-        (p->btnB + D_80179770)->r0 = 0x80;
-        (p->btnB + D_80179770)->g0 = 0x80;
-        (p->btnB + D_80179770)->b0 = 0x80;
+        (p->btnB + g_db_index)->u0 = 0x8C;
+        (p->btnB + g_db_index)->v0 = 0x80;
+        (p->btnB + g_db_index)->r0 = 0x80;
+        (p->btnB + g_db_index)->g0 = 0x80;
+        (p->btnB + g_db_index)->b0 = 0x80;
     }
 
-    if (D_801C2128[0].u.p[0] & 0x8) {
-        (p->btnC + D_80179770)->u0 = D_80073EB0[p->btnCnt.n[2]][0];
-        (p->btnC + D_80179770)->v0 = D_80073EB0[p->btnCnt.n[2]][1];
-        (p->btnC + D_80179770)->r0 = 0xFF;
-        (p->btnC + D_80179770)->g0 = 0xFF;
-        (p->btnC + D_80179770)->b0 = 0xFF;
+    if (g_pad_history[0].u.p[0] & 0x8) {
+        (p->btnC + g_db_index)->u0 = D_80073EB0[p->btnCnt.n[2]][0];
+        (p->btnC + g_db_index)->v0 = D_80073EB0[p->btnCnt.n[2]][1];
+        (p->btnC + g_db_index)->r0 = 0xFF;
+        (p->btnC + g_db_index)->g0 = 0xFF;
+        (p->btnC + g_db_index)->b0 = 0xFF;
         if (p->btnCnt.n[2] < 6) {
             p->btnCnt.n[2]++;
         }
     } else {
         p->btnCnt.n[2] = 0;
-        (p->btnC + D_80179770)->u0 = 0x8C;
-        (p->btnC + D_80179770)->v0 = 0x80;
-        (p->btnC + D_80179770)->r0 = 0x80;
-        (p->btnC + D_80179770)->g0 = 0x80;
-        (p->btnC + D_80179770)->b0 = 0x80;
+        (p->btnC + g_db_index)->u0 = 0x8C;
+        (p->btnC + g_db_index)->v0 = 0x80;
+        (p->btnC + g_db_index)->r0 = 0x80;
+        (p->btnC + g_db_index)->g0 = 0x80;
+        (p->btnC + g_db_index)->b0 = 0x80;
     }
 
-    func_8005018C(&D_80179768->ot[4], &p->dir[D_80179770]);
-    func_8005018C(&D_80179768->ot[4], &p->btnA[D_80179770]);
-    func_8005018C(&D_80179768->ot[4], &p->btnB[D_80179770]);
-    func_8005018C(&D_80179768->ot[4], &p->btnC[D_80179770]);
-    func_8005018C(&D_80179768->ot[4], &p->pad[D_80179770]);
-    func_8005018C(&D_80179768->ot[4], &p->tpage[D_80179770]);
+    Ot_AddPrim(&g_db->ot[4], &p->dir[g_db_index]);
+    Ot_AddPrim(&g_db->ot[4], &p->btnA[g_db_index]);
+    Ot_AddPrim(&g_db->ot[4], &p->btnB[g_db_index]);
+    Ot_AddPrim(&g_db->ot[4], &p->btnC[g_db_index]);
+    Ot_AddPrim(&g_db->ot[4], &p->pad[g_db_index]);
+    Ot_AddPrim(&g_db->ot[4], &p->tpage[g_db_index]);
 }
 
 static inline void demo_text(s32 index) {
@@ -965,7 +965,7 @@ static inline void demo_text(s32 index) {
         if (D_801C0068.region == 0) {
             KanjiFntPrint(lines[i]);
         } else {
-            func_8004AD28(0x82, 0x78 + i * 10, lines[i], 8);
+            Text_Print(0x82, 0x78 + i * 10, lines[i], 8);
         }
     }
     if (D_801C0068.region == 0) {
@@ -980,40 +980,40 @@ s32 func_80034508(void) {
     s32 j;
     u16 pad;
 
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->state[2]++;
+        g_cur_thread->state[2]++;
         func_80031558();
         D_801C005C &= ~0x10000;
-        func_8004FD6C();
+        Object_InitPool();
         func_8001A0FC();
         func_800100C4();
         func_8004EF04();
         func_800396E4();
         func_80039728(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
-        func_8004FF24((void *)RAM_PTR(0x801C9000), 0x340, 0x100, 0x7C34);
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
+        Tim_Upload((void *)RAM_PTR(0x801C9000), 0x340, 0x100, 0x7C34);
         memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
         for (;;) {
-            if (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD00.HEX") >= 0) {
+            if (File_Load((void *)RAM_PTR(0x80201000), "PLYD00.HEX") >= 0) {
                 break;
             }
         }
         break;
     case 1:
-        D_801711D4->state[3] = 0;
-        D_801711D4->work[2] = 2000;
-        D_801711D4->work[3] = 0;
-        D_801711D4->work[4] = 0;
-        D_801711D4->state[2]++;
+        g_cur_thread->state[3] = 0;
+        g_cur_thread->work[2] = 2000;
+        g_cur_thread->work[3] = 0;
+        g_cur_thread->work[4] = 0;
+        g_cur_thread->state[2]++;
         SetDispMask(1);
-        p1 = &D_80176938[0];
+        p1 = &g_players[0];
         w->dirCnt.all = 0;
         w->btnCnt.all = 0;
-        D_801C2128[0].u.p[0] = 0;
+        g_pad_history[0].u.p[0] = 0;
         p1->unk_9A = 2;
         SetTile(&w->back[0]);
         w->back[0].x0 = 0x9C;
@@ -1100,7 +1100,7 @@ s32 func_80034508(void) {
         w->tpage[1] = w->tpage[0];
         SetGeomOffset(0xA0, 0x78);
         func_8001E7E4();
-        p1 = &D_80176938[0];
+        p1 = &g_players[0];
         D_801C005C |= 0x100;
         D_801C005C &= ~0x2000;
         D_801C005C &= ~0x20;
@@ -1121,27 +1121,27 @@ s32 func_80034508(void) {
         }
         w->demo = (u16 *)RAM_PTR(0x80201000);
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EC0;
-        func_8003F4F4(D_80176938[0].field, "MAP00.DAT");
+        File_Load(g_players[0].field, "MAP00.DAT");
         p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
     case 2:
         DEMO_FRAME();
-        switch (D_801711D4->state[3]) {
+        switch (g_cur_thread->state[3]) {
         case 0:
-            if (D_801C2128[0].u.p[0] & 0xA000) {
+            if (g_pad_history[0].u.p[0] & 0xA000) {
                 DEMO_NEXT(90);
             }
             break;
         case 1:
             demo_text(0);
             DEMO_TIMER();
-            if (D_801C2128[0].u.p[0] & 0x80) {
+            if (g_pad_history[0].u.p[0] & 0x80) {
                 DEMO_NEXT(90);
             }
             break;
         case 2:
             demo_text(1);
             DEMO_TIMER();
-            if (D_801C2128[0].u.p[0] & 0x4000) {
+            if (g_pad_history[0].u.p[0] & 0x4000) {
                 DEMO_NEXT(90);
             }
             break;
@@ -1155,13 +1155,13 @@ s32 func_80034508(void) {
         case 4:
             p1->unk_6C = 1;
             demo_text(3);
-            if (D_801711D4->work[5] == 0) {
-                D_801711D4->state[3]++;
+            if (g_cur_thread->work[5] == 0) {
+                g_cur_thread->state[3]++;
                 D_801C005C &= ~1;
-                D_80176938[0].flags &= ~8;
+                g_players[0].flags &= ~8;
                 p1->unk_6C = 0;
             } else {
-                D_801711D4->work[5]--;
+                g_cur_thread->work[5]--;
             }
             break;
         case 5:
@@ -1172,25 +1172,25 @@ s32 func_80034508(void) {
             break;
         case 6:
             demo_text(4);
-            if (--D_801711D4->work[5] == 0) {
-                D_801711D4->work[5] = 20;
-                D_801711D4->state[3]++;
+            if (--g_cur_thread->work[5] == 0) {
+                g_cur_thread->work[5] = 20;
+                g_cur_thread->state[3]++;
                 func_800396E4();
                 func_80039728(0, 0, 20);
             }
             break;
         case 7:
-            if (--D_801711D4->work[5] == 0) {
-                D_801711D4->state[2]++;
+            if (--g_cur_thread->work[5] == 0) {
+                g_cur_thread->state[2]++;
                 SetDispMask(0);
             }
             break;
         }
         break;
     case 3:
-        p1 = &D_80176938[0];
-        D_801711D4->state[3] = 0;
-        D_801711D4->state[2]++;
+        p1 = &g_players[0];
+        g_cur_thread->state[3] = 0;
+        g_cur_thread->state[2]++;
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -1211,12 +1211,12 @@ s32 func_80034508(void) {
         p1->flags |= 1;
         w->demo = (u16 *)RAM_PTR(0x80201000);
         for (;;) {
-            if (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD01.HEX") >= 0) {
+            if (File_Load((void *)RAM_PTR(0x80201000), "PLYD01.HEX") >= 0) {
                 break;
             }
         }
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EE0;
-        func_8003F4F4(D_80176938[0].field, "MAP01.DAT");
+        File_Load(g_players[0].field, "MAP01.DAT");
         p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         func_800396E4();
         func_80039728(1, 0, 20);
@@ -1224,7 +1224,7 @@ s32 func_80034508(void) {
         break;
     case 4:
         DEMO_FRAME();
-        switch (D_801711D4->state[3]) {
+        switch (g_cur_thread->state[3]) {
         case 0:
             demo_text(5);
             if ((s16)p1->unk_9E >= 2) {
@@ -1241,17 +1241,17 @@ s32 func_80034508(void) {
             }
             break;
         case 2:
-            if (--D_801711D4->work[5] == 0) {
-                D_801711D4->state[2]++;
+            if (--g_cur_thread->work[5] == 0) {
+                g_cur_thread->state[2]++;
                 SetDispMask(0);
             }
             break;
         }
         break;
     case 5:
-        p1 = &D_80176938[0];
-        D_801711D4->state[3] = 0;
-        D_801711D4->state[2]++;
+        p1 = &g_players[0];
+        g_cur_thread->state[3] = 0;
+        g_cur_thread->state[2]++;
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -1271,12 +1271,12 @@ s32 func_80034508(void) {
         p1->flags |= 1;
         w->demo = (u16 *)RAM_PTR(0x80201000);
         for (;;) {
-            if (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD03.HEX") >= 0) {
+            if (File_Load((void *)RAM_PTR(0x80201000), "PLYD03.HEX") >= 0) {
                 break;
             }
         }
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F20;
-        func_8003F4F4(D_80176938[0].field, "MAP02.DAT");
+        File_Load(g_players[0].field, "MAP02.DAT");
         p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         p1->unk_62 = 140;
         func_800396E4();
@@ -1285,26 +1285,26 @@ s32 func_80034508(void) {
         break;
     case 6:
         DEMO_FRAME();
-        switch (D_801711D4->state[3]) {
+        switch (g_cur_thread->state[3]) {
         case 0:
-            D_801711D4->state[3]++;
+            g_cur_thread->state[3]++;
             break;
         case 1:
-            D_801711D4->state[3] = 10;
-            D_801711D4->work[5] = 120;
+            g_cur_thread->state[3] = 10;
+            g_cur_thread->work[5] = 120;
             D_801C005C |= 1;
-            D_80176938[0].flags |= 8;
+            g_players[0].flags |= 8;
             break;
         case 10:
             demo_text(8);
             DEMO_TIMER();
             if ((u16)p1->unk_76 >= 4) {
-                D_801711D4->state[3]++;
+                g_cur_thread->state[3]++;
             }
             break;
         case 11:
             demo_text(8);
-            if (D_801C2128[0].u.p[0] & 0x8000) {
+            if (g_pad_history[0].u.p[0] & 0x8000) {
                 DEMO_NEXT(90);
             }
             break;
@@ -1318,11 +1318,11 @@ s32 func_80034508(void) {
             }
             break;
         case 13:
-            if (--D_801711D4->work[5] == 0) {
-                D_801711D4->state[2] = 0;
-                D_801711D4->work[3] = 0;
-                D_801711D4->work[2] = 0;
-                D_801711D4->state[1]++;
+            if (--g_cur_thread->work[5] == 0) {
+                g_cur_thread->state[2] = 0;
+                g_cur_thread->work[3] = 0;
+                g_cur_thread->work[2] = 0;
+                g_cur_thread->state[1]++;
                 SetDispMask(0);
             }
             break;
@@ -1337,7 +1337,7 @@ static inline void draw_text(char **t) {
         if (D_801C0068.region == 0) {
             KanjiFntPrint(t[i]);
         } else {
-            func_8004AD28(0x82, 0x78 + i * 10, t[i], 8);
+            Text_Print(0x82, 0x78 + i * 10, t[i], 8);
         }
     }
     if (D_801C0068.region == 0) {
@@ -1351,36 +1351,36 @@ s32 func_80036304(void) {
     s32 i;
     s32 j;
 
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->state[2]++;
+        g_cur_thread->state[2]++;
         func_80031558();
-        func_8004FD6C();
+        Object_InitPool();
         func_8001A0FC();
         func_800100C4();
         func_8004EF04();
         func_800396E4();
         func_80039728(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
         func_8003F8F0((void *)RAM_PTR(0x801C9000), 0);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
-        func_8004FF24((void *)RAM_PTR(0x801C9000), 0x340, 0x100, 0x7C34);
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
+        Tim_Upload((void *)RAM_PTR(0x801C9000), 0x340, 0x100, 0x7C34);
         memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
-        while (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD00.HEX") < 0) {
+        while (File_Load((void *)RAM_PTR(0x80201000), "PLYD00.HEX") < 0) {
         }
         break;
     case 1:
-        D_801711D4->state[3] = 0;
-        D_801711D4->work[2] = 2000;
-        D_801711D4->work[3] = 0;
-        D_801711D4->work[4] = 0;
-        D_801711D4->state[2]++;
+        g_cur_thread->state[3] = 0;
+        g_cur_thread->work[2] = 2000;
+        g_cur_thread->work[3] = 0;
+        g_cur_thread->work[4] = 0;
+        g_cur_thread->state[2]++;
         SetDispMask(1);
-        p = &D_80176938[0];
+        p = &g_players[0];
         w->dirCnt.all = 0;
         w->btnCnt.all = 0;
-        D_801C2128[0].u.p[0] = 0;
+        g_pad_history[0].u.p[0] = 0;
         p->unk_9A = 2;
 
         SetTile(&w->tile0[0]);
@@ -1465,7 +1465,7 @@ s32 func_80036304(void) {
 
         SetGeomOffset(0xA0, 0x78);
         func_8001E7E4();
-        p = &D_80176938[0];
+        p = &g_players[0];
         D_801C005C |= 0x100;
         D_801C005C &= ~0x2000;
         D_801C005C &= ~0x20;
@@ -1487,125 +1487,125 @@ s32 func_80036304(void) {
         }
         w->replayPtr = (u16 *)RAM_PTR(0x80201000);
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EC0;
-        func_8003F4F4(&D_80176938[0].field, "MAP00.DAT");
+        File_Load(&g_players[0].field, "MAP00.DAT");
         p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
     case 2:
-        if (D_801711D4->work[2] == 0) {
-            D_801711D4->work[2] = 60;
-            D_801711D4->state[2]++;
+        if (g_cur_thread->work[2] == 0) {
+            g_cur_thread->work[2] = 60;
+            g_cur_thread->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
         }
-        if (!(D_801C1208 & 1) && D_80176938[0].unk_25 < 110) {
+        if (!(D_801C1208 & 1) && g_players[0].unk_25 < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
-            D_801C2128[0].u.p[0] = pad;
-            D_801C2120[0] = pad & ~D_801C2128[1].u.p[0];
-            D_801C42C8[0] = D_801C2128[1].u.p[0] ^ pad;
+            g_pad_history[0].u.p[0] = pad;
+            g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];
+            g_pad_changed[0] = g_pad_history[1].u.p[0] ^ pad;
             w->replayPtr++;
-            D_801711D4->work[4]++;
+            g_cur_thread->work[4]++;
         } else {
-            D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
+            g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
         D_801C1208 = D_801C005C;
-        p = &D_80176938[0];
+        p = &g_players[0];
         func_800107CC(p);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
-        func_8005018C(&D_80179768->ot[0x84], &w->tile0[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->tile1[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bg0[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bg1[D_80179770]);
-        switch (D_801711D4->state[3]) {
+        Ot_AddPrim(&g_db->ot[0x84], &w->tile0[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->tile1[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bg0[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bg1[g_db_index]);
+        switch (g_cur_thread->state[3]) {
         case 0:
-            if (D_801C2128[0].u.p[0] & 0xA000) {
-                D_801711D4->work[5] = 90;
-                D_801711D4->state[3]++;
+            if (g_pad_history[0].u.p[0] & 0xA000) {
+                g_cur_thread->work[5] = 90;
+                g_cur_thread->state[3]++;
                 D_801C005C |= 1;
-                D_80176938[0].flags |= 8;
+                g_players[0].flags |= 8;
             }
             break;
         case 1:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[0] : D_8007A4D8[0]);
-            if (--D_801711D4->work[5] == 0) {
+            if (--g_cur_thread->work[5] == 0) {
                 D_801C005C &= ~1;
-                D_80176938[0].flags &= ~8;
+                g_players[0].flags &= ~8;
             }
-            if (D_801C2128[0].u.p[0] & 0x80) {
-                D_801711D4->work[5] = 90;
-                D_801711D4->state[3]++;
+            if (g_pad_history[0].u.p[0] & 0x80) {
+                g_cur_thread->work[5] = 90;
+                g_cur_thread->state[3]++;
                 D_801C005C |= 1;
-                D_80176938[0].flags |= 8;
+                g_players[0].flags |= 8;
             }
             break;
         case 2:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[1] : D_8007A4D8[1]);
-            if (--D_801711D4->work[5] == 0) {
+            if (--g_cur_thread->work[5] == 0) {
                 D_801C005C &= ~1;
-                D_80176938[0].flags &= ~8;
+                g_players[0].flags &= ~8;
             }
-            if (D_801C2128[0].u.p[0] & 0x4000) {
-                D_801711D4->work[5] = 90;
-                D_801711D4->state[3]++;
+            if (g_pad_history[0].u.p[0] & 0x4000) {
+                g_cur_thread->work[5] = 90;
+                g_cur_thread->state[3]++;
                 D_801C005C |= 1;
-                D_80176938[0].flags |= 8;
+                g_players[0].flags |= 8;
             }
             break;
         case 3:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[2] : D_8007A4D8[2]);
-            if (--D_801711D4->work[5] == 0) {
+            if (--g_cur_thread->work[5] == 0) {
                 D_801C005C &= ~1;
-                D_80176938[0].flags &= ~8;
+                g_players[0].flags &= ~8;
             }
             if (p->unk_25 == 30) {
-                D_801711D4->work[5] = 90;
-                D_801711D4->state[3]++;
+                g_cur_thread->work[5] = 90;
+                g_cur_thread->state[3]++;
                 D_801C005C |= 1;
-                D_80176938[0].flags |= 8;
+                g_players[0].flags |= 8;
             }
             break;
         case 4:
             p->unk_6C = 1;
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[3] : D_8007A4D8[3]);
-            if (D_801711D4->work[5] == 0) {
-                D_801711D4->state[3]++;
+            if (g_cur_thread->work[5] == 0) {
+                g_cur_thread->state[3]++;
                 D_801C005C &= ~1;
-                D_80176938[0].flags &= ~8;
+                g_players[0].flags &= ~8;
                 p->unk_6C = 0;
             } else {
-                D_801711D4->work[5]--;
+                g_cur_thread->work[5]--;
             }
             break;
         case 5:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
             if (p->unk_25 == 113) {
-                D_801711D4->work[5] = 30;
-                D_801711D4->state[3]++;
+                g_cur_thread->work[5] = 30;
+                g_cur_thread->state[3]++;
                 D_801C005C |= 1;
-                D_80176938[0].flags |= 8;
+                g_players[0].flags |= 8;
             }
             break;
         case 6:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
-            if (--D_801711D4->work[5] == 0) {
-                D_801711D4->work[5] = 20;
-                D_801711D4->state[3]++;
+            if (--g_cur_thread->work[5] == 0) {
+                g_cur_thread->work[5] = 20;
+                g_cur_thread->state[3]++;
                 func_800396E4();
                 func_80039728(0, 0, 20);
             }
             break;
         case 7:
-            if (--D_801711D4->work[5] == 0) {
-                D_801711D4->state[2]++;
+            if (--g_cur_thread->work[5] == 0) {
+                g_cur_thread->state[2]++;
                 SetDispMask(0);
             }
             break;
         }
         break;
     case 3:
-        D_801711D4->state[3] = 0;
-        D_801711D4->state[2]++;
-        p = &D_80176938[0];
+        g_cur_thread->state[3] = 0;
+        g_cur_thread->state[2]++;
+        p = &g_players[0];
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -1635,7 +1635,7 @@ s32 func_80036304(void) {
         p->flags &= ~8;
         p->flags |= 1;
         w->replayPtr = (u16 *)RAM_PTR(0x80201000);
-        while (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYD02.HEX") < 0) {
+        while (File_Load((void *)RAM_PTR(0x80201000), "PLYD02.HEX") < 0) {
         }
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F00;
         p->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
@@ -1644,57 +1644,57 @@ s32 func_80036304(void) {
         SetDispMask(1);
         break;
     case 4:
-        if (!(D_801C1208 & 1) && D_80176938[0].unk_25 < 110) {
+        if (!(D_801C1208 & 1) && g_players[0].unk_25 < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
-            D_801C2128[0].u.p[0] = pad;
-            D_801C2120[0] = pad & ~D_801C2128[1].u.p[0];
-            D_801C42C8[0] = D_801C2128[1].u.p[0] ^ pad;
+            g_pad_history[0].u.p[0] = pad;
+            g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];
+            g_pad_changed[0] = g_pad_history[1].u.p[0] ^ pad;
             w->replayPtr++;
-            D_801711D4->work[4]++;
+            g_cur_thread->work[4]++;
         } else {
-            D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
+            g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
-        func_8005018C(&D_80179768->ot[0x84], &w->bar[D_80179770]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bar[g_db_index]);
         D_801C1208 = D_801C005C;
-        p = &D_80176938[0];
+        p = &g_players[0];
         func_800107CC(p);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
-        func_8005018C(&D_80179768->ot[0x84], &w->tile0[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->tile1[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bg0[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bg1[D_80179770]);
-        switch (D_801711D4->state[3]) {
+        Ot_AddPrim(&g_db->ot[0x84], &w->tile0[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->tile1[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bg0[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bg1[g_db_index]);
+        switch (g_cur_thread->state[3]) {
         case 0:
             if (p->unk_76 >= 2) {
-                D_801711D4->work[5] = 90;
-                D_801711D4->state[3] = 1;
+                g_cur_thread->work[5] = 90;
+                g_cur_thread->state[3] = 1;
                 D_801C005C |= 1;
-                D_80176938[0].flags |= 8;
+                g_players[0].flags |= 8;
             }
             break;
         case 1:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[7] : D_8007A4D8[7]);
-            if (--D_801711D4->work[5] == 0) {
+            if (--g_cur_thread->work[5] == 0) {
                 D_801C005C &= ~1;
-                D_80176938[0].flags &= ~8;
+                g_players[0].flags &= ~8;
             }
             if (p->unk_76 >= 4) {
-                D_801711D4->work[5] = 60;
-                D_801711D4->state[3]++;
+                g_cur_thread->work[5] = 60;
+                g_cur_thread->state[3]++;
                 D_801C005C |= 1;
-                D_80176938[0].flags |= 8;
+                g_players[0].flags |= 8;
                 func_800396E4();
                 func_80039728(0, 0, 60);
             }
             break;
         case 2:
-            if (--D_801711D4->work[5] == 0) {
-                D_801711D4->state[2] = 0;
-                D_801711D4->work[3] = 0;
-                D_801711D4->work[2] = 0;
-                D_801711D4->state[1]++;
+            if (--g_cur_thread->work[5] == 0) {
+                g_cur_thread->state[2] = 0;
+                g_cur_thread->work[3] = 0;
+                g_cur_thread->work[2] = 0;
+                g_cur_thread->state[1]++;
                 SetDispMask(0);
             }
             break;
@@ -1705,40 +1705,40 @@ s32 func_80036304(void) {
 
 void func_80037AAC(void) {
     DemoWork *w = (DemoWork *)RAM_PTR(0x801C9000);
-    PlayerState *p = D_80176938;
+    PlayerState *p = g_players;
     s32 i;
     s32 j;
     u16 key;
 
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->state[2] = 1;
+        g_cur_thread->state[2] = 1;
         func_80031558();
-        func_8004FD6C();
+        Object_InitPool();
         func_8001A0FC();
-        D_801711D4->unk_68 = D_80179474;
-        D_80179474 = 0x1B60;
+        g_cur_thread->unk_68 = g_random_seed;
+        g_random_seed = 0x1B60;
         func_800100C4();
         func_8004EF04();
         func_800396E4();
         func_80039728(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
-        func_8004FF24((void *)RAM_PTR(0x801C9000), (s16)0x340, (s16)0x100, (s16)0x7C34);
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
+        Tim_Upload((void *)RAM_PTR(0x801C9000), (s16)0x340, (s16)0x100, (s16)0x7C34);
         memset((void *)RAM_PTR(0x80200000), 0, 0x2000);
         break;
     case 1:
-        D_801711D4->state[2] = 2;
-        D_801711D4->state[3] = 0;
-        D_801711D4->work[2] = 0;
-        D_801711D4->work[3] = 0;
-        D_801711D4->work[4] = 0;
+        g_cur_thread->state[2] = 2;
+        g_cur_thread->state[3] = 0;
+        g_cur_thread->work[2] = 0;
+        g_cur_thread->work[3] = 0;
+        g_cur_thread->work[4] = 0;
         SetDispMask(1);
         w->dirCnt.all = 0;
         w->btnCnt.all = 0;
-        D_801C2128[0].u.p[0] = 0;
+        g_pad_history[0].u.p[0] = 0;
         SetTile(&w->back[0]);
         setRGB0(&w->back[0], 0, 0, 0);
         w->back[0].x0 = 0x9C;
@@ -1818,7 +1818,7 @@ void func_80037AAC(void) {
         w->tpage[1] = w->tpage[0];
         SetGeomOffset(0xA0, 0x78);
         func_8001E7E4();
-        p = D_80176938;
+        p = g_players;
         D_801C005C |= 0x4100;
         D_801C005C &= ~0x2000;
         D_801C005C &= ~0x20;
@@ -1840,78 +1840,78 @@ void func_80037AAC(void) {
             }
         }
         w->demo = (u16 *)RAM_PTR(0x80201000);
-        while (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYDXX.HEX") < 0) {
+        while (File_Load((void *)RAM_PTR(0x80201000), "PLYDXX.HEX") < 0) {
         }
         *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
-        func_8003F4F4(D_80176938[0].field, "MAPXX.DAT");
+        File_Load(g_players[0].field, "MAPXX.DAT");
         p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
         D_801C1208 = D_801C005C |= 1;
         func_800107CC(p);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
         func_80046524(0x7C, 0x86, "S3 CLASS PLAYER   ", 8);
         func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
         func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
-        func_8005018C(&D_80179768->ot[0x84], &w->back[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->frame[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bgL[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bgR[D_80179770]);
-        if (D_801711D4->work[2] > 80) {
-            D_801711D4->work[2] = 0;
-            D_801711D4->state[2]++;
+        Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index]);
+        if (g_cur_thread->work[2] > 80) {
+            g_cur_thread->work[2] = 0;
+            g_cur_thread->state[2]++;
             D_801C005C &= ~1;
         } else {
-            D_801711D4->work[2]++;
+            g_cur_thread->work[2]++;
         }
         break;
     case 3:
-        if (++D_801711D4->work[2] == 5000) {
+        if (++g_cur_thread->work[2] == 5000) {
             p->flags |= 8;
             D_801C005C |= 1;
-            D_801711D4->state[2] = 0;
-            D_801711D4->work[3] = 0;
-            D_801711D4->work[2] = 0;
-            D_801711D4->state[1]++;
+            g_cur_thread->state[2] = 0;
+            g_cur_thread->work[3] = 0;
+            g_cur_thread->work[2] = 0;
+            g_cur_thread->state[1]++;
             SetDispMask(0);
             break;
         }
-        if (D_801711D4->work[2] == 4940) {
+        if (g_cur_thread->work[2] == 4940) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
         if (p->unk_25 >= 110) {
             p->flags |= 8;
             D_801C005C |= 1;
-            D_801711D4->state[2] = 0;
-            D_801711D4->work[3] = 0;
-            D_801711D4->work[2] = 0;
-            D_801711D4->state[1]++;
+            g_cur_thread->state[2] = 0;
+            g_cur_thread->work[3] = 0;
+            g_cur_thread->work[2] = 0;
+            g_cur_thread->state[1]++;
             SetDispMask(0);
             break;
         }
         if (!(D_801C1208 & 1)) {
             key = *w->demo;
             w->demo++;
-            D_801C2128[0].u.p[0] = key;
-            D_801C2120[0] = key & ~D_801C2128[1].u.p[0];
-            D_801C42C8[0] = D_801C2128[1].u.p[0] ^ key;
-            D_801711D4->work[4]++;
+            g_pad_history[0].u.p[0] = key;
+            g_pad_pressed[0] = key & ~g_pad_history[1].u.p[0];
+            g_pad_changed[0] = g_pad_history[1].u.p[0] ^ key;
+            g_cur_thread->work[4]++;
         } else {
-            D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
+            g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
         D_801C1208 = D_801C005C;
         func_800107CC(p);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
-        func_8005018C(&D_80179768->ot[0x84], &w->back[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->frame[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bgL[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bgR[D_80179770]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index]);
         func_80046524(0x7C, 0x86, "S3 CLASS PLAYER   ", 8);
         func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
         func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
@@ -1921,7 +1921,7 @@ void func_80037AAC(void) {
 
 void func_80038704(void) {
     DemoWork *w = (DemoWork *)RAM_PTR(0x801C9000);
-    PlayerState *p = D_80176938;
+    PlayerState *p = g_players;
     s32 i;
     s32 j;
     s32 clut;
@@ -1929,35 +1929,35 @@ void func_80038704(void) {
     s32 h;
     u16 key;
 
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
-        D_801711D4->state[2] = 1;
+        g_cur_thread->state[2] = 1;
         func_80031558();
-        func_8004FD6C();
+        Object_InitPool();
         func_8001A0FC();
-        D_801711D4->unk_68 = D_80179474;
-        D_80179474 = 0x1B60;
+        g_cur_thread->unk_68 = g_random_seed;
+        g_random_seed = 0x1B60;
         func_800100C4();
         func_8004EF04();
         func_800396E4();
         func_80039728(1, 0, 30);
         KanjiFntOpen(0x70, 0x78, 0x100, 0xC8, 0x2C0, 0, 0x300, 0x100, 0, 0x200);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/SOUSA.TIM");
         func_8003F8F0((u32 *)RAM_PTR(0x801C9000), 0);
-        func_8003F4F4((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
-        func_8004FF24((void *)RAM_PTR(0x801C9000), (s16)0x340, (s16)0x100, (s16)0x7C34);
+        File_Load((void *)RAM_PTR(0x801C9000), "TIM/T_ROGO8.TIM");
+        Tim_Upload((void *)RAM_PTR(0x801C9000), (s16)0x340, (s16)0x100, (s16)0x7C34);
         memset((void *)RAM_PTR(0x80200000), 0, 0xA000);
         break;
     case 1:
-        D_801711D4->state[2] = 2;
-        D_801711D4->state[3] = 0;
-        D_801711D4->work[2] = 0;
-        D_801711D4->work[3] = 0;
-        D_801711D4->work[4] = 0;
+        g_cur_thread->state[2] = 2;
+        g_cur_thread->state[3] = 0;
+        g_cur_thread->work[2] = 0;
+        g_cur_thread->work[3] = 0;
+        g_cur_thread->work[4] = 0;
         SetDispMask(1);
         w->dirCnt.all = 0;
         w->btnCnt.all = 0;
-        D_801C2128[0].u.p[0] = 0;
+        g_pad_history[0].u.p[0] = 0;
         SetTile(&w->back[0]);
         w->back[0].x0 = 0x9C;
         w->back[0].y0 = 0x23;
@@ -2059,79 +2059,79 @@ void func_80038704(void) {
             }
         }
         w->demo = (u16 *)RAM_PTR(0x80201000);
-        while (func_8003F4F4((void *)RAM_PTR(0x80201000), "PLYDXXX.HEX") < 0) {
+        while (File_Load((void *)RAM_PTR(0x80201000), "PLYDXXX.HEX") < 0) {
         }
         *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
-        func_8003F4F4(D_80176938[0].field, "MAPXX.DAT");
+        File_Load(g_players[0].field, "MAPXX.DAT");
         p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
         D_801C1208 = D_801C005C |= 1;
         func_800107CC(p);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
         func_80046524(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
         func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
         func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
-        func_8005018C(&D_80179768->ot[0x84], &w->back[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->frame[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bgL[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bgR[D_80179770]);
-        if (D_801711D4->work[2] > 0x50) {
-            D_801711D4->state[2]++;
+        Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index]);
+        if (g_cur_thread->work[2] > 0x50) {
+            g_cur_thread->state[2]++;
             D_801C005C &= ~1;
-            D_801C2128[0].u.p[0] |= 0x80;
-            D_801711D4->work[2] = 0;
+            g_pad_history[0].u.p[0] |= 0x80;
+            g_cur_thread->work[2] = 0;
         } else {
-            D_801711D4->work[2]++;
+            g_cur_thread->work[2]++;
         }
         break;
     case 3:
-        if (++D_801711D4->work[2] == 0x116C) {
+        if (++g_cur_thread->work[2] == 0x116C) {
             p->flags |= 8;
-            D_801711D4->state[2] = 0;
-            D_801711D4->work[3] = 0;
-            D_801711D4->work[2] = 0;
+            g_cur_thread->state[2] = 0;
+            g_cur_thread->work[3] = 0;
+            g_cur_thread->work[2] = 0;
             D_801C005C |= 1;
-            D_801711D4->state[1]++;
+            g_cur_thread->state[1]++;
             SetDispMask(0);
             break;
         }
-        if (D_801711D4->work[2] == 0x1130) {
+        if (g_cur_thread->work[2] == 0x1130) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
         if (p->unk_25 >= 0x6E) {
             p->flags |= 8;
             D_801C005C |= 1;
-            D_801711D4->state[2] = 0;
-            D_801711D4->work[3] = 0;
-            D_801711D4->work[2] = 0;
-            D_801711D4->state[1]++;
+            g_cur_thread->state[2] = 0;
+            g_cur_thread->work[3] = 0;
+            g_cur_thread->work[2] = 0;
+            g_cur_thread->state[1]++;
             SetDispMask(0);
             break;
         }
         if (!(D_801C1208 & 1)) {
             key = *w->demo;
             w->demo++;
-            D_801C2128[0].u.p[0] = key;
-            D_801C2120[0] = key & ~D_801C2128[1].u.p[0];
-            D_801C42C8[0] = D_801C2128[1].u.p[0] ^ key;
-            D_801711D4->work[4]++;
+            g_pad_history[0].u.p[0] = key;
+            g_pad_pressed[0] = key & ~g_pad_history[1].u.p[0];
+            g_pad_changed[0] = g_pad_history[1].u.p[0] ^ key;
+            g_cur_thread->work[4]++;
         } else {
-            D_801C2128[0].u.p[0] = D_801C2128[1].u.p[0];
+            g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
         D_801C1208 = D_801C005C;
         func_800107CC(p);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
-        func_8005018C(&D_80179768->ot[0x84], &w->back[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->frame[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bgL[D_80179770]);
-        func_8005018C(&D_80179768->ot[0x84], &w->bgR[D_80179770]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);
+        Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index]);
         func_80046524(0x7C, 0x86, "GM CLASS PLAYER   ", 8);
         func_80046524(0x88, 0x9A, "MAXIMUM SPEED", 8);
         func_80046524(0x88, 0xA9, "DEMONSTRATION", 8);
@@ -2140,21 +2140,21 @@ void func_80038704(void) {
 }
 
 s32 func_8003936C(void) {
-    switch (D_801711D4->state[2]) {
+    switch (g_cur_thread->state[2]) {
     case 0:
         func_80044630(1);
         func_80044630(2);
         func_80045294();
-        D_801711D4->work[2] = 60;
-        D_801711D4->work[3] = 0;
-        D_801711D4->state[2]++;
+        g_cur_thread->work[2] = 60;
+        g_cur_thread->work[3] = 0;
+        g_cur_thread->state[2]++;
         func_800396E4();
         func_80039728(1, 0, 60);
         SetDispMask(1);
     case 1:
-        if (--D_801711D4->work[2] == 0) {
-            D_801711D4->work[2] = 60;
-            D_801711D4->state[2]++;
+        if (--g_cur_thread->work[2] == 0) {
+            g_cur_thread->work[2] = 60;
+            g_cur_thread->state[2]++;
             func_800396E4();
         }
         func_800452C8();
@@ -2162,27 +2162,27 @@ s32 func_8003936C(void) {
         break;
     case 2:
         if (func_800453F8() == 0) {
-            D_801711D4->work[2] = 300;
-            D_801711D4->state[2]++;
+            g_cur_thread->work[2] = 300;
+            g_cur_thread->state[2]++;
         }
         break;
     case 3:
-        if (--D_801711D4->work[2] == 0) {
-            D_801711D4->work[2] = 60;
-            D_801711D4->state[2]++;
+        if (--g_cur_thread->work[2] == 0) {
+            g_cur_thread->work[2] = 60;
+            g_cur_thread->state[2]++;
             func_800396E4();
             func_80039728(0, 0, 60);
         }
         func_8004626C();
         break;
     case 4:
-        if (--D_801711D4->work[2] != 0) {
+        if (--g_cur_thread->work[2] != 0) {
             func_8004626C();
         } else {
-            D_801711D4->state[2] = 0;
-            D_801711D4->work[3] = 0;
-            D_801711D4->work[2] = 0;
-            D_801711D4->state[1]++;
+            g_cur_thread->state[2] = 0;
+            g_cur_thread->work[3] = 0;
+            g_cur_thread->work[2] = 0;
+            g_cur_thread->state[1]++;
             func_800396E4();
             SetDispMask(0);
         }
@@ -2202,7 +2202,7 @@ void func_80039548(void) {
             for (n = strlen(buf[i].name.s); n >= 0 && (u8)buf[i].name.s[n] <= ' '; n--) {
                 buf[i].name.s[n] = 0;
             }
-            func_8004AD28((s16)(160 - strlen(buf[i].name.s) * 4), (s16)(i * 12 + 0x90), buf[i].name.s, 9);
+            Text_Print((s16)(160 - strlen(buf[i].name.s) * 4), (s16)(i * 12 + 0x90), buf[i].name.s, 9);
         }
     }
 }

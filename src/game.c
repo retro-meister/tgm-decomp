@@ -6,9 +6,9 @@ void func_800100C4(void);
 void func_8003A74C(SprtSet *h);
 void func_800155B4(void);
 void func_8003A8B0(SprtSet *h);
-void func_8004FEA0(void);
-void func_80051578(void);
-void func_8004F808(void (*fn)(void));
+void Object_UpdateAll(void);
+void Task_Init(void);
+void Thread_Exec(void (*fn)(void));
 void func_800325D0(void);
 typedef struct {
     POLY_FT4 ft4[5][2];
@@ -19,20 +19,20 @@ typedef struct {
     u8 dir;
 } VsPrims;
 #define VS ((VsPrims *)RAM_PTR(0x801E6000))
-s32 D_80179770;
-extern u16 D_8017976C;
-Object D_80185BE0[0x6A];
+s32 g_db_index;
+extern u16 g_frame_count;
+Object g_objects[0x6A];
 void func_80010630(PlayerState *p);
 void func_800107CC(PlayerState *p);
 void func_8001E7E4(void);
 void func_800396E4(void);
 s32 func_80039728(u8 type, u8 arg, s16 timer);
-void func_8003EEA8(s16 arg0);
-void func_8003EECC(void);
+void Sound_KeyOff(s16 arg0);
+void Sound_StopAll(void);
 void func_800477A0(void);
 void func_8004EC7C(void);
 void func_8004EDC8(void);
-void func_8004FD6C(void);
+void Object_InitPool(void);
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
 s32 rand(void);
@@ -42,12 +42,12 @@ void func_8001AC1C(void) {
     s32 i;
     s32 j;
 
-    D_80172300.unk_01 = 1;
+    g_scene.unk_01 = 1;
     func_800100C4();
     func_8003A74C(&D_80170370);
     if (D_801C1208 & 0x200) {
-        D_80176938[0].unk_24 = 2;
-        p = &D_80176938[0];
+        g_players[0].unk_24 = 2;
+        p = &g_players[0];
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -58,8 +58,8 @@ void func_8001AC1C(void) {
             }
         }
     } else if (D_801C1208 & 0x400) {
-        D_80176938[1].unk_24 = 2;
-        p = &D_80176938[1];
+        g_players[1].unk_24 = 2;
+        p = &g_players[1];
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -106,10 +106,10 @@ void func_8001AC1C(void) {
     } else {
         p->flags &= ~0x40000000;
     }
-    D_80172300.unk_22 = 0;
-    D_80172300.unk_20 = 0;
-    D_801C0068.unk_06 = D_80172300.unk_0C = 0;
-    D_80172300.bgm_level = 0xFF;
+    g_scene.unk_22 = 0;
+    g_scene.unk_20 = 0;
+    D_801C0068.unk_06 = g_scene.unk_0C = 0;
+    g_scene.bgm_level = 0xFF;
     D_801C005C |= 0x800;
     D_801C005C |= 0x20;
     D_801C005C &= ~0x4000;
@@ -118,8 +118,8 @@ void func_8001AC1C(void) {
 
 void func_8001AF84(void) {
     s32 level = 0;
-    PlayerState *p1 = &D_80176938[0];
-    PlayerState *p2 = &D_80176938[1];
+    PlayerState *p1 = &g_players[0];
+    PlayerState *p2 = &g_players[1];
     s32 max;
     s32 sound;
 
@@ -146,8 +146,8 @@ void func_8001AF84(void) {
         }
     }
     if (level != 0) {
-        if (D_80172300.bgm_level < level) {
-            D_80172300.bgm_level = level;
+        if (g_scene.bgm_level < level) {
+            g_scene.bgm_level = level;
             switch (level) {
             case 50:
                 sound = 0x423;
@@ -160,7 +160,7 @@ void func_8001AF84(void) {
                 sound = 0x412;
                 break;
             }
-            func_8003EDF4(sound);
+            Music_Queue(sound);
         }
     } else if ((p1->flags & 1) || (p2->flags & 1)) {
         if (p1->unk_62 < p2->unk_62) {
@@ -177,8 +177,8 @@ void func_8001AF84(void) {
         if (max >= 500) {
             level = 20;
         }
-        if (D_80172300.bgm_level != level && (D_80172300.bgm_level < level || D_80172300.bgm_level > 20)) {
-            D_80172300.bgm_level = level;
+        if (g_scene.bgm_level != level && (g_scene.bgm_level < level || g_scene.bgm_level > 20)) {
+            g_scene.bgm_level = level;
             switch (level) {
             case 0:
             default:
@@ -191,62 +191,62 @@ void func_8001AF84(void) {
                 sound = 0x1200;
                 break;
             }
-            func_8003EDF4(sound);
+            Music_Queue(sound);
         }
     }
 }
 
 void func_8001B1B4(void) {
-    PlayerState *p1 = &D_80176938[0];
-    PlayerState *p2 = &D_80176938[1];
-    u8 state = D_80172300.state;
+    PlayerState *p1 = &g_players[0];
+    PlayerState *p2 = &g_players[1];
+    u8 state = g_scene.state;
 
     switch (state) {
     case 0:
         func_800107CC(p1);
         func_800107CC(p2);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_8003A8B0(&D_80170370);
         func_8001AF84();
-        if (!((D_801859A0 & 2) && (D_801C2128[0].u.p[0] & 0x40)) && !(D_801C1208 & 3)) {
+        if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(D_801C1208 & 3)) {
             if ((p1->flags & 0x120001) == 1) {
                 p1->unk_54++;
             }
             if ((p2->flags & 0x120001) == 1) {
-                D_80176938[1].unk_54++;
+                g_players[1].unk_54++;
             }
         }
         if ((p1->flags & 4) || (p2->flags & 4)) {
-            D_80172300.unk_01 = 2;
-            D_80172300.state = 0;
+            g_scene.unk_01 = 2;
+            g_scene.state = 0;
             D_801C005C |= 1;
-            func_8003EDF4(0);
-            func_8003EDF4(0x411);
+            Music_Queue(0);
+            Music_Queue(0x411);
         }
         if (!(D_801C1208 & 0x600)) {
-            D_80172300.state++;
+            g_scene.state++;
             SetDispMask(0);
             D_801C0068.unk_06 = 1;
-            func_8003EDF4(0);
+            Music_Queue(0);
         }
         break;
     case 1:
-        D_80172300.state = 0;
+        g_scene.state = 0;
         func_800403D0(-1);
-        func_80051578();
-        D_801711D4->state[0] = 0;
+        Task_Init();
+        g_cur_thread->state[0] = 0;
         D_801C0068.unk_08 = state;
-        func_8004F724(1);
-        func_8004F808(func_800325D0);
+        Thread_Wait(1);
+        Thread_Exec(func_800325D0);
         break;
     }
 }
 
 void func_8001B3B8(void) {
     VsPrims *vs = VS;
-    PlayerState *p1 = &D_80176938[0];
-    PlayerState *p2 = &D_80176938[1];
+    PlayerState *p1 = &g_players[0];
+    PlayerState *p2 = &g_players[1];
     POLY_F4 *f;
     Object *obj;
     Object *task;
@@ -256,29 +256,29 @@ void func_8001B3B8(void) {
     s32 x;
     RECT rect;
 
-    switch (D_80172300.state) {
+    switch (g_scene.state) {
     case 0:
-        D_80172300.sub = 0;
-        D_80172300.round = 1;
-        D_80172300.wins[1] = 0;
-        D_80172300.wins[0] = 0;
-        D_80172300.unk_22 = 0;
-        D_80172300.unk_20 = 0;
+        g_scene.sub = 0;
+        g_scene.round = 1;
+        g_scene.wins[1] = 0;
+        g_scene.wins[0] = 0;
+        g_scene.unk_22 = 0;
+        g_scene.unk_20 = 0;
         p1->unk_78[1] = 0;
         p2->unk_78[1] = 0;
-        D_80172300.state++;
+        g_scene.state++;
         D_801C005C &= ~0x2000;
         func_80048ECC(-1);
-        func_8003EEA8(6);
-        func_8003EEA8(7);
+        Sound_KeyOff(6);
+        Sound_KeyOff(7);
         if (D_801C1208 & 0x1000) {
             func_80010630(p1);
-            D_80172300.unk_18[0] = -0x676000;
-            D_80172300.unk_18[1] = 0;
+            g_scene.unk_18[0] = -0x676000;
+            g_scene.unk_18[1] = 0;
         } else {
             func_80010630(p2);
-            D_80172300.unk_18[0] = 0;
-            D_80172300.unk_18[1] = 0x676000;
+            g_scene.unk_18[0] = 0;
+            g_scene.unk_18[1] = 0x676000;
         }
         D_801C005C |= 0x8000;
         for (i = 0, val = 0x80; i < 5; i++) {
@@ -307,39 +307,39 @@ void func_8001B3B8(void) {
         vs->dir = 0;
         D_801C0068.unk_06 = 1;
     case 1:
-        switch (D_80172300.sub) {
+        switch (g_scene.sub) {
         case 0:
-            D_80172300.unk_06 = 0x500;
-            D_80172300.sub = 1;
-            D_80172300.timer = 50;
+            g_scene.unk_06 = 0x500;
+            g_scene.sub = 1;
+            g_scene.timer = 50;
         case 1:
             if (D_801C1208 & 0x1000) {
                 i = -0x62000;
-                D_80172300.unk_18[0] += (i - D_80172300.unk_18[0]) >> 1;
+                g_scene.unk_18[0] += (i - g_scene.unk_18[0]) >> 1;
             } else {
                 i = 0x62000;
-                D_80172300.unk_18[1] += (i - D_80172300.unk_18[1]) >> 1;
+                g_scene.unk_18[1] += (i - g_scene.unk_18[1]) >> 1;
             }
-            i = (D_80172300.unk_18[0] - D_80172300.unk_18[1]) >> 8;
+            i = (g_scene.unk_18[0] - g_scene.unk_18[1]) >> 8;
             if (SquareRoot0(i * i) < 0x700) {
-                D_80172300.sub++;
-                func_8003F028(0, 0x19, -1);
-                task = func_8004FDF4();
+                g_scene.sub++;
+                Sound_Play(0, 0x19, -1);
+                task = Object_Alloc();
                 if (task != NULL) {
                     task->active = 1;
                     task->type = 3;
                 }
-                task = func_8004FDF4();
+                task = Object_Alloc();
                 if (task != NULL) {
                     task->active = 1;
                     task->type = 3;
                 }
-                task = func_8004FDF4();
+                task = Object_Alloc();
                 if (task != NULL) {
                     task->active = 1;
                     task->type = 3;
                 }
-                task = func_8004FDF4();
+                task = Object_Alloc();
                 if (task != NULL) {
                     task->active = 1;
                     task->type = 3;
@@ -347,19 +347,19 @@ void func_8001B3B8(void) {
             }
             break;
         case 2:
-            i = (-0xAF000 - D_80172300.unk_18[0]) >> 2;
+            i = (-0xAF000 - g_scene.unk_18[0]) >> 2;
             if (i >> 12) {
-                D_80172300.unk_18[0] += i;
+                g_scene.unk_18[0] += i;
             } else {
-                D_80172300.unk_18[0] = -0xAF000;
+                g_scene.unk_18[0] = -0xAF000;
             }
-            i = (0xAF000 - D_80172300.unk_18[1]) >> 2;
+            i = (0xAF000 - g_scene.unk_18[1]) >> 2;
             if (i >> 12) {
-                D_80172300.unk_18[1] += i;
+                g_scene.unk_18[1] += i;
             } else {
-                D_80172300.unk_18[1] = 0xAF000;
+                g_scene.unk_18[1] = 0xAF000;
             }
-            vs->ft4[4][D_80179770].clut = ((vs->frame + 0x1E8) << 6) | 4;
+            vs->ft4[4][g_db_index].clut = ((vs->frame + 0x1E8) << 6) | 4;
             if (vs->dir) {
                 if (vs->frame == 0) {
                     vs->dir = 0;
@@ -373,31 +373,31 @@ void func_8001B3B8(void) {
                     vs->frame++;
                 }
             }
-            func_8005018C(&D_80179768->ot[1], &vs->ft4[4][D_80179770]);
-            if (--D_80172300.timer == 0) {
-                D_80172300.timer = 60;
-                D_80172300.sub++;
+            Ot_AddPrim(&g_db->ot[1], &vs->ft4[4][g_db_index]);
+            if (--g_scene.timer == 0) {
+                g_scene.timer = 60;
+                g_scene.sub++;
             }
-            func_8004FEA0();
+            Object_UpdateAll();
             break;
         case 3:
-            i = (-0xAF000 - D_80172300.unk_18[0]) >> 1;
+            i = (-0xAF000 - g_scene.unk_18[0]) >> 1;
             if (i >> 12) {
-                D_80172300.unk_18[0] += i;
+                g_scene.unk_18[0] += i;
             } else {
-                D_80172300.unk_18[0] = -0xAF000;
+                g_scene.unk_18[0] = -0xAF000;
             }
-            i = (0xAF000 - D_80172300.unk_18[1]) >> 1;
+            i = (0xAF000 - g_scene.unk_18[1]) >> 1;
             if (i >> 12) {
-                D_80172300.unk_18[1] += i;
+                g_scene.unk_18[1] += i;
             } else {
-                D_80172300.unk_18[1] = 0xAF000;
+                g_scene.unk_18[1] = 0xAF000;
             }
-            D_80172300.unk_06 += (0x400 - D_80172300.unk_06) >> 5;
-            i = D_80172300.unk_06 >> 4;
-            setRGB0(&vs->f4[D_80179770], i, i, i);
+            g_scene.unk_06 += (0x400 - g_scene.unk_06) >> 5;
+            i = g_scene.unk_06 >> 4;
+            setRGB0(&vs->f4[g_db_index], i, i, i);
             if (D_801C1208 & 4) {
-                vs->ft4[4][D_80179770].clut = ((vs->frame + 0x1E8) << 6) | 4;
+                vs->ft4[4][g_db_index].clut = ((vs->frame + 0x1E8) << 6) | 4;
                 if (vs->dir) {
                     if (vs->frame == 0) {
                         vs->dir = 0;
@@ -411,37 +411,37 @@ void func_8001B3B8(void) {
                         vs->frame++;
                     }
                 }
-                func_8005018C(&D_80179768->ot[1], &vs->ft4[4][D_80179770]);
-                if (--D_80172300.timer == 0) {
+                Ot_AddPrim(&g_db->ot[1], &vs->ft4[4][g_db_index]);
+                if (--g_scene.timer == 0) {
                     D_801C0068.unk_06 = 0;
-                    D_80172300.state++;
+                    g_scene.state++;
                 }
             }
-            func_8004FEA0();
+            Object_UpdateAll();
             break;
         }
         func_800155B4();
         func_8003A8B0(&D_80170370);
         break;
     case 2:
-        D_80172300.unk_18[0] = -0xAF000;
-        D_80172300.unk_18[1] = 0xAF000;
+        g_scene.unk_18[0] = -0xAF000;
+        g_scene.unk_18[1] = 0xAF000;
         func_800155B4();
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
-            D_80172300.state++;
+            g_scene.state++;
             SetDispMask(1);
             func_8003A74C(&D_80170370);
             func_8004EC7C();
-            func_8004FD6C();
+            Object_InitPool();
             func_800406E0();
-            D_80172300.timer = 60;
+            g_scene.timer = 60;
             D_801C005C |= 8;
             D_801C005C &= ~0x8000;
             D_801C005C &= ~0x10;
             D_801C005C &= ~0x20000;
-            D_80176938[0].unk_9A &= ~0x100;
-            D_80176938[1].unk_9A &= ~0x100;
-            if (func_800491AC() == D_80172300.round) {
+            g_players[0].unk_9A &= ~0x100;
+            g_players[1].unk_9A &= ~0x100;
+            if (func_800491AC() == g_scene.round) {
                 setUV4(&vs->ft4[0][0], 0, 0x37, 0x80, 0x37, 0, 0x56, 0x80, 0x56);
                 setXY4(&vs->ft4[0][0], 9, 0x68, 0x89, 0x68, 9, 0x87, 0x89, 0x87);
                 vs->ft4[0][1] = vs->ft4[0][0];
@@ -452,24 +452,24 @@ void func_8001B3B8(void) {
                 setUV4(&vs->ft4[0][0], 0, 0x88, 0x9F, 0x88, 0, 0xA8, 0x9F, 0xA8);
                 setXY4(&vs->ft4[0][0], 0x3E, 0x68, 0xDE, 0x68, 0x3E, 0x88, 0xDE, 0x88);
                 vs->ft4[0][1] = vs->ft4[0][0];
-                setUV4(&vs->ft4[1][0], (D_80172300.round - 1) * 22 + 0x7D, 0x67,
-                       (D_80172300.round - 1) * 22 + 0x93, 0x67,
-                       (D_80172300.round - 1) * 22 + 0x7D, 0x87,
-                       (D_80172300.round - 1) * 22 + 0x93, 0x87);
+                setUV4(&vs->ft4[1][0], (g_scene.round - 1) * 22 + 0x7D, 0x67,
+                       (g_scene.round - 1) * 22 + 0x93, 0x67,
+                       (g_scene.round - 1) * 22 + 0x7D, 0x87,
+                       (g_scene.round - 1) * 22 + 0x93, 0x87);
                 setXY4(&vs->ft4[1][0], 0xED, 0x69, 0x103, 0x69, 0xED, 0x89, 0x103, 0x89);
                 vs->ft4[1][1] = vs->ft4[1][0];
             }
-            if (!(D_801C1204 & 3)) {
-                D_80172300.timer = 70;
+            if (!(g_game_settings & 3)) {
+                g_scene.timer = 70;
                 setUV4(&vs->ft4[0][0], 0, 0xAA, 0xB2, 0xAA, 0, 0xD1, 0xB2, 0xD1);
                 setXY4(&vs->ft4[0][0], 0x1F, 0x64, 0xD1, 0x64, 0x1F, 0x8B, 0xD1, 0x8B);
                 setRGB0(&vs->ft4[0][0], 0, 0, 0);
-                D_80172300.state++;
+                g_scene.state++;
                 D_801C005C &= ~1;
                 SetSemiTrans(&vs->ft4[0][0], 1);
                 vs->ft4[0][1] = vs->ft4[0][0];
                 vs->scale = 0x80000;
-                func_8003F028(0, 0x20, -1);
+                Sound_Play(0, 0x20, -1);
             }
         } else {
             func_8003A8B0(&D_80170370);
@@ -479,118 +479,118 @@ void func_8001B3B8(void) {
         func_800477A0();
         break;
     case 3:
-        i = vs->f4[D_80179770].r0;
+        i = vs->f4[g_db_index].r0;
         i += (0x40 - i) >> 2;
-        setRGB0(&vs->f4[D_80179770], i, i, i);
+        setRGB0(&vs->f4[g_db_index], i, i, i);
         func_800155B4();
         func_8003A8B0(&D_80170370);
-        if (--D_80172300.timer == 0) {
-            D_80172300.timer = 70;
+        if (--g_scene.timer == 0) {
+            g_scene.timer = 70;
             setUV4(&vs->ft4[0][0], 0, 0xAA, 0xB2, 0xAA, 0, 0xD1, 0xB2, 0xD1);
             setXY4(&vs->ft4[0][0], 0x1F, 0x64, 0xD1, 0x64, 0x1F, 0x8B, 0xD1, 0x8B);
             setRGB0(&vs->ft4[0][0], 0, 0, 0);
-            D_80172300.state++;
+            g_scene.state++;
             D_801C005C &= ~1;
             SetSemiTrans(&vs->ft4[0][0], 1);
             vs->ft4[0][1] = vs->ft4[0][0];
             vs->scale = 0x80000;
-            func_8003F028(0, 0x20, -1);
+            Sound_Play(0, 0x20, -1);
             break;
         }
-        func_8005018C(&D_80179768->ot[2], &vs->ft4[0][D_80179770]);
-        func_8005018C(&D_80179768->ot[2], &vs->ft4[1][D_80179770]);
+        Ot_AddPrim(&g_db->ot[2], &vs->ft4[0][g_db_index]);
+        Ot_AddPrim(&g_db->ot[2], &vs->ft4[1][g_db_index]);
         func_800107CC(p1);
         func_800107CC(p2);
         break;
     case 4:
-        if ((D_801C2128[0].u.p[0] & 0x800) && (*(D_801C2128[0].u.p + 1) & 0x800) && D_80172300.round == 1) {
+        if ((g_pad_history[0].u.p[0] & 0x800) && (*(g_pad_history[0].u.p + 1) & 0x800) && g_scene.round == 1) {
             D_801C005C |= 0x2000;
         }
         if (D_801C1208 & 0x2000) {
-            func_8004AD28(0x70, 0x96, "NO ITEM MODE", 0xB);
+            Text_Print(0x70, 0x96, "NO ITEM MODE", 0xB);
         }
         i = (vs->scale * 0xB2) >> 16;
         j = (vs->scale * 0x27) >> 16;
-        setXYWH(&vs->ft4[0][D_80179770], (0x140 - i) / 2, (0xF0 - j) / 2, i, j);
+        setXYWH(&vs->ft4[0][g_db_index], (0x140 - i) / 2, (0xF0 - j) / 2, i, j);
         if (vs->scale > 0x10000) {
             vs->scale -= 0x4000;
         }
-        i = vs->ft4[0][D_80179770].r0;
+        i = vs->ft4[0][g_db_index].r0;
         if (i < 0x80) {
             i += 8;
         }
-        setRGB0(&vs->ft4[0][D_80179770], i, i, i);
+        setRGB0(&vs->ft4[0][g_db_index], i, i, i);
         if (vs->scale == 0x10000) {
-            SetSemiTrans(&vs->ft4[0][D_80179770], 0);
+            SetSemiTrans(&vs->ft4[0][g_db_index], 0);
         }
         D_801C005C |= 1;
         func_800155B4();
         func_8003A8B0(&D_80170370);
-        if (--D_80172300.timer == 0) {
-            D_80172300.timer = 30;
+        if (--g_scene.timer == 0) {
+            g_scene.timer = 30;
             setUV4(&vs->ft4[1][0], 0, 0x57, 0x7C, 0x57, 0, 0x86, 0x7C, 0x86);
             setXY4(&vs->ft4[1][0], 0x62, 0x60, 0xDE, 0x60, 0x62, 0x8F, 0xDE, 0x8F);
-            D_80172300.state++;
-            setRGB0(&vs->ft4[1][D_80179770], 0x84, 0x84, 0x84);
+            g_scene.state++;
+            setRGB0(&vs->ft4[1][g_db_index], 0x84, 0x84, 0x84);
             SetSemiTrans(&vs->ft4[1][0], 0);
             vs->ft4[1][1] = vs->ft4[1][0];
             vs->scale = 0x10000;
-            func_8003F028(0, 0x21, -1);
-            func_8003EDF4(0x420);
+            Sound_Play(0, 0x21, -1);
+            Music_Queue(0x420);
         }
-        func_8005018C(&D_80179768->ot[2], &vs->ft4[0][D_80179770]);
+        Ot_AddPrim(&g_db->ot[2], &vs->ft4[0][g_db_index]);
         func_800107CC(p1);
         func_800107CC(p2);
         break;
     case 5:
-        if ((D_801C2128[0].u.p[0] & 0x800) && (*(D_801C2128[0].u.p + 1) & 0x800) && D_80172300.round == 1) {
+        if ((g_pad_history[0].u.p[0] & 0x800) && (*(g_pad_history[0].u.p + 1) & 0x800) && g_scene.round == 1) {
             D_801C005C |= 0x2000;
         }
         if (D_801C1208 & 0x2000) {
-            func_8004AD28(0x70, 0x96, "NO ITEM MODE", 0xB);
+            Text_Print(0x70, 0x96, "NO ITEM MODE", 0xB);
         }
         i = (vs->scale * 0x7C) >> 16;
         j = (vs->scale * 0x2F) >> 16;
-        setXYWH(&vs->ft4[1][D_80179770], (0x140 - i) / 2, (0xF0 - j) / 2, i, j);
+        setXYWH(&vs->ft4[1][g_db_index], (0x140 - i) / 2, (0xF0 - j) / 2, i, j);
         vs->scale += 0x4000;
-        func_8005018C(&D_80179768->ot[2], &vs->ft4[1][D_80179770]);
-        i = vs->ft4[1][D_80179770].r0;
+        Ot_AddPrim(&g_db->ot[2], &vs->ft4[1][g_db_index]);
+        i = vs->ft4[1][g_db_index].r0;
         if (i >= 0x10) {
             i -= 0x10;
         }
-        setRGB0(&vs->ft4[1][D_80179770], i, i, i);
+        setRGB0(&vs->ft4[1][g_db_index], i, i, i);
         if (i < 0x80) {
-            SetSemiTrans(&vs->ft4[1][D_80179770], 1);
+            SetSemiTrans(&vs->ft4[1][g_db_index], 1);
         }
         func_800155B4();
         func_8003A8B0(&D_80170370);
-        if (--D_80172300.timer == 0) {
-            D_80172300.state++;
+        if (--g_scene.timer == 0) {
+            g_scene.state++;
             D_801C005C &= ~1;
             D_801C005C &= ~4;
             p1->flags &= ~8;
             p2->flags &= ~8;
         }
-        if (D_80172300.timer < 20) {
-            i = vs->f4[D_80179770].r0;
+        if (g_scene.timer < 20) {
+            i = vs->f4[g_db_index].r0;
             i += -i >> 3;
-            setRGB0(&vs->f4[D_80179770], i, i, i);
+            setRGB0(&vs->f4[g_db_index], i, i, i);
         }
         func_800107CC(p1);
         func_800107CC(p2);
         break;
     case 6:
         if (!(D_801C1208 & 3)) {
-            PlayerState *a = &D_80176938[0];
-            PlayerState *b = &D_80176938[1];
+            PlayerState *a = &g_players[0];
+            PlayerState *b = &g_players[1];
             if (a->flags & 1) {
                 a->unk_54++;
             }
             if (b->flags & 1) {
-                D_80176938[1].unk_54++;
+                g_players[1].unk_54++;
             }
             if (a->unk_54 == 0x43F8) {
-                func_8003F028(0, 8, 5);
+                Sound_Play(0, 8, 5);
             }
             if (a->unk_54 >= 0x4650) {
                 a->flags &= ~1;
@@ -600,23 +600,23 @@ void func_8001B3B8(void) {
         func_800107CC(p1);
         func_800107CC(p2);
         func_8004EDC8();
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_8003A8B0(&D_80170370);
         if (!(p1->flags & 1) || !(p2->flags & 1)) {
-            D_80172300.timer = 200;
-            D_80172300.unk_0A = 0;
-            D_80172300.sub = 0;
-            D_80172300.state++;
-            func_8003EECC();
+            g_scene.timer = 200;
+            g_scene.unk_0A = 0;
+            g_scene.sub = 0;
+            g_scene.state++;
+            Sound_StopAll();
             D_801C005C |= 0x20000;
             func_80048ECC(-1);
             p1->flags |= 8;
             p2->flags |= 8;
             if (!(p1->flags & 1) && !(p2->flags & 1)) {
-                D_80172300.unk_06 = 0;
-                D_80172300.wins[0]++;
-                D_80172300.wins[1]++;
+                g_scene.unk_06 = 0;
+                g_scene.wins[0]++;
+                g_scene.wins[1]++;
                 SetSemiTrans(&vs->ft4[0][0], 0);
                 setUV4(&vs->ft4[0][0], 0xA0, 0x4A, 0xD0, 0x4A, 0xA0, 0x55, 0xD0, 0x55);
                 setRGB0(&vs->ft4[0][0], 0x80, 0x80, 0x80);
@@ -632,11 +632,11 @@ void func_8001B3B8(void) {
                 break;
             }
             if (p1->flags & 1) {
-                D_80172300.unk_06 = 1;
-                D_80172300.wins[0]++;
+                g_scene.unk_06 = 1;
+                g_scene.wins[0]++;
             } else {
-                D_80172300.unk_06 = 2;
-                D_80172300.wins[1]++;
+                g_scene.unk_06 = 2;
+                g_scene.wins[1]++;
             }
             SetSemiTrans(&vs->ft4[0][0], 0);
             setRGB0(&vs->ft4[0][0], 0x80, 0x80, 0x80);
@@ -654,60 +654,60 @@ void func_8001B3B8(void) {
         break;
     case 7:
         j = 6;
-        if (D_80172300.timer & 2) {
+        if (g_scene.timer & 2) {
             j = 1;
         }
-        switch (D_80172300.unk_06) {
+        switch (g_scene.unk_06) {
         case 0:
             if (j == 1) {
-                vs->ft4[1][D_80179770].clut = vs->ft4[0][D_80179770].clut = 0x43E;
+                vs->ft4[1][g_db_index].clut = vs->ft4[0][g_db_index].clut = 0x43E;
             } else {
-                vs->ft4[1][D_80179770].clut = vs->ft4[0][D_80179770].clut = 0x47E;
+                vs->ft4[1][g_db_index].clut = vs->ft4[0][g_db_index].clut = 0x47E;
             }
-            setXY4(&vs->ft4[0][D_80179770], 0x20, 0x73, 0x50, 0x73, 0x20, 0x7E, 0x50, 0x7E);
-            setXY4(&vs->ft4[1][D_80179770], 0xEC, 0x73, 0x11C, 0x73, 0xEC, 0x7E, 0x11C, 0x7E);
-            func_8005018C(&D_80179768->ot[1], &vs->ft4[0][D_80179770]);
-            func_8005018C(&D_80179768->ot[1], &vs->ft4[1][D_80179770]);
+            setXY4(&vs->ft4[0][g_db_index], 0x20, 0x73, 0x50, 0x73, 0x20, 0x7E, 0x50, 0x7E);
+            setXY4(&vs->ft4[1][g_db_index], 0xEC, 0x73, 0x11C, 0x73, 0xEC, 0x7E, 0x11C, 0x7E);
+            Ot_AddPrim(&g_db->ot[1], &vs->ft4[0][g_db_index]);
+            Ot_AddPrim(&g_db->ot[1], &vs->ft4[1][g_db_index]);
             break;
         case 1:
             if (j == 1) {
-                vs->ft4[1][D_80179770].clut = vs->ft4[0][D_80179770].clut = 0x43E;
+                vs->ft4[1][g_db_index].clut = vs->ft4[0][g_db_index].clut = 0x43E;
             } else {
-                vs->ft4[1][D_80179770].clut = vs->ft4[0][D_80179770].clut = 0x47E;
+                vs->ft4[1][g_db_index].clut = vs->ft4[0][g_db_index].clut = 0x47E;
             }
-            setXY4(&vs->ft4[0][D_80179770], 0x25, 0x72, 0x4B, 0x72, 0x25, 0x7E, 0x4B, 0x7E);
-            setXY4(&vs->ft4[1][D_80179770], 0xEE, 0x72, 0x11B, 0x72, 0xEE, 0x7E, 0x11B, 0x7E);
-            func_8005018C(&D_80179768->ot[1], &vs->ft4[0][D_80179770]);
-            func_8005018C(&D_80179768->ot[1], &vs->ft4[1][D_80179770]);
+            setXY4(&vs->ft4[0][g_db_index], 0x25, 0x72, 0x4B, 0x72, 0x25, 0x7E, 0x4B, 0x7E);
+            setXY4(&vs->ft4[1][g_db_index], 0xEE, 0x72, 0x11B, 0x72, 0xEE, 0x7E, 0x11B, 0x7E);
+            Ot_AddPrim(&g_db->ot[1], &vs->ft4[0][g_db_index]);
+            Ot_AddPrim(&g_db->ot[1], &vs->ft4[1][g_db_index]);
             break;
         case 2:
             if (j == 1) {
-                vs->ft4[1][D_80179770].clut = vs->ft4[0][D_80179770].clut = 0x43E;
+                vs->ft4[1][g_db_index].clut = vs->ft4[0][g_db_index].clut = 0x43E;
             } else {
-                vs->ft4[1][D_80179770].clut = vs->ft4[0][D_80179770].clut = 0x47E;
+                vs->ft4[1][g_db_index].clut = vs->ft4[0][g_db_index].clut = 0x47E;
             }
-            setXY4(&vs->ft4[0][D_80179770], 0xF1, 0x72, 0x117, 0x72, 0xF1, 0x7E, 0x117, 0x7E);
-            setXY4(&vs->ft4[1][D_80179770], 0x22, 0x72, 0x4F, 0x72, 0x22, 0x7E, 0x4F, 0x7E);
-            func_8005018C(&D_80179768->ot[1], &vs->ft4[0][D_80179770]);
-            func_8005018C(&D_80179768->ot[1], &vs->ft4[1][D_80179770]);
+            setXY4(&vs->ft4[0][g_db_index], 0xF1, 0x72, 0x117, 0x72, 0xF1, 0x7E, 0x117, 0x7E);
+            setXY4(&vs->ft4[1][g_db_index], 0x22, 0x72, 0x4F, 0x72, 0x22, 0x7E, 0x4F, 0x7E);
+            Ot_AddPrim(&g_db->ot[1], &vs->ft4[0][g_db_index]);
+            Ot_AddPrim(&g_db->ot[1], &vs->ft4[1][g_db_index]);
             break;
         }
         if (!(D_801C1208 & 2)) {
-            if (D_80172300.unk_06 == 1 || D_80172300.unk_06 == 2) {
-                if (D_801C2120[D_80172300.unk_06 - 1] & 0xF0F0) {
-                    D_80172300.unk_0A++;
+            if (g_scene.unk_06 == 1 || g_scene.unk_06 == 2) {
+                if (g_pad_pressed[g_scene.unk_06 - 1] & 0xF0F0) {
+                    g_scene.unk_0A++;
                 }
-                if (D_8017976C % 25 == 0 || D_80172300.unk_0A == 5) {
-                    if (D_80172300.unk_0A >= 4) {
-                        D_80172300.unk_0A = 0;
+                if (g_frame_count % 25 == 0 || g_scene.unk_0A == 5) {
+                    if (g_scene.unk_0A >= 4) {
+                        g_scene.unk_0A = 0;
                     }
-                    obj = func_8004FDF4();
+                    obj = Object_Alloc();
                     if (obj != NULL) {
                         obj->active = 1;
                         obj->type = 6;
-                        obj->arg = D_80172300.sub;
+                        obj->arg = g_scene.sub;
                         obj->unk_0E = 0;
-                        if (D_80172300.unk_06 == 1) {
+                        if (g_scene.unk_06 == 1) {
                             x = (rand() & 0x7F) - 7;
                         } else {
                             x = (rand() & 0x7F) + 0xC5;
@@ -716,12 +716,12 @@ void func_8001B3B8(void) {
                         obj->unk_AA = x;
                         obj->unk_AE = val;
                     }
-                    obj = func_8004FDF4();
+                    obj = Object_Alloc();
                     do {
                         if (obj != NULL) {
                             obj->active = 1;
                             obj->type = 6;
-                            obj->arg = D_80172300.sub++;
+                            obj->arg = g_scene.sub++;
                             obj->unk_0E = 0xCC;
                             obj->unk_AA = x;
                             obj->unk_AE = val;
@@ -729,48 +729,48 @@ void func_8001B3B8(void) {
                     } while (0);
                 }
             }
-            D_80172300.timer--;
+            g_scene.timer--;
         }
-        if (D_80172300.timer < 100 && ((D_801C2128[0].u.p[0] | D_801C2128[0].u.p[1]) & 0x800)) {
-            D_80172300.timer = 0;
+        if (g_scene.timer < 100 && ((g_pad_history[0].u.p[0] | g_pad_history[0].u.p[1]) & 0x800)) {
+            g_scene.timer = 0;
         }
         func_800107CC(p1);
         func_800107CC(p2);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_8003A8B0(&D_80170370);
-        if (D_80172300.timer == 0) {
+        if (g_scene.timer == 0) {
             i = func_800491D0();
-            if (D_80172300.wins[0] >= i || D_80172300.wins[1] >= i) {
-                D_80172300.state = 10;
-                D_80172300.timer = 0;
+            if (g_scene.wins[0] >= i || g_scene.wins[1] >= i) {
+                g_scene.state = 10;
+                g_scene.timer = 0;
                 D_801C005C &= ~0x800;
-                if (D_80172300.unk_06 != 0) {
-                    if (D_80172300.unk_06 == 1) {
+                if (g_scene.unk_06 != 0) {
+                    if (g_scene.unk_06 == 1) {
                         D_801C005C &= ~0x400;
-                        D_80176938[1].unk_25 = 0x71;
+                        g_players[1].unk_25 = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;
-                        if (D_80172300.unk_10 == 0 || (D_801C1208 & 0x1000)) {
-                            D_80172300.unk_10 = 1;
+                        if (g_scene.unk_10 == 0 || (D_801C1208 & 0x1000)) {
+                            g_scene.unk_10 = 1;
                             D_801C005C &= ~0x1000;
-                        } else if (D_80172300.unk_10 < 99) {
-                            D_80172300.unk_10++;
+                        } else if (g_scene.unk_10 < 99) {
+                            g_scene.unk_10++;
                         }
                         p1->unk_24 = 2;
                     } else {
                         D_801C005C &= ~0x200;
-                        D_80176938[0].unk_25 = 0x71;
+                        g_players[0].unk_25 = 0x71;
                         p1->flags = (p1->flags & ~1) | 0x8000;
-                        if (D_80172300.unk_10 == 0 || !(D_801C1208 & 0x1000)) {
-                            D_80172300.unk_10 = 1;
+                        if (g_scene.unk_10 == 0 || !(D_801C1208 & 0x1000)) {
+                            g_scene.unk_10 = 1;
                             D_801C005C |= 0x1000;
-                        } else if (D_80172300.unk_10 < 99) {
-                            D_80172300.unk_10++;
+                        } else if (g_scene.unk_10 < 99) {
+                            g_scene.unk_10++;
                         }
                         p2->unk_24 = 2;
                     }
-                } else if (D_80172300.wins[0] >= i) {
-                    if (D_80172300.wins[1] >= i) {
+                } else if (g_scene.wins[0] >= i) {
+                    if (g_scene.wins[1] >= i) {
                         if (!(D_801C1208 & 0x1000)) {
                             p1->unk_24 = 2;
                             p2->unk_25 = 0x71;
@@ -782,39 +782,39 @@ void func_8001B3B8(void) {
                             D_801C005C &= ~0x200;
                             p1->flags = (p1->flags & ~1) | 0x8000;
                         }
-                        if (D_80172300.unk_10 == 0) {
-                            D_80172300.unk_10 = 1;
-                        } else if (D_80172300.unk_10 < 99) {
-                            D_80172300.unk_10++;
+                        if (g_scene.unk_10 == 0) {
+                            g_scene.unk_10 = 1;
+                        } else if (g_scene.unk_10 < 99) {
+                            g_scene.unk_10++;
                         }
                     } else {
                         D_801C005C &= ~0x400;
-                        D_80176938[1].unk_25 = 0x71;
+                        g_players[1].unk_25 = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;
-                        if (D_80172300.unk_10 == 0 || (D_801C1208 & 0x1000)) {
-                            D_80172300.unk_10 = 1;
+                        if (g_scene.unk_10 == 0 || (D_801C1208 & 0x1000)) {
+                            g_scene.unk_10 = 1;
                             D_801C005C &= ~0x1000;
-                        } else if (D_80172300.unk_10 < 99) {
-                            D_80172300.unk_10++;
+                        } else if (g_scene.unk_10 < 99) {
+                            g_scene.unk_10++;
                         }
                         p1->unk_24 = 2;
                     }
                 } else {
                     D_801C005C &= ~0x200;
-                    D_80176938[0].unk_25 = 0x71;
+                    g_players[0].unk_25 = 0x71;
                     p1->flags = (p1->flags & ~1) | 0x8000;
-                    if (D_80172300.unk_10 == 0 || !(D_801C1208 & 0x1000)) {
-                        D_80172300.unk_10 = 1;
+                    if (g_scene.unk_10 == 0 || !(D_801C1208 & 0x1000)) {
+                        g_scene.unk_10 = 1;
                         D_801C005C |= 0x1000;
-                    } else if (D_80172300.unk_10 < 99) {
-                        D_80172300.unk_10++;
+                    } else if (g_scene.unk_10 < 99) {
+                        g_scene.unk_10++;
                     }
                     p2->unk_24 = 2;
                 }
                 D_801C005C |= 0x60;
             } else {
-                D_80172300.state = 99;
-                D_80172300.round++;
+                g_scene.state = 99;
+                g_scene.round++;
                 func_800396E4();
                 func_80039728(0, 0, 20);
                 p1->unk_24 = 2;
@@ -826,42 +826,42 @@ void func_8001B3B8(void) {
     case 10:
         func_800107CC(p1);
         func_800107CC(p2);
-        func_8004FEA0();
+        Object_UpdateAll();
         func_800155B4();
         func_8003A8B0(&D_80170370);
         if (p1->flags & 0x8000) {
             p2->unk_24 = 2;
-            D_80172300.unk_20 -= D_80172300.timer;
+            g_scene.unk_20 -= g_scene.timer;
             p1->unk_78[1] += 0x40;
         }
         if (p2->flags & 0x8000) {
             p1->unk_24 = 2;
-            D_80172300.unk_22 -= D_80172300.timer;
+            g_scene.unk_22 -= g_scene.timer;
             p2->unk_78[1] += 0x40;
         }
-        if (D_80172300.timer == 0) {
-            func_8003F028(0, 0xF, -1);
+        if (g_scene.timer == 0) {
+            Sound_Play(0, 0xF, -1);
         }
-        if (++D_80172300.timer > 20 && ((D_801C2128[0].u.p[0] | D_801C2128[0].u.p[1]) & 0x800)) {
-            D_80172300.timer = 100;
+        if (++g_scene.timer > 20 && ((g_pad_history[0].u.p[0] | g_pad_history[0].u.p[1]) & 0x800)) {
+            g_scene.timer = 100;
         }
-        if (D_80172300.timer == 19) {
-            Object *o = D_80185BE0;
+        if (g_scene.timer == 19) {
+            Object *o = g_objects;
             for (i = 0; i < 0x6A; i++, o++) {
                 o->state = 2;
             }
         }
-        if (D_80172300.timer == 100) {
-            D_80172300.unk_01 = 1;
-            D_80172300.state = 0;
-            D_80172300.bgm_level = 99;
+        if (g_scene.timer == 100) {
+            g_scene.unk_01 = 1;
+            g_scene.state = 0;
+            g_scene.bgm_level = 99;
             p1->flags &= ~8;
             p2->flags &= ~8;
             D_801C005C &= ~8;
             D_801C005C &= ~0x2000;
             D_801C005C &= ~0x80;
             D_801C005C &= ~0x400000;
-            func_8004FD6C();
+            Object_InitPool();
             func_8004EC7C();
             func_8001E7E4();
             D_801C005C |= 0x800;
@@ -871,7 +871,7 @@ void func_8001B3B8(void) {
         func_800155B4();
         func_8003A8B0(&D_80170370);
         if ((p1->flags & 0x80) && (p2->flags & 0x80)) {
-            D_80172300.state = 2;
+            g_scene.state = 2;
             func_800396E4();
             func_80039728(1, 0, 20);
             func_8003A74C(&D_80170370);

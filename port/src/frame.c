@@ -1,5 +1,5 @@
 /* Frame pacing. The arcade game never calls VSync: its vertical-blank handler
- * (func_80041A68) counts frames in D_80172358 from an interrupt, and the main
+ * (VBlank_Handler) counts frames in g_vblank_count from an interrupt, and the main
  * loop spins on DrawSync(1) until the count moves, then clears it. Nothing
  * interrupts the port, so a DrawSync(1) poll is where a frame ends: PsyZ's
  * VSync presents the picture, waits for the frame limiter and delivers the
@@ -39,7 +39,7 @@
 
 #define TITLE "Tetris: The Grand Master"
 
-extern volatile unsigned short D_80172358;
+extern volatile unsigned short g_vblank_count;
 
 /* TGM_STATS=1 times every vertical blank and prints a summary at exit: the
  * rate reached, the work per frame (from the end of one blank's wait to
@@ -255,7 +255,7 @@ int PortDrawSync(int mode) {
     if (mode == 0) {
         return DrawSync(0);
     }
-    count = D_80172358;
+    count = g_vblank_count;
     if (drawsync_after_blank) {
         drawsync_after_blank = 0;
     } else if (count == 0 || count == drawsync_last) {
@@ -278,6 +278,6 @@ int PortDrawSync(int mode) {
             CheckFastForward();
         }
     }
-    drawsync_last = D_80172358;
+    drawsync_last = g_vblank_count;
     return DrawSync(mode);
 }

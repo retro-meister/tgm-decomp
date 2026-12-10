@@ -60,7 +60,7 @@ static void Start(void* arg) {
 }
 
 /* Init: every slot back on its level's free list. */
-void func_80051578(void) {
+void Task_Init(void) {
     SchedTask* t = tasks;
     int level;
     int i;
@@ -84,7 +84,7 @@ void func_80051578(void) {
 }
 
 /* Run: resume every task once, level by level. */
-void func_80051620(void) {
+void Task_RunAll(void) {
     int level;
     runner = PortCoroCurrent();
     for (level = 0; level < LEVEL_COUNT; level++) {
@@ -109,7 +109,7 @@ void func_80051620(void) {
 
 /* Create: start `entry` as a task on `level`. The four extra arguments are
  * handed to the task as its own arguments. Returns 0 when the level is full. */
-uintptr_t func_80051738(void (*entry)(), int level, uintptr_t a, uintptr_t b,
+uintptr_t Task_Create(void (*entry)(), int level, uintptr_t a, uintptr_t b,
                         uintptr_t c, uintptr_t d) {
     SchedTask* t;
     if (level < 0 || level >= LEVEL_COUNT || unused[level] == NULL) {
@@ -133,7 +133,7 @@ uintptr_t func_80051738(void (*entry)(), int level, uintptr_t a, uintptr_t b,
 }
 
 /* Exit: the current task ends. */
-void func_80051854(void) {
+void Task_Exit(void) {
     if (current == NULL) {
         return;
     }
@@ -142,7 +142,7 @@ void func_80051854(void) {
 }
 
 /* Yield: the current task waits for the next frame. */
-void func_8005186C(void) {
+void Task_Yield(void) {
     if (current == NULL) {
         return;
     }
@@ -150,9 +150,9 @@ void func_8005186C(void) {
 }
 
 /* Sleep: yield `frames` times. */
-void func_80051890(int frames) {
+void Task_Sleep(int frames) {
     while (--frames >= 0) {
-        func_8005186C();
+        Task_Yield();
     }
 }
 

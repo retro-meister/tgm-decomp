@@ -41,7 +41,7 @@ void func_8003DCDC(Task *task) {
         task->state++;
         break;
     case 3:
-        func_8004FE30(task);
+        Object_Free(task);
         break;
     }
 }
@@ -85,8 +85,8 @@ void func_8003DE44(SprtTask *t) {
     arg = t->arg;
     x = t->unk_AA;
     y = t->unk_AE;
-    ot = &D_80179768->ot[5];
-    s = &w->sprt[D_80179770];
+    ot = &g_db->ot[5];
+    s = &w->sprt[g_db_index];
     if (arg >= 18) {
         u = 0xBE;
         v = 0x41;
@@ -107,11 +107,11 @@ void func_8003DE44(SprtTask *t) {
     s->y0 = y;
     s->u0 = u;
     s->v0 = v;
-    func_8005018C(ot, s);
-    func_8005018C(ot, &w->tpage[D_80179770]);
+    Ot_AddPrim(ot, s);
+    Ot_AddPrim(ot, &w->tpage[g_db_index]);
     if (w->unk_38 == 0) {
         w->unk_38 = 1;
-        obj = func_8004FDF4();
+        obj = Object_Alloc();
         if (obj != NULL) {
             obj->type = 0xA;
             obj->active = 1;

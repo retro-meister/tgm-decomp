@@ -129,7 +129,7 @@ struct PlayerTask {
     PlayerState *player;
 };
 TASK_LAYOUT(PlayerTask, player);
-void func_8003F028(s32 arg0, s32 arg1, s32 arg2);
+void Sound_Play(s32 arg0, s32 arg1, s32 arg2);
 typedef struct {
     s32 a;
     s32 b;
@@ -272,7 +272,7 @@ void func_800471BC(PlayerTask *task) {
         }
         break;
     case 7:
-        func_8003F028(0, 3, -1);
+        Sound_Play(0, 3, -1);
         if (s->count <= 0) {
             task->unk_02 = 50;
             task->step = 10;
@@ -434,11 +434,11 @@ void func_80047BE4(void) {
     OT_TYPE *ot;
     SprtSet2x3 *p;
 
-    ot = &D_80179768->ot[0x64];
-    p = &D_80185850[D_80179770];
+    ot = &g_db->ot[0x64];
+    p = &D_80185850[g_db_index];
     n = func_800491D0();
     for (i = 0; i < 2; i++) {
-        cnt = D_80172300.wins[i];
+        cnt = g_scene.wins[i];
         for (j = 0; j < n; j++) {
             x = i;
             y = j;
@@ -446,19 +446,19 @@ void func_80047BE4(void) {
                 p->sprt[x][y].clut = 0x43E;
                 setUV0(&p->sprt[x][y], D_8007480C[1][0], D_8007480C[1][1]);
                 setRGB0(&p->sprt[x][y], 0xA0, 0x80, 0x80);
-                func_8005018C(ot, &p->sprt[x][y]);
-                func_8005018C(ot, &p->tpage[x][y]);
+                Ot_AddPrim(ot, &p->sprt[x][y]);
+                Ot_AddPrim(ot, &p->tpage[x][y]);
             } else {
                 p->sprt[x][y].clut = func_80051E10(2);
                 setRGB0(&p->sprt[x][y], 0x80, 0x80, 0x80);
-                func_8005018C(ot, &p->sprt[x][y]);
-                func_8005018C(ot, &p->tpage[x][y]);
+                Ot_AddPrim(ot, &p->sprt[x][y]);
+                Ot_AddPrim(ot, &p->tpage[x][y]);
             }
         }
     }
     if (!(D_801C1208 & 0x20000)) {
         for (i = 0; i < 2; i++) {
-            v = D_80176938[i].unk_9A;
+            v = g_players[i].unk_9A;
             if (v & 0x100) {
                 v >>= 11;
                 if (v != 0) {
@@ -769,10 +769,10 @@ void func_800486F4(void) {
     s16 lv;
     s32 x0, x1, y, y1;
 
-    ot = &D_80179768->ot[0x65];
-    p = &D_8013DC48[D_80179770];
+    ot = &g_db->ot[0x65];
+    p = &D_8013DC48[g_db_index];
     for (i = 0; i < 2; i++) {
-        pl = &D_80176938[i];
+        pl = &g_players[i];
         m = &D_8013E158[i];
         if (D_800748BC != 0) {
             lv = m->level;
@@ -835,10 +835,10 @@ void func_800486F4(void) {
         poly->y2 = y1;
         poly->x3 = x1;
         poly->y3 = y1;
-        func_8005018C(ot, poly);
-        func_8005018C(ot, &p->tp1[i]);
-        func_8005018C(ot, &p->l3[i][0]);
-        func_8005018C(ot, &p->l3[i][1]);
+        Ot_AddPrim(ot, poly);
+        Ot_AddPrim(ot, &p->tp1[i]);
+        Ot_AddPrim(ot, &p->l3[i][0]);
+        Ot_AddPrim(ot, &p->l3[i][1]);
         poly = &p->frame[i];
         poly->x0 = x0;
         poly->y0 = y + 1;
@@ -848,15 +848,15 @@ void func_800486F4(void) {
         poly->y2 = y1;
         poly->x3 = x1;
         poly->y3 = y1;
-        func_8005018C(ot + 1, poly);
-        func_8005018C(ot + 1, &p->tp2[i]);
-        func_8005018C(ot, &p->l2[i][0]);
-        func_8005018C(ot, &p->l2[i][1]);
-        func_8005018C(ot, &p->l2[i][2]);
+        Ot_AddPrim(ot + 1, poly);
+        Ot_AddPrim(ot + 1, &p->tp2[i]);
+        Ot_AddPrim(ot, &p->l2[i][0]);
+        Ot_AddPrim(ot, &p->l2[i][1]);
+        Ot_AddPrim(ot, &p->l2[i][2]);
         for (j = 0; j < 3; j++) {
-            func_8005018C(ot, &p->lg[i][j]);
+            Ot_AddPrim(ot, &p->lg[i][j]);
         }
-        func_8005018C(ot, &p->tp0[i]);
+        Ot_AddPrim(ot, &p->tp0[i]);
     }
 }
 
@@ -943,15 +943,15 @@ void func_80048DDC(void) {
     OT_TYPE *ot;
     SprtPair *pair;
 
-    ot = &D_80179768->ot[0x64];
-    pair = &D_8013D9C8[D_80179770];
+    ot = &g_db->ot[0x64];
+    pair = &D_8013D9C8[g_db_index];
     for (i = 0; i < 2; i++) {
         val = D_8013DA38[i];
         if (val != 0) {
             pair->sprt[i].u0 = D_80074824[val - 1][0];
             pair->sprt[i].v0 = D_80074824[val - 1][1];
-            func_8005018C(ot, &pair->sprt[i]);
-            func_8005018C(ot, &pair->tpage[i]);
+            Ot_AddPrim(ot, &pair->sprt[i]);
+            Ot_AddPrim(ot, &pair->tpage[i]);
         }
     }
 }
@@ -986,8 +986,8 @@ void func_80048F08(ItemNode *node) {
     kind[0] = 0;
     slot[1] = 0;
     slot[0] = 0;
-    ot = &D_80179768->ot[0x46];
-    prims = &D_8013DA48[D_80179770];
+    ot = &g_db->ot[0x46];
+    prims = &D_8013DA48[g_db_index];
     type = side = func_80049F64(node->unk_01);
     if (type != 0) {
         drawn = 0;
@@ -1016,7 +1016,7 @@ void func_80048F08(ItemNode *node) {
                             s->v0 = D_80074824[k - 1][1];
                             s->x0 = D_800748D4[side];
                             s->y0 = 0x64 - (slot[side] - 1) * 0x14;
-                            func_8005018C(ot, s);
+                            Ot_AddPrim(ot, s);
                             drawn = 1;
                         }
                     }
@@ -1024,17 +1024,17 @@ void func_80048F08(ItemNode *node) {
             }
         }
         if (drawn != 0) {
-            func_8005018C(ot, &prims->tpage[drawn]);
+            Ot_AddPrim(ot, &prims->tpage[drawn]);
         }
     }
 }
 
 s32 func_800491AC(void) {
-    return D_800747FC[D_801C1204 & 3];
+    return D_800747FC[g_game_settings & 3];
 }
 
 u8 func_800491D0(void) {
-    return D_80074800[D_801C1204 & 3];
+    return D_80074800[g_game_settings & 3];
 }
 
 void func_800491F4(PlayerTask *task) {
@@ -1077,7 +1077,7 @@ void func_800491F4(PlayerTask *task) {
     case 1:
         if (--task->unk_02 == 0) {
             task->step++;
-            func_8003F028(0, 6, -1);
+            Sound_Play(0, 6, -1);
         }
         break;
     case 2:
@@ -1103,7 +1103,7 @@ void func_800491F4(PlayerTask *task) {
         SP_RECT[3].w = 10;
         SP_RECT[3].x = w->x1;
         SP_RECT[3].y = 0xE;
-        SP_T = D_80179770;
+        SP_T = g_db_index;
         func_80049BEC(&p->mat, &w->g4[SP_T][0]);
         func_80049BEC(&other->mat, &w->g4[SP_T][1]);
         w->x0 += 7;
@@ -1173,7 +1173,7 @@ void func_80049680(PlayerTask *task) {
         } else {
             task->unk_04 = 1;
             task->unk_06 = 4;
-            func_8003F028(0, 5, -1);
+            Sound_Play(0, 5, -1);
             task->step++;
         }
         break;
@@ -1181,7 +1181,7 @@ void func_80049680(PlayerTask *task) {
         if (task->unk_04 > task->unk_02) {
             task->unk_04 = 1;
             task->unk_06 = 4;
-            func_8003F028(0, 5, -1);
+            Sound_Play(0, 5, -1);
             task->step++;
             break;
         }
@@ -1199,14 +1199,14 @@ void func_80049680(PlayerTask *task) {
         if (--task->unk_06 == 0) {
             task->unk_06 = 4;
             task->unk_04++;
-            func_8003F028(0, 5, -1);
+            Sound_Play(0, 5, -1);
         }
         break;
     case 4:
         if (task->unk_04 > task->unk_02) {
             task->unk_04 = 1;
             task->unk_06 = 4;
-            func_8003F028(0, 5, -1);
+            Sound_Play(0, 5, -1);
             task->step++;
             break;
         }
@@ -1234,7 +1234,7 @@ void func_80049680(PlayerTask *task) {
         if (--task->unk_06 == 0) {
             task->unk_06 = 4;
             task->unk_04++;
-            func_8003F028(0, 5, -1);
+            Sound_Play(0, 5, -1);
         }
         break;
     case 5:
@@ -1242,7 +1242,7 @@ void func_80049680(PlayerTask *task) {
             task->unk_04 = 1;
             task->unk_06 = 4;
             task->step++;
-            func_8003F028(0, 5, -1);
+            Sound_Play(0, 5, -1);
             break;
         }
         if (task->unk_06 == 4) {
@@ -1255,7 +1255,7 @@ void func_80049680(PlayerTask *task) {
         if (--task->unk_06 == 0) {
             task->unk_06 = 4;
             task->unk_04++;
-            func_8003F028(0, 5, -1);
+            Sound_Play(0, 5, -1);
         }
         break;
     case 6:
@@ -1323,7 +1323,7 @@ void func_80049BEC(MATRIX *m, POLY_G4 *p) {
     gte_stszotz((s32 *)HW_PTR(0x1F800030));
 
     *(s32 *)HW_PTR(0x1F800030) = (*(s32 *)HW_PTR(0x1F800030) << 1) >> 1;
-    func_8005018C(&D_80179768->ot[*(s32 *)HW_PTR(0x1F800030) / 4], p);
+    Ot_AddPrim(&g_db->ot[*(s32 *)HW_PTR(0x1F800030) / 4], p);
 }
 
 s32 func_80049D54(PlayerState *p) {

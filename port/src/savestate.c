@@ -2,7 +2,7 @@
  *
  * Captures:
  *  1. Game globals (__DATA,__tgm_data + __DATA,__tgm_bss via game_sections.h)
- *     plus D_801711D4 (stubs.c).
+ *     plus g_cur_thread (stubs.c).
  *  2. Mutable hardware page (scratchpad, inputs, board regs, rom_bank_now,
  *     BIOS TCB) and active port_ram_mem range (0x801C9000..0x80240000).
  *  3. Coroutine pool (ucontext + used stack slices), BIOS thread table
@@ -37,7 +37,7 @@
 #include "coro.h"
 #include "port.h"
 
-extern void* D_801711D4;
+extern void* g_cur_thread;
 
 #ifdef _WIN32
 /* The executable's section called `name`, from its PE headers. Grouped
@@ -331,7 +331,7 @@ int PortStateSave(PortSaveState* st, PortStateTiming* timing) {
     t0 = NowUs();
     memcpy(st->game_data_buf, st->game_data_ptr, st->game_data_size);
     memcpy(st->game_bss_buf, st->game_bss_ptr, st->game_bss_size);
-    st->saved_D_801711D4 = D_801711D4;
+    st->saved_D_801711D4 = g_cur_thread;
     t1 = NowUs();
     t.game_globals_us = t1 - t0;
     t.game_data_bytes = st->game_data_size;
@@ -432,7 +432,7 @@ int PortStateLoad(const PortSaveState* st, PortStateTiming* timing) {
     t0 = NowUs();
     memcpy(st->game_data_ptr, st->game_data_buf, st->game_data_size);
     memcpy(st->game_bss_ptr, st->game_bss_buf, st->game_bss_size);
-    D_801711D4 = st->saved_D_801711D4;
+    g_cur_thread = st->saved_D_801711D4;
     t1 = NowUs();
     t.game_globals_us = t1 - t0;
     t.game_data_bytes = st->game_data_size;
@@ -529,7 +529,7 @@ void PortStateComputeHashes(PortStateHashes* out) {
         h = FNV1A_INIT;
         h = Fnv1aUpdate(h, dp, dsz);
         h = Fnv1aUpdate(h, bp, bsz);
-        h = Fnv1aUpdate(h, &D_801711D4, sizeof(D_801711D4));
+        h = Fnv1aUpdate(h, &g_cur_thread, sizeof(g_cur_thread));
         out->game_globals = h;
     }
 

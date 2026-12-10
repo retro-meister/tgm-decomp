@@ -17,7 +17,7 @@ u8 *D_80170C80;
 void SetColorMatrix(MATRIX *m);
 void func_80031B98(s32 i, s32 enable);
 
-static inline void mat_zero(MATRIX *m) {
+static inline void Matrix_Clear(MATRIX *m) {
     s32 i = 8;
     s32 *p = (s32 *)m;
     do {
@@ -72,8 +72,8 @@ void func_80031558(void) {
         m->m[2][2] = 0x1000;
         m->m[1][1] = 0x1000;
     }
-    mat_zero(D_801C1214);
-    mat_zero(D_801C11FC);
+    Matrix_Clear(D_801C1214);
+    Matrix_Clear(D_801C11FC);
 
     SetGeomOffset(0xA0, 0x78);
 }

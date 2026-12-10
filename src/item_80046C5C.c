@@ -122,10 +122,10 @@ void func_80046C5C(PlayerTask *task) {
         SP_RECT[1].y = (row + 1) * 14;
         SP_RECT[2].y = row * 14;
         SP_RECT[3].y = row * 14;
-        SP_T = D_80179770;
+        SP_T = g_db_index;
         func_80049BEC(&p->mat, &w->g4[SP_T]);
         if ((++task->timer & 7) == 0) {
-            func_8003F028(0, 5, -1);
+            Sound_Play(0, 5, -1);
             for (k = 1; k < 11; k++) {
                 if (p->field[row][k] != 0) {
                     p->field[row][k] = 0;
@@ -142,7 +142,7 @@ void func_80046C5C(PlayerTask *task) {
     case 5:
         if (--task->timer == 0) {
             task->step++;
-            func_8003F028(0, 3, -1);
+            Sound_Play(0, 3, -1);
         }
         break;
     case 6:
