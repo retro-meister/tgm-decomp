@@ -188,6 +188,7 @@ int Psyz_VideoSetAspectMode(PsyzAspectMode mode) {
 PsyzAspectMode Psyz_VideoGetAspectMode(void) { return aspect_mode; }
 
 static Uint32 last_vsync_us = 0; // time of the last blocking Psyz_VideoVSync
+static int vsync_skip; // Psyz_VideoSetVSyncSkip
 
 // frame pacing state
 static double ntsc_frame_rate = VSYNC_NTSC; // see Psyz_VideoSetFrameRate
@@ -695,22 +696,32 @@ int Psyz_VideoVSync(int mode) {
     now_us = (Uint32)(SDL_GetTicksNS() / 1000);
     ret = (unsigned short)((now_us - last_vsync_us) >> 6);
     if (mode == 0 || mode > 1) {
-        present_to_window = true;
-        if (vsync_mode == PSYZ_VSYNC_LIMITLESS) {
-            Uint64 now_ns = SDL_GetTicksNS();
-            present_to_window =
-                now_ns - last_window_present_ns >= LIMITLESS_PRESENT_NS;
-            if (present_to_window) {
-                last_window_present_ns = now_ns;
-            }
+        if (!(vsync_skip & (PSYZ_VSYNC_SKIP_PRESENT | PSYZ_VSYNC_SKIP_WAIT))) {
+            Psyz_VideoPresent();
         }
-        PlatformBackend_Present();
-        PollEvents();
-        WaitForNextFrame(mode > 1 ? mode : 1);
+        if (!(vsync_skip & PSYZ_VSYNC_SKIP_WAIT)) {
+            PollEvents();
+            WaitForNextFrame(mode > 1 ? mode : 1);
+        }
         last_vsync_us = (Uint32)(SDL_GetTicksNS() / 1000);
     }
     return ret;
 }
+
+void Psyz_VideoPresent(void) {
+    present_to_window = true;
+    if (vsync_mode == PSYZ_VSYNC_LIMITLESS) {
+        Uint64 now_ns = SDL_GetTicksNS();
+        present_to_window =
+            now_ns - last_window_present_ns >= LIMITLESS_PRESENT_NS;
+        if (present_to_window) {
+            last_window_present_ns = now_ns;
+        }
+    }
+    PlatformBackend_Present();
+}
+
+void Psyz_VideoSetVSyncSkip(int flags) { vsync_skip = flags; }
 
 int Psyz_VideoSetVsyncMode(PsyzVsyncMode mode) {
     if (mode < 0 || mode > 3) {

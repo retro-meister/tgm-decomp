@@ -15,6 +15,7 @@
 
 #include "common.h"
 #include "port_hw.h"
+#include "port.h"
 
 #define P1 HW_PTR(0x1FA00000)
 #define P2 HW_PTR(0x1FA00100)
@@ -79,7 +80,7 @@ static void EepromLoad(void) {
 
 static void EepromSave(void) {
     FILE *f;
-    if (eeprom_path == NULL) {
+    if (eeprom_path == NULL || PortRunAheadActive()) {
         return;
     }
     f = fopen(eeprom_path, "wb");

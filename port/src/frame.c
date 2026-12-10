@@ -260,18 +260,23 @@ int PortDrawSync(int mode) {
         drawsync_after_blank = 0;
     } else if (count == 0 || count == drawsync_last) {
         if (count == 0) {
-            CheckStateKeys();
-            PortTestBeforeBlank();
+            if (!PortRunAheadActive()) {
+                CheckStateKeys();
+                PortTestBeforeBlank();
+            }
+            PortRunAheadBeforeBlank();
         }
         drawsync_after_blank = 1;
-        if (stats) {
+        if (stats && !PortRunAheadActive()) {
             StatsBeforeBlank();
         }
         VSync(0);
         if (Psyz_QuitRequested()) {
             exit(0);
         }
-        CheckFastForward();
+        if (!PortRunAheadActive()) {
+            CheckFastForward();
+        }
     }
     drawsync_last = D_80172358;
     return DrawSync(mode);

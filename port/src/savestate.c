@@ -386,7 +386,9 @@ int PortStateSave(PortSaveState* st, PortStateTiming* timing) {
     if (st->include_audio) {
         Psyz_SpuSaveState(st->spu_buf, st->include_spu_ram);
         Psyz_SndSaveState(st->snd_buf);
-        PortMusicSaveState(st->music_buf);
+        if (st->include_audio == 1) {
+            PortMusicSaveState(st->music_buf);
+        }
         t.audio_bytes = st->spu_size + st->snd_size + st->music_size;
     }
     t1 = NowUs();
@@ -483,7 +485,9 @@ int PortStateLoad(const PortSaveState* st, PortStateTiming* timing) {
     if (st->include_audio) {
         Psyz_SpuLoadState(st->spu_buf, st->include_spu_ram);
         Psyz_SndLoadState(st->snd_buf);
-        PortMusicLoadState(st->music_buf);
+        if (st->include_audio == 1) {
+            PortMusicLoadState(st->music_buf);
+        }
         t.audio_bytes = st->spu_size + st->snd_size + st->music_size;
     }
     t1 = NowUs();
@@ -696,7 +700,7 @@ int PortStateWriteFile(PortSaveState* st, const char* path) {
     int n, i, ok;
 
     if (st == NULL || !st->valid || st->vram_mode != PORT_STATE_VRAM_CPU ||
-        !st->include_audio || !st->include_spu_ram) {
+        st->include_audio != 1 || !st->include_spu_ram) {
         return SDL_SetError("this state cannot be written to a file"), -1;
     }
     mem = SDL_IOFromDynamicMem();
@@ -747,7 +751,7 @@ int PortStateReadFile(PortSaveState* st, const char* path) {
     int n, i, ok = 0;
 
     if (st == NULL || st->vram_mode != PORT_STATE_VRAM_CPU ||
-        !st->include_audio || !st->include_spu_ram) {
+        st->include_audio != 1 || !st->include_spu_ram) {
         return SDL_SetError("this state cannot be read from a file"), -1;
     }
     data = SDL_LoadFile(path, &size);

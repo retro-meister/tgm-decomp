@@ -216,6 +216,10 @@ void PortDrawOTag(OT_TYPE *ot) {
     long now = PortVBlanks();
     int i;
 
+    if (PortRunAheadActive()) {
+        DrawOTag(ot);
+        return;
+    }
     pictures++;
 
     if (dump_at != 0 && now >= dump_at) {

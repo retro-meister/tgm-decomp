@@ -126,6 +126,23 @@ PsyzVsyncMode Psyz_VideoGetVsyncMode(void);
 int Psyz_VideoSetVsyncMode(PsyzVsyncMode mode);
 
 /**
+ * @brief What VSync leaves out, for run-ahead (default: 0, nothing)
+ *
+ * PSYZ_VSYNC_SKIP_PRESENT leaves out the present, for a frame whose picture
+ * was already presented with Psyz_VideoPresent. PSYZ_VSYNC_SKIP_WAIT also
+ * leaves out the event poll and the wait for the frame time, for a frame
+ * computed ahead of time that is never shown.
+ */
+#define PSYZ_VSYNC_SKIP_PRESENT 1
+#define PSYZ_VSYNC_SKIP_WAIT 2
+void Psyz_VideoSetVSyncSkip(int flags);
+
+/**
+ * @brief Present the display area now, as VSync does
+ */
+void Psyz_VideoPresent(void);
+
+/**
  * @brief Set the NTSC rate the frame limiter paces VSync to (default: 59.94)
  *
  * For hardware whose video clock is not the console's, such as an arcade

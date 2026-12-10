@@ -382,6 +382,9 @@ static void Sample(void) {
     int i;
 
     vblanks++;
+    if (PortRunAheadActive()) {
+        return;
+    }
     PortStatsVBlank();
     PortMusicVBlank();
     PortSoundVBlank();

@@ -161,6 +161,8 @@ typedef struct {
     unsigned long long combined;
 } PortStateHashes;
 
+/* include_audio: 0 none, 1 the SPU, libsnd and the music board, 2 the SPU
+ * and libsnd only (run-ahead, see runahead.c). */
 PortSaveState* PortStateCreate(PortStateVramMode vram_mode, int include_audio,
                                int include_spu_ram);
 void PortStateDestroy(PortSaveState* st);
@@ -178,6 +180,11 @@ void PortStatePrintTiming(const char* label, const PortStateTiming* t);
 const char* PortStateSlotPath(void);
 int PortStateSlotSave(const char* path);
 int PortStateSlotLoad(const char* path);
+
+/* Run-ahead (runahead.c). Active while frames run ahead of the real one. */
+void PortRunAheadInit(void);
+int PortRunAheadActive(void);
+void PortRunAheadBeforeBlank(void);
 
 /* Test-mode hook invoked inside PortDrawSync(1) right before VSync(0). */
 void PortTestBeforeBlank(void);
