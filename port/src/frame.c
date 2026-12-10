@@ -28,6 +28,14 @@
  * ZN board's 53.693175 MHz video clock: 53693175 / (3412.5 * 263). */
 #define ARCADE_FRAME_RATE 59.8260978565
 
+/* The frame limiter paces the game, never the display: PsyZ would sync to
+ * a monitor near 60 Hz instead, which runs the game at the monitor's rate
+ * (60.000 rather than 59.826) and queues finished frames behind its blanks.
+ * Measured on a 60 Hz display, the time from present to the screen was
+ * 66 ms synced and 6 ms with the limiter (and the short drawable queue PsyZ
+ * now asks Metal for). A 60 Hz monitor shows one frame twice about every
+ * six seconds instead. */
+
 #define TITLE "Tetris: The Grand Master"
 
 extern volatile unsigned short D_80172358;
@@ -141,6 +149,7 @@ void PortFrameInit(void) {
     const char* s = getenv("TGM_STATS");
 
     Psyz_VideoSetFrameRate(ARCADE_FRAME_RATE);
+    Psyz_VideoSetVsyncMode(PSYZ_VSYNC_OFF);
     Psyz_SetTitle(TITLE);
     if (s != NULL && *s && *s != '0') {
         stats = 1;

@@ -8,6 +8,13 @@
 #include <string.h>
 #include "../internal.h"
 #include <SDL3/SDL.h>
+
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
+#if defined(__APPLE__) && TARGET_OS_OSX
+void Sdl3Metal_SetMaxDrawables(SDL_Window* window, int count);
+#endif
 #include "sdl3_common.h"
 #include "sdl3_draw.h"
 #include "rgb24.h"
@@ -499,6 +506,11 @@ bool InitPlatform(void) {
     if (!swapchain_ok) {
         WARNF("no swapchain, presentation disabled: %s", SDL_GetError());
     }
+#if defined(__APPLE__) && TARGET_OS_OSX
+    if (swapchain_ok) {
+        Sdl3Metal_SetMaxDrawables(sdl3_window, 2);
+    }
+#endif
 
     if (!CreateGpuResources()) {
         return false;
