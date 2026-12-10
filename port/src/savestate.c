@@ -25,6 +25,9 @@
 #include <mach-o/getsect.h>
 #include <mach-o/ldsyms.h>
 #endif
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #include <SDL3/SDL.h>
 #include <psyz.h>
@@ -36,35 +39,76 @@
 
 extern void* D_801711D4;
 
+#ifdef _WIN32
+/* The executable's section called `name`, from its PE headers. Grouped
+ * sections such as ".tgmdata$m" are merged by the linker into ".tgmdata". */
+static unsigned char* FindPeSection(const char* name, size_t* size) {
+    unsigned char* base = (unsigned char*)GetModuleHandleW(NULL);
+    IMAGE_DOS_HEADER* dos = (IMAGE_DOS_HEADER*)base;
+    IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*)(base + dos->e_lfanew);
+    IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+    int i;
+    for (i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+        if (strncmp((const char*)sec[i].Name, name, IMAGE_SIZEOF_SHORT_NAME) ==
+            0) {
+            *size = sec[i].Misc.VirtualSize;
+            return base + sec[i].VirtualAddress;
+        }
+    }
+    *size = 0;
+    return NULL;
+}
+#endif
+
 static int FindGameSections(unsigned char** out_data, size_t* out_data_size,
                             unsigned char** out_bss, size_t* out_bss_size) {
+    unsigned char* dp = NULL;
+    unsigned char* bp = NULL;
+    size_t dsz = 0, bsz = 0;
 #ifdef __APPLE__
-    unsigned long dsz = 0;
-    unsigned long bsz = 0;
-    uint8_t* dp =
-        getsectiondata(&_mh_execute_header, "__DATA", "__tgm_data", &dsz);
-    uint8_t* bp =
-        getsectiondata(&_mh_execute_header, "__DATA", "__tgm_bss", &bsz);
+    unsigned long d = 0, b = 0;
+    dp = getsectiondata(&_mh_execute_header, "__DATA", "__tgm_data", &d);
+    bp = getsectiondata(&_mh_execute_header, "__DATA", "__tgm_bss", &b);
+    dsz = d;
+    bsz = b;
+#elif defined(_WIN32)
+    dp = FindPeSection(".tgmdata", &dsz);
+    bp = FindPeSection(".tgmbss", &bsz);
+#endif
     if (dp == NULL || bp == NULL || dsz == 0 || bsz == 0) {
-        fprintf(stderr,
-                "[savestate] missing __tgm_data/__tgm_bss sections "
-                "(data=%p/%lu bss=%p/%lu)\n",
-                (void*)dp, dsz, (void*)bp, bsz);
+        fprintf(stderr, "[savestate] the game's data sections are missing\n");
         return -1;
     }
-    *out_data = (unsigned char*)dp;
-    *out_data_size = (size_t)dsz;
-    *out_bss = (unsigned char*)bp;
-    *out_bss_size = (size_t)bsz;
+    *out_data = dp;
+    *out_data_size = dsz;
+    *out_bss = bp;
+    *out_bss_size = bsz;
     return 0;
-#else
-    (void)out_data;
-    (void)out_data_size;
-    (void)out_bss;
-    (void)out_bss_size;
-    fprintf(stderr, "[savestate] game section discovery not implemented on this OS\n");
-    return -1;
+}
+
+/* The executable's code, to tell whether a state file came from this build. */
+static unsigned long long BuildId(void) {
+    static unsigned long long id;
+    const unsigned char* p = NULL;
+    size_t n = 0, i;
+    if (id != 0) {
+        return id;
+    }
+#ifdef __APPLE__
+    {
+        unsigned long sz = 0;
+        p = getsectiondata(&_mh_execute_header, "__TEXT", "__text", &sz);
+        n = sz;
+    }
+#elif defined(_WIN32)
+    p = FindPeSection(".text", &n);
 #endif
+    id = 14695981039346656037ULL;
+    for (i = 0; p != NULL && i < n; i++) {
+        id ^= p[i];
+        id *= 1099511628211ULL;
+    }
+    return id;
 }
 
 static double NowUs(void) {
@@ -576,4 +620,189 @@ void PortStatePrintTiming(const char* label, const PortStateTiming* t) {
             t->coro_stack_bytes, t->port_misc_us, t->model_arena_bytes,
             t->psyz_cpu_us, t->audio_us, t->audio_bytes, t->vram_us,
             t->vram_bytes);
+}
+
+/* State files.
+ *
+ * A state holds the game's memory as it is, pointers included: links
+ * between game objects, ordering tables, return addresses on the coroutine
+ * stacks. It can only be restored into the same build loaded at the same
+ * address, so the header records both and loading checks them (the
+ * executable is linked, or relaunched on macOS, without address
+ * randomization; see aslr.c). Pointers into memory allocated at run time
+ * (the music board's sample ROM) are kept from the running process instead
+ * of the file.
+ *
+ * Layout: magic, format version, build id, image address, payload length,
+ * CRC-32 of the payload, then the payload: each part as a 64-bit length
+ * and its bytes, in a fixed order. The file is written to a temporary name
+ * and renamed, so a failed save never leaves half a file. */
+static const char state_magic[8] = {'T', 'G', 'M', 'S', 'T', 'A', 'T', 'E'};
+#define STATE_VERSION 1
+#define STATE_HEADER_SIZE 40
+
+static uint64_t ImageAddress(void) { return (uint64_t)(uintptr_t)&BuildId; }
+
+typedef struct {
+    void* p;
+    size_t n;
+} Part;
+
+static int Parts(PortSaveState* st, Part* parts) {
+    int k = 0;
+#define PART(ptr, size) (parts[k].p = (ptr), parts[k].n = (size), k++)
+    PART(st->game_data_buf, st->game_data_size);
+    PART(st->game_bss_buf, st->game_bss_size);
+    PART(&st->saved_D_801711D4, sizeof(st->saved_D_801711D4));
+    PART(st->hw_buf, st->hw_size);
+    PART(st->thread_buf, st->thread_size);
+    PART(st->sched_buf, st->sched_size);
+    PART(&st->model_used_bytes, sizeof(st->model_used_bytes));
+    PART(st->model_buf, PortModelMaxStateSize());
+    PART(st->kanji_buf, st->kanji_size);
+    PART(st->zn_buf, st->zn_size);
+    PART(st->quirks_buf, st->quirks_size);
+    PART(st->frame_buf, st->frame_size);
+    PART(st->input_buf, st->input_size);
+    PART(&st->rand_state, sizeof(st->rand_state));
+    PART(&st->video_mode, sizeof(st->video_mode));
+    PART(&st->gpu_status, sizeof(st->gpu_status));
+    PART(st->gte_buf, st->gte_size);
+    PART(st->gs_buf, st->gs_size);
+    PART(st->gpusys_buf, st->gpusys_size);
+    PART(st->video_buf, st->video_size);
+    PART(st->kernel_buf, st->kernel_size);
+    PART(st->spu_buf, st->spu_size);
+    PART(st->snd_buf, st->snd_size);
+    PART(st->music_buf, st->music_size);
+    PART(st->vram_buf, st->vram_size);
+#undef PART
+    return k;
+}
+
+#define MAX_PARTS 32
+
+static int WriteU64(SDL_IOStream* io, uint64_t v) {
+    return SDL_WriteU64LE(io, v) ? 0 : -1;
+}
+
+int PortStateWriteFile(PortSaveState* st, const char* path) {
+    Part parts[MAX_PARTS];
+    SDL_IOStream* mem;
+    SDL_IOStream* file = NULL;
+    char* tmp = NULL;
+    unsigned char* payload;
+    Sint64 len;
+    int n, i, ok;
+
+    if (st == NULL || !st->valid || st->vram_mode != PORT_STATE_VRAM_CPU ||
+        !st->include_audio || !st->include_spu_ram) {
+        return SDL_SetError("this state cannot be written to a file"), -1;
+    }
+    mem = SDL_IOFromDynamicMem();
+    if (mem == NULL) {
+        return -1;
+    }
+    n = Parts(st, parts);
+    ok = 1;
+    for (i = 0; i < n && ok; i++) {
+        ok = WriteU64(mem, parts[i].n) == 0 &&
+             SDL_WriteIO(mem, parts[i].p, parts[i].n) == parts[i].n;
+    }
+    ok = ok && PortCoroSnapshotWriteIO(st->coro_snap, mem) == 0;
+    len = SDL_GetIOSize(mem);
+    payload = SDL_GetPointerProperty(SDL_GetIOProperties(mem),
+                                     SDL_PROP_IOSTREAM_DYNAMIC_MEMORY_POINTER,
+                                     NULL);
+    ok = ok && payload != NULL && len > 0 &&
+         SDL_asprintf(&tmp, "%s.tmp", path) > 0 &&
+         (file = SDL_IOFromFile(tmp, "wb")) != NULL &&
+         SDL_WriteIO(file, state_magic, 8) == 8 &&
+         SDL_WriteU32LE(file, STATE_VERSION) && SDL_WriteU32LE(file, 0) &&
+         SDL_WriteU64LE(file, BuildId()) &&
+         SDL_WriteU64LE(file, ImageAddress()) &&
+         SDL_WriteU32LE(file, (Uint32)len) &&
+         SDL_WriteU32LE(file, SDL_crc32(0, payload, (size_t)len)) &&
+         SDL_WriteIO(file, payload, (size_t)len) == (size_t)len;
+    if (file != NULL && !SDL_CloseIO(file)) {
+        ok = 0;
+    }
+    if (ok) {
+        ok = SDL_RenamePath(tmp, path);
+    } else if (tmp != NULL) {
+        SDL_RemovePath(tmp);
+    }
+    SDL_free(tmp);
+    SDL_CloseIO(mem);
+    return ok ? 0 : -1;
+}
+
+int PortStateReadFile(PortSaveState* st, const char* path) {
+    Part parts[MAX_PARTS];
+    size_t size = 0;
+    unsigned char* data;
+    SDL_IOStream* io = NULL;
+    Uint32 version, len, crc;
+    Uint64 build, image;
+    int n, i, ok = 0;
+
+    if (st == NULL || st->vram_mode != PORT_STATE_VRAM_CPU ||
+        !st->include_audio || !st->include_spu_ram) {
+        return SDL_SetError("this state cannot be read from a file"), -1;
+    }
+    data = SDL_LoadFile(path, &size);
+    if (data == NULL) {
+        return -1;
+    }
+    if (size < STATE_HEADER_SIZE || memcmp(data, state_magic, 8) != 0) {
+        SDL_SetError("not a state file");
+        goto done;
+    }
+    memcpy(&version, data + 8, 4);
+    memcpy(&build, data + 16, 8);
+    memcpy(&image, data + 24, 8);
+    memcpy(&len, data + 32, 4);
+    memcpy(&crc, data + 36, 4);
+    version = SDL_Swap32LE(version);
+    build = SDL_Swap64LE(build);
+    image = SDL_Swap64LE(image);
+    len = SDL_Swap32LE(len);
+    crc = SDL_Swap32LE(crc);
+    if (version != STATE_VERSION || build != BuildId()) {
+        SDL_SetError("the state was saved by a different build");
+        goto done;
+    }
+    if (image != ImageAddress()) {
+        SDL_SetError("the program is loaded at a different address than when "
+                     "the state was saved (address randomization is on)");
+        goto done;
+    }
+    if ((size_t)len != size - STATE_HEADER_SIZE ||
+        SDL_crc32(0, data + STATE_HEADER_SIZE, len) != crc) {
+        SDL_SetError("the state file is damaged");
+        goto done;
+    }
+    io = SDL_IOFromConstMem(data + STATE_HEADER_SIZE, len);
+    if (io == NULL) {
+        goto done;
+    }
+    n = Parts(st, parts);
+    ok = 1;
+    for (i = 0; i < n && ok; i++) {
+        Uint64 got = 0;
+        ok = SDL_ReadU64LE(io, &got) && got == parts[i].n &&
+             SDL_ReadIO(io, parts[i].p, parts[i].n) == parts[i].n;
+    }
+    ok = ok && PortCoroSnapshotReadIO(st->coro_snap, io) == 0 &&
+         SDL_TellIO(io) == (Sint64)len;
+    if (!ok) {
+        SDL_SetError("the state file does not match this build's layout");
+    }
+done:
+    if (io != NULL) {
+        SDL_CloseIO(io);
+    }
+    SDL_free(data);
+    st->valid = ok;
+    return ok ? 0 : -1;
 }

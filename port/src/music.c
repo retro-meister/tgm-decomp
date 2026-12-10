@@ -426,7 +426,13 @@ void PortMusicLoadState(const void* src) {
     ticks_due = s->ticks_due;
     latch = s->latch;
     latch_pending = s->latch_pending;
-    qs = s->qs;
+    {
+        const uint8_t* samples = qs.samples;
+        const uint16_t* dsp_rom = qs.dsp_rom;
+        qs = s->qs;
+        qs.samples = samples;
+        qs.dsp_rom = dsp_rom;
+    }
     if (device_stream != NULL) {
         SDL_ClearAudioStream(device_stream);
     }

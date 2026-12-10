@@ -19,7 +19,8 @@
  *   P1  arrows, Z X C (or Left Ctrl, Left Alt, Space) = A B C,
  *       Enter or 1 = start, 5 = coin
  *   P2  R F D G, A S Q = A B C, 2 = start, 6 = coin
- *   F2 test switch, 9 service coin
+ *   F2 test switch, 9 service coin (F5 and F7 save and load a state, see
+ *   frame.c)
  * The first two gamepads are P1 and P2: d-pad or left stick, south/east/west
  * = A B C, Start, Back = coin.
  *

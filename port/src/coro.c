@@ -1,132 +1,127 @@
-/* See coro.h. ucontext on macOS and Linux, fibers on Windows. */
-#ifdef _WIN32
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <windows.h>
-
-#include "coro.h"
-
-#define STACK_SIZE (512 * 1024)
-
-struct PortCoro {
-    void* fiber;
-    void (*entry)(void*);
-    void* arg;
-};
-
-static PortCoro main_coro;
-static PortCoro* current;
-
-static void CALLBACK Start(void* param) {
-    PortCoro* co = param;
-    co->entry(co->arg);
-    fprintf(stderr, "coroutine entry returned\n");
-    abort();
-}
-
-PortCoro* PortCoroCurrent(void) {
-    if (current == NULL) {
-        main_coro.fiber = ConvertThreadToFiber(NULL);
-        current = &main_coro;
-    }
-    return current;
-}
-
-PortCoro* PortCoroCreate(void (*entry)(void*), void* arg) {
-    PortCoro* co = calloc(1, sizeof(*co));
-    PortCoroCurrent();
-    co->entry = entry;
-    co->arg = arg;
-    co->fiber = CreateFiber(STACK_SIZE, Start, co);
-    return co;
-}
-
-void PortCoroSwitch(PortCoro* to) {
-    if (to == PortCoroCurrent()) {
-        return;
-    }
-    current = to;
-    SwitchToFiber(to->fiber);
-}
-
-void PortCoroDestroy(PortCoro* co) {
-    if (co == NULL || co == current || co == &main_coro) {
-        return;
-    }
-    DeleteFiber(co->fiber);
-    free(co);
-}
-
-PortCoroSnapshot* PortCoroSnapshotCreate(void) { return NULL; }
-void PortCoroSnapshotDestroy(PortCoroSnapshot* snap) { (void)snap; }
-int PortCoroSaveState(PortCoroSnapshot* snap, size_t* out_stack_bytes,
-                      int* out_active_count) {
-    (void)snap;
-    (void)out_stack_bytes;
-    (void)out_active_count;
-    return -1;
-}
-int PortCoroLoadState(const PortCoroSnapshot* snap) {
-    (void)snap;
-    return -1;
-}
-unsigned long long PortCoroHashState(void) { return 0; }
-
-#else
-
-#define _XOPEN_SOURCE 700
-#define _DARWIN_C_SOURCE
+/* See coro.h.
+ *
+ * A coroutine is a stack from a fixed pool and a saved stack pointer. The
+ * switch (coro_switch.S) pushes the callee-saved registers onto the current
+ * stack, stores the stack pointer, loads the other one and pops its
+ * registers, so everything a suspended coroutine needs is on its own stack
+ * above its saved stack pointer. That makes a snapshot simple: the saved
+ * stack pointer and the stack from there to the top. The pool sits at a
+ * fixed place in the executable, so a restored stack is valid in place, and
+ * across runs as long as the executable is loaded at the same address
+ * (savestate.c). */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ucontext.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+#include <SDL3/SDL.h>
 
 #include "coro.h"
 
 #define STACK_SIZE (512 * 1024)
 #define MAX_COROS 68
-#define STACK_REDZONE 512
 
 struct PortCoro {
-    ucontext_t ctx;
-    void* stack;
+    void* sp;
     void (*entry)(void*);
     void* arg;
     int in_use;
 };
 
-static PortCoro main_coro;
+/* coro_switch.S: saves the current registers and stack pointer to *save,
+ * then resumes the coroutine whose stack pointer is `to`. */
+void PortCoroSwitchStacks(void** save, void* to);
+/* The first frame of a new coroutine returns here, which calls entry(arg)
+ * (held in two callee-saved registers). */
+void PortCoroBoot(void);
+void PortCoroBootFail(void) {
+    fprintf(stderr, "coroutine entry returned\n");
+    abort();
+}
+
+static PortCoro main_coro = {NULL, NULL, NULL, 1};
 static PortCoro* current = &main_coro;
 static PortCoro pool[MAX_COROS];
 static unsigned char pool_stacks[MAX_COROS][STACK_SIZE]
     __attribute__((aligned(16)));
 
-static void Start(void) {
-    PortCoro* co = current;
-    co->entry(co->arg);
-    fprintf(stderr, "coroutine entry returned\n");
-    abort();
+#ifdef _WIN32
+/* Windows keeps the running stack's bounds in the thread block; stack probes
+ * and exception handling read them, so they follow the switch. */
+static void* main_stack_base;
+static void* main_stack_limit;
+static void* main_dealloc;
+#define TEB_DEALLOCATION_STACK 0x1478
+
+static void SetStackBounds(PortCoro* co) {
+    NT_TIB* tib = (NT_TIB*)NtCurrentTeb();
+    void** dealloc = (void**)((char*)tib + TEB_DEALLOCATION_STACK);
+    if (main_stack_base == NULL) {
+        main_stack_base = tib->StackBase;
+        main_stack_limit = tib->StackLimit;
+        main_dealloc = *dealloc;
+    }
+    if (co == &main_coro) {
+        tib->StackBase = main_stack_base;
+        tib->StackLimit = main_stack_limit;
+        *dealloc = main_dealloc;
+    } else {
+        unsigned char* stack = pool_stacks[co - pool];
+        tib->StackBase = stack + STACK_SIZE;
+        tib->StackLimit = stack;
+        *dealloc = stack;
+    }
 }
+#endif
 
 PortCoro* PortCoroCurrent(void) { return current; }
+
+/* The register frame PortCoroSwitchStacks pops, laid out by architecture.
+ * Returns the stack pointer to resume a new coroutine at. */
+static void* InitialFrame(PortCoro* co) {
+    uintptr_t top = (uintptr_t)(pool_stacks[co - pool] + STACK_SIZE);
+    uintptr_t* frame;
+#if defined(__aarch64__)
+    /* x19-x28, x29, x30, d8-d15: 22 slots (176 bytes). */
+    frame = (uintptr_t*)(top - 176);
+    memset(frame, 0, 176);
+    frame[0] = (uintptr_t)co->arg;   /* x19 */
+    frame[1] = (uintptr_t)co->entry; /* x20 */
+    frame[11] = (uintptr_t)PortCoroBoot; /* x30 */
+#elif defined(__x86_64__) && defined(_WIN32)
+    /* xmm6-xmm15 (168 bytes with padding), r15 r14 r13 r12 rsi rdi rbx rbp,
+     * return address: 33 slots. */
+    frame = (uintptr_t*)(top - 272);
+    memset(frame, 0, 272);
+    frame[21 + 2] = (uintptr_t)co->entry; /* r13 */
+    frame[21 + 3] = (uintptr_t)co->arg;   /* r12 */
+    frame[21 + 8] = (uintptr_t)PortCoroBoot;
+#elif defined(__x86_64__)
+    /* r15 r14 r13 r12 rbx rbp, return address: 7 slots. */
+    frame = (uintptr_t*)(top - 64);
+    memset(frame, 0, 64);
+    frame[2] = (uintptr_t)co->entry; /* r13 */
+    frame[3] = (uintptr_t)co->arg;   /* r12 */
+    frame[6] = (uintptr_t)PortCoroBoot;
+#else
+#error "no coroutine switch for this architecture"
+#endif
+    return frame;
+}
 
 PortCoro* PortCoroCreate(void (*entry)(void*), void* arg) {
     int i;
     for (i = 0; i < MAX_COROS; i++) {
-        if (!pool[i].in_use) {
-            PortCoro* co = &pool[i];
-            memset(co, 0, sizeof(*co));
+        PortCoro* co = &pool[i];
+        if (!co->in_use) {
             co->in_use = 1;
             co->entry = entry;
             co->arg = arg;
-            co->stack = pool_stacks[i];
-            getcontext(&co->ctx);
-            co->ctx.uc_stack.ss_sp = co->stack;
-            co->ctx.uc_stack.ss_size = STACK_SIZE;
-            co->ctx.uc_link = NULL;
-            makecontext(&co->ctx, Start, 0);
+            co->sp = InitialFrame(co);
             return co;
         }
     }
@@ -140,7 +135,10 @@ void PortCoroSwitch(PortCoro* to) {
         return;
     }
     current = to;
-    swapcontext(&from->ctx, &to->ctx);
+#ifdef _WIN32
+    SetStackBounds(to);
+#endif
+    PortCoroSwitchStacks(&from->sp, to->sp);
 }
 
 void PortCoroDestroy(PortCoro* co) {
@@ -150,46 +148,33 @@ void PortCoroDestroy(PortCoro* co) {
     co->in_use = 0;
     co->entry = NULL;
     co->arg = NULL;
+    co->sp = NULL;
 }
 
+/* Snapshots. Slot records, then the live part of each stack in slot order. */
+typedef struct {
+    PortCoro coro;
+    uint64_t used;
+} SlotRecord;
+
 struct PortCoroSnapshot {
-    ucontext_t ctx[MAX_COROS];
-    void (*entry[MAX_COROS])(void*);
-    void* arg[MAX_COROS];
-    int in_use[MAX_COROS];
-    size_t stack_used[MAX_COROS];
-    size_t stack_off[MAX_COROS];
-    unsigned char* stack_blob;
-    size_t stack_blob_cap;
-    size_t stack_blob_used;
+    SlotRecord slots[MAX_COROS];
+    unsigned char* blob;
+    size_t blob_used;
 };
 
-static size_t CoroStackUsedBytes(const PortCoro* co, int idx) {
-    uintptr_t base = (uintptr_t)pool_stacks[idx];
+static size_t LiveBytes(int i) {
+    uintptr_t base = (uintptr_t)pool_stacks[i];
     uintptr_t top = base + STACK_SIZE;
-    uintptr_t sp = 0;
-#if defined(__APPLE__) && defined(__aarch64__)
-    if (co->ctx.uc_mcontext != NULL) {
-        sp = (uintptr_t)co->ctx.uc_mcontext->__ss.__sp;
-    }
-#elif defined(__APPLE__) && defined(__x86_64__)
-    if (co->ctx.uc_mcontext != NULL) {
-        sp = (uintptr_t)co->ctx.uc_mcontext->__ss.__rsp;
-    }
-#endif
-    if (sp >= base && sp <= top) {
-        uintptr_t low = (sp > base + STACK_REDZONE) ? (sp - STACK_REDZONE) : base;
-        return (size_t)(top - low);
-    }
-    return STACK_SIZE;
+    uintptr_t sp = (uintptr_t)pool[i].sp;
+    return sp >= base && sp <= top ? (size_t)(top - sp) : STACK_SIZE;
 }
 
 PortCoroSnapshot* PortCoroSnapshotCreate(void) {
     PortCoroSnapshot* snap = calloc(1, sizeof(*snap));
     if (snap != NULL) {
-        snap->stack_blob_cap = 256 * 1024;
-        snap->stack_blob = malloc(snap->stack_blob_cap);
-        if (snap->stack_blob == NULL) {
+        snap->blob = malloc((size_t)MAX_COROS * STACK_SIZE);
+        if (snap->blob == NULL) {
             free(snap);
             return NULL;
         }
@@ -199,7 +184,7 @@ PortCoroSnapshot* PortCoroSnapshotCreate(void) {
 
 void PortCoroSnapshotDestroy(PortCoroSnapshot* snap) {
     if (snap != NULL) {
-        free(snap->stack_blob);
+        free(snap->blob);
         free(snap);
     }
 }
@@ -208,48 +193,26 @@ int PortCoroSaveState(PortCoroSnapshot* snap, size_t* out_stack_bytes,
                       int* out_active_count) {
     int i;
     int active = 0;
-    size_t total_stack = 0;
 
     if (snap == NULL || current != &main_coro) {
         return -1;
     }
-    snap->stack_blob_used = 0;
+    snap->blob_used = 0;
     for (i = 0; i < MAX_COROS; i++) {
-        snap->in_use[i] = pool[i].in_use;
+        SlotRecord* r = &snap->slots[i];
+        r->coro = pool[i];
+        r->used = 0;
         if (!pool[i].in_use) {
-            snap->stack_used[i] = 0;
-            snap->stack_off[i] = 0;
             continue;
         }
         active++;
-        snap->ctx[i] = pool[i].ctx;
-        snap->entry[i] = pool[i].entry;
-        snap->arg[i] = pool[i].arg;
-        {
-            size_t used = CoroStackUsedBytes(&pool[i], i);
-            uintptr_t top = (uintptr_t)pool_stacks[i] + STACK_SIZE;
-            if (snap->stack_blob_used + used > snap->stack_blob_cap) {
-                size_t new_cap = snap->stack_blob_cap * 2;
-                while (new_cap < snap->stack_blob_used + used) {
-                    new_cap *= 2;
-                }
-                unsigned char* nb = realloc(snap->stack_blob, new_cap);
-                if (nb == NULL) {
-                    return -1;
-                }
-                snap->stack_blob = nb;
-                snap->stack_blob_cap = new_cap;
-            }
-            snap->stack_off[i] = snap->stack_blob_used;
-            snap->stack_used[i] = used;
-            memcpy(snap->stack_blob + snap->stack_blob_used,
-                   (const void*)(top - used), used);
-            snap->stack_blob_used += used;
-            total_stack += used;
-        }
+        r->used = LiveBytes(i);
+        memcpy(snap->blob + snap->blob_used,
+               pool_stacks[i] + STACK_SIZE - r->used, r->used);
+        snap->blob_used += r->used;
     }
     if (out_stack_bytes != NULL) {
-        *out_stack_bytes = total_stack;
+        *out_stack_bytes = snap->blob_used;
     }
     if (out_active_count != NULL) {
         *out_active_count = active;
@@ -258,30 +221,54 @@ int PortCoroSaveState(PortCoroSnapshot* snap, size_t* out_stack_bytes,
 }
 
 int PortCoroLoadState(const PortCoroSnapshot* snap) {
+    size_t off = 0;
     int i;
+
     if (snap == NULL || current != &main_coro) {
         return -1;
     }
     for (i = 0; i < MAX_COROS; i++) {
-        pool[i].in_use = snap->in_use[i];
-        pool[i].stack = pool_stacks[i];
-        if (!snap->in_use[i]) {
-            pool[i].entry = NULL;
-            pool[i].arg = NULL;
-            continue;
-        }
-        pool[i].entry = snap->entry[i];
-        pool[i].arg = snap->arg[i];
-        pool[i].ctx = snap->ctx[i];
-#ifdef __APPLE__
-        pool[i].ctx.uc_mcontext = &pool[i].ctx.__mcontext_data;
-#endif
-        {
-            uintptr_t top = (uintptr_t)pool_stacks[i] + STACK_SIZE;
-            memcpy((void*)(top - snap->stack_used[i]),
-                   snap->stack_blob + snap->stack_off[i], snap->stack_used[i]);
+        const SlotRecord* r = &snap->slots[i];
+        pool[i] = r->coro;
+        if (r->coro.in_use) {
+            memcpy(pool_stacks[i] + STACK_SIZE - r->used, snap->blob + off,
+                   r->used);
+            off += r->used;
         }
     }
+    return 0;
+}
+
+int PortCoroSnapshotWriteIO(const PortCoroSnapshot* snap, SDL_IOStream* io) {
+    return SDL_WriteIO(io, snap->slots, sizeof(snap->slots)) ==
+                       sizeof(snap->slots) &&
+                   SDL_WriteU64LE(io, snap->blob_used) &&
+                   SDL_WriteIO(io, snap->blob, snap->blob_used) ==
+                       snap->blob_used
+               ? 0
+               : -1;
+}
+
+int PortCoroSnapshotReadIO(PortCoroSnapshot* snap, SDL_IOStream* io) {
+    Uint64 used = 0;
+    uint64_t sum = 0;
+    int i;
+
+    if (SDL_ReadIO(io, snap->slots, sizeof(snap->slots)) !=
+            sizeof(snap->slots) ||
+        !SDL_ReadU64LE(io, &used) || used > (uint64_t)MAX_COROS * STACK_SIZE) {
+        return -1;
+    }
+    for (i = 0; i < MAX_COROS; i++) {
+        if (snap->slots[i].used > STACK_SIZE) {
+            return -1;
+        }
+        sum += snap->slots[i].used;
+    }
+    if (sum != used || SDL_ReadIO(io, snap->blob, used) != used) {
+        return -1;
+    }
+    snap->blob_used = used;
     return 0;
 }
 
@@ -289,29 +276,15 @@ unsigned long long PortCoroHashState(void) {
     unsigned long long h = 14695981039346656037ULL;
     int i;
     for (i = 0; i < MAX_COROS; i++) {
+        const unsigned char* p;
+        size_t k, live;
         h ^= (unsigned long long)pool[i].in_use;
         h *= 1099511628211ULL;
         if (!pool[i].in_use) {
             continue;
         }
-        uintptr_t base = (uintptr_t)pool_stacks[i];
-        uintptr_t top = base + STACK_SIZE;
-        uintptr_t sp = base;
-#if defined(__APPLE__) && defined(__aarch64__)
-        if (pool[i].ctx.uc_mcontext != NULL) {
-            sp = (uintptr_t)pool[i].ctx.uc_mcontext->__ss.__sp;
-        }
-#elif defined(__APPLE__) && defined(__x86_64__)
-        if (pool[i].ctx.uc_mcontext != NULL) {
-            sp = (uintptr_t)pool[i].ctx.uc_mcontext->__ss.__rsp;
-        }
-#endif
-        if (sp < base || sp > top) {
-            sp = base;
-        }
-        size_t live = (size_t)(top - sp);
-        const unsigned char* p = (const unsigned char*)sp;
-        size_t k;
+        live = LiveBytes(i);
+        p = pool_stacks[i] + STACK_SIZE - live;
         for (k = 0; k < live; k++) {
             h ^= p[k];
             h *= 1099511628211ULL;
@@ -319,5 +292,3 @@ unsigned long long PortCoroHashState(void) {
     }
     return h;
 }
-
-#endif

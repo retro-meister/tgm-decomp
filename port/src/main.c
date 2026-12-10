@@ -12,6 +12,7 @@ int main(int argc, char** argv) {
     int check = 0;
     int i;
 
+    PortFixedAddress(argv);
     for (i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--check-rom") == 0) {
             check = 1;

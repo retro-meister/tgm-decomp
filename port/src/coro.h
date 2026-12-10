@@ -1,6 +1,8 @@
 #ifndef PORT_CORO_H
 #define PORT_CORO_H
 
+#include <SDL3/SDL.h>
+
 /* Coroutines: separate host stacks that run one at a time on the main OS
  * thread and switch only when asked. The BIOS threads (thread.c) and the
  * game's own task scheduler (sched.c) are both built on this. */
@@ -28,6 +30,8 @@ void PortCoroSnapshotDestroy(PortCoroSnapshot* snap);
 int PortCoroSaveState(PortCoroSnapshot* snap, size_t* out_stack_bytes,
                       int* out_active_count);
 int PortCoroLoadState(const PortCoroSnapshot* snap);
+int PortCoroSnapshotWriteIO(const PortCoroSnapshot* snap, SDL_IOStream* io);
+int PortCoroSnapshotReadIO(PortCoroSnapshot* snap, SDL_IOStream* io);
 unsigned long long PortCoroHashState(void);
 
 #endif

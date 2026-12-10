@@ -159,11 +159,62 @@ void PortFrameInit(void) {
     }
 }
 
+static int fast;
+static int message_frames;
+
+static void ShowMessage(const char* text) {
+    char* title = NULL;
+    if (SDL_asprintf(&title, TITLE " - %s", text) > 0) {
+        Psyz_SetTitle(title);
+    }
+    SDL_free(title);
+    fprintf(stderr, "[state] %s\n", text);
+    message_frames = 180;
+}
+
+static void RestoreTitle(void) {
+    Psyz_SetTitle(fast ? TITLE " (fast forward)" : TITLE);
+}
+
+/* F5 saves the running state to a file, F7 loads it (stateslot.c). Both
+ * act at the frame wait, where a state can be taken. The window title says
+ * what happened for a few seconds. */
+static void CheckStateKeys(void) {
+    static int was_down[2];
+    const bool* keys = SDL_GetKeyboardState(NULL);
+    int down[2];
+    char text[256];
+
+    down[0] = keys != NULL && keys[SDL_SCANCODE_F5];
+    down[1] = keys != NULL && keys[SDL_SCANCODE_F7];
+    if (down[0] && !was_down[0]) {
+        if (PortStateSlotSave(PortStateSlotPath()) == 0) {
+            ShowMessage("state saved");
+        } else {
+            SDL_snprintf(text, sizeof(text), "state not saved: %s",
+                         SDL_GetError());
+            ShowMessage(text);
+        }
+    } else if (down[1] && !was_down[1]) {
+        if (PortStateSlotLoad(PortStateSlotPath()) == 0) {
+            ShowMessage("state loaded");
+        } else {
+            SDL_snprintf(text, sizeof(text), "state not loaded: %s",
+                         SDL_GetError());
+            ShowMessage(text);
+        }
+    }
+    was_down[0] = down[0];
+    was_down[1] = down[1];
+    if (message_frames > 0 && --message_frames == 0) {
+        RestoreTitle();
+    }
+}
+
 /* Tab toggles fast-forward: the frame limiter is switched off, so the game
  * runs as fast as the host can draw. */
 static void CheckFastForward(void) {
     static int was_down;
-    static int fast;
     static PsyzVsyncMode normal_mode;
     const bool* keys = SDL_GetKeyboardState(NULL);
     int down = keys != NULL && keys[SDL_SCANCODE_TAB];
@@ -172,10 +223,11 @@ static void CheckFastForward(void) {
         if (fast) {
             normal_mode = Psyz_VideoGetVsyncMode();
             Psyz_VideoSetVsyncMode(PSYZ_VSYNC_LIMITLESS);
-            Psyz_SetTitle(TITLE " (fast forward)");
         } else {
             Psyz_VideoSetVsyncMode(normal_mode);
-            Psyz_SetTitle(TITLE);
+        }
+        if (message_frames == 0) {
+            RestoreTitle();
         }
     }
     was_down = down;
@@ -208,6 +260,7 @@ int PortDrawSync(int mode) {
         drawsync_after_blank = 0;
     } else if (count == 0 || count == drawsync_last) {
         if (count == 0) {
+            CheckStateKeys();
             PortTestBeforeBlank();
         }
         drawsync_after_blank = 1;

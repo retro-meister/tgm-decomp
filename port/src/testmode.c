@@ -16,6 +16,11 @@
  *   TGM_INPUT, TGM_RECORD  input scripts, see input.c
  *   TGM_EEPROM         settings file, see zn.c ("none" for a fresh board)
  *   TGM_STATS=1        print frame timing at exit, see frame.c
+ *   TGM_STATE_OUT=n:file  write a save state to file at frame n
+ *   TGM_STATE_IN=n:file   load a save state file at frame n
+ *   TGM_SAVE_AT, TGM_LOAD_AT  save in memory at one frame, go back to it at
+ *                      a later one and check that the replay ends in the
+ *                      same state, see docs/savestates.md
  *
  * On macOS the game still needs a window: the offscreen video driver has
  * no GPU backend there. */
@@ -28,6 +33,8 @@
 #include "game.h"
 #include "port.h"
 #include "miniz.h"
+
+#include <SDL3/SDL.h>
 
 #undef DrawOTag
 
@@ -53,6 +60,8 @@ static int state_saved;
 static int state_replaying;
 static int state_verified;
 static PortStateHashes pre_load_hashes;
+static long file_out_at, file_in_at;
+static const char *file_out, *file_in;
 
 static long EnvLong(const char *name) {
     const char *s = getenv(name);
@@ -97,6 +106,14 @@ void PortTestInit(void) {
         s = *end == ',' ? end + 1 : end;
     }
 
+    if ((s = getenv("TGM_STATE_OUT")) != NULL && strchr(s, ':') != NULL) {
+        file_out_at = atol(s);
+        file_out = strchr(s, ':') + 1;
+    }
+    if ((s = getenv("TGM_STATE_IN")) != NULL && strchr(s, ':') != NULL) {
+        file_in_at = atol(s);
+        file_in = strchr(s, ':') + 1;
+    }
     save_at = EnvLong("TGM_SAVE_AT");
     load_at = EnvLong("TGM_LOAD_AT");
     state_bench = EnvLong("TGM_STATE_BENCH");
@@ -272,8 +289,30 @@ static void RunStateBench(PortSaveState *st, long iters) {
     free(load_t);
 }
 
+static void FileSwitches(void) {
+    long now = PortVBlanks();
+    if (file_out != NULL && now >= file_out_at) {
+        if (PortStateSlotSave(file_out) != 0) {
+            fprintf(stderr, "[savestate] file save failed: %s\n", SDL_GetError());
+            exit(1);
+        }
+        fprintf(stderr, "[savestate] wrote %s at frame %ld\n", file_out, now);
+        file_out = NULL;
+    }
+    if (file_in != NULL && now >= file_in_at) {
+        if (PortStateSlotLoad(file_in) != 0) {
+            fprintf(stderr, "[savestate] file load failed: %s\n", SDL_GetError());
+            exit(1);
+        }
+        fprintf(stderr, "[savestate] read %s at frame %ld, now frame %ld\n",
+                file_in, now, PortVBlanks());
+        file_in = NULL;
+    }
+}
+
 void PortTestBeforeBlank(void) {
     long now;
+    FileSwitches();
     if (save_at == 0) {
         return;
     }

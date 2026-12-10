@@ -121,6 +121,10 @@ size_t PortFrameStateSize(void);
 void PortFrameSaveState(void* dst);
 void PortFrameLoadState(const void* src);
 
+/* Restarts the program at a fixed address when the OS randomized it, so
+ * state files load in later runs (aslr.c). */
+void PortFixedAddress(char** argv);
+
 /* Save-state API (savestate.c) */
 typedef struct PortSaveState PortSaveState;
 
@@ -163,7 +167,17 @@ void PortStateDestroy(PortSaveState* st);
 int PortStateSave(PortSaveState* st, PortStateTiming* timing);
 int PortStateLoad(const PortSaveState* st, PortStateTiming* timing);
 void PortStateComputeHashes(PortStateHashes* out);
+/* State files (savestate.c). The state must be CPU VRAM with audio and SPU
+ * RAM. Return 0, or -1 with SDL_GetError() saying why. */
+int PortStateWriteFile(PortSaveState* st, const char* path);
+int PortStateReadFile(PortSaveState* st, const char* path);
 void PortStatePrintTiming(const char* label, const PortStateTiming* t);
+
+/* State files (stateslot.c): the default slot's path, and saving or
+ * loading one at the frame wait. Return 0, or -1 with SDL_GetError(). */
+const char* PortStateSlotPath(void);
+int PortStateSlotSave(const char* path);
+int PortStateSlotLoad(const char* path);
 
 /* Test-mode hook invoked inside PortDrawSync(1) right before VSync(0). */
 void PortTestBeforeBlank(void);

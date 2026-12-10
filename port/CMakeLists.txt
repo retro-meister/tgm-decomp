@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21..3.31)
 
-project(tgmj C)
+project(tgmj C ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS ON)
@@ -34,7 +34,7 @@ list(FILTER GAME_SOURCES EXCLUDE REGEX "/(flash_rom|rom_writer|cd_test)\\.c$")
 
 file(GLOB PORT_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c)
 
-add_executable(tgmj ${GAME_SOURCES} ${PORT_SOURCES})
+add_executable(tgmj ${GAME_SOURCES} ${PORT_SOURCES} src/coro_switch.S)
 target_include_directories(tgmj PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include
     ${CMAKE_CURRENT_SOURCE_DIR}/chips)
 
@@ -48,6 +48,12 @@ set_source_files_properties(${GAME_SOURCES}
     PROPERTIES COMPILE_OPTIONS
     "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/game_sections.h")
 target_link_libraries(tgmj PRIVATE psyz miniz sevenzip_dec)
+
+# State files hold the game's memory as it is, pointers into the executable
+# included, so the executable always loads at the same address (aslr.c).
+if(WIN32)
+    target_link_options(tgmj PRIVATE "-Wl,--disable-dynamicbase")
+endif()
 
 if(MSVC)
     message(FATAL_ERROR "Build with clang-cl or MinGW; the game source uses GNU C.")
