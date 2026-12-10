@@ -63,7 +63,7 @@ def main():
     args = ap.parse_args()
     bss = addresses()
     every = sorted(set(bss.values()))
-    files = sorted((ROOT / "src").glob("*.c"))
+    files = sorted((ROOT / "src").rglob("*.c"))
     order = {}
     for line in (ROOT / "config/splat.yaml").read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*- \[(0x[0-9a-fA-F]+), c, (\w+)\]", line)

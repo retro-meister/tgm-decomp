@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 PATTERNS = [
-    "src/*.c",
+    "src/**/*.c",
     "include/*.h",
     "asm/*.s",
     "config/symbol-offsets.txt",

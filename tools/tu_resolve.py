@@ -33,7 +33,8 @@ def size_mismatches(source):
     """Functions of the built object whose size differs from config/symbols.txt."""
     from common import require_local
 
-    obj = ROOT / "build" / "split" / "objects" / "src" / (Path(source).name + ".o")
+    src = Path(source).resolve().relative_to(ROOT)
+    obj = ROOT / "build" / "split" / "objects" / (src.as_posix() + ".o")
     objdump = Path(require_local()["binutils"]["as"]).with_name("mips-ps2-decompals-objdump")
     want = {}
     for line in (ROOT / "config" / "symbols.txt").read_text().splitlines():

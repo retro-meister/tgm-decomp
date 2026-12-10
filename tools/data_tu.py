@@ -46,7 +46,7 @@ def snapshot():
 def source_files(funcs):
     """Files of src/ in code order with the functions each defines."""
     owner = {}
-    for path in (ROOT / "src").glob("*.c"):
+    for path in (ROOT / "src").rglob("*.c"):
         for m in FUNC_DEF_RE.finditer(path.read_text(encoding="utf-8")):
             owner.setdefault(m.group(2), path.stem)
     order, of = [], {}

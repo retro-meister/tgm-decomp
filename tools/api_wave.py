@@ -34,7 +34,7 @@ Goal: C in build/match/{func}/draft.c that compiles byte-identical to the target
 `uv run tools/match.py 0x{addr:08X} --c build/match/{func}/draft.c` (add --sbs for a side-by-side diff).
 
 Constraints:
-- You can only write files in build/match/{func}/. You can read any repo file (src/*.c holds matched siblings with
+- You can only write files in build/match/{func}/. You can read any repo file (src/**/*.c holds matched siblings with
   the project's style, types and extern declarations; include/game.h holds the shared types).
 - No asm, no #pragma, no volatile hacks, no comments in the C. Plausible idiomatic C; #include "game.h".
 - {start}

@@ -45,7 +45,7 @@ def main():
     header_decls = set()
     for h in (ROOT / "include").glob("*.h"):
         header_decls |= {norm(l) for l in h.read_text(encoding="utf-8").splitlines() if l.startswith("extern ") or re.match(r"^[\w\s\*]+\(.*\);$", l)}
-    files = args.files or sorted((ROOT / "src").glob("*.c"))
+    files = args.files or sorted((ROOT / "src").rglob("*.c"))
     total = 0
     for f in files:
         text, removed = tidy(f, header_decls)

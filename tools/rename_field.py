@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEF_FILES = ["include/*.h", "src/*.c", "port/src/*.c", "port/src/*.h"]
+DEF_FILES = ["include/*.h", "src/**/*.c", "port/src/*.c", "port/src/*.h"]
 
 
 def load(path):
@@ -116,7 +116,7 @@ def main():
         print(f"{struct}.{old} -> {new} ({p.relative_to(ROOT)})")
 
     game_flags, port_flags = compile_flags()
-    game_files = sorted(ROOT.glob("src/*.c"))
+    game_files = sorted(ROOT.glob("src/**/*.c"))
     port_files = sorted(ROOT.glob("port/src/*.c"))
     olds = {(s, o): n for s, o, n in fields}
     err = re.compile(

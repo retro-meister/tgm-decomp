@@ -29,8 +29,8 @@ target_compile_options(sevenzip_dec PRIVATE -w)
 
 # The game source is shared with the matching build. Files that only exist
 # for the arcade board's development hardware are left out.
-file(GLOB GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../src/*.c)
-list(FILTER GAME_SOURCES EXCLUDE REGEX "/(flash_rom|rom_writer|cd_test)\\.c$")
+file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../src/*.c)
+list(FILTER GAME_SOURCES EXCLUDE REGEX "/test/(flash_rom|rom_writer|cd)\\.c$")
 
 file(GLOB PORT_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.c)
 

@@ -108,7 +108,7 @@ def find_jump_tables(name):
     base_vram = int(TARGETS["MAIN.BIN"]["vram"], 0)
     asm_dir = ROOT / "build" / "split" / "asm"
     body = None
-    for path in sorted(asm_dir.glob("*.s")):
+    for path in sorted(p for p in asm_dir.rglob("*.s") if not {"data", "matchings"} & set(p.relative_to(asm_dir).parts[:-1])):
         text = path.read_text(encoding="utf-8")
         m = re.search(rf"^glabel {re.escape(name)}$.*?^endlabel {re.escape(name)}$", text, re.M | re.S)
         if m:
@@ -120,7 +120,7 @@ def find_jump_tables(name):
     if not tables:
         return None
     ranges = []
-    rodata = "".join(p.read_text(encoding="utf-8") for p in sorted((asm_dir / "data").glob("*.rodata.s")))
+    rodata = "".join(p.read_text(encoding="utf-8") for p in sorted((asm_dir / "data").rglob("*.rodata.s")))
     for tb in tables:
         m = re.search(rf"^dlabel jtbl_{tb}$(.*?)^enddlabel jtbl_{tb}$", rodata, re.M | re.S)
         if not m:

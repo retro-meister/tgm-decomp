@@ -1,5 +1,5 @@
 # .bss of the hand-written task allocator (game_041578: Task_Init and the block
-# pools). It sits at that file's place in the link order, between item_laser_block.c
+# pools). It sits at that file's place in the link order, between item/laser_block.c
 # and name_entry.c. Sizes run to the next referenced address.
 
 .section .bss.g_task_pool_index,"aw",@nobits

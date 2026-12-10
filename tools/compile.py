@@ -39,7 +39,7 @@ def _exact_names():
             m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", line)
             if m:
                 names.setdefault(int(m.group(2), 16), m.group(1))
-    for data in (ROOT / "build" / "split" / "asm" / "data").glob("*.s"):
+    for data in (ROOT / "build" / "split" / "asm" / "data").rglob("*.s"):
         label = None
         for line in data.read_text(encoding="utf-8", errors="replace").splitlines():
             m = re.match(r"dlabel\s+(\S+)", line)

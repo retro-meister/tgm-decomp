@@ -81,12 +81,12 @@ def load_symbols(folder):
 def parse_text(folder, syms):
     """Every function of the split disassembly: address, size, callees and the addresses it references."""
     funcs = []
-    for path in sorted((folder / "asm").glob("*.s")):
+    for path in sorted(p for p in (folder / "asm").rglob("*.s") if not {"data", "matchings"} & set(p.relative_to(folder / "asm").parts[:-1])):
         cur = None
         for line in path.read_text(encoding="utf-8").splitlines():
             s = line.strip()
             if s.startswith("glabel "):
-                cur = {"name": s.split()[1], "file": path.stem, "addr": None, "words": [], "calls": [], "refs": []}
+                cur = {"name": s.split()[1], "file": path.relative_to(folder / "asm").with_suffix("").as_posix(), "addr": None, "words": [], "calls": [], "refs": []}
             elif s.startswith("endlabel") and cur:
                 if cur["addr"] is not None:
                     funcs.append(cur)
@@ -114,7 +114,7 @@ def parse_text(folder, syms):
 def parse_data(folder, syms):
     """Labels of the .rodata/.data disassembly with the symbols their words point at."""
     items = []
-    for path in sorted((folder / "asm" / "data").glob("*.s")):
+    for path in sorted((folder / "asm" / "data").rglob("*.s")):
         cur = None
         for line in path.read_text(encoding="utf-8").splitlines():
             s = line.strip()

@@ -3,7 +3,7 @@
 
 Callee arity is inferred from the linked MAIN.BIN.elf disassembly: the highest
 a0-a3 read before it is written (a jal clobbers them), plus stack arguments
-read from above the callee's frame. Each call site in src/*.c and
+read from above the callee's frame. Each call site in src/**/*.c and
 nonmatching/*/draft.c (or --c files) is compared against it, and against the
 target's own a-register setup before that jal.
 """
@@ -126,7 +126,7 @@ def main():
     args = ap.parse_args()
     funcs = disasm()
     ar = {f: arity(i) for f, i in funcs.items()}
-    files = [Path(p) for p in args.c] if args.c else sorted((ROOT / "src").glob("*.c")) + sorted((ROOT / "nonmatching").glob("*/draft.c"))
+    files = [Path(p) for p in args.c] if args.c else sorted((ROOT / "src").rglob("*.c")) + sorted((ROOT / "nonmatching").glob("*/draft.c"))
     bad = 0
     for f in files:
         for name, n, line in calls(f.read_text()):

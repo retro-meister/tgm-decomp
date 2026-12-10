@@ -36,17 +36,17 @@ def main():
             raise SystemExit(f"no source found for {name}")
     calls, globs = features(text, name)
     rows = []
-    for src in (ROOT / "src").glob("*.c"):
+    for src in (ROOT / "src").rglob("*.c"):
         if src.stem == name:
             continue
         c, g = features(src.read_text(), src.stem)
         jc = len(calls & c) / max(1, len(calls | c))
         jg = len(globs & g) / max(1, len(globs | g))
-        rows.append((0.6 * jc + 0.4 * jg, src.stem, len(calls & c), len(globs & g)))
+        rows.append((0.6 * jc + 0.4 * jg, src.relative_to(ROOT / "src").with_suffix("").as_posix(), len(calls & c), len(globs & g)))
     rows.sort(reverse=True)
     print(f"{name}: {len(calls)} callees, {len(globs)} globals")
     for score, sib, nc, ng in rows[: args.n]:
-        print(f"  {sib:<16} score {score:.2f}  shared callees {nc:>3}  shared globals {ng:>3}")
+        print(f"  {sib:<24} score {score:.2f}  shared callees {nc:>3}  shared globals {ng:>3}")
 
 
 if __name__ == "__main__":

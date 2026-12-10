@@ -61,7 +61,7 @@ def localize_jump_tables(folder, asm_text):
     tables = sorted(set(re.findall(r"\bjtbl_[0-9A-Fa-f]{8}\b", asm_text)))
     if not tables:
         return asm_text
-    rodata = "".join(p.read_text(encoding="utf-8") for p in sorted((folder / "asm" / "data").glob("*.rodata.s")))
+    rodata = "".join(p.read_text(encoding="utf-8") for p in sorted((folder / "asm" / "data").rglob("*.rodata.s")))
     out = re.sub(r"^(\s*)jlabel (\S+)\s*$", r"\1\2:", asm_text, flags=re.M)
     out = re.sub(r"^\s*endlabel \.L\S+\s*$\n?", "", out, flags=re.M)
     chunks = []
