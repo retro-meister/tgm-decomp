@@ -13,3 +13,15 @@ void PortQuirksInit(void) {
     D_80176938[0].unk_594 = &unassigned_record[0];
     D_80176938[1].unk_594 = &unassigned_record[1];
 }
+
+#include <string.h>
+
+size_t PortQuirksStateSize(void) { return sizeof(unassigned_record); }
+
+void PortQuirksSaveState(void* dst) {
+    memcpy(dst, unassigned_record, sizeof(unassigned_record));
+}
+
+void PortQuirksLoadState(const void* src) {
+    memcpy(unassigned_record, src, sizeof(unassigned_record));
+}

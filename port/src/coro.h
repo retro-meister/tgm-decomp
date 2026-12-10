@@ -21,4 +21,13 @@ void PortCoroSwitch(PortCoro* to);
 /* Frees a coroutine that is not running. */
 void PortCoroDestroy(PortCoro* co);
 
+/* Save-state snapshot of all non-main coroutines (must be called on main). */
+typedef struct PortCoroSnapshot PortCoroSnapshot;
+PortCoroSnapshot* PortCoroSnapshotCreate(void);
+void PortCoroSnapshotDestroy(PortCoroSnapshot* snap);
+int PortCoroSaveState(PortCoroSnapshot* snap, size_t* out_stack_bytes,
+                      int* out_active_count);
+int PortCoroLoadState(const PortCoroSnapshot* snap);
+unsigned long long PortCoroHashState(void);
+
 #endif

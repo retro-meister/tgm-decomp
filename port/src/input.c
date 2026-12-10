@@ -420,3 +420,28 @@ void PortInputInit(void) {
     SDL_AddEventWatch(WatchKeys, NULL);
     Psyz_SetVSyncCb(Sample);
 }
+
+typedef struct {
+    long vblanks;
+    int script_pos;
+    Inputs script_now;
+} PortInputState;
+
+size_t PortInputStateSize(void) { return sizeof(PortInputState); }
+
+void PortInputSaveState(void* dst) {
+    PortInputState s;
+    memset(&s, 0, sizeof(s));
+    s.vblanks = vblanks;
+    s.script_pos = script_pos;
+    s.script_now = script_now;
+    memcpy(dst, &s, sizeof(s));
+}
+
+void PortInputLoadState(const void* src) {
+    PortInputState s;
+    memcpy(&s, src, sizeof(s));
+    vblanks = s.vblanks;
+    script_pos = s.script_pos;
+    script_now = s.script_now;
+}

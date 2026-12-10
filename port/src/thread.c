@@ -85,3 +85,27 @@ long ChangeTh(unsigned long thread) {
     }
     return 1;
 }
+
+#include <string.h>
+
+typedef struct {
+    HostThread threads[THREAD_COUNT];
+    int current;
+} PortThreadState;
+
+size_t PortThreadStateSize(void) { return sizeof(PortThreadState); }
+
+void PortThreadSaveState(void* dst) {
+    PortThreadState s;
+    memset(&s, 0, sizeof(s));
+    memcpy(s.threads, threads, sizeof(threads));
+    s.current = current;
+    memcpy(dst, &s, sizeof(s));
+}
+
+void PortThreadLoadState(const void* src) {
+    PortThreadState s;
+    memcpy(&s, src, sizeof(s));
+    memcpy(threads, s.threads, sizeof(threads));
+    current = s.current;
+}

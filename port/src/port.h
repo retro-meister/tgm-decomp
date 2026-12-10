@@ -75,6 +75,99 @@ long PortVBlanks(void);
 /* Works around arcade code that depends on PlayStation memory (quirks.c). */
 void PortQuirksInit(void);
 
+/* Save-state subsystem helpers (implemented in each module, coordinated by
+ * savestate.c). */
+size_t PortThreadStateSize(void);
+void PortThreadSaveState(void* dst);
+void PortThreadLoadState(const void* src);
+
+size_t PortSchedStateSize(void);
+void PortSchedSaveState(void* dst);
+void PortSchedLoadState(const void* src);
+
+size_t PortHwStateSize(void);
+size_t PortHwRamSaveSize(void);
+const unsigned char* PortHwRamSavePtr(void);
+void PortHwSaveState(void* dst);
+void PortHwLoadState(const void* src);
+void PortHwScanRamBounds(size_t* out_min, size_t* out_max,
+                         size_t* out_outside_count);
+
+size_t PortModelMaxStateSize(void);
+size_t PortModelSaveState(void* dst);
+void PortModelLoadState(const void* src);
+
+size_t PortKanjiStateSize(void);
+void PortKanjiSaveState(void* dst);
+void PortKanjiLoadState(const void* src);
+
+size_t PortMusicStateSize(void);
+void PortMusicSaveState(void* dst);
+void PortMusicLoadState(const void* src);
+
+size_t PortZnStateSize(void);
+void PortZnSaveState(void* dst);
+void PortZnLoadState(const void* src);
+
+size_t PortQuirksStateSize(void);
+void PortQuirksSaveState(void* dst);
+void PortQuirksLoadState(const void* src);
+
+size_t PortInputStateSize(void);
+void PortInputSaveState(void* dst);
+void PortInputLoadState(const void* src);
+
+size_t PortFrameStateSize(void);
+void PortFrameSaveState(void* dst);
+void PortFrameLoadState(const void* src);
+
+/* Save-state API (savestate.c) */
+typedef struct PortSaveState PortSaveState;
+
+typedef enum {
+    PORT_STATE_VRAM_CPU = 0, /* CPU readback/upload (serializable) */
+    PORT_STATE_VRAM_GPU = 1, /* GPU-to-GPU copy (run-ahead fast path) */
+} PortStateVramMode;
+
+typedef struct {
+    double game_globals_us;
+    double hw_ram_us;
+    double coros_us;
+    double port_misc_us;
+    double psyz_cpu_us;
+    double audio_us;
+    double vram_us;
+    double total_us;
+    size_t game_data_bytes;
+    size_t game_bss_bytes;
+    size_t hw_ram_bytes;
+    size_t coro_stack_bytes;
+    int coro_active_count;
+    size_t model_arena_bytes;
+    size_t audio_bytes;
+    size_t vram_bytes;
+} PortStateTiming;
+
+typedef struct {
+    unsigned long long game_globals;
+    unsigned long long hw_ram;
+    unsigned long long coros;
+    unsigned long long psyz_core;
+    unsigned long long music;
+    unsigned long long combined;
+} PortStateHashes;
+
+PortSaveState* PortStateCreate(PortStateVramMode vram_mode, int include_audio,
+                               int include_spu_ram);
+void PortStateDestroy(PortSaveState* st);
+int PortStateSave(PortSaveState* st, PortStateTiming* timing);
+int PortStateLoad(const PortSaveState* st, PortStateTiming* timing);
+void PortStateComputeHashes(PortStateHashes* out);
+void PortStatePrintTiming(const char* label, const PortStateTiming* t);
+
+/* Test-mode hook invoked inside PortDrawSync(1) right before VSync(0). */
+void PortTestBeforeBlank(void);
+
 int game_main(void);
 
 #endif

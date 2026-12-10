@@ -439,3 +439,80 @@ void Psyz_SpuPullSamples(short* out, int num_frames) {
         }
     }
 }
+
+extern volatile u16 _spu_RQ[10];
+
+typedef struct {
+    unsigned transfer_addr;
+    u16 capture_pos;
+    unsigned ticks;
+    unsigned reverb_cur;
+    int reverb_in[64][2];
+    short reverb_out[2][32];
+    unsigned reverb_ticks[2];
+    VoiceState voice[PSYZ_SPU_NUM_VOICES];
+    u8 capture_ram[0x1000];
+    u8 initialized;
+    u16 rxx_raw[sizeof(SPU_RXX) / 2];
+    u16 rq[10];
+} PsyzSpuCoreState;
+
+size_t Psyz_SpuStateSize(int include_ram) {
+    return sizeof(PsyzSpuCoreState) +
+           (include_ram ? (PSYZ_SPU_RAM_SIZE - 0x1000) : 0);
+}
+
+void Psyz_SpuSaveState(void* dst, int include_ram) {
+    PsyzSpuCoreState s;
+    u8* out = (u8*)dst;
+    memset(&s, 0, sizeof(s));
+    Psyz_AudioLock();
+    s.transfer_addr = spu.transfer_addr;
+    s.capture_pos = spu.capture_pos;
+    s.ticks = spu.ticks;
+    s.reverb_cur = spu.reverb_cur;
+    memcpy(s.reverb_in, spu.reverb_in, sizeof(s.reverb_in));
+    memcpy(s.reverb_out, spu.reverb_out, sizeof(s.reverb_out));
+    memcpy(s.reverb_ticks, spu.reverb_ticks, sizeof(s.reverb_ticks));
+    memcpy(s.voice, spu.voice, sizeof(s.voice));
+    memcpy(s.capture_ram, spu.ram, sizeof(s.capture_ram));
+    s.initialized = spu.initialized;
+    for (int i = 0; i < (int)(sizeof(s.rxx_raw) / sizeof(s.rxx_raw[0])); i++) {
+        s.rxx_raw[i] = _spu_RXX->raw[i];
+    }
+    for (int i = 0; i < 10; i++) {
+        s.rq[i] = _spu_RQ[i];
+    }
+    memcpy(out, &s, sizeof(s));
+    if (include_ram) {
+        memcpy(out + sizeof(s), spu.ram + 0x1000, PSYZ_SPU_RAM_SIZE - 0x1000);
+    }
+    Psyz_AudioUnlock();
+}
+
+void Psyz_SpuLoadState(const void* src, int include_ram) {
+    PsyzSpuCoreState s;
+    const u8* in = (const u8*)src;
+    memcpy(&s, in, sizeof(s));
+    Psyz_AudioLock();
+    spu.transfer_addr = s.transfer_addr;
+    spu.capture_pos = s.capture_pos;
+    spu.ticks = s.ticks;
+    spu.reverb_cur = s.reverb_cur;
+    memcpy(spu.reverb_in, s.reverb_in, sizeof(s.reverb_in));
+    memcpy(spu.reverb_out, s.reverb_out, sizeof(s.reverb_out));
+    memcpy(spu.reverb_ticks, s.reverb_ticks, sizeof(s.reverb_ticks));
+    memcpy(spu.voice, s.voice, sizeof(s.voice));
+    memcpy(spu.ram, s.capture_ram, sizeof(s.capture_ram));
+    if (include_ram) {
+        memcpy(spu.ram + 0x1000, in + sizeof(s), PSYZ_SPU_RAM_SIZE - 0x1000);
+    }
+    spu.initialized = s.initialized;
+    for (int i = 0; i < (int)(sizeof(s.rxx_raw) / sizeof(s.rxx_raw[0])); i++) {
+        _spu_RXX->raw[i] = s.rxx_raw[i];
+    }
+    for (int i = 0; i < 10; i++) {
+        _spu_RQ[i] = s.rq[i];
+    }
+    Psyz_AudioUnlock();
+}

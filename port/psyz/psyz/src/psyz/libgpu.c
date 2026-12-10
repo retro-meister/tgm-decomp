@@ -494,3 +494,13 @@ int _addque2(int (*exec)(u_long p1, u_long p2), u_long p1, int len, u_long p2) {
 }
 int _exeque() { return 0; }
 int get_alarm(void) { return 0; }
+
+uint32_t Psyz_GpuGetStatus(void) {
+    Psyz_GpuExeque();
+    return GPU_STATUS;
+}
+
+void Psyz_GpuSetStatus(uint32_t status) {
+    Psyz_GpuExeque();
+    GPU_STATUS = status;
+}

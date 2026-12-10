@@ -15,6 +15,7 @@
  * two blanks per update and ran the game at half speed. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <SDL3/SDL.h>
 
@@ -180,18 +181,36 @@ static void CheckFastForward(void) {
     was_down = down;
 }
 
+static int drawsync_last = -1;
+static int drawsync_after_blank;
+
+size_t PortFrameStateSize(void) { return sizeof(int) * 2; }
+
+void PortFrameSaveState(void* dst) {
+    int vals[2] = {drawsync_last, drawsync_after_blank};
+    memcpy(dst, vals, sizeof(vals));
+}
+
+void PortFrameLoadState(const void* src) {
+    int vals[2];
+    memcpy(vals, src, sizeof(vals));
+    drawsync_last = vals[0];
+    drawsync_after_blank = vals[1];
+}
+
 int PortDrawSync(int mode) {
-    static int last = -1;
-    static int after_blank;
     int count;
     if (mode == 0) {
         return DrawSync(0);
     }
     count = D_80172358;
-    if (after_blank) {
-        after_blank = 0;
-    } else if (count == 0 || count == last) {
-        after_blank = 1;
+    if (drawsync_after_blank) {
+        drawsync_after_blank = 0;
+    } else if (count == 0 || count == drawsync_last) {
+        if (count == 0) {
+            PortTestBeforeBlank();
+        }
+        drawsync_after_blank = 1;
         if (stats) {
             StatsBeforeBlank();
         }
@@ -201,6 +220,6 @@ int PortDrawSync(int mode) {
         }
         CheckFastForward();
     }
-    last = D_80172358;
+    drawsync_last = D_80172358;
     return DrawSync(mode);
 }

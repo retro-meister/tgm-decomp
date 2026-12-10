@@ -316,3 +316,50 @@ u_long* KanjiFntFlush(int id) {
     st->text[0] = 0;
     return (u_long*)&st->ot;
 }
+
+typedef struct {
+    KanjiStream streams[MAX_STREAMS];
+    POLY_FT4 prim_pool[POOL_SIZE];
+    char text_pool[POOL_SIZE * 2];
+    int stream_count;
+    int current;
+    int pool_used;
+    unsigned char glyph_bits[MAX_GLYPHS][32];
+    struct {
+        int x, y, u, v;
+    } glyph_pos[MAX_GLYPHS];
+    int glyph_count;
+    u_short tpage, clut;
+} PortKanjiState;
+
+size_t PortKanjiStateSize(void) { return sizeof(PortKanjiState); }
+
+void PortKanjiSaveState(void* dst) {
+    PortKanjiState* s = (PortKanjiState*)dst;
+    memcpy(s->streams, streams, sizeof(streams));
+    memcpy(s->prim_pool, prim_pool, sizeof(prim_pool));
+    memcpy(s->text_pool, text_pool, sizeof(text_pool));
+    s->stream_count = stream_count;
+    s->current = current;
+    s->pool_used = pool_used;
+    memcpy(s->glyph_bits, glyph_bits, sizeof(glyph_bits));
+    memcpy(s->glyph_pos, glyph_pos, sizeof(glyph_pos));
+    s->glyph_count = glyph_count;
+    s->tpage = tpage;
+    s->clut = clut;
+}
+
+void PortKanjiLoadState(const void* src) {
+    const PortKanjiState* s = (const PortKanjiState*)src;
+    memcpy(streams, s->streams, sizeof(streams));
+    memcpy(prim_pool, s->prim_pool, sizeof(prim_pool));
+    memcpy(text_pool, s->text_pool, sizeof(text_pool));
+    stream_count = s->stream_count;
+    current = s->current;
+    pool_used = s->pool_used;
+    memcpy(glyph_bits, s->glyph_bits, sizeof(glyph_bits));
+    memcpy(glyph_pos, s->glyph_pos, sizeof(glyph_pos));
+    glyph_count = s->glyph_count;
+    tpage = s->tpage;
+    clut = s->clut;
+}

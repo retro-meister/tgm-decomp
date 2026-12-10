@@ -946,4 +946,37 @@ static void memset(u_char* ptr, int value, int num) {
         *ptr++ = value;
     }
 }
+#else
+#include <string.h>
+
+typedef struct {
+    struct Debug info;
+    DR_ENV D_800E8640;
+    u_char ctlbuf[0x100];
+    u_long move_image[5];
+    u_long D_800B89E4[6];
+} PsyzGpuSysState;
+
+size_t Psyz_GpuSysStateSize(void) { return sizeof(PsyzGpuSysState); }
+
+void Psyz_GpuSysSaveState(void* dst) {
+    PsyzGpuSysState s;
+    memset(&s, 0, sizeof(s));
+    s.info = info;
+    s.D_800E8640 = D_800E8640;
+    memcpy(s.ctlbuf, ctlbuf, sizeof(ctlbuf));
+    memcpy(s.move_image, move_image, sizeof(move_image));
+    memcpy(s.D_800B89E4, D_800B89E4, sizeof(D_800B89E4));
+    memcpy(dst, &s, sizeof(s));
+}
+
+void Psyz_GpuSysLoadState(const void* src) {
+    PsyzGpuSysState s;
+    memcpy(&s, src, sizeof(s));
+    info = s.info;
+    D_800E8640 = s.D_800E8640;
+    memcpy(ctlbuf, s.ctlbuf, sizeof(ctlbuf));
+    memcpy(move_image, s.move_image, sizeof(move_image));
+    memcpy(D_800B89E4, s.D_800B89E4, sizeof(D_800B89E4));
+}
 #endif

@@ -155,3 +155,36 @@ void func_80051890(int frames) {
         func_8005186C();
     }
 }
+
+#include <string.h>
+
+typedef struct {
+    SchedTask tasks[TASK_COUNT];
+    SchedTask* running[LEVEL_COUNT];
+    SchedTask* unused[LEVEL_COUNT];
+    SchedTask* current;
+    PortCoro* runner;
+} PortSchedState;
+
+size_t PortSchedStateSize(void) { return sizeof(PortSchedState); }
+
+void PortSchedSaveState(void* dst) {
+    PortSchedState s;
+    memset(&s, 0, sizeof(s));
+    memcpy(s.tasks, tasks, sizeof(tasks));
+    memcpy(s.running, running, sizeof(running));
+    memcpy(s.unused, unused, sizeof(unused));
+    s.current = current;
+    s.runner = runner;
+    memcpy(dst, &s, sizeof(s));
+}
+
+void PortSchedLoadState(const void* src) {
+    PortSchedState s;
+    memcpy(&s, src, sizeof(s));
+    memcpy(tasks, s.tasks, sizeof(tasks));
+    memcpy(running, s.running, sizeof(running));
+    memcpy(unused, s.unused, sizeof(unused));
+    current = s.current;
+    runner = s.runner;
+}

@@ -71,6 +71,7 @@ static SDL_GPUDevice* device = NULL;
 static bool swapchain_ok = false;
 static SDL_GPUTexture* vram_render = NULL;
 static SDL_GPUTexture* vram_sample = NULL;
+static SDL_GPUTexture* vram_snapshot = NULL;
 static SDL_GPUTexture* rgb24_texture;
 static bool rgb24_dirty = true;
 static SDL_GPUSampler* vram_sampler = NULL;
@@ -1186,6 +1187,10 @@ static void QuitPlatform(void) {
             SDL_ReleaseGPUTexture(device, vram_sample);
             vram_sample = NULL;
         }
+        if (vram_snapshot) {
+            SDL_ReleaseGPUTexture(device, vram_snapshot);
+            vram_snapshot = NULL;
+        }
         if (scaled_vram_render) {
             SDL_ReleaseGPUTexture(device, scaled_vram_render);
             scaled_vram_render = NULL;
@@ -2191,4 +2196,168 @@ void Draw_FlushBuffer(void) {
         SyncScaledVramToNative();
     }
     Draw_ResetBuffer();
+}
+
+typedef struct {
+    Posi display_area;
+    Posi display_size;
+    Posi cur_display_size;
+    Posi draw_offset;
+    Posi draw_area_start;
+    Posi draw_area_end;
+    SDL_Rect scissor_rect;
+    u_short cur_tpage;
+    unsigned int cur_twin;
+    unsigned draw_grid_source_width;
+    unsigned draw_grid_target_width;
+    int s_dither;
+    bool disp_on;
+    bool display_rgb24;
+    int set_disp_horiz;
+    PsyzSize fb_size;
+    FbOrigin fb_origins[FB_COUNT];
+    int fb_origin_count;
+    int fb_last_index;
+} PsyzVideoState;
+
+size_t Psyz_VideoStateSize(void) { return sizeof(PsyzVideoState); }
+
+void Psyz_VideoSaveState(void* dst) {
+    PsyzVideoState s;
+    memset(&s, 0, sizeof(s));
+    Draw_FlushBuffer();
+    s.display_area = display_area;
+    s.display_size = display_size;
+    s.cur_display_size = cur_display_size;
+    s.draw_offset = draw_offset;
+    s.draw_area_start = draw_area_start;
+    s.draw_area_end = draw_area_end;
+    s.scissor_rect = scissor_rect;
+    s.cur_tpage = cur_tpage;
+    s.cur_twin = cur_twin;
+    s.draw_grid_source_width = draw_grid_source_width;
+    s.draw_grid_target_width = draw_grid_target_width;
+    s.s_dither = s_dither;
+    s.disp_on = disp_on;
+    s.display_rgb24 = display_rgb24;
+    s.set_disp_horiz = set_disp_horiz;
+    s.fb_size = fb_size;
+    memcpy(s.fb_origins, fb_origins, sizeof(fb_origins));
+    s.fb_origin_count = fb_origin_count;
+    s.fb_last_index = fb_last_index;
+    memcpy(dst, &s, sizeof(s));
+}
+
+void Psyz_VideoLoadState(const void* src) {
+    PsyzVideoState s;
+    memcpy(&s, src, sizeof(s));
+    Draw_FlushBuffer();
+    LeaveNative();
+    display_area = s.display_area;
+    display_size = s.display_size;
+    cur_display_size = s.cur_display_size;
+    draw_offset = s.draw_offset;
+    draw_area_start = s.draw_area_start;
+    draw_area_end = s.draw_area_end;
+    scissor_rect = s.scissor_rect;
+    cur_tpage = s.cur_tpage;
+    cur_twin = s.cur_twin;
+    draw_grid_source_width = s.draw_grid_source_width;
+    draw_grid_target_width = s.draw_grid_target_width;
+    s_dither = s.s_dither;
+    disp_on = s.disp_on;
+    display_rgb24 = s.display_rgb24;
+    set_disp_horiz = s.set_disp_horiz;
+    fb_size = s.fb_size;
+    memcpy(fb_origins, s.fb_origins, sizeof(fb_origins));
+    fb_origin_count = s.fb_origin_count;
+    fb_last_index = s.fb_last_index;
+    rgb24_dirty = true;
+}
+
+size_t Psyz_VramByteSize(void) { return VRAM_BYTES; }
+
+bool Psyz_VramSaveCpu(void* dst) {
+    if (!device || !vram_render || !dst) {
+        return false;
+    }
+    Draw_FlushBuffer();
+    SyncCanvasesForRead();
+    return DownloadTextureRegion(
+        vram_render, 0, 0, VRAM_W, VRAM_H, (u8*)dst);
+}
+
+bool Psyz_VramLoadCpu(const void* src) {
+    if (!device || !vram_render || !src) {
+        return false;
+    }
+    Draw_FlushBuffer();
+    LeaveNative();
+    u8* map = SDL_MapGPUTransferBuffer(device, tex_upload_transfer, true);
+    if (!map) {
+        ERRORF("SDL_MapGPUTransferBuffer: %s", SDL_GetError());
+        return false;
+    }
+    memcpy(map, src, VRAM_BYTES);
+    SDL_UnmapGPUTransferBuffer(device, tex_upload_transfer);
+    UploadImage(vram_render, 0, 0, VRAM_W, 0, 0, VRAM_W, VRAM_H);
+    MarkVramDirty((SDL_Rect){0, 0, VRAM_W, VRAM_H});
+    SyncNativeVramToScaled(0, 0, VRAM_W, VRAM_H);
+    rgb24_dirty = true;
+    return true;
+}
+
+bool Psyz_VramSaveGpu(void) {
+    if (!device || !vram_render) {
+        return false;
+    }
+    Draw_FlushBuffer();
+    SyncCanvasesForRead();
+    if (!vram_snapshot) {
+        const SDL_GPUTextureCreateInfo snap_info = {
+            .type = SDL_GPU_TEXTURETYPE_2D,
+            .format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
+            .usage = SDL_GPU_TEXTUREUSAGE_SAMPLER,
+            .width = VRAM_W,
+            .height = VRAM_H,
+            .layer_count_or_depth = 1,
+            .num_levels = 1,
+        };
+        vram_snapshot = SDL_CreateGPUTexture(device, &snap_info);
+        if (!vram_snapshot) {
+            ERRORF("SDL_CreateGPUTexture(vram_snapshot): %s", SDL_GetError());
+            return false;
+        }
+    }
+    SDL_GPUCommandBuffer* cmd = AcquireCmd();
+    if (!cmd) {
+        return false;
+    }
+    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+    const SDL_GPUTextureLocation src = {.texture = vram_render};
+    const SDL_GPUTextureLocation dst = {.texture = vram_snapshot};
+    SDL_CopyGPUTextureToTexture(copy, &src, &dst, VRAM_W, VRAM_H, 1, false);
+    SDL_EndGPUCopyPass(copy);
+    return true;
+}
+
+bool Psyz_VramLoadGpu(void) {
+    if (!device || !vram_render || !vram_snapshot) {
+        return false;
+    }
+    Draw_FlushBuffer();
+    LeaveNative();
+    SDL_GPUCommandBuffer* cmd = AcquireCmd();
+    if (!cmd) {
+        return false;
+    }
+    SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+    const SDL_GPUTextureLocation src = {.texture = vram_snapshot};
+    const SDL_GPUTextureLocation dst = {.texture = vram_render};
+    SDL_CopyGPUTextureToTexture(copy, &src, &dst, VRAM_W, VRAM_H, 1, false);
+    SDL_EndGPUCopyPass(copy);
+    MarkVramDirty((SDL_Rect){0, 0, VRAM_W, VRAM_H});
+    SyncNativeVramToScaled(0, 0, VRAM_W, VRAM_H);
+    rgb24_dirty = true;
+    return true;
 }

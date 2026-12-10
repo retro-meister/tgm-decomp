@@ -9,3 +9,8 @@ int rand(void) {
 }
 
 void srand(unsigned int seed) { n = seed; }
+
+#ifdef __psyz
+unsigned int Psyz_RandGetState(void) { return n; }
+void Psyz_RandSetState(unsigned int state) { n = state; }
+#endif

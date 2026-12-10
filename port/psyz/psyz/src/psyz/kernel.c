@@ -779,3 +779,68 @@ int RestartCallback(void) {
 }
 
 int CheckCallback(void) { return OwnsKernel() && in_interrupt; }
+
+typedef struct {
+    Event events[EVENT_COUNT];
+    unsigned irq_mask;
+    unsigned irq_latched;
+    unsigned irq_saved_mask;
+    int callbacks_running;
+    long rcnt_auto_ack[4];
+    RootCounter counters[3];
+    PendingEvent pending[32];
+    int pending_len;
+    void (*vsync_callbacks[8])(void);
+    void (*irq_callbacks[IRQ_COUNT])(void);
+    void (*dma_callbacks[DMA_CHANNEL_OTC + 1])(void);
+    unsigned dma_pending;
+} PsyzKernelState;
+
+size_t Psyz_KernelStateSize(void) { return sizeof(PsyzKernelState); }
+
+void Psyz_KernelSaveState(void* dst) {
+    PsyzKernelState s;
+    memset(&s, 0, sizeof(s));
+    KernelLock();
+    memcpy(s.events, events, sizeof(events));
+    s.irq_mask = irq_mask;
+    s.irq_latched = irq_latched;
+    s.irq_saved_mask = irq_saved_mask;
+    s.callbacks_running = callbacks_running;
+    memcpy(s.rcnt_auto_ack, rcnt_auto_ack, sizeof(rcnt_auto_ack));
+    memcpy(s.counters, counters, sizeof(counters));
+    for (int i = 0; i < 3; i++) {
+        if (s.counters[i].period_us == 0) {
+            s.counters[i].last_us = 0;
+            s.counters[i].next_us = 0;
+        }
+    }
+    memcpy(s.pending, pending, sizeof(pending));
+    s.pending_len = pending_len;
+    memcpy(s.vsync_callbacks, vsync_callbacks, sizeof(vsync_callbacks));
+    memcpy(s.irq_callbacks, irq_callbacks, sizeof(irq_callbacks));
+    memcpy(s.dma_callbacks, dma_callbacks, sizeof(dma_callbacks));
+    s.dma_pending = dma_pending;
+    KernelUnlock();
+    memcpy(dst, &s, sizeof(s));
+}
+
+void Psyz_KernelLoadState(const void* src) {
+    PsyzKernelState s;
+    memcpy(&s, src, sizeof(s));
+    KernelLock();
+    memcpy(events, s.events, sizeof(events));
+    irq_mask = s.irq_mask;
+    irq_latched = s.irq_latched;
+    irq_saved_mask = s.irq_saved_mask;
+    callbacks_running = s.callbacks_running;
+    memcpy(rcnt_auto_ack, s.rcnt_auto_ack, sizeof(rcnt_auto_ack));
+    memcpy(counters, s.counters, sizeof(counters));
+    memcpy(pending, s.pending, sizeof(pending));
+    pending_len = s.pending_len;
+    memcpy(vsync_callbacks, s.vsync_callbacks, sizeof(vsync_callbacks));
+    memcpy(irq_callbacks, s.irq_callbacks, sizeof(irq_callbacks));
+    memcpy(dma_callbacks, s.dma_callbacks, sizeof(dma_callbacks));
+    dma_pending = s.dma_pending;
+    KernelUnlock();
+}

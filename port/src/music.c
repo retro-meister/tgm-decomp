@@ -379,3 +379,55 @@ void PortMusicMix(short* buf, int frames) {
         frames -= got;
     }
 }
+
+typedef struct {
+    unsigned char ram[0x1000];
+    unsigned bank;
+    z80_t cpu;
+    uint64_t pins;
+    int irq_line;
+    long irq_count;
+    long long sample_phase;
+    double ticks_due;
+    unsigned char latch;
+    int latch_pending;
+    QSound qs;
+} PortMusicState;
+
+size_t PortMusicStateSize(void) { return sizeof(PortMusicState); }
+
+void PortMusicSaveState(void* dst) {
+    PortMusicState* s = (PortMusicState*)dst;
+    memcpy(s->ram, ram, sizeof(ram));
+    s->bank = bank;
+    s->cpu = cpu;
+    s->pins = pins;
+    s->irq_line = irq_line;
+    s->irq_count = irq_count;
+    s->sample_phase = sample_phase;
+    s->ticks_due = ticks_due;
+    s->latch = latch;
+    s->latch_pending = latch_pending;
+    s->qs = qs;
+}
+
+void PortMusicLoadState(const void* src) {
+    const PortMusicState* s = (const PortMusicState*)src;
+    if (!loaded) {
+        return;
+    }
+    memcpy(ram, s->ram, sizeof(ram));
+    bank = s->bank;
+    cpu = s->cpu;
+    pins = s->pins;
+    irq_line = s->irq_line;
+    irq_count = s->irq_count;
+    sample_phase = s->sample_phase;
+    ticks_due = s->ticks_due;
+    latch = s->latch;
+    latch_pending = s->latch_pending;
+    qs = s->qs;
+    if (device_stream != NULL) {
+        SDL_ClearAudioStream(device_stream);
+    }
+}

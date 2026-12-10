@@ -199,3 +199,35 @@ void func_80050BD0(void *model, OT_TYPE *ot, s32 idx) {
         }
     }
 }
+
+typedef struct {
+    size_t used[2];
+    unsigned char data[2 * ARENA_SIZE];
+} PortModelState;
+
+size_t PortModelMaxStateSize(void) { return sizeof(PortModelState); }
+
+size_t PortModelSaveState(void* dst) {
+    PortModelState* s = (PortModelState*)dst;
+    s->used[0] = arena_used[0];
+    s->used[1] = arena_used[1];
+    if (arena_used[0] > 0) {
+        memcpy(s->data, arena[0], arena_used[0]);
+    }
+    if (arena_used[1] > 0) {
+        memcpy(s->data + arena_used[0], arena[1], arena_used[1]);
+    }
+    return sizeof(s->used) + arena_used[0] + arena_used[1];
+}
+
+void PortModelLoadState(const void* src) {
+    const PortModelState* s = (const PortModelState*)src;
+    arena_used[0] = s->used[0];
+    arena_used[1] = s->used[1];
+    if (arena_used[0] > 0) {
+        memcpy(arena[0], s->data, arena_used[0]);
+    }
+    if (arena_used[1] > 0) {
+        memcpy(arena[1], s->data + arena_used[0], arena_used[1]);
+    }
+}

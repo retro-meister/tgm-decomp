@@ -3682,3 +3682,28 @@ static void (*const gte_ops[64])(unsigned int cmd) = {
 };
 
 void Psyz_GteCommand(unsigned int cmd) { gte_ops[cmd & 0x3F](cmd); }
+
+typedef struct {
+#define GTE_FIELD(type, name) type name;
+    GTE_REGS(GTE_FIELD)
+#undef GTE_FIELD
+} PsyzGteState;
+
+size_t Psyz_GteStateSize(void) { return sizeof(PsyzGteState); }
+
+void Psyz_GteSaveState(void* dst) {
+    PsyzGteState s;
+    memset(&s, 0, sizeof(s));
+#define GTE_SAVE(type, name) s.name = GTE(name);
+    GTE_REGS(GTE_SAVE)
+#undef GTE_SAVE
+    memcpy(dst, &s, sizeof(s));
+}
+
+void Psyz_GteLoadState(const void* src) {
+    PsyzGteState s;
+    memcpy(&s, src, sizeof(s));
+#define GTE_LOAD(type, name) GTE(name) = s.name;
+    GTE_REGS(GTE_LOAD)
+#undef GTE_LOAD
+}

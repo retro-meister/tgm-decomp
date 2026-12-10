@@ -158,3 +158,72 @@ void GsSortClear(unsigned char r, unsigned char g, unsigned char b, GsOT* ot) {
 }
 
 void GsDrawOt(GsOT* ot) { DrawOTag((OT_TYPE*)ot->tag); }
+
+#include <string.h>
+
+typedef struct {
+    BLK_FILL tile_bg_clear[2];
+    int HWD0;
+    int VWD0;
+    short GsORGOFSX;
+    short GsORGOFSY;
+    short PSDIDX;
+    short PSDGPU;
+    RECT CLIP2;
+    _GsPOSITION POSITION;
+    short PSDCNT;
+    short PSDOFSX[2];
+    short PSDOFSY[2];
+    short PSDBASEX[2];
+    short PSDBASEY[2];
+    DRAWENV GsDRAWENV;
+    DISPENV GsDISPENV;
+    PACKET* GsOUT_PACKET_P;
+} PsyzGsState;
+
+size_t Psyz_GsStateSize(void) { return sizeof(PsyzGsState); }
+
+void Psyz_GsSaveState(void* dst) {
+    PsyzGsState s;
+    memset(&s, 0, sizeof(s));
+    memcpy(s.tile_bg_clear, tile_bg_clear, sizeof(tile_bg_clear));
+    s.HWD0 = HWD0;
+    s.VWD0 = VWD0;
+    s.GsORGOFSX = GsORGOFSX;
+    s.GsORGOFSY = GsORGOFSY;
+    s.PSDIDX = PSDIDX;
+    s.PSDGPU = PSDGPU;
+    s.CLIP2 = CLIP2;
+    s.POSITION = POSITION;
+    s.PSDCNT = PSDCNT;
+    memcpy(s.PSDOFSX, PSDOFSX, sizeof(PSDOFSX));
+    memcpy(s.PSDOFSY, PSDOFSY, sizeof(PSDOFSY));
+    memcpy(s.PSDBASEX, PSDBASEX, sizeof(PSDBASEX));
+    memcpy(s.PSDBASEY, PSDBASEY, sizeof(PSDBASEY));
+    s.GsDRAWENV = GsDRAWENV;
+    s.GsDISPENV = GsDISPENV;
+    s.GsOUT_PACKET_P = GsOUT_PACKET_P;
+    memcpy(dst, &s, sizeof(s));
+}
+
+void Psyz_GsLoadState(const void* src) {
+    PsyzGsState s;
+    memcpy(&s, src, sizeof(s));
+    memcpy(tile_bg_clear, s.tile_bg_clear, sizeof(tile_bg_clear));
+    HWD0 = s.HWD0;
+    VWD0 = s.VWD0;
+    GsORGOFSX = s.GsORGOFSX;
+    GsORGOFSY = s.GsORGOFSY;
+    PSDIDX = s.PSDIDX;
+    PSDGPU = s.PSDGPU;
+    CLIP2 = s.CLIP2;
+    POSITION = s.POSITION;
+    PSDCNT = s.PSDCNT;
+    memcpy(PSDOFSX, s.PSDOFSX, sizeof(PSDOFSX));
+    memcpy(PSDOFSY, s.PSDOFSY, sizeof(PSDOFSY));
+    memcpy(PSDBASEX, s.PSDBASEX, sizeof(PSDBASEX));
+    memcpy(PSDBASEY, s.PSDBASEY, sizeof(PSDBASEY));
+    GsDRAWENV = s.GsDRAWENV;
+    GsDISPENV = s.GsDISPENV;
+    GsOUT_PACKET_P = s.GsOUT_PACKET_P;
+}

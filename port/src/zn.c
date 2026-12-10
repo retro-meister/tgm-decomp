@@ -138,3 +138,31 @@ s32 ZnBusRegSet(s32 reg, s32 value) {
 }
 
 void ZnBiosB60(void) {}
+
+typedef struct {
+    u8 eeprom[EEPROM_SIZE];
+    int eeprom_ready;
+    u32 bus_reg[4];
+    u8 coin_out;
+    u8 coin_out2;
+} PortZnState;
+
+size_t PortZnStateSize(void) { return sizeof(PortZnState); }
+
+void PortZnSaveState(void* dst) {
+    PortZnState* s = (PortZnState*)dst;
+    memcpy(s->eeprom, eeprom, sizeof(eeprom));
+    s->eeprom_ready = eeprom_ready;
+    memcpy(s->bus_reg, bus_reg, sizeof(bus_reg));
+    s->coin_out = coin_out;
+    s->coin_out2 = coin_out2;
+}
+
+void PortZnLoadState(const void* src) {
+    const PortZnState* s = (const PortZnState*)src;
+    memcpy(eeprom, s->eeprom, sizeof(eeprom));
+    eeprom_ready = s->eeprom_ready;
+    memcpy(bus_reg, s->bus_reg, sizeof(bus_reg));
+    coin_out = s->coin_out;
+    coin_out2 = s->coin_out2;
+}

@@ -38,8 +38,21 @@ static long pictures;
 static long dump_at;
 static long exit_at;
 static long shots[MAX_SHOTS];
+static long shots_orig[MAX_SHOTS];
 static int shot_count;
 static const char *shot_dir = ".";
+
+static long save_at;
+static long load_at;
+static long state_bench;
+static PortStateVramMode state_vram_mode = PORT_STATE_VRAM_CPU;
+static int state_include_audio = 1;
+static int state_include_spu_ram = 1;
+static PortSaveState *saved_state;
+static int state_saved;
+static int state_replaying;
+static int state_verified;
+static PortStateHashes pre_load_hashes;
 
 static long EnvLong(const char *name) {
     const char *s = getenv(name);
@@ -77,9 +90,24 @@ void PortTestInit(void) {
             }
         }
         for (; n <= last && shot_count < MAX_SHOTS; n += step) {
-            shots[shot_count++] = n;
+            shots[shot_count] = n;
+            shots_orig[shot_count] = n;
+            shot_count++;
         }
         s = *end == ',' ? end + 1 : end;
+    }
+
+    save_at = EnvLong("TGM_SAVE_AT");
+    load_at = EnvLong("TGM_LOAD_AT");
+    state_bench = EnvLong("TGM_STATE_BENCH");
+    if ((s = getenv("TGM_STATE_VRAM")) != NULL && strcmp(s, "gpu") == 0) {
+        state_vram_mode = PORT_STATE_VRAM_GPU;
+    }
+    if ((s = getenv("TGM_STATE_AUDIO")) != NULL && strcmp(s, "0") == 0) {
+        state_include_audio = 0;
+    }
+    if ((s = getenv("TGM_STATE_SPU_RAM")) != NULL && strcmp(s, "0") == 0) {
+        state_include_spu_ram = 0;
     }
 }
 
@@ -152,7 +180,11 @@ static void Shot(void) {
         rgb[i * 3 + 2] = ((vram[i] >> 10) & 0x1F) << 3;
     }
     png = tdefl_write_image_to_png_file_in_memory(rgb, r.w, r.h, 3, &len);
-    snprintf(path, sizeof(path), "%s/shot_%ld.png", shot_dir, frame);
+    if (state_replaying) {
+        snprintf(path, sizeof(path), "%s/shot_%ld_replay.png", shot_dir, frame);
+    } else {
+        snprintf(path, sizeof(path), "%s/shot_%ld.png", shot_dir, frame);
+    }
     if (png != NULL && (f = fopen(path, "wb")) != NULL) {
         fwrite(png, 1, len, f);
         fclose(f);
@@ -182,9 +214,146 @@ void PortDrawOTag(OT_TYPE *ot) {
         }
     }
     DrawOTag(ot);
-    if (exit_at != 0 && now >= exit_at) {
+    if (exit_at != 0 && now >= exit_at && (!load_at || state_verified)) {
         fprintf(stderr, "[test] exiting at frame %ld (%ld pictures drawn)\n",
                 now, pictures);
         exit(0);
+    }
+}
+
+static int CmpDouble(const void *a, const void *b) {
+    double da = *(const double *)a;
+    double db = *(const double *)b;
+    return (da > db) - (da < db);
+}
+
+static void RunStateBench(PortSaveState *st, long iters) {
+    double *save_t = malloc((size_t)iters * sizeof(double));
+    double *load_t = malloc((size_t)iters * sizeof(double));
+    double save_sum = 0, load_sum = 0;
+    PortStateTiming last_s, last_l;
+    long i;
+
+    if (save_t == NULL || load_t == NULL) {
+        free(save_t);
+        free(load_t);
+        return;
+    }
+    /* Warmup */
+    PortStateSave(st, &last_s);
+    PortStateLoad(st, &last_l);
+    for (i = 0; i < iters; i++) {
+        PortStateSave(st, &last_s);
+        PortStateLoad(st, &last_l);
+        save_t[i] = last_s.total_us;
+        load_t[i] = last_l.total_us;
+        save_sum += last_s.total_us;
+        load_sum += last_l.total_us;
+    }
+    qsort(save_t, (size_t)iters, sizeof(double), CmpDouble);
+    qsort(load_t, (size_t)iters, sizeof(double), CmpDouble);
+    fprintf(stderr,
+            "[savestate] BENCH %ld iters (vram=%s audio=%d spu_ram=%d):\n"
+            "  save: min=%.1f us  median=%.1f us  mean=%.1f us  max=%.1f us\n"
+            "  load: min=%.1f us  median=%.1f us  mean=%.1f us  max=%.1f us\n"
+            "  pair: median=%.1f us (%.3f ms)  mean=%.1f us (%.3f ms)\n",
+            iters,
+            state_vram_mode == PORT_STATE_VRAM_GPU ? "gpu" : "cpu",
+            state_include_audio, state_include_spu_ram, save_t[0],
+            save_t[iters / 2], save_sum / iters, save_t[iters - 1], load_t[0],
+            load_t[iters / 2], load_sum / iters, load_t[iters - 1],
+            save_t[iters / 2] + load_t[iters / 2],
+            (save_t[iters / 2] + load_t[iters / 2]) / 1000.0,
+            (save_sum + load_sum) / iters,
+            (save_sum + load_sum) / iters / 1000.0);
+    PortStatePrintTiming("bench-last-save", &last_s);
+    PortStatePrintTiming("bench-last-load", &last_l);
+    free(save_t);
+    free(load_t);
+}
+
+void PortTestBeforeBlank(void) {
+    long now;
+    if (save_at == 0) {
+        return;
+    }
+    now = PortVBlanks();
+    if (!state_saved && now >= save_at) {
+        PortStateTiming t;
+        size_t ram_min = 0, ram_max = 0, ram_out = 0;
+
+        saved_state = PortStateCreate(state_vram_mode, state_include_audio,
+                                      state_include_spu_ram);
+        if (saved_state == NULL || PortStateSave(saved_state, &t) != 0) {
+            fprintf(stderr, "[savestate] FAILED to save at frame %ld\n", now);
+            exit(1);
+        }
+        state_saved = 1;
+        PortHwScanRamBounds(&ram_min, &ram_max, &ram_out);
+        fprintf(stderr,
+                "[savestate] saved at frame %ld (ram_nz=0x%zx..0x%zx outside=%zu)\n",
+                now, ram_min, ram_max, ram_out);
+        PortStatePrintTiming("save", &t);
+        if (state_bench > 0) {
+            RunStateBench(saved_state, state_bench);
+        }
+        return;
+    }
+    if (state_saved && !state_replaying && load_at != 0 && now >= load_at) {
+        PortStateTiming t;
+        size_t ram_min = 0, ram_max = 0, ram_out = 0;
+        int i;
+
+        PortStateComputeHashes(&pre_load_hashes);
+        PortHwScanRamBounds(&ram_min, &ram_max, &ram_out);
+        fprintf(stderr,
+                "[savestate] pre-restore frame %ld hashes: "
+                "globals=%016llx hw_ram=%016llx coros=%016llx psyz=%016llx "
+                "music=%016llx combined=%016llx (ram_nz=0x%zx..0x%zx outside=%zu)\n",
+                now, pre_load_hashes.game_globals, pre_load_hashes.hw_ram,
+                pre_load_hashes.coros, pre_load_hashes.psyz_core,
+                pre_load_hashes.music, pre_load_hashes.combined, ram_min,
+                ram_max, ram_out);
+        if (PortStateLoad(saved_state, &t) != 0) {
+            fprintf(stderr, "[savestate] FAILED to restore at frame %ld\n", now);
+            exit(1);
+        }
+        PortStatePrintTiming("load", &t);
+        state_replaying = 1;
+        /* Re-arm all shots after the saved frame for the replay pass. */
+        for (i = 0; i < shot_count; i++) {
+            if (shots_orig[i] > PortVBlanks()) {
+                shots[i] = shots_orig[i];
+            }
+        }
+        fprintf(stderr, "[savestate] restored to frame %ld; replaying to %ld\n",
+                PortVBlanks(), load_at);
+        return;
+    }
+    if (state_replaying && !state_verified && load_at != 0 && now >= load_at) {
+        PortStateHashes post;
+        int ok;
+
+        PortStateComputeHashes(&post);
+        ok = (post.game_globals == pre_load_hashes.game_globals &&
+              post.hw_ram == pre_load_hashes.hw_ram &&
+              post.coros == pre_load_hashes.coros &&
+              post.psyz_core == pre_load_hashes.psyz_core &&
+              post.music == pre_load_hashes.music);
+        fprintf(stderr,
+                "[savestate] post-replay frame %ld hashes: "
+                "globals=%016llx hw_ram=%016llx coros=%016llx psyz=%016llx "
+                "music=%016llx combined=%016llx\n",
+                now, post.game_globals, post.hw_ram, post.coros,
+                post.psyz_core, post.music, post.combined);
+        fprintf(stderr, "[savestate] DETERMINISM %s (globals=%s hw_ram=%s "
+                        "coros=%s psyz=%s music=%s)\n",
+                ok ? "OK" : "MISMATCH",
+                post.game_globals == pre_load_hashes.game_globals ? "OK" : "DIFF",
+                post.hw_ram == pre_load_hashes.hw_ram ? "OK" : "DIFF",
+                post.coros == pre_load_hashes.coros ? "OK" : "DIFF",
+                post.psyz_core == pre_load_hashes.psyz_core ? "OK" : "DIFF",
+                post.music == pre_load_hashes.music ? "OK" : "DIFF");
+        state_verified = 1;
     }
 }
