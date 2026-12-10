@@ -119,7 +119,7 @@ u8 func_80051EB4(PlayerState *p) {
             flags |= *f;
             break;
         }
-        if (grade == e->grade && p->unk_58 < e->score) {
+        if (grade == e->grade && p->grade_time < e->score) {
             flags |= *f;
             break;
         }
@@ -129,7 +129,7 @@ u8 func_80051EB4(PlayerState *p) {
             flags |= *f;
             break;
         }
-        if (grade == e->grade && p->unk_58 < e->score) {
+        if (grade == e->grade && p->grade_time < e->score) {
             flags |= *f;
             break;
         }
@@ -390,9 +390,9 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
             if (i == pos) {
                 D_80170330.e[i].grade = p->grade;
                 strcpy(D_80170330.e[i].name, n->name);
-                D_80170330.e[i].score = p->unk_58;
+                D_80170330.e[i].score = p->grade_time;
                 D_80170330.e[i].time = p->level;
-                D_80170330.e[i].unk_0E = p->unk_35;
+                D_80170330.e[i].unk_0E = p->bravos;
             } else if (i > pos) {
                 D_80170330.e[i] = tmp.e[i - 1];
             } else {
@@ -407,9 +407,9 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
             if (i == pos) {
                 D_80171198.e[i].grade = p->grade;
                 strcpy(D_80171198.e[i].name, n->name);
-                D_80171198.e[i].score = p->unk_58;
+                D_80171198.e[i].score = p->grade_time;
                 D_80171198.e[i].time = p->level;
-                D_80171198.e[i].unk_0E = p->unk_35;
+                D_80171198.e[i].unk_0E = p->bravos;
             } else if (i > pos) {
                 D_80171198.e[i] = tmp.e[i - 1];
             } else {
@@ -524,7 +524,7 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
     Ot_AddPrim(ot, &hud->tpage[p->index]);
 
     pos = &D_8007A178[mode + p->index][0];
-    strcpy(buf, func_800295B8(p->unk_58));
+    strcpy(buf, func_800295B8(p->grade_time));
     func_80046524(pos->x, 158, buf, 0xFF);
 }
 

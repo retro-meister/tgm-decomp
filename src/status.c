@@ -32,20 +32,20 @@ typedef struct {
 s16 D_8012B04C;
 char D_8012B038[16];
 u16 GetClut(s32 x, s32 y);
-extern u8 D_80073D28;
-extern u8 D_80073D29;
-extern u32 D_80073D2C;
-extern u8 D_80073D30;
-extern u8 D_80073D31;
-extern u32 D_80073D34;
+extern u8 g_gm_check1_section;
+extern u8 g_gm_check1_grade;
+extern u32 g_gm_check1_time;
+extern u8 g_gm_check2_section;
+extern u8 g_gm_check2_grade;
+extern u32 g_gm_check2_time;
 extern s16 g_section_levels[];
 typedef struct {
     u8 pad_00[0x62];
-    u16 unk_62;
+    u16 level;
     u8 pad_64[2];
-    u16 unk_66;
+    u16 section;
 } Unk8002A2E8;
-extern u32 D_80073D24;
+extern u32 g_gm_time_limit;
 extern s32 g_grade_score_table[];
 POLY_G4 D_8012B428[2][4];
 typedef struct {
@@ -56,10 +56,10 @@ typedef struct {
 void func_80028D50(u8 arg0);
 char *func_800295B8(u32 frames);
 void func_80029BD4(u8 mode, s32 alt);
-void func_8002A228(PlayerState *p);
-s32 func_8002A2E8(Unk8002A2E8 *p);
-s32 func_8002A544(s16 grade);
-void func_8002A580(PlayerState *p);
+void Grade_CheckGmCheckpoints(PlayerState *p);
+s32 Section_Crossed(Unk8002A2E8 *p);
+s32 Grade_RequiredScore(s16 grade);
+void Grade_ShowPromotion(PlayerState *p);
 void func_8002A63C(void);
 
 SprDef D_80072244[10] = {
@@ -524,25 +524,25 @@ void func_80028F10(u8 arg0) {
             if (p1->grade >= 17) {
                 memcpy(buf1, "??????", 7);
             } else {
-                sprintf(buf1, "%d", p1->unk_70);
+                sprintf(buf1, "%d", p1->next_grade_score);
             }
             if (p2->grade >= 17) {
                 memcpy(buf2, "??????", 7);
             } else {
-                sprintf(buf2, "%d", p2->unk_70);
+                sprintf(buf2, "%d", p2->next_grade_score);
             }
             break;
         case 1:
-            sprintf(buf1, "%d", (u16)p1->unk_60);
-            sprintf(buf2, "%d", (u16)p2->unk_60);
+            sprintf(buf1, "%d", (u16)p1->lines);
+            sprintf(buf2, "%d", (u16)p2->lines);
             break;
         case 2:
             sprintf(buf1, "%d", p1->score);
             sprintf(buf2, "%d", p2->score);
             break;
         case 3:
-            strcpy(buf1, func_800295B8(p1->unk_54));
-            strcpy(buf2, func_800295B8(p2->unk_54));
+            strcpy(buf1, func_800295B8(p1->time));
+            strcpy(buf2, func_800295B8(p2->time));
             break;
         }
         if (pos1->active != 0) {
@@ -595,7 +595,7 @@ void func_800292E4(u8 arg0) {
         for (i = 0; i < 2; i++) {
             p = &g_players[i];
             pos = &D_8007248C[i];
-            if (p->unk_35 != 0) {
+            if (p->bravos != 0) {
                 break;
             }
         }
@@ -604,7 +604,7 @@ void func_800292E4(u8 arg0) {
             s->x0 = pos->x;
             s->y0 = pos->y;
             Ot_AddPrim(ot, s);
-            sprintf(buf, "%d", p->unk_35);
+            sprintf(buf, "%d", p->bravos);
             if (i == 0) {
                 w = strlen(buf) * 8 + 1;
                 x = pos->x - w;
@@ -617,21 +617,21 @@ void func_800292E4(u8 arg0) {
         pos = &D_800724A4[0];
         sprintf(buf, "%d", 2);
         pos2 = &D_800724A4[1];
-        if (p->unk_35 != 0) {
+        if (p->bravos != 0) {
             s = &D_8012B058[g_db_index].d[0];
             s->x0 = pos->x;
             s->y0 = pos->y;
             Ot_AddPrim(ot, s);
-            sprintf(buf, "%d", p->unk_35);
+            sprintf(buf, "%d", p->bravos);
             x = pos->x + s->w + 2;
             func_80028518((u16)x, (u16)(pos->y + 6), buf, p);
         }
-        if (p2->unk_35 != 0) {
+        if (p2->bravos != 0) {
             s = &D_8012B058[g_db_index].d[1];
             s->x0 = pos2->x;
             s->y0 = pos2->y;
             Ot_AddPrim(ot, s);
-            sprintf(buf, "%d", p2->unk_35);
+            sprintf(buf, "%d", p2->bravos);
             w = strlen(buf) * 8 + 1;
             x = pos2->x - w;
             func_80028518((u16)x, (u16)(pos2->y + 6), buf, p2);
@@ -804,7 +804,7 @@ void Tim_LoadAt(u32 *addr, TimPos *pos) {
     DrawSync(0);
 }
 
-s32 func_80029DDC(void) {
+s32 Section_Update(void) {
     PlayerState *p1;
     PlayerState *p2;
     u8 active;
@@ -827,8 +827,8 @@ s32 func_80029DDC(void) {
     if (active == 0) {
         return 0;
     }
-    lv1 = func_8002A2E8(p1);
-    lv2 = func_8002A2E8(p2);
+    lv1 = Section_Crossed(p1);
+    lv2 = Section_Crossed(p2);
     if (active & 1) {
         if (active & 0x10) {
             if (lv1 == 0 && lv2 == 0) {
@@ -838,21 +838,21 @@ s32 func_80029DDC(void) {
                 if (D_800724D4 == p1->level) {
                     return 0;
                 }
-                if (p1->unk_4C == 0 && !(D_801C1208 & 8)) {
+                if (p1->clear_rows == 0 && !(D_801C1208 & 8)) {
                     p1->level = g_section_levels[lv1 - 1] - 1;
                     D_800724D4 = p1->level;
                 } else {
-                    if (p1->unk_66 >= 9) {
+                    if (p1->section >= 9) {
                         return 0;
                     }
-                    p1->unk_66++;
-                    func_8002A228(p1);
+                    p1->section++;
+                    Grade_CheckGmCheckpoints(p1);
                     if (!(D_801C1208 & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
                     D_800724D4 = p1->level;
                     if (p1->level >= p2->level) {
-                        return p1->unk_66;
+                        return p1->section;
                     }
                     goto end;
                 }
@@ -861,21 +861,21 @@ s32 func_80029DDC(void) {
                 if (D_800724D8 == p2->level) {
                     return 0;
                 }
-                if (p2->unk_4C == 0 && !(D_801C1208 & 8)) {
+                if (p2->clear_rows == 0 && !(D_801C1208 & 8)) {
                     p2->level = g_section_levels[lv2 - 1] - 1;
                     D_800724D8 = p2->level;
                 } else {
-                    if (p2->unk_66 >= 9) {
+                    if (p2->section >= 9) {
                         return 0;
                     }
-                    p2->unk_66++;
-                    func_8002A228(p2);
+                    p2->section++;
+                    Grade_CheckGmCheckpoints(p2);
                     if (!(D_801C1208 & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
                     D_800724D8 = p2->level;
                     if (p2->level >= p1->level) {
-                        return p2->unk_66;
+                        return p2->section;
                     }
                 }
             }
@@ -888,19 +888,19 @@ s32 func_80029DDC(void) {
             if (lv1 == 0) {
                 return 0;
             }
-            if (p1->unk_4C == 0 && !(D_801C1208 & 8)) {
+            if (p1->clear_rows == 0 && !(D_801C1208 & 8)) {
                 p1->level = g_section_levels[lv1 - 1] - 1;
                 D_800724D4 = p1->level;
             } else {
-                if (p1->unk_66 < 9) {
-                    p1->unk_66++;
-                    func_8002A228(p1);
+                if (p1->section < 9) {
+                    p1->section++;
+                    Grade_CheckGmCheckpoints(p1);
                     if (!(D_801C1208 & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
                 }
                 D_800724D4 = p1->level;
-                return p1->unk_66;
+                return p1->section;
             }
         }
     } else if (active & 0x10) {
@@ -910,45 +910,45 @@ s32 func_80029DDC(void) {
         if (lv2 == 0) {
             return 0;
         }
-        if (p2->unk_4C == 0 && !(D_801C1208 & 8)) {
+        if (p2->clear_rows == 0 && !(D_801C1208 & 8)) {
             p2->level = g_section_levels[lv2 - 1] - 1;
             D_800724D8 = p2->level;
-        } else if (p2->unk_66 < 9) {
-            p2->unk_66++;
-            func_8002A228(p2);
+        } else if (p2->section < 9) {
+            p2->section++;
+            Grade_CheckGmCheckpoints(p2);
             if (!(D_801C1208 & 8)) {
                 Sound_Play(0, 0x1B, -1);
             }
             D_800724D8 = p2->level;
-            return p2->unk_66;
+            return p2->section;
         }
         return 0;
     }
     return 0;
 }
 
-void func_8002A228(PlayerState *p) {
-    if (p->unk_66 == D_80073D28 && p->unk_54 <= D_80073D2C && p->grade >= D_80073D29) {
-        p->unk_68 |= 1;
+void Grade_CheckGmCheckpoints(PlayerState *p) {
+    if (p->section == g_gm_check1_section && p->time <= g_gm_check1_time && p->grade >= g_gm_check1_grade) {
+        p->gm_checks |= 1;
     }
-    if (p->unk_66 == D_80073D30 && p->unk_54 <= D_80073D34 && p->grade >= D_80073D31) {
-        p->unk_68 |= 2;
+    if (p->section == g_gm_check2_section && p->time <= g_gm_check2_time && p->grade >= g_gm_check2_grade) {
+        p->gm_checks |= 2;
     }
 }
 
-s32 func_8002A2E8(Unk8002A2E8 *p)
+s32 Section_Crossed(Unk8002A2E8 *p)
 {
     s32 i;
 
-    for (i = p->unk_66; i < 10; i++) {
-        if (p->unk_62 >= g_section_levels[i]) {
+    for (i = p->section; i < 10; i++) {
+        if (p->level >= g_section_levels[i]) {
             return i + 1;
         }
     }
     return 0;
 }
 
-s16 func_8002A33C(s16 level)
+s16 Section_Level(s16 level)
 {
     if (level >= 10) {
         level = 9;
@@ -956,7 +956,7 @@ s16 func_8002A33C(s16 level)
     return g_section_levels[level];
 }
 
-s32 func_8002A378(PlayerState *p) {
+s32 Grade_Update(PlayerState *p) {
     u8 promoted;
 
     if (p->flags & 0x300000) {
@@ -967,7 +967,7 @@ s32 func_8002A378(PlayerState *p) {
         p->grade = 17;
         return 0;
     }
-    while (p->score >= func_8002A544(p->grade)) {
+    while (p->score >= Grade_RequiredScore(p->grade)) {
         promoted = 1;
         p->grade++;
     }
@@ -976,16 +976,16 @@ s32 func_8002A378(PlayerState *p) {
         return 0;
     }
     if (promoted) {
-        func_8002A580(p);
+        Grade_ShowPromotion(p);
         Sound_Play(0, 0x1D, -1);
-        p->unk_58 = p->unk_54;
-        p->unk_70 = func_8002A544(p->grade);
+        p->grade_time = p->time;
+        p->next_grade_score = Grade_RequiredScore(p->grade);
         return 1;
     }
     return 0;
 }
 
-void func_8002A460(PlayerState *p) {
+void Grade_CheckGm(PlayerState *p) {
     if (p->flags & 0x300000) {
         return;
     }
@@ -994,15 +994,15 @@ void func_8002A460(PlayerState *p) {
     }
     func_80053178(p);
     p->flags |= 0x100000;
-    if (p->grade > 16 && p->score >= func_8002A544(p->grade) && p->unk_54 <= D_80073D24 && p->unk_68 == 3) {
-        func_8002A580(p);
+    if (p->grade > 16 && p->score >= Grade_RequiredScore(p->grade) && p->time <= g_gm_time_limit && p->gm_checks == 3) {
+        Grade_ShowPromotion(p);
         Sound_Play(0, 0x1E, -1);
         p->grade = 18;
-        p->unk_58 = p->unk_54;
+        p->grade_time = p->time;
     }
 }
 
-s32 func_8002A544(s16 grade)
+s32 Grade_RequiredScore(s16 grade)
 {
     if (grade >= 18) {
         grade = 17;
@@ -1010,7 +1010,7 @@ s32 func_8002A544(s16 grade)
     return g_grade_score_table[grade];
 }
 
-void func_8002A580(PlayerState *p) {
+void Grade_ShowPromotion(PlayerState *p) {
     PanelPos *e;
     Object *o;
 
@@ -1184,7 +1184,7 @@ void func_8002A7D4(u8 arg0) {
             Ot_AddPrim(ot + 1, bg);
             Ot_AddPrim(ot, bar);
         }
-        n = ps->unk_66;
+        n = ps->section;
         if (g_section_levels[(s16)(n < 10 ? n : 9)] > g_section_levels[9]) {
             lim = g_section_levels[9];
         } else {

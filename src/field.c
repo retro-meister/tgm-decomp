@@ -7,8 +7,8 @@ s32 func_8001A23C(PlayerState *p) {
     s32 r;
     s32 i;
 
-    if (p->unk_54 < 18000) {
-        level = p->unk_54 / 1800;
+    if (p->time < 18000) {
+        level = p->time / 1800;
     }
     sum = 0;
     r = rand() % 180;
@@ -215,8 +215,8 @@ void func_8001A834(PlayerState *p) {
     p->next_piece = (p->next_piece | 0x100) & 0x7FF;
     do {
         level = 9;
-        if (p->unk_54 < 18000) {
-            level = p->unk_54 / 1800;
+        if (p->time < 18000) {
+            level = p->time / 1800;
         }
         sum = 0;
         r = rand() % 180;

@@ -130,19 +130,19 @@ s32 g_grade_score_table[] = {
     100000, 120000, 126000,
 };
 
-u32 D_80073D24 = 0x0000BDD7;
+u32 g_gm_time_limit = 0x0000BDD7;
 
-u8 D_80073D28 = 3;
+u8 g_gm_check1_section = 3;
 
-u8 D_80073D29 = 8;
+u8 g_gm_check1_grade = 8;
 
-u32 D_80073D2C = 0x00003BC4;
+u32 g_gm_check1_time = 0x00003BC4;
 
-u8 D_80073D30 = 5;
+u8 g_gm_check2_section = 5;
 
-u8 D_80073D31 = 0x0C;
+u8 g_gm_check2_grade = 0x0C;
 
-u32 D_80073D34 = 0x00006978;
+u32 g_gm_check2_time = 0x00006978;
 
 u8 D_80073D38[10][19] = {
     { 0x15, 0, 0x15, 0x15, 0x15, 2, 2, 0x15, 9, 3, 2, 9, 9, 9, 0, 0x14, 0, 0x0A, 0 },

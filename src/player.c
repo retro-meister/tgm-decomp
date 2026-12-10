@@ -15,7 +15,7 @@ u8 D_80124B60[16];
 
 void Player_Reset(PlayerState *p);
 u8 g_soft_drop_frames[8];
-s32 func_8002A544(s16 grade);
+s32 Grade_RequiredScore(s16 grade);
 extern u16 D_80073DF8[];
 extern u16 D_80073E10[];
 extern u16 D_80073E24[];
@@ -185,7 +185,7 @@ s32 Piece_CheckRotation(PlayerState *p, s16 x, s16 y, s16 rot);
 void Piece_Lock(PlayerState *p);
 s32 Player_UpdateDas(RepeatState *s, s32 pad);
 void func_80019740(PlayerState *p);
-s32 func_8001A040(BoardState *arg0);
+s32 Field_IsEmpty(BoardState *arg0);
 
 s16 D_80072024[][4][3] = {
     { { -80, 304, 5 }, { -70, 304, 5 }, { -80, 4, 5 }, { -70, 4, 5 } },
@@ -256,22 +256,22 @@ void Player_Reset(PlayerState *p) {
     D_80124B60[p->index] = 0;
     p->grade = 0;
     p->score = 0;
-    p->unk_60 = 0;
+    p->lines = 0;
     p->level = 0;
     p->piece_count = 0;
-    p->unk_66 = 0;
-    p->unk_68 = 0;
-    p->unk_70 = func_8002A544(p->grade);
-    p->unk_50 = 1;
+    p->section = 0;
+    p->gm_checks = 0;
+    p->next_grade_score = Grade_RequiredScore(p->grade);
+    p->combo = 1;
     p->unk_5A4 = 100;
     p->unk_5A6 = 100;
     p->bag_mask = 0xFFFFF;
     p->next_piece &= ~0x100;
     p->unk_6C = 0;
     p->unk_74 = 0;
-    p->unk_4C = 0;
-    p->unk_54 = 0;
-    p->unk_58 = 0;
+    p->clear_rows = 0;
+    p->time = 0;
+    p->grade_time = 0;
     p->unk_3E = 0;
     p->unk_A8 = 0;
     p->unk_AA = 0;
@@ -304,11 +304,11 @@ void Player_Reset(PlayerState *p) {
     p->unk_388 = 0;
     p->state = 0;
     p->unk_390 = 0;
-    p->unk_35 = 0;
+    p->bravos = 0;
     g_soft_drop_frames[p->index] = 0;
-    p->unk_5A0 = 0;
-    p->unk_59C = 0;
-    p->unk_598 = 0;
+    p->tetrises = 0;
+    p->triples = 0;
+    p->doubles = 0;
     func_80048ECC(p->index);
     p->unk_78[2] = 0;
     p->unk_78[1] = 0;
@@ -367,22 +367,22 @@ void func_80010630(PlayerState *p) {
     D_80124B60[p->index] = 0;
     p->grade = 0;
     p->score = 0;
-    p->unk_60 = 0;
+    p->lines = 0;
     p->level = 0;
     p->piece_count = 0;
     p->unk_38 = 0;
-    p->unk_66 = 0;
-    p->unk_70 = func_8002A544(p->grade);
-    p->unk_50 = 1;
+    p->section = 0;
+    p->next_grade_score = Grade_RequiredScore(p->grade);
+    p->combo = 1;
     p->unk_5A4 = 100;
     p->unk_5A6 = 100;
     p->next_piece &= ~0x100;
     p->unk_6C = 0;
     p->unk_74 = 0;
-    p->unk_4C = 0;
-    p->unk_54 = 0;
-    p->unk_58 = 0;
-    p->unk_68 = 0;
+    p->clear_rows = 0;
+    p->time = 0;
+    p->grade_time = 0;
+    p->gm_checks = 0;
     p->unk_3E = 0;
     p->unk_A8 = 0;
     p->unk_AA = 0;
@@ -393,8 +393,8 @@ void func_80010630(PlayerState *p) {
     p->unk_388 = 0;
     p->state = 0;
     p->unk_390 = 0;
-    p->unk_35 = 0;
-    p->unk_598 = p->unk_59C = p->unk_5A0 = 0;
+    p->bravos = 0;
+    p->doubles = p->triples = p->tetrises = 0;
     p->unk_78[0] = p->unk_78[1] = p->unk_78[2] = 0;
     p->unk_80[0] = p->unk_80[1] = p->unk_80[2] = 0;
     p->unk_88[0] = p->unk_88[1] = p->unk_88[2] = 0;
@@ -1302,33 +1302,33 @@ void Player_UpdatePlay(PlayerState *p) {
         }
         if (!(p->flags & 0x100000)) {
             if (cleared >= 4) {
-                p->unk_50 += (cleared - 1) * 2;
+                p->combo += (cleared - 1) * 2;
                 p->level += 4;
-                p->unk_5A0++;
+                p->tetrises++;
             } else if (cleared >= 3) {
-                p->unk_50 += (cleared - 1) * 2;
+                p->combo += (cleared - 1) * 2;
                 p->level += 3;
-                p->unk_59C++;
+                p->triples++;
                 if (p->flags & 0x8000000) {
                     Sound_Play(0, 0x24, -1);
                 }
             } else if (cleared >= 2) {
-                p->unk_50 += (cleared - 1) * 2;
+                p->combo += (cleared - 1) * 2;
                 p->level += 2;
-                p->unk_598++;
+                p->doubles++;
                 if (p->flags & 0x8000000) {
                     Sound_Play(0, 0x23, -1);
                 }
             } else if (cleared == 1) {
                 p->level += 1;
             } else {
-                p->unk_50 = 1;
+                p->combo = 1;
             }
             i = p->level >> 2;
             if (p->level & 3) {
                 i++;
             }
-            row = (i + g_soft_drop_frames[p->index]) * cleared * p->unk_50;
+            row = (i + g_soft_drop_frames[p->index]) * cleared * p->combo;
         }
         p->unk_74 = (i + g_soft_drop_frames[p->index]) * cleared;
         if (p->flags & 0x40000) {
@@ -1401,7 +1401,7 @@ void Player_UpdatePlay(PlayerState *p) {
         }
         if ((!(g_debug_flags & 2) || !(g_pad_history[0].u.p[p->index] & 2)) && !(p->flags & 0x100000)) {
             if (D_801C0068.unk_03 == 0) {
-                if (func_8001A040(p) != 0) {
+                if (Field_IsEmpty(p) != 0) {
                     if (D_801C1208 & 8) {
                         if (cleared >= 2) {
                             for (i = 0; i < cleared; i++) {
@@ -1436,7 +1436,7 @@ void Player_UpdatePlay(PlayerState *p) {
                             o2->owner = p;
                         }
                     } else {
-                        p->unk_35++;
+                        p->bravos++;
                         p->score += row * 4;
                         o3 = Object_Alloc();
                         if (o3 != NULL) {
@@ -1450,8 +1450,8 @@ void Player_UpdatePlay(PlayerState *p) {
                     p->score += row;
                 }
             } else if (D_801C0068.unk_13 != 1 && D_801C0068.unk_13 != 3) {
-                if (func_8001A040(p) != 0) {
-                    p->unk_35++;
+                if (Field_IsEmpty(p) != 0) {
+                    p->bravos++;
                     p->score += row * 4;
                     o4 = Object_Alloc();
                     if (o4 != NULL) {
@@ -1472,11 +1472,11 @@ void Player_UpdatePlay(PlayerState *p) {
             p->phase = 0x28;
             p->timer = 0x28;
             if (lines == 4) {
-                p->unk_4C = lines;
+                p->clear_rows = lines;
                 Sound_Play(0, 6, -1);
                 p->flags |= 0x20;
             } else {
-                p->unk_4C = lines;
+                p->clear_rows = lines;
                 Sound_Play(0, 6, -1);
                 p->flags |= 0x20;
             }
@@ -1500,12 +1500,12 @@ void Player_UpdatePlay(PlayerState *p) {
                 p->phase = 0x32;
             } else if (p->timer == 0) {
                 p->phase = 0x32;
-                p->unk_4C &= 0x7FFFFFFF;
+                p->clear_rows &= 0x7FFFFFFF;
             }
         }
         break;
     case 0x32:
-        lines = p->unk_4C;
+        lines = p->clear_rows;
         p->phase = 0x3C;
         p->timer = 0x19;
         p->unk_2A = 0;
@@ -1524,13 +1524,13 @@ void Player_UpdatePlay(PlayerState *p) {
                     }
                     lines &= ~(1 << i);
                     lines >>= 1;
-                    p->unk_60++;
+                    p->lines++;
                 } else {
                     i++;
                 }
             } while (lines != 0);
             Sound_Play(0, 3, -1);
-            p->unk_4C = 0;
+            p->clear_rows = 0;
         }
         for (i = 1; i < 21; i++) {
             for (j = 1; j < 11; j++) {
@@ -1821,11 +1821,11 @@ void Player_UpdatePlay(PlayerState *p) {
                 p->flags &= ~0x80000;
                 if (p->flags & 0x8000) {
                     if (func_8001A374(p) != 0) {
-                        D_80179778 += p->unk_54;
+                        D_80179778 += p->time;
                         func_8002F078();
                     }
                 } else if (func_8001A374(p) != 0) {
-                    D_801C42A8 += p->unk_54;
+                    D_801C42A8 += p->time;
                     func_8002EF7C();
                 }
                 func_8001A320(p);
@@ -3991,7 +3991,7 @@ void func_80019FD0(PlayerState *p) {
     func_80048ECC(p->index);
 }
 
-s32 func_8001A040(BoardState *arg0) {
+s32 Field_IsEmpty(BoardState *arg0) {
     s32 i;
     s32 j;
 

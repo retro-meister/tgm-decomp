@@ -211,10 +211,10 @@ void func_8001B1B4(void) {
         func_8001AF84();
         if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(D_801C1208 & 3)) {
             if ((p1->flags & 0x120001) == 1) {
-                p1->unk_54++;
+                p1->time++;
             }
             if ((p2->flags & 0x120001) == 1) {
-                g_players[1].unk_54++;
+                g_players[1].time++;
             }
         }
         if ((p1->flags & 4) || (p2->flags & 4)) {
@@ -584,15 +584,15 @@ void func_8001B3B8(void) {
             PlayerState *a = &g_players[0];
             PlayerState *b = &g_players[1];
             if (a->flags & 1) {
-                a->unk_54++;
+                a->time++;
             }
             if (b->flags & 1) {
-                g_players[1].unk_54++;
+                g_players[1].time++;
             }
-            if (a->unk_54 == 0x43F8) {
+            if (a->time == 0x43F8) {
                 Sound_Play(0, 8, 5);
             }
-            if (a->unk_54 >= 0x4650) {
+            if (a->time >= 0x4650) {
                 a->flags &= ~1;
                 b->flags &= ~1;
             }

@@ -1,8 +1,8 @@
 #include "game.h"
 
 void SetSprt(SPRT *p);
-void func_8002A460(PlayerState *p);
-s32 func_80029DDC(void);
+void Grade_CheckGm(PlayerState *p);
+s32 Section_Update(void);
 void func_80028F10(u8 mode);
 void func_800296A4(u8 mode);
 void func_8002A7D4(u8 mode);
@@ -64,30 +64,30 @@ void func_8003A8B0(SprtSet *h) {
     if (!(D_801C1208 & 2)) {
         if (!(D_801C1208 & 8)) {
             if ((p1->flags & 0x100001) == 1) {
-                func_8002A378(p1);
+                Grade_Update(p1);
             }
             if ((p2->flags & 0x100001) == 1) {
-                func_8002A378(p2);
+                Grade_Update(p2);
             }
         }
-        id = func_80029DDC();
+        id = Section_Update();
         if (!(D_801C1208 & 8)) {
             if ((p1->flags & 0x100001) == 1) {
-                func_8002A460(p1);
+                Grade_CheckGm(p1);
             }
             if ((p2->flags & 0x100001) == 1) {
-                func_8002A460(p2);
+                Grade_CheckGm(p2);
             }
             if (id != 0) {
                 if (!(p1->flags & 0x100000) && !(p2->flags & 0x100000) && id != g_scene.unk_0C) {
                     func_800403D0(id);
                 }
             } else {
-                if ((p1->flags & 1) && !(p2->flags & 0x100001) && g_scene.unk_0C != p1->unk_66) {
-                    func_800403D0(p1->unk_66);
+                if ((p1->flags & 1) && !(p2->flags & 0x100001) && g_scene.unk_0C != p1->section) {
+                    func_800403D0(p1->section);
                 }
-                if ((p2->flags & 1) && !(p1->flags & 0x100001) && g_scene.unk_0C != p2->unk_66) {
-                    func_800403D0(p2->unk_66);
+                if ((p2->flags & 1) && !(p1->flags & 0x100001) && g_scene.unk_0C != p2->section) {
+                    func_800403D0(p2->section);
                 }
             }
         }
