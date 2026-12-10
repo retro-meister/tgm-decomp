@@ -20,7 +20,7 @@
  *   TGM_STATE_IN=n:file   load a save state file at frame n
  *   TGM_SAVE_AT, TGM_LOAD_AT  save in memory at one frame, go back to it at
  *                      a later one and check that the replay ends in the
- *                      same state, see docs/savestates.md
+ *                      same state
  *
  * On macOS the game still needs a window: the offscreen video driver has
  * no GPU backend there. */

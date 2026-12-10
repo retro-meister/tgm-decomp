@@ -33,7 +33,6 @@ PATTERNS = [
     "config/bss-layout.txt",
     "config/splat.yaml",
     "docs/*.md",
-    "AGENTS.md",
     "nonmatching/**/*",
 ]
 

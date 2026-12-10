@@ -1,5 +1,5 @@
 /* Run-ahead. The game shows the effect of an input two frames after it
- * reads it (docs/savestates.md, 3.2). After each real frame, at the frame
+ * reads it. After each real frame, at the frame
  * wait, the port saves the state, runs that many frames ahead with the
  * input held, presents the last one's picture and goes back to the saved
  * state. The real frame that follows reads the next input, so a press

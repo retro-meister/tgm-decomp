@@ -63,7 +63,7 @@
 #define PROGRAM_ROM 0x20000
 #define SAMPLE_ROM 0x400000
 
-/* Music level against the effects. See docs/pc-port-plan.md.
+/* Music level against the effects.
  * TGM_MUSIC_GAIN scales it (0 mutes the music). */
 #define MUSIC_GAIN 1.0f
 

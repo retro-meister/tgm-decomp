@@ -28,7 +28,7 @@ ALLOWED_CMDS = ("uv run tools/match.py", "uv run tools/regtrace.py", "uv run too
 MAX_OUT = 14000
 
 TASK = """You are a matching-decompilation worker for {func} (address 0x{addr:08X}, {size} bytes) in the tgmj-decomp repo
-(Tetris The Grand Master PS1, MAIN.BIN, GCC 2.7.2-cdk -O2 + maspsx). The project rules (AGENTS.md) are in the system prompt.
+(Tetris The Grand Master PS1, MAIN.BIN, GCC 2.7.2-cdk -O2 + maspsx). If the repo has project rules (AGENTS.md), they are in the system prompt.
 
 Goal: C in build/match/{func}/draft.c that compiles byte-identical to the target, checked with
 `uv run tools/match.py 0x{addr:08X} --c build/match/{func}/draft.c` (add --sbs for a side-by-side diff).
@@ -158,8 +158,9 @@ class Worker:
         warned = False
         final = ""
         for turn in range(200):
+            extra = {"system": system} if system else {}
             with self.client.messages.stream(
-                model=self.model, max_tokens=32000, system=system, tools=TOOLS, messages=msgs,
+                model=self.model, max_tokens=32000, tools=TOOLS, messages=msgs, **extra,
                 output_config={"effort": "high"}, cache_control={"type": "ephemeral"},
             ) as st:
                 resp = st.get_final_message()
@@ -231,12 +232,14 @@ def main():
         k, v = env["ANTHROPIC_CUSTOM_HEADERS"].split(":", 1)
         headers[k.strip()] = v.strip()
     client = anthropic.Anthropic(api_key=env["ANTHROPIC_API_KEY"], default_headers=headers or None)
-    system = [{"type": "text", "text": (ROOT / "AGENTS.md").read_text()}]
+    def rules():
+        f = ROOT / "AGENTS.md"
+        return [{"type": "text", "text": f.read_text()}] if f.is_file() else []
     lock = threading.Lock()
     state = {"spent": spent, "reserved": 0.0, "stop": False}
 
     def work(f):
-        sys_prompt = [dict(system[0], text=(ROOT / "AGENTS.md").read_text())]
+        sys_prompt = rules()
         name, cap = f["name"], capf(f["size"])
         skipf = OUT / "skip.txt"
         if skipf.exists() and name in skipf.read_text().split():
