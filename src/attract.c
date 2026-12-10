@@ -69,9 +69,9 @@ typedef struct {
     u8 data[32];
 } DemoHeader;
 u16 g_pad_changed[2];
-void func_800100C4(void);
-void func_800107CC(PlayerState *p);
-void func_8001026C(PlayerState *p);
+void Players_Init(void);
+void Player_Update(PlayerState *p);
+void Player_Reset(PlayerState *p);
 void func_800155B4(void);
 void func_8001A0FC(void);
 void func_8001A320(PlayerState *p);
@@ -83,7 +83,7 @@ void Object_UpdateAll(void);
 s32 KanjiFntOpen(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void SetTile(TILE *p);
 #define DEMO_FRAME()                                                    \
-    if (!(D_801C1208 & 1) && g_players[0].unk_25 < 110) {              \
+    if (!(D_801C1208 & 1) && g_players[0].phase < 110) {              \
         pad = *w->demo & 0xFF9D;                                        \
         g_pad_history[0].u.p[0] = pad;                                            \
         g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];                           \
@@ -95,7 +95,7 @@ void SetTile(TILE *p);
     }                                                                   \
     p1 = &g_players[0];                                                \
     D_801C1208 = D_801C005C;                                            \
-    func_800107CC(p1);                                                  \
+    Player_Update(p1);                                                  \
     Object_UpdateAll();                                                    \
     func_800155B4();                                                    \
     func_80033DA4();                                                    \
@@ -987,7 +987,7 @@ s32 func_80034508(void) {
         D_801C005C &= ~0x10000;
         Object_InitPool();
         func_8001A0FC();
-        func_800100C4();
+        Players_Init();
         func_8004EF04();
         func_800396E4();
         func_80039728(1, 0, 30);
@@ -1014,7 +1014,7 @@ s32 func_80034508(void) {
         w->dirCnt.all = 0;
         w->btnCnt.all = 0;
         g_pad_history[0].u.p[0] = 0;
-        p1->unk_9A = 2;
+        p1->next_piece = 2;
         SetTile(&w->back[0]);
         w->back[0].x0 = 0x9C;
         w->back[0].y0 = 0x23;
@@ -1106,7 +1106,7 @@ s32 func_80034508(void) {
         D_801C005C &= ~0x20;
         D_801C005C &= ~1;
         D_801C005C |= 0x4000;
-        p1->unk_24 = 4;
+        p1->mode = 4;
         p1->flags &= ~0x10;
         p1->flags |= 1;
         func_8001A320(p1);
@@ -1122,7 +1122,7 @@ s32 func_80034508(void) {
         w->demo = (u16 *)RAM_PTR(0x80201000);
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EC0;
         File_Load(g_players[0].field, "MAP00.DAT");
-        p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
+        p1->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
     case 2:
         DEMO_FRAME();
         switch (g_cur_thread->state[3]) {
@@ -1148,7 +1148,7 @@ s32 func_80034508(void) {
         case 3:
             demo_text(2);
             DEMO_TIMER();
-            if (p1->unk_25 == 30) {
+            if (p1->phase == 30) {
                 DEMO_NEXT(90);
             }
             break;
@@ -1166,7 +1166,7 @@ s32 func_80034508(void) {
             break;
         case 5:
             demo_text(4);
-            if (p1->unk_25 == 0x71) {
+            if (p1->phase == 0x71) {
                 DEMO_NEXT(30);
             }
             break;
@@ -1200,12 +1200,12 @@ s32 func_80034508(void) {
                 }
             }
         }
-        func_8001026C(p1);
-        p1->unk_24 = 4;
-        p1->unk_25 = 0;
+        Player_Reset(p1);
+        p1->mode = 4;
+        p1->phase = 0;
         p1->unk_26 = 0;
         p1->unk_27 = 0;
-        p1->unk_62 = 70;
+        p1->level = 70;
         D_801C005C &= ~1;
         p1->flags &= ~8;
         p1->flags |= 1;
@@ -1217,7 +1217,7 @@ s32 func_80034508(void) {
         }
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EE0;
         File_Load(g_players[0].field, "MAP01.DAT");
-        p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
+        p1->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         func_800396E4();
         func_80039728(1, 0, 20);
         SetDispMask(1);
@@ -1227,14 +1227,14 @@ s32 func_80034508(void) {
         switch (g_cur_thread->state[3]) {
         case 0:
             demo_text(5);
-            if ((s16)p1->unk_9E >= 2) {
+            if ((s16)p1->rot >= 2) {
                 DEMO_NEXT(90);
             }
             break;
         case 1:
             demo_text(6);
             DEMO_TIMER();
-            if ((u16)p1->unk_76 >= 3) {
+            if ((u16)p1->piece_count >= 3) {
                 DEMO_NEXT(20);
                 func_800396E4();
                 func_80039728(0, 0, 20);
@@ -1261,9 +1261,9 @@ s32 func_80034508(void) {
                 }
             }
         }
-        func_8001026C(p1);
-        p1->unk_24 = 4;
-        p1->unk_25 = 0;
+        Player_Reset(p1);
+        p1->mode = 4;
+        p1->phase = 0;
         p1->unk_26 = 0;
         p1->unk_27 = 0;
         D_801C005C &= ~1;
@@ -1277,8 +1277,8 @@ s32 func_80034508(void) {
         }
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F20;
         File_Load(g_players[0].field, "MAP02.DAT");
-        p1->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
-        p1->unk_62 = 140;
+        p1->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
+        p1->level = 140;
         func_800396E4();
         func_80039728(1, 0, 20);
         SetDispMask(1);
@@ -1298,7 +1298,7 @@ s32 func_80034508(void) {
         case 10:
             demo_text(8);
             DEMO_TIMER();
-            if ((u16)p1->unk_76 >= 4) {
+            if ((u16)p1->piece_count >= 4) {
                 g_cur_thread->state[3]++;
             }
             break;
@@ -1311,7 +1311,7 @@ s32 func_80034508(void) {
         case 12:
             demo_text(9);
             DEMO_TIMER();
-            if ((u16)p1->unk_76 >= 5) {
+            if ((u16)p1->piece_count >= 5) {
                 DEMO_NEXT(60);
                 func_800396E4();
                 func_80039728(0, 0, 60);
@@ -1357,7 +1357,7 @@ s32 func_80036304(void) {
         func_80031558();
         Object_InitPool();
         func_8001A0FC();
-        func_800100C4();
+        Players_Init();
         func_8004EF04();
         func_800396E4();
         func_80039728(1, 0, 30);
@@ -1381,7 +1381,7 @@ s32 func_80036304(void) {
         w->dirCnt.all = 0;
         w->btnCnt.all = 0;
         g_pad_history[0].u.p[0] = 0;
-        p->unk_9A = 2;
+        p->next_piece = 2;
 
         SetTile(&w->tile0[0]);
         setRGB0(&w->tile0[0], 0, 0, 0);
@@ -1471,7 +1471,7 @@ s32 func_80036304(void) {
         D_801C005C &= ~0x20;
         D_801C005C &= ~1;
         D_801C005C |= 0x4000;
-        p->unk_24 = 4;
+        p->mode = 4;
         p->flags &= ~0x10;
         p->flags |= 1;
         func_8001A320(p);
@@ -1488,7 +1488,7 @@ s32 func_80036304(void) {
         w->replayPtr = (u16 *)RAM_PTR(0x80201000);
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EC0;
         File_Load(&g_players[0].field, "MAP00.DAT");
-        p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
+        p->next_piece = *(u8 *)RAM_PTR(0x80200000);
     case 2:
         if (g_cur_thread->work[2] == 0) {
             g_cur_thread->work[2] = 60;
@@ -1496,7 +1496,7 @@ s32 func_80036304(void) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
-        if (!(D_801C1208 & 1) && g_players[0].unk_25 < 110) {
+        if (!(D_801C1208 & 1) && g_players[0].phase < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
             g_pad_history[0].u.p[0] = pad;
             g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];
@@ -1508,7 +1508,7 @@ s32 func_80036304(void) {
         }
         D_801C1208 = D_801C005C;
         p = &g_players[0];
-        func_800107CC(p);
+        Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
@@ -1557,7 +1557,7 @@ s32 func_80036304(void) {
                 D_801C005C &= ~1;
                 g_players[0].flags &= ~8;
             }
-            if (p->unk_25 == 30) {
+            if (p->phase == 30) {
                 g_cur_thread->work[5] = 90;
                 g_cur_thread->state[3]++;
                 D_801C005C |= 1;
@@ -1578,7 +1578,7 @@ s32 func_80036304(void) {
             break;
         case 5:
             draw_text(D_801C0068.region == 0 ? D_8007A4B0[4] : D_8007A4D8[4]);
-            if (p->unk_25 == 113) {
+            if (p->phase == 113) {
                 g_cur_thread->work[5] = 30;
                 g_cur_thread->state[3]++;
                 D_801C005C |= 1;
@@ -1615,12 +1615,12 @@ s32 func_80036304(void) {
                 }
             }
         }
-        func_8001026C(p);
-        p->unk_24 = 4;
-        p->unk_25 = 0;
+        Player_Reset(p);
+        p->mode = 4;
+        p->phase = 0;
         p->unk_26 = 0;
         p->unk_27 = 0;
-        p->unk_62 = 40;
+        p->level = 40;
 
         SetPolyFT4(&w->bar[0]);
         SetSemiTrans(&w->bar[0], 0);
@@ -1638,13 +1638,13 @@ s32 func_80036304(void) {
         while (File_Load((void *)RAM_PTR(0x80201000), "PLYD02.HEX") < 0) {
         }
         *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F00;
-        p->unk_9A = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
+        p->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         func_800396E4();
         func_80039728(1, 0, 20);
         SetDispMask(1);
         break;
     case 4:
-        if (!(D_801C1208 & 1) && g_players[0].unk_25 < 110) {
+        if (!(D_801C1208 & 1) && g_players[0].phase < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
             g_pad_history[0].u.p[0] = pad;
             g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];
@@ -1657,7 +1657,7 @@ s32 func_80036304(void) {
         Ot_AddPrim(&g_db->ot[0x84], &w->bar[g_db_index]);
         D_801C1208 = D_801C005C;
         p = &g_players[0];
-        func_800107CC(p);
+        Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
@@ -1667,7 +1667,7 @@ s32 func_80036304(void) {
         Ot_AddPrim(&g_db->ot[0x84], &w->bg1[g_db_index]);
         switch (g_cur_thread->state[3]) {
         case 0:
-            if (p->unk_76 >= 2) {
+            if (p->piece_count >= 2) {
                 g_cur_thread->work[5] = 90;
                 g_cur_thread->state[3] = 1;
                 D_801C005C |= 1;
@@ -1680,7 +1680,7 @@ s32 func_80036304(void) {
                 D_801C005C &= ~1;
                 g_players[0].flags &= ~8;
             }
-            if (p->unk_76 >= 4) {
+            if (p->piece_count >= 4) {
                 g_cur_thread->work[5] = 60;
                 g_cur_thread->state[3]++;
                 D_801C005C |= 1;
@@ -1718,7 +1718,7 @@ void func_80037AAC(void) {
         func_8001A0FC();
         g_cur_thread->unk_68 = g_random_seed;
         g_random_seed = 0x1B60;
-        func_800100C4();
+        Players_Init();
         func_8004EF04();
         func_800396E4();
         func_80039728(1, 0, 30);
@@ -1823,13 +1823,13 @@ void func_80037AAC(void) {
         D_801C005C &= ~0x2000;
         D_801C005C &= ~0x20;
         D_801C005C &= ~1;
-        p->unk_24 = 4;
+        p->mode = 4;
         p->flags &= ~0x10;
         p->flags &= ~8;
         p->flags |= 1;
         func_8001A320(p);
-        p->unk_62 = 500;
-        p->unk_9C |= 0x400;
+        p->level = 500;
+        p->piece |= 0x400;
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -1844,12 +1844,12 @@ void func_80037AAC(void) {
         }
         *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
         File_Load(g_players[0].field, "MAPXX.DAT");
-        p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
+        p->next_piece = *(u8 *)RAM_PTR(0x80200000);
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
         D_801C1208 = D_801C005C |= 1;
-        func_800107CC(p);
+        Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
@@ -1883,7 +1883,7 @@ void func_80037AAC(void) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
-        if (p->unk_25 >= 110) {
+        if (p->phase >= 110) {
             p->flags |= 8;
             D_801C005C |= 1;
             g_cur_thread->state[2] = 0;
@@ -1904,7 +1904,7 @@ void func_80037AAC(void) {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
         D_801C1208 = D_801C005C;
-        func_800107CC(p);
+        Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
@@ -1937,7 +1937,7 @@ void func_80038704(void) {
         func_8001A0FC();
         g_cur_thread->unk_68 = g_random_seed;
         g_random_seed = 0x1B60;
-        func_800100C4();
+        Players_Init();
         func_8004EF04();
         func_800396E4();
         func_80039728(1, 0, 30);
@@ -2038,7 +2038,7 @@ void func_80038704(void) {
         w->tpage[1] = w->tpage[0];
         SetGeomOffset(0xA0, 0x78);
         func_8001E7E4();
-        p->unk_24 = 4;
+        p->mode = 4;
         D_801C005C |= 0x4100;
         D_801C005C &= ~0x2000;
         D_801C005C &= ~0x20;
@@ -2047,8 +2047,8 @@ void func_80038704(void) {
         p->flags &= ~8;
         p->flags |= 1;
         func_8001A320(p);
-        p->unk_62 = 500;
-        p->unk_9C |= 0x400;
+        p->level = 500;
+        p->piece |= 0x400;
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 12; j++) {
                 if (i == 0 || j == 0 || j == 11) {
@@ -2063,12 +2063,12 @@ void func_80038704(void) {
         }
         *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
         File_Load(g_players[0].field, "MAPXX.DAT");
-        p->unk_9A = *(u8 *)RAM_PTR(0x80200000);
+        p->next_piece = *(u8 *)RAM_PTR(0x80200000);
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
         D_801C1208 = D_801C005C |= 1;
-        func_800107CC(p);
+        Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
         func_80033DA4();
@@ -2103,7 +2103,7 @@ void func_80038704(void) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
-        if (p->unk_25 >= 0x6E) {
+        if (p->phase >= 0x6E) {
             p->flags |= 8;
             D_801C005C |= 1;
             g_cur_thread->state[2] = 0;
@@ -2124,7 +2124,7 @@ void func_80038704(void) {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
         D_801C1208 = D_801C005C;
-        func_800107CC(p);
+        Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
         func_80033DA4();

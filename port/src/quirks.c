@@ -2,7 +2,7 @@
  * a PC's does not. */
 #include "game.h"
 
-/* The attract-mode demo starts a player (func_8001026C) before any real game
+/* The attract-mode demo starts a player (Player_Reset) before any real game
  * has given that player a ranking record, and clears unk_594->unk_13 through
  * the still-NULL pointer. On the board that writes a zero byte to address
  * 0x13, in the BIOS's low RAM. Here it gets a record of its own until the

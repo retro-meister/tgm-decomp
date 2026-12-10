@@ -37,7 +37,7 @@ void func_8004B97C(PlayerTask *task) {
             if (obj != NULL) {
                 obj->active = 1;
                 obj->type = 2;
-                obj->arg = other->unk_34;
+                obj->arg = other->index;
                 obj->unk_08 = 45;
             }
             task->wait = 50;
@@ -47,8 +47,8 @@ void func_8004B97C(PlayerTask *task) {
     case 1:
         task->wait--;
         if (task->wait == 0) {
-            other->unk_9A = (other->unk_9A & 0xFF0F) | 0x40;
-            k = (other->unk_9C & 0xF) - 2;
+            other->next_piece = (other->next_piece & 0xFF0F) | 0x40;
+            k = (other->piece & 0xF) - 2;
             other->unk_AC = rand() % 6;
             if (other->unk_AC == k) {
                 k = 6;
@@ -60,25 +60,25 @@ void func_8004B97C(PlayerTask *task) {
         }
         break;
     case 2:
-        if (task->count == 3 && (other->unk_9A & 0xF0) != 0x40) {
+        if (task->count == 3 && (other->next_piece & 0xF0) != 0x40) {
             task->step++;
         }
-        k = (other->unk_9C & 0xF) - 2;
+        k = (other->piece & 0xF) - 2;
         other->unk_AC = rand() % 6;
         if (other->unk_AC == k) {
             other->unk_AC = 6;
         }
         other->unk_AC += 2;
-        if (task->count < 3 && (other->unk_9A & 0xF0) != 0x40) {
+        if (task->count < 3 && (other->next_piece & 0xF0) != 0x40) {
             task->count++;
-            other->unk_9A = (other->unk_9A & 0xFF0F) | 0x40;
+            other->next_piece = (other->next_piece & 0xFF0F) | 0x40;
         }
         break;
     case 3:
-        if (other->unk_25 == 100) {
+        if (other->phase == 100) {
             task->step++;
         } else {
-            k = (other->unk_9C & 0xF) - 2;
+            k = (other->piece & 0xF) - 2;
             other->unk_AC = rand() % 6;
             if (other->unk_AC == k) {
                 other->unk_AC = 6;

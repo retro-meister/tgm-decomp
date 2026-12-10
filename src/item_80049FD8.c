@@ -74,7 +74,7 @@ void func_8004A018(PlayerTask *task) {
         }
         break;
     case 2:
-        if (p->unk_25 == 100) {
+        if (p->phase == 100) {
             p->flags |= 8;
             task->step++;
         }
@@ -197,7 +197,7 @@ void func_8004A390(PlayerTask *task) {
         }
         break;
     case 2:
-        if (p->unk_25 == 100) {
+        if (p->phase == 100) {
             p->flags |= 8;
             task->step++;
         }

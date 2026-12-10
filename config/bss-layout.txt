@@ -13,7 +13,7 @@ var D_80124B60
 var D_80124B70
 var D_8012AF70
 var D_8012B010
-var D_8012B030
+var g_soft_drop_frames
 var D_8012B038
 var D_8012B048
 var D_8012B04A

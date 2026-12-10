@@ -34,7 +34,7 @@ void func_8004C370(PlayerTask *task) {
             if (obj != NULL) {
                 obj->active = 1;
                 obj->type = 4;
-                obj->arg = other->unk_34;
+                obj->arg = other->index;
                 obj->unk_08 = 65;
             }
             other->flags |= 0x2008;
@@ -45,7 +45,7 @@ void func_8004C370(PlayerTask *task) {
     case 1:
         task->timer--;
         if (task->timer == 0) {
-            other->unk_9A = (other->unk_9A & 0xFF0F) | 0x50;
+            other->next_piece = (other->next_piece & 0xFF0F) | 0x50;
             task->step++;
         }
         break;

@@ -81,7 +81,7 @@ void func_8003E3BC(Task8003E3BC *t) {
     if (!(D_801C1208 & 0x100)) {
         x = 0x78;
     } else {
-        if (owner->unk_34 == 0) {
+        if (owner->index == 0) {
             x = 0xA;
         } else {
             x = 0xE9;

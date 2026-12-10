@@ -297,7 +297,7 @@ void func_8004AFC8(PlayerTask *task) {
             for (i = task->unk_02; i != 0; i--) {
                 acc += i << 14;
             }
-            if (p->unk_34 != 0) {
+            if (p->index != 0) {
                 acc = -acc;
             }
             other->unk_78[1] = acc >> 16;

@@ -3,7 +3,7 @@ __main = 0x80010000; // type:func size:0x8
 _start = 0x80010008; // type:func size:0xac
 
 // Known Arika game functions
-func_80011550 = 0x80011550; // type:func size:0x4064
+Player_UpdatePlay = 0x80011550; // type:func size:0x4064
 Coin_ThreadMain = 0x80042710; // type:func size:0x688
 func_80047EF0 = 0x80047ef0; // type:func size:0x5f8
 func_80053C6C = 0x80053c6c; // type:func size:0x34c
@@ -49,7 +49,7 @@ func_8001B1B4 = 0x8001b1b4; // type:func size:0x204
 func_80031558 = 0x80031558; // type:func size:0x254
 func_8003C1F4 = 0x8003c1f4; // type:func size:0x218
 Sound_UpdateEchoes = 0x8003f268; // type:func size:0x20c
-func_80019470 = 0x80019470; // type:func size:0x1ec
+Piece_Lock = 0x80019470; // type:func size:0x1ec
 func_80015DF8 = 0x80015df8; // type:func size:0x1c8
 func_800318E4 = 0x800318e4; // type:func size:0x1a4
 func_80028688 = 0x80028688; // type:func size:0x1a4
@@ -164,12 +164,12 @@ Debug_PauseLoop = 0x80041d6c; // type:func size:0x140
 func_800452C8 = 0x800452c8; // type:func size:0x130
 Sound_PlayScaled = 0x8003f114; // type:func size:0x128
 func_8001DB70 = 0x8001db70; // type:func size:0x2a4
-func_80018F7C = 0x80018f7c; // type:func size:0x190
+Piece_Collides = 0x80018f7c; // type:func size:0x190
 func_8001F8D0 = 0x8001f8d0; // type:func size:0x1f4
 func_8001EDD8 = 0x8001edd8; // type:func size:0x1f4
-func_8001910C = 0x8001910c; // type:func size:0x364
+Piece_CheckRotation = 0x8001910c; // type:func size:0x364
 func_80017060 = 0x80017060; // type:func size:0x458
-func_8001026C = 0x8001026c; // type:func size:0x3c4
+Player_Reset = 0x8001026c; // type:func size:0x3c4
 func_80049D54 = 0x80049d54; // type:func size:0x110
 Logo_InitSprites = 0x8004f90c; // type:func size:0x150
 func_8004EDC8 = 0x8004edc8; // type:func size:0x13c
@@ -210,8 +210,8 @@ func_800283A8 = 0x800283a8; // type:func size:0x170
 func_80032464 = 0x80032464; // type:func size:0x16c
 func_800209C0 = 0x800209c0; // type:func size:0x174
 func_80020454 = 0x80020454; // type:func size:0x138
-func_800107CC = 0x800107cc; // type:func size:0x90
-func_800100C4 = 0x800100c4; // type:func size:0x1a8
+Player_Update = 0x800107cc; // type:func size:0x90
+Players_Init = 0x800100c4; // type:func size:0x1a8
 func_80020120 = 0x80020120; // type:func size:0x1a4
 func_80010630 = 0x80010630; // type:func size:0x19c
 func_800202C4 = 0x800202c4; // type:func size:0x190
@@ -293,7 +293,7 @@ func_8002A460 = 0x8002a460; // type:func size:0xe4
 func_8001E700 = 0x8001e700; // type:func size:0xe4
 func_8001D920 = 0x8001d920; // type:func size:0xe4
 func_8001A23C = 0x8001a23c; // type:func size:0xe4
-func_8001965C = 0x8001965c; // type:func size:0xe4
+Player_UpdateDas = 0x8001965c; // type:func size:0xe4
 func_80018E98 = 0x80018e98; // type:func size:0xe4
 func_80033CC4 = 0x80033cc4; // type:func size:0xe0
 func_8001A3E0 = 0x8001a3e0; // type:func size:0xe0
@@ -396,7 +396,7 @@ func_80018DD8 = 0x80018dd8; // type:func size:0x74
 func_80022E00 = 0x80022e00; // type:func size:0x70
 func_8001A08C = 0x8001a08c; // type:func size:0x70
 func_80019FD0 = 0x80019fd0; // type:func size:0x70
-func_800114E0 = 0x800114e0; // type:func size:0x70
+Player_StartGame = 0x800114e0; // type:func size:0x70
 func_800200B4 = 0x800200b4; // type:func size:0x6c
 func_80031010 = 0x80031010; // type:func size:0x58
 func_80031384 = 0x80031384; // type:func size:0x54
@@ -458,7 +458,7 @@ Rng_Next = 0x8001a9b8; // type:func size:0x2c
 main = 0x8004bf90; // type:func size:0x3e0
 
 // Known Arika data tables
-g_gravity_table = 0x80072c80;
+D_80072C80 = 0x80072c80;
 g_grade_score_table = 0x80073cdc;
 g_rom_file_table = 0x8007a6f8;
 
@@ -513,7 +513,7 @@ D_8020001B = 0x8020001B; // ignore:true
 D_8020001C = 0x8020001C; // ignore:true
 D_8020001F = 0x8020001F; // ignore:true
 g_scene = 0x80172300; // size:0x28
-D_80073CC4 = 0x80073CC4; // size:0x14
+g_section_levels = 0x80073CC4; // size:0x14
 D_8012B566 = 0x8012B566;
 
 // SDK functions: PSY-Q 4.1 signature names, and our names for the ZN board library
@@ -889,3 +889,11 @@ g_pad_pressed = 0x801c2120;
 g_pad_history = 0x801c2128;
 g_pad_changed = 0x801c42c8;
 g_vab_ids = 0x801c5c00;
+
+// Named symbols (tools/rename.py)
+g_next_piece_sounds = 0x800721e0;
+g_gravity_table = 0x80072c84;
+g_sfx_entries = 0x80079db8;
+g_piece_shapes = 0x80079e88;
+g_block_colors = 0x8007a0c8;
+g_soft_drop_frames = 0x8012b030;

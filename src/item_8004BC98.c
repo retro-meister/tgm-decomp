@@ -36,7 +36,7 @@ void func_8004BC98(PlayerTask *task) {
             if (obj != NULL) {
                 obj->active = 1;
                 obj->type = 5;
-                obj->arg = other->unk_34;
+                obj->arg = other->index;
                 obj->unk_08 = 55;
             }
             task->wait = 60;
@@ -46,7 +46,7 @@ void func_8004BC98(PlayerTask *task) {
     case 1:
         task->wait--;
         if (task->wait == 0) {
-            other->unk_9A = (other->unk_9A & 0xFF0F) | 0x10;
+            other->next_piece = (other->next_piece & 0xFF0F) | 0x10;
             other->flags &= ~8;
             task->timer = 0;
             task->count = 1;
@@ -55,21 +55,21 @@ void func_8004BC98(PlayerTask *task) {
         break;
     case 2:
         task->timer++;
-        if (task->count == 3 && (other->unk_9A & 0xF0) != 0x10) {
+        if (task->count == 3 && (other->next_piece & 0xF0) != 0x10) {
             task->step++;
         }
         if ((s16)(task->timer % 30) == 0) {
             other->flags |= 0x100;
             task->timer = 0;
         }
-        if (task->count < 3 && (other->unk_9A & 0xF0) != 0x10) {
+        if (task->count < 3 && (other->next_piece & 0xF0) != 0x10) {
             task->count++;
             task->timer = 1;
-            other->unk_9A = (other->unk_9A & 0xFF0F) | 0x10;
+            other->next_piece = (other->next_piece & 0xFF0F) | 0x10;
         }
         break;
     case 3:
-        if (other->unk_25 == 100) {
+        if (other->phase == 100) {
             task->step++;
         } else if ((s16)(++task->timer % 30) == 0) {
             other->flags |= 0x100;

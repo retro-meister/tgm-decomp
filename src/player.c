@@ -13,8 +13,8 @@ s32 D_80172328[6][2];
 SceneState g_scene;
 u8 D_80124B60[16];
 
-void func_8001026C(PlayerState *p);
-u8 D_8012B030[8];
+void Player_Reset(PlayerState *p);
+u8 g_soft_drop_frames[8];
 s32 func_8002A544(s16 grade);
 extern u16 D_80073DF8[];
 extern u16 D_80073E10[];
@@ -113,7 +113,7 @@ typedef struct {
     PrimHeader bar_hdr;
     BarPrim bars[32];
 } PieceModel;
-extern u8 D_80079E88[][4][4][4];
+extern u8 g_piece_shapes[][4][4][4];
 s32 rand(void);
 typedef struct {
     s16 x;
@@ -155,7 +155,7 @@ typedef struct {
     CubeFace face[6];
     s32 end;
 } CubeModel;
-extern u8 D_8007A0C8[][3];
+extern u8 g_block_colors[][3];
 void Task_Exit(void);
 void Task_Yield(void);
 s32 rsin(s32 a);
@@ -168,8 +168,8 @@ typedef struct {
 void func_80011248(PlayerState *p);
 void func_800113D8(PlayerState *p);
 void func_80011478(PlayerState *obj);
-void func_800114E0(PlayerState *p);
-void func_80011550(PlayerState *p);
+void Player_StartGame(PlayerState *p);
+void Player_UpdatePlay(PlayerState *p);
 void func_80015BCC(PlayerState *p);
 void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line);
 void func_80017060(PlayerState *p, PrimHeader *hdr);
@@ -180,10 +180,10 @@ void func_80018808(Piece *pc, PieceModel *model, PlayerState *p);
 void func_80018DD8(PlayerState *p, Unk18DD8 *out);
 void func_80018E4C(PlayerState *obj, Vec *v);
 void func_80018E98(PlayerState *p, RECT *r);
-s32 func_80018F7C(PlayerState *p, s16 x, s16 y, s16 rot);
-s32 func_8001910C(PlayerState *p, s16 x, s16 y, s16 rot);
-void func_80019470(PlayerState *p);
-s32 func_8001965C(RepeatState *s, s32 pad);
+s32 Piece_Collides(PlayerState *p, s16 x, s16 y, s16 rot);
+s32 Piece_CheckRotation(PlayerState *p, s16 x, s16 y, s16 rot);
+void Piece_Lock(PlayerState *p);
+s32 Player_UpdateDas(RepeatState *s, s32 pad);
 void func_80019740(PlayerState *p);
 s32 func_8001A040(BoardState *arg0);
 
@@ -214,9 +214,9 @@ u8 D_800721A4[19][2] = {
 
 u8 D_800721CC[] = { 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 4, 1, 4, 1, 1 };
 
-u8 D_800721E0[] = { 0x18, 0x15, 0x16, 0x13, 0x14, 0x12, 0x17, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0x74, 0x44, 0x72 };
+u8 g_next_piece_sounds[] = { 0x18, 0x15, 0x16, 0x13, 0x14, 0x12, 0x17, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0x74, 0x44, 0x72 };
 
-void func_800100C4(void) {
+void Players_Init(void) {
     PlayerState *p;
     s32 i;
     s32 j;
@@ -226,9 +226,9 @@ void func_800100C4(void) {
     for (n = 0; n < 2; n++) {
         p = &g_players[n];
         p->other = &g_players[1 - n];
-        p->unk_34 = n;
-        *(s32 *)&p->unk_24 = 0;
-        func_8001026C(p);
+        p->index = n;
+        *(s32 *)&p->mode = 0;
+        Player_Reset(p);
         p->unk_78[0] = p->unk_78[1] = p->unk_78[2] = 0;
         p->unk_80[0] = p->unk_80[1] = p->unk_80[2] = 0;
         p->unk_88[0] = p->unk_88[1] = p->unk_88[2] = 0;
@@ -249,16 +249,16 @@ void func_800100C4(void) {
     }
 }
 
-void func_8001026C(PlayerState *p) {
+void Player_Reset(PlayerState *p) {
     s32 i;
     s32 j;
 
-    D_80124B60[p->unk_34] = 0;
+    D_80124B60[p->index] = 0;
     p->grade = 0;
     p->score = 0;
     p->unk_60 = 0;
-    p->unk_62 = 0;
-    p->unk_76 = 0;
+    p->level = 0;
+    p->piece_count = 0;
     p->unk_66 = 0;
     p->unk_68 = 0;
     p->unk_70 = func_8002A544(p->grade);
@@ -266,7 +266,7 @@ void func_8001026C(PlayerState *p) {
     p->unk_5A4 = 100;
     p->unk_5A6 = 100;
     p->bag_mask = 0xFFFFF;
-    p->unk_9A &= ~0x100;
+    p->next_piece &= ~0x100;
     p->unk_6C = 0;
     p->unk_74 = 0;
     p->unk_4C = 0;
@@ -278,7 +278,7 @@ void func_8001026C(PlayerState *p) {
     p->unk_98 = 0;
     p->unk_AB = 0;
     p->unk_38 = 0;
-    p->unk_9C &= ~0x100;
+    p->piece &= ~0x100;
     p->unk_594->unk_13 = 0;
     p->seed = g_random_seed;
     i = (u16)Rng_Next(&p->seed, 1) % 7;
@@ -291,7 +291,7 @@ void func_8001026C(PlayerState *p) {
             }
         } while (j);
     }
-    p->unk_9A = i + 2;
+    p->next_piece = i + 2;
     p->history[3] = 1;
     p->history[2] = 1;
     p->history[1] = 1;
@@ -300,16 +300,16 @@ void func_8001026C(PlayerState *p) {
     p->history[6] = 2;
     p->history[5] = 2;
     p->history[4] = 2;
-    p->history[0] = p->unk_9A - 2;
+    p->history[0] = p->next_piece - 2;
     p->unk_388 = 0;
     p->state = 0;
     p->unk_390 = 0;
     p->unk_35 = 0;
-    D_8012B030[p->unk_34] = 0;
+    g_soft_drop_frames[p->index] = 0;
     p->unk_5A0 = 0;
     p->unk_59C = 0;
     p->unk_598 = 0;
-    func_80048ECC(p->unk_34);
+    func_80048ECC(p->index);
     p->unk_78[2] = 0;
     p->unk_78[1] = 0;
     p->unk_78[0] = 0;
@@ -364,19 +364,19 @@ void func_80010630(PlayerState *p) {
     s32 i;
     s32 j;
 
-    D_80124B60[p->unk_34] = 0;
+    D_80124B60[p->index] = 0;
     p->grade = 0;
     p->score = 0;
     p->unk_60 = 0;
-    p->unk_62 = 0;
-    p->unk_76 = 0;
+    p->level = 0;
+    p->piece_count = 0;
     p->unk_38 = 0;
     p->unk_66 = 0;
     p->unk_70 = func_8002A544(p->grade);
     p->unk_50 = 1;
     p->unk_5A4 = 100;
     p->unk_5A6 = 100;
-    p->unk_9A &= ~0x100;
+    p->next_piece &= ~0x100;
     p->unk_6C = 0;
     p->unk_74 = 0;
     p->unk_4C = 0;
@@ -388,7 +388,7 @@ void func_80010630(PlayerState *p) {
     p->unk_AA = 0;
     p->unk_AB = 0;
     p->unk_98 = 0;
-    p->unk_9C &= ~0x100;
+    p->piece &= ~0x100;
     p->unk_594->unk_13 = 0;
     p->unk_388 = 0;
     p->state = 0;
@@ -415,8 +415,8 @@ void func_80010630(PlayerState *p) {
     }
 }
 
-void func_800107CC(PlayerState *p) {
-    switch (p->unk_24) {
+void Player_Update(PlayerState *p) {
+    switch (p->mode) {
     case 0:
         func_80011248(p);
         break;
@@ -427,10 +427,10 @@ void func_800107CC(PlayerState *p) {
         func_80011478(p);
         break;
     case 3:
-        func_800114E0(p);
+        Player_StartGame(p);
         break;
     case 4:
-        func_80011550(p);
+        Player_UpdatePlay(p);
         break;
     }
 }
@@ -440,7 +440,7 @@ void func_8001085C(PlayerState *p) {
     s32 c;
     s32 x;
 
-    id = p->unk_34;
+    id = p->index;
     switch ((g_system_settings >> 8) & 3) {
     case 0:
     case 2:
@@ -549,19 +549,19 @@ void func_80010DBC(PlayerState *p) {
     s32 mask;
 
     o = p->other;
-    if (func_8001D920(p->unk_34) == 0) {
+    if (func_8001D920(p->index) == 0) {
         return;
     }
-    p->unk_24 = 2;
+    p->mode = 2;
     func_80010630(p);
-    if (p->unk_34 == 0) {
+    if (p->index == 0) {
         D_801C005C |= 0x200;
     } else {
         D_801C005C |= 0x400;
     }
     D_801C1208 = D_801C005C;
     mask = 0x200;
-    if (p->unk_34 == 0) {
+    if (p->index == 0) {
         mask = 0x400;
     }
     if (!(D_801C1208 & 0x100)) {
@@ -661,18 +661,18 @@ void func_80011248(PlayerState *p) {
     s32 id;
     s32 r;
 
-    id = p->unk_34;
-    switch (p->unk_25) {
+    id = p->index;
+    switch (p->phase) {
     case 0:
-        p->unk_25 = 1;
-        p->unk_28 = 1;
+        p->phase = 1;
+        p->timer = 1;
         p->unk_2A = 4;
         for (i = 0; i < 6; i++) {
             D_80172328[i][id] = 0;
         }
     case 1:
-        r = p->unk_28;
-        p->unk_25++;
+        r = p->timer;
+        p->phase++;
         for (i = 0; i < 11; i++) {
             if (p->field[r][i] != 0) {
                 p->field[r][i] = 1;
@@ -682,11 +682,11 @@ void func_80011248(PlayerState *p) {
         break;
     case 2:
         if (--p->unk_2A == 0) {
-            if (++p->unk_28 >= 22) {
-                p->unk_25 = 0;
-                p->unk_24++;
+            if (++p->timer >= 22) {
+                p->phase = 0;
+                p->mode++;
             } else {
-                p->unk_25 = 1;
+                p->phase = 1;
             }
         }
         break;
@@ -717,22 +717,22 @@ void func_800113D8(PlayerState *p) {
 }
 
 void func_80011478(PlayerState *obj) {
-    obj->unk_24 = 3;
+    obj->mode = 3;
     obj->flags = (obj->flags | 0x90) & ~1;
     D_801C005C |= 0x80;
     func_80010630(obj);
-    obj->unk_9C |= 0x400;
+    obj->piece |= 0x400;
 }
 
-void func_800114E0(PlayerState *p) {
+void Player_StartGame(PlayerState *p) {
     u32 flags;
 
     if (!(D_801C1208 & 3)) {
-        p->unk_24 = 4;
-        p->unk_25 = 0;
+        p->mode = 4;
+        p->phase = 0;
         func_80020C38();
         p->flags |= 1;
-        func_8001026C(p);
+        Player_Reset(p);
         flags = p->flags;
         flags &= ~4;
         flags &= ~0x80;
@@ -740,7 +740,7 @@ void func_800114E0(PlayerState *p) {
     }
 }
 
-void func_80011550(PlayerState *p) {
+void Player_UpdatePlay(PlayerState *p) {
     IntroWork *w = (IntroWork *)RAM_PTR(0x801E4000);
     PlayerState *other;
     s32 i;
@@ -768,7 +768,7 @@ void func_80011550(PlayerState *p) {
     Channel *ch;
     u8 rank;
 
-    if (p->unk_62 >= 100 && !(p->flags & 0x40000000)) {
+    if (p->level >= 100 && !(p->flags & 0x40000000)) {
         p->flags &= ~0x400000;
     } else {
         p->flags |= 0x400000;
@@ -778,221 +778,221 @@ void func_80011550(PlayerState *p) {
         if (!(D_801C1208 & 0x100)) {
             SOUND_CLEAR_800();
         }
-        Sound_KeyOff(p->unk_34 + 6);
+        Sound_KeyOff(p->index + 6);
     }
     if (p->flags & 0x200000) {
         p->flags &= ~0x200000;
-        p->unk_25 = 0x6E;
+        p->phase = 0x6E;
         p->flags = (p->flags & ~1) | 0x20000;
         if (!(D_801C1208 & 0x100)) {
             SOUND_CLEAR_800();
         }
     }
     other = p->other;
-    switch (p->unk_25) {
+    switch (p->phase) {
     case 0:
         if ((D_801C1208 & 8) || D_801C0068.unk_03 != 0) {
-            p->unk_25 = 10;
+            p->phase = 10;
             p->flags &= ~0x20000;
         } else {
-            p->unk_25 = 0x5A;
-            p->unk_28 = 0;
+            p->phase = 0x5A;
+            p->timer = 0;
         }
         D_801C005C &= ~0x20;
         break;
     case 0x5A:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
-        SetPolyFT4(&w->poly[p->unk_34][g_db_index]);
-        SetSemiTrans(&w->poly[p->unk_34][g_db_index], 1);
-        setUV4(&w->poly[p->unk_34][g_db_index], 0, 0xD3, 0x64, 0xD3, 0, 0xE6, 0x64, 0xE6);
-        w->poly[p->unk_34][g_db_index].tpage = func_80051DCC(2);
-        w->poly[p->unk_34][g_db_index].clut = 0x7A48;
-        setRGB0(&w->poly[p->unk_34][g_db_index], p->unk_28 * 5, p->unk_28 * 5, p->unk_28 * 5);
+        SetPolyFT4(&w->poly[p->index][g_db_index]);
+        SetSemiTrans(&w->poly[p->index][g_db_index], 1);
+        setUV4(&w->poly[p->index][g_db_index], 0, 0xD3, 0x64, 0xD3, 0, 0xE6, 0x64, 0xE6);
+        w->poly[p->index][g_db_index].tpage = func_80051DCC(2);
+        w->poly[p->index][g_db_index].clut = 0x7A48;
+        setRGB0(&w->poly[p->index][g_db_index], p->timer * 5, p->timer * 5, p->timer * 5);
         if (D_801C1208 & 0x100) {
-            if (p->unk_34 != 0) {
-                setXY4(&w->poly[p->unk_34][g_db_index], 0xD3, 0x6E, 0x137, 0x6E, 0xD3, 0x81, 0x137, 0x81);
+            if (p->index != 0) {
+                setXY4(&w->poly[p->index][g_db_index], 0xD3, 0x6E, 0x137, 0x6E, 0xD3, 0x81, 0x137, 0x81);
             } else {
-                setXY4(&w->poly[p->unk_34][g_db_index], 6, 0x6E, 0x6A, 0x6E, 6, 0x81, 0x6A, 0x81);
+                setXY4(&w->poly[p->index][g_db_index], 6, 0x6E, 0x6A, 0x6E, 6, 0x81, 0x6A, 0x81);
             }
         } else {
-            setXY4(&w->poly[p->unk_34][g_db_index], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
+            setXY4(&w->poly[p->index][g_db_index], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
         }
-        Ot_AddPrim(&g_db->ot[2], &w->poly[p->unk_34][g_db_index]);
+        Ot_AddPrim(&g_db->ot[2], &w->poly[p->index][g_db_index]);
         if (!(D_801C1208 & 3)) {
-            p->unk_28++;
+            p->timer++;
         }
-        if (p->unk_28 >= 0x1A) {
-            p->unk_28 = 0;
-            p->unk_25++;
+        if (p->timer >= 0x1A) {
+            p->timer = 0;
+            p->phase++;
             Sound_Play(0, 0x20, -1);
-            w->poly[p->unk_34][g_db_index ^ 1].y0 = w->poly[p->unk_34][g_db_index].y0;
-            w->poly[p->unk_34][g_db_index ^ 1].y1 = w->poly[p->unk_34][g_db_index].y1;
-            w->poly[p->unk_34][g_db_index ^ 1].y2 = w->poly[p->unk_34][g_db_index].y2;
-            w->poly[p->unk_34][g_db_index ^ 1].y3 = w->poly[p->unk_34][g_db_index].y3;
-            w->poly[p->unk_34][g_db_index ^ 1].r0 = w->poly[p->unk_34][g_db_index].r0;
-            w->poly[p->unk_34][g_db_index ^ 1].g0 = w->poly[p->unk_34][g_db_index].g0;
-            w->poly[p->unk_34][g_db_index ^ 1].b0 = w->poly[p->unk_34][g_db_index].b0;
+            w->poly[p->index][g_db_index ^ 1].y0 = w->poly[p->index][g_db_index].y0;
+            w->poly[p->index][g_db_index ^ 1].y1 = w->poly[p->index][g_db_index].y1;
+            w->poly[p->index][g_db_index ^ 1].y2 = w->poly[p->index][g_db_index].y2;
+            w->poly[p->index][g_db_index ^ 1].y3 = w->poly[p->index][g_db_index].y3;
+            w->poly[p->index][g_db_index ^ 1].r0 = w->poly[p->index][g_db_index].r0;
+            w->poly[p->index][g_db_index ^ 1].g0 = w->poly[p->index][g_db_index].g0;
+            w->poly[p->index][g_db_index ^ 1].b0 = w->poly[p->index][g_db_index].b0;
         }
         break;
     case 0x5B:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
-        SetSemiTrans(&w->poly[p->unk_34][g_db_index], 0);
-        setRGB0(&w->poly[p->unk_34][g_db_index], 0x80, 0x80, 0x80);
+        SetSemiTrans(&w->poly[p->index][g_db_index], 0);
+        setRGB0(&w->poly[p->index][g_db_index], 0x80, 0x80, 0x80);
         if (!(D_801C1208 & 3)) {
-            p->unk_28++;
+            p->timer++;
         }
-        SetPolyFT4(&w->poly2[p->unk_34][g_db_index]);
-        SetSemiTrans(&w->poly2[p->unk_34][g_db_index], 0);
-        setUV4(&w->poly2[p->unk_34][g_db_index], 0, 0xD3, 0x64, 0xD3, 0, 0xE6, 0x64, 0xE6);
-        setRGB0(&w->poly2[p->unk_34][g_db_index], 0x80, 0x80, 0x80);
+        SetPolyFT4(&w->poly2[p->index][g_db_index]);
+        SetSemiTrans(&w->poly2[p->index][g_db_index], 0);
+        setUV4(&w->poly2[p->index][g_db_index], 0, 0xD3, 0x64, 0xD3, 0, 0xE6, 0x64, 0xE6);
+        setRGB0(&w->poly2[p->index][g_db_index], 0x80, 0x80, 0x80);
         if (D_801C1208 & 0x100) {
-            if (p->unk_34 != 0) {
-                setXY4(&w->poly2[p->unk_34][g_db_index], 0xD3, 0x6E, 0x137, 0x6E, 0xD3, 0x81, 0x137, 0x81);
+            if (p->index != 0) {
+                setXY4(&w->poly2[p->index][g_db_index], 0xD3, 0x6E, 0x137, 0x6E, 0xD3, 0x81, 0x137, 0x81);
             } else {
-                setXY4(&w->poly2[p->unk_34][g_db_index], 6, 0x6E, 0x6A, 0x6E, 6, 0x81, 0x6A, 0x81);
+                setXY4(&w->poly2[p->index][g_db_index], 6, 0x6E, 0x6A, 0x6E, 6, 0x81, 0x6A, 0x81);
             }
         } else {
-            setXY4(&w->poly2[p->unk_34][g_db_index], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
+            setXY4(&w->poly2[p->index][g_db_index], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
         }
-        w->poly2[p->unk_34][g_db_index].tpage = func_80051DCC(2);
-        w->poly2[p->unk_34][g_db_index].clut = 0x7A48;
-        Ot_AddPrim(&g_db->ot[2], &w->poly2[p->unk_34][g_db_index]);
-        if (p->unk_28 >= 0x1F) {
-            p->unk_28 = 0;
-            p->unk_25++;
+        w->poly2[p->index][g_db_index].tpage = func_80051DCC(2);
+        w->poly2[p->index][g_db_index].clut = 0x7A48;
+        Ot_AddPrim(&g_db->ot[2], &w->poly2[p->index][g_db_index]);
+        if (p->timer >= 0x1F) {
+            p->timer = 0;
+            p->phase++;
         }
         break;
     case 0x5C:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
-        SetSemiTrans(&w->poly[p->unk_34][g_db_index], 1);
-        setRGB0(&w->poly[p->unk_34][g_db_index], 0x96 - p->unk_28 * 6, 0x7D - p->unk_28 * 5, 0x7D - p->unk_28 * 5);
+        SetSemiTrans(&w->poly[p->index][g_db_index], 1);
+        setRGB0(&w->poly[p->index][g_db_index], 0x96 - p->timer * 6, 0x7D - p->timer * 5, 0x7D - p->timer * 5);
         if (D_801C1208 & 0x100) {
-            if (p->unk_34 != 0) {
-                setXY4(&w->poly[p->unk_34][g_db_index], 0xD3, 0x6E, 0x137, 0x6E, 0xD3, 0x81, 0x137, 0x81);
+            if (p->index != 0) {
+                setXY4(&w->poly[p->index][g_db_index], 0xD3, 0x6E, 0x137, 0x6E, 0xD3, 0x81, 0x137, 0x81);
             } else {
-                setXY4(&w->poly[p->unk_34][g_db_index], 6, 0x6E, 0x6A, 0x6E, 6, 0x81, 0x6A, 0x81);
+                setXY4(&w->poly[p->index][g_db_index], 6, 0x6E, 0x6A, 0x6E, 6, 0x81, 0x6A, 0x81);
             }
         } else {
-            setXY4(&w->poly[p->unk_34][g_db_index], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
+            setXY4(&w->poly[p->index][g_db_index], 0x6E, 0x6E, 0xD2, 0x6E, 0x6E, 0x81, 0xD2, 0x81);
         }
-        Ot_AddPrim(&g_db->ot[2], &w->poly[p->unk_34][g_db_index]);
+        Ot_AddPrim(&g_db->ot[2], &w->poly[p->index][g_db_index]);
         if (!(D_801C1208 & 3)) {
-            p->unk_28++;
+            p->timer++;
         }
-        if (p->unk_28 >= 0x1A) {
-            p->unk_28 = 0;
-            p->unk_25++;
+        if (p->timer >= 0x1A) {
+            p->timer = 0;
+            p->phase++;
         }
         break;
     case 0x5D:
-        p->unk_25++;
+        p->phase++;
         break;
     case 0x5E:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
-        SetPolyFT4(&w->poly[p->unk_34][g_db_index]);
-        SetSemiTrans(&w->poly[p->unk_34][g_db_index], 1);
-        setUV4(&w->poly[p->unk_34][g_db_index], 0x70, 0xD3, 0x9E, 0xD3, 0x70, 0xE3, 0x9E, 0xE3);
-        w->poly[p->unk_34][g_db_index].tpage = func_80051DCC(2);
-        w->poly[p->unk_34][g_db_index].clut = 0x7A48;
-        setRGB0(&w->poly[p->unk_34][g_db_index], p->unk_28 * 5, p->unk_28 * 5, p->unk_28 * 5);
+        SetPolyFT4(&w->poly[p->index][g_db_index]);
+        SetSemiTrans(&w->poly[p->index][g_db_index], 1);
+        setUV4(&w->poly[p->index][g_db_index], 0x70, 0xD3, 0x9E, 0xD3, 0x70, 0xE3, 0x9E, 0xE3);
+        w->poly[p->index][g_db_index].tpage = func_80051DCC(2);
+        w->poly[p->index][g_db_index].clut = 0x7A48;
+        setRGB0(&w->poly[p->index][g_db_index], p->timer * 5, p->timer * 5, p->timer * 5);
         if (D_801C1208 & 0x100) {
-            if (p->unk_34 != 0) {
-                setXY4(&w->poly[p->unk_34][g_db_index], 0xEE, 0x70, 0x11C, 0x70, 0xEE, 0x80, 0x11C, 0x80);
+            if (p->index != 0) {
+                setXY4(&w->poly[p->index][g_db_index], 0xEE, 0x70, 0x11C, 0x70, 0xEE, 0x80, 0x11C, 0x80);
             } else {
-                setXY4(&w->poly[p->unk_34][g_db_index], 0x21, 0x70, 0x4F, 0x70, 0x21, 0x80, 0x4F, 0x80);
+                setXY4(&w->poly[p->index][g_db_index], 0x21, 0x70, 0x4F, 0x70, 0x21, 0x80, 0x4F, 0x80);
             }
         } else {
-            setXY4(&w->poly[p->unk_34][g_db_index], 0x89, 0x70, 0xB7, 0x70, 0x89, 0x80, 0xB7, 0x80);
+            setXY4(&w->poly[p->index][g_db_index], 0x89, 0x70, 0xB7, 0x70, 0x89, 0x80, 0xB7, 0x80);
         }
-        Ot_AddPrim(&g_db->ot[2], &w->poly[p->unk_34][g_db_index]);
+        Ot_AddPrim(&g_db->ot[2], &w->poly[p->index][g_db_index]);
         if (!(D_801C1208 & 3)) {
-            p->unk_28++;
+            p->timer++;
         }
-        if (p->unk_28 >= 0x1A) {
-            p->unk_28 = 0;
-            p->unk_25++;
+        if (p->timer >= 0x1A) {
+            p->timer = 0;
+            p->phase++;
             Sound_Play(0, 0x21, -1);
-            w->poly[p->unk_34][g_db_index ^ 1].y0 = w->poly[p->unk_34][g_db_index].y0;
-            w->poly[p->unk_34][g_db_index ^ 1].y1 = w->poly[p->unk_34][g_db_index].y1;
-            w->poly[p->unk_34][g_db_index ^ 1].y2 = w->poly[p->unk_34][g_db_index].y2;
-            w->poly[p->unk_34][g_db_index ^ 1].y3 = w->poly[p->unk_34][g_db_index].y3;
-            w->poly[p->unk_34][g_db_index ^ 1].r0 = w->poly[p->unk_34][g_db_index].r0;
-            w->poly[p->unk_34][g_db_index ^ 1].g0 = w->poly[p->unk_34][g_db_index].g0;
-            w->poly[p->unk_34][g_db_index ^ 1].b0 = w->poly[p->unk_34][g_db_index].b0;
+            w->poly[p->index][g_db_index ^ 1].y0 = w->poly[p->index][g_db_index].y0;
+            w->poly[p->index][g_db_index ^ 1].y1 = w->poly[p->index][g_db_index].y1;
+            w->poly[p->index][g_db_index ^ 1].y2 = w->poly[p->index][g_db_index].y2;
+            w->poly[p->index][g_db_index ^ 1].y3 = w->poly[p->index][g_db_index].y3;
+            w->poly[p->index][g_db_index ^ 1].r0 = w->poly[p->index][g_db_index].r0;
+            w->poly[p->index][g_db_index ^ 1].g0 = w->poly[p->index][g_db_index].g0;
+            w->poly[p->index][g_db_index ^ 1].b0 = w->poly[p->index][g_db_index].b0;
         }
         break;
     case 0x5F:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
-        SetSemiTrans(&w->poly[p->unk_34][g_db_index], 0);
-        setRGB0(&w->poly[p->unk_34][g_db_index], 0x80, 0x80, 0x80);
+        SetSemiTrans(&w->poly[p->index][g_db_index], 0);
+        setRGB0(&w->poly[p->index][g_db_index], 0x80, 0x80, 0x80);
         if (!(D_801C1208 & 3)) {
-            p->unk_28++;
+            p->timer++;
         }
-        Ot_AddPrim(&g_db->ot[2], &w->poly[p->unk_34][g_db_index]);
-        if (p->unk_28 >= 0x1F) {
-            p->unk_28 = 0;
-            p->unk_25++;
+        Ot_AddPrim(&g_db->ot[2], &w->poly[p->index][g_db_index]);
+        if (p->timer >= 0x1F) {
+            p->timer = 0;
+            p->phase++;
         }
         break;
     case 0x60:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
-        SetSemiTrans(&w->poly[p->unk_34][g_db_index], 1);
-        setRGB0(&w->poly[p->unk_34][g_db_index], 0x7D - p->unk_28 * 5, 0x7D - p->unk_28 * 5, 0x7D - p->unk_28 * 5);
+        SetSemiTrans(&w->poly[p->index][g_db_index], 1);
+        setRGB0(&w->poly[p->index][g_db_index], 0x7D - p->timer * 5, 0x7D - p->timer * 5, 0x7D - p->timer * 5);
         if (D_801C1208 & 0x100) {
-            if (p->unk_34 != 0) {
-                setXY4(&w->poly[p->unk_34][g_db_index], 0xEE, 0x70, 0x11C, 0x70, 0xEE, 0x80, 0x11C, 0x80);
+            if (p->index != 0) {
+                setXY4(&w->poly[p->index][g_db_index], 0xEE, 0x70, 0x11C, 0x70, 0xEE, 0x80, 0x11C, 0x80);
             } else {
-                setXY4(&w->poly[p->unk_34][g_db_index], 0x21, 0x70, 0x4F, 0x70, 0x21, 0x80, 0x4F, 0x80);
+                setXY4(&w->poly[p->index][g_db_index], 0x21, 0x70, 0x4F, 0x70, 0x21, 0x80, 0x4F, 0x80);
             }
         } else {
-            setXY4(&w->poly[p->unk_34][g_db_index], 0x89, 0x70, 0xB7, 0x70, 0x89, 0x80, 0xB7, 0x80);
+            setXY4(&w->poly[p->index][g_db_index], 0x89, 0x70, 0xB7, 0x70, 0x89, 0x80, 0xB7, 0x80);
         }
-        Ot_AddPrim(&g_db->ot[2], &w->poly[p->unk_34][g_db_index]);
+        Ot_AddPrim(&g_db->ot[2], &w->poly[p->index][g_db_index]);
         if (!(D_801C1208 & 3)) {
-            p->unk_28++;
+            p->timer++;
         }
-        if (p->unk_28 >= 0x1A) {
-            p->unk_25 = 10;
+        if (p->timer >= 0x1A) {
+            p->phase = 10;
             p->flags &= ~0x20000;
         }
         break;
     case 0x64:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (!(D_801C1208 & 3) && !(p->flags & 8)) {
             if (p->flags & 0x4000000) {
                 if (!(p->flags & 0x2000000)) {
                     p->flags &= ~0x4000000;
-                    p->unk_25 = 10;
+                    p->phase = 10;
                 }
             } else {
-                p->unk_25 = 10;
+                p->phase = 10;
             }
         }
         break;
     case 10:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (D_801C1208 & 3) {
@@ -1003,7 +1003,7 @@ void func_80011550(PlayerState *p) {
         }
         p->flags &= ~0x2000;
         if (p->unk_AA != 0) {
-            p->unk_25 = 0x46;
+            p->phase = 0x46;
             if (p->flags & 0x8000000) {
                 Sound_Play(0, 0x28, -1);
             }
@@ -1011,8 +1011,8 @@ void func_80011550(PlayerState *p) {
             break;
         }
         n = 3;
-        p->unk_76++;
-        p->unk_9C = p->unk_9A;
+        p->piece_count++;
+        p->piece = p->next_piece;
         do {
             piece = (u16)Rng_Next(&p->seed, 1) % 7;
             for (k = 0, count = 0; k < 4; k++) {
@@ -1030,45 +1030,45 @@ void func_80011550(PlayerState *p) {
         for (k = 7; k > 0; k--) {
             p->history[k] = p->history[k - 1];
         }
-        p->unk_9A = piece + 2;
+        p->next_piece = piece + 2;
         p->history[0] = piece;
         if ((p->flags & 0x1000000) || (D_801C1208 & 0x400000)) {
-            p->unk_9C = (p->unk_9C & 0xFF0F) | 0x50;
+            p->piece = (p->piece & 0xFF0F) | 0x50;
         }
         if (D_801C1208 & 0x4000) {
-            p->unk_9A = ((u8 *)RAM_PTR(0x80200000))[p->unk_76];
+            p->next_piece = ((u8 *)RAM_PTR(0x80200000))[p->piece_count];
         }
         p->x.l = 0x40000;
         p->y.l = 0x15FFFF;
-        p->unk_9E = 0;
-        if (g_pad_history[0].u.p[p->unk_34] & 0x98) {
-            if (g_pad_history[0].u.p[p->unk_34] & 0x88) {
+        p->rot = 0;
+        if (g_pad_history[0].u.p[p->index] & 0x98) {
+            if (g_pad_history[0].u.p[p->index] & 0x88) {
                 p->flags &= ~0x400;
-                rot = (p->unk_9E + 1) % 4;
+                rot = (p->rot + 1) % 4;
             } else {
                 p->flags |= 0x400;
-                rot = (p->unk_9E + 3) % 4;
+                rot = (p->rot + 3) % 4;
             }
-            if (func_80018F7C(p, p->x.w.hi, p->y.w.hi, rot) == 0) {
+            if (Piece_Collides(p, p->x.w.hi, p->y.w.hi, rot) == 0) {
                 Sound_Play(0, 4, -1);
                 if (p->flags & 0x400) {
-                    p->unk_9E = (p->unk_9E + 3) % 4;
+                    p->rot = (p->rot + 3) % 4;
                 } else {
-                    p->unk_9E = (p->unk_9E + 1) % 4;
+                    p->rot = (p->rot + 1) % 4;
                 }
             }
         }
         p->flags &= ~0x200;
-        j = D_80072C84[p->unk_62];
+        j = g_gravity_table[p->level];
         if (p->flags & 0x800000) {
             j = 0x140000;
         }
         i = j >> 16;
         if (i > 0) {
             y = p->y.l - (j & 0xFFFF);
-            if (func_80018F7C(p, p->x.w.hi, y >> 16, p->unk_9E) == 0) {
+            if (Piece_Collides(p, p->x.w.hi, y >> 16, p->rot) == 0) {
                 do {
-                    if (func_80018F7C(p, p->x.w.hi, (y >> 16) - 1, p->unk_9E) != 0) {
+                    if (Piece_Collides(p, p->x.w.hi, (y >> 16) - 1, p->rot) != 0) {
                         i = 0;
                     } else {
                         y -= 0x10000;
@@ -1085,24 +1085,24 @@ void func_80011550(PlayerState *p) {
                 p->unk_38++;
             }
         }
-        p->unk_3C = 0x1E;
-        if (func_80018F7C(p, p->x.w.hi, p->y.w.hi, p->unk_9E) != 0) {
-            p->unk_25 = 0x6E;
+        p->lock_delay = 0x1E;
+        if (Piece_Collides(p, p->x.w.hi, p->y.w.hi, p->rot) != 0) {
+            p->phase = 0x6E;
             p->flags &= ~1;
             break;
         }
-        if (p->unk_9C & 0x100) {
+        if (p->piece & 0x100) {
             Sound_Play(0, 0x1F, -1);
         } else {
-            Sound_Play(0, D_800721E0[(p->unk_9A & 0xF) - 2], -1);
+            Sound_Play(0, g_next_piece_sounds[(p->next_piece & 0xF) - 2], -1);
         }
-        D_8012B030[p->unk_34] = 0;
-        p->unk_25 = 0x14;
+        g_soft_drop_frames[p->index] = 0;
+        p->phase = 0x14;
         break;
     case 0x14:
-        pad = p->unk_34;
+        pad = p->index;
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (D_801C1208 & 3) {
@@ -1111,58 +1111,58 @@ void func_80011550(PlayerState *p) {
         if (p->flags & 0x2000) {
             p->flags &= ~0x2000;
             func_80019740(p);
-            p->unk_25 = 0x64;
+            p->phase = 0x64;
             break;
         }
         if (!(p->flags & 8)) {
             if (g_debug_flags & 2) {
-                if (g_pad_pressed[p->unk_34] & 0x40) {
+                if (g_pad_pressed[p->index] & 0x40) {
                     D_80176930++;
                     if (D_80176930 >= 0x12) {
                         D_80176930 = 0;
                     }
-                    p->unk_9A = (p->unk_9A | 0x100) & 0x7FF;
-                    p->unk_9A |= (D_80176930 + 1) << 11;
+                    p->next_piece = (p->next_piece | 0x100) & 0x7FF;
+                    p->next_piece |= (D_80176930 + 1) << 11;
                 }
-                if (g_pad_history[0].u.p[p->unk_34] & 0x20) {
+                if (g_pad_history[0].u.p[p->index] & 0x20) {
                     p->flags |= 0x2000;
                     break;
                 }
             }
-            move = func_8001965C(p, pad);
-            if (p->unk_3C != 0) {
+            move = Player_UpdateDas(p, pad);
+            if (p->lock_delay != 0) {
                 if ((g_pad_pressed[pad] & 0x80) || (g_pad_pressed[pad] & 8) || (p->flags & 0x100)) {
-                    if (func_8001910C(p, p->x.w.hi, p->y.w.hi, (p->unk_9E + 1) % 4) == 0) {
-                        if ((p->unk_9C & 0xF0) == 0x40) {
-                            i = p->unk_9C;
-                            p->unk_9C &= 0xFFF0;
-                            p->unk_9C |= p->unk_AC;
-                            if (func_8001910C(p, p->x.w.hi, p->y.w.hi, p->unk_9E) != 0) {
-                                p->unk_9C = i;
+                    if (Piece_CheckRotation(p, p->x.w.hi, p->y.w.hi, (p->rot + 1) % 4) == 0) {
+                        if ((p->piece & 0xF0) == 0x40) {
+                            i = p->piece;
+                            p->piece &= 0xFFF0;
+                            p->piece |= p->unk_AC;
+                            if (Piece_CheckRotation(p, p->x.w.hi, p->y.w.hi, p->rot) != 0) {
+                                p->piece = i;
                             }
-                            if (func_8001910C(p, p->x.w.hi, p->y.w.hi, (p->unk_9E + 1) % 4) == 0) {
-                                p->unk_9E = (p->unk_9E + 1) % 4;
+                            if (Piece_CheckRotation(p, p->x.w.hi, p->y.w.hi, (p->rot + 1) % 4) == 0) {
+                                p->rot = (p->rot + 1) % 4;
                             }
                         } else {
-                            p->unk_9E = (p->unk_9E + 1) % 4;
+                            p->rot = (p->rot + 1) % 4;
                         }
                     }
                 }
                 p->flags &= ~0x100;
                 if (g_pad_pressed[pad] & 0x10) {
-                    if (func_8001910C(p, p->x.w.hi, p->y.w.hi, (p->unk_9E + 3) % 4) == 0) {
-                        if ((p->unk_9C & 0xF0) == 0x40) {
-                            i = p->unk_9C;
-                            p->unk_9C &= 0xFFF0;
-                            p->unk_9C |= p->unk_AC;
-                            if (func_8001910C(p, p->x.w.hi, p->y.w.hi, p->unk_9E) != 0) {
-                                p->unk_9C = i;
+                    if (Piece_CheckRotation(p, p->x.w.hi, p->y.w.hi, (p->rot + 3) % 4) == 0) {
+                        if ((p->piece & 0xF0) == 0x40) {
+                            i = p->piece;
+                            p->piece &= 0xFFF0;
+                            p->piece |= p->unk_AC;
+                            if (Piece_CheckRotation(p, p->x.w.hi, p->y.w.hi, p->rot) != 0) {
+                                p->piece = i;
                             }
-                            if (func_8001910C(p, p->x.w.hi, p->y.w.hi, (p->unk_9E + 3) % 4) == 0) {
-                                p->unk_9E = (p->unk_9E + 3) % 4;
+                            if (Piece_CheckRotation(p, p->x.w.hi, p->y.w.hi, (p->rot + 3) % 4) == 0) {
+                                p->rot = (p->rot + 3) % 4;
                             }
                         } else {
-                            p->unk_9E = (p->unk_9E + 3) % 4;
+                            p->rot = (p->rot + 3) % 4;
                         }
                     }
                 }
@@ -1170,18 +1170,18 @@ void func_80011550(PlayerState *p) {
                 if (p->flags & 0x10000000) {
                     key = 0x8000;
                 }
-                if (move == key && func_80018F7C(p, p->x.w.hi + 1, p->y.w.hi, p->unk_9E) == 0) {
+                if (move == key && Piece_Collides(p, p->x.w.hi + 1, p->y.w.hi, p->rot) == 0) {
                     p->x.w.hi++;
                 }
                 key = 0x8000;
                 if (p->flags & 0x10000000) {
                     key = 0x2000;
                 }
-                if (move == key && func_80018F7C(p, p->x.w.hi - 1, p->y.w.hi, p->unk_9E) == 0) {
+                if (move == key && Piece_Collides(p, p->x.w.hi - 1, p->y.w.hi, p->rot) == 0) {
                     p->x.w.hi--;
                 }
             }
-            j = D_80072C84[p->unk_62];
+            j = g_gravity_table[p->level];
             if ((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) {
                 j = 0x400;
             }
@@ -1190,7 +1190,7 @@ void func_80011550(PlayerState *p) {
                 key = 0x1000;
             }
             if ((g_pad_history[0].u.p[pad] & 0xF000) == key) {
-                D_8012B030[p->unk_34]++;
+                g_soft_drop_frames[p->index]++;
                 if (j < 0x10000) {
                     j = 0x10000;
                 }
@@ -1203,9 +1203,9 @@ void func_80011550(PlayerState *p) {
                 y = p->y.l - j;
             } else {
                 y = p->y.l - (j & 0xFFFF);
-                if (func_80018F7C(p, p->x.w.hi, y >> 16, p->unk_9E) == 0) {
+                if (Piece_Collides(p, p->x.w.hi, y >> 16, p->rot) == 0) {
                     do {
-                        if (func_80018F7C(p, p->x.w.hi, (y >> 16) - 1, p->unk_9E) != 0) {
+                        if (Piece_Collides(p, p->x.w.hi, (y >> 16) - 1, p->rot) != 0) {
                             i = 0;
                         } else {
                             y -= 0x10000;
@@ -1215,40 +1215,40 @@ void func_80011550(PlayerState *p) {
                 }
             }
             speed = y >> 16;
-            if (func_80018F7C(p, p->x.w.hi, speed, p->unk_9E) == 0) {
+            if (Piece_Collides(p, p->x.w.hi, speed, p->rot) == 0) {
                 if (speed < p->y.w.hi) {
-                    p->unk_3C = 0x1E;
+                    p->lock_delay = 0x1E;
                 }
                 p->y.l = y;
             }
-            if (func_80018F7C(p, p->x.w.hi, p->y.w.hi - 1, p->unk_9E) != 0) {
-                if (p->unk_3C == 0x1E) {
+            if (Piece_Collides(p, p->x.w.hi, p->y.w.hi - 1, p->rot) != 0) {
+                if (p->lock_delay == 0x1E) {
                     Sound_Play(0, 1, -1);
                 }
                 p->y.w.lo = 0xFFFF;
-                p->unk_3C--;
+                p->lock_delay--;
                 i = 0x4000;
                 if (p->flags & 0x10000000) {
                     i = 0x1000;
                 }
                 if ((g_pad_history[0].u.p[pad] & 0xF000) == i) {
-                    p->unk_3C = 0;
+                    p->lock_delay = 0;
                 }
             }
-            if (p->unk_9C & 0x400) {
-                p->unk_3C = 0;
+            if (p->piece & 0x400) {
+                p->lock_delay = 0;
             }
         }
-        if (p->unk_3C <= 0) {
+        if (p->lock_delay <= 0) {
             if (p->unk_6C == 0) {
                 p->unk_6C = 1;
             }
-            p->unk_25 = 0x1E;
+            p->phase = 0x1E;
         }
         break;
     case 0x1E:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (p->unk_6C > 0) {
@@ -1264,9 +1264,9 @@ void func_80011550(PlayerState *p) {
                 }
             }
         }
-        func_80019470(p);
+        Piece_Lock(p);
         if (g_debug_flags & 2) {
-            if (g_pad_history[0].u.p[p->unk_34] & 2) {
+            if (g_pad_history[0].u.p[p->index] & 2) {
                 for (i = 1; i < 21; i++) {
                     for (j = 1; j < 11; j++) {
                         p->field[i][j] = 0;
@@ -1303,34 +1303,34 @@ void func_80011550(PlayerState *p) {
         if (!(p->flags & 0x100000)) {
             if (cleared >= 4) {
                 p->unk_50 += (cleared - 1) * 2;
-                p->unk_62 += 4;
+                p->level += 4;
                 p->unk_5A0++;
             } else if (cleared >= 3) {
                 p->unk_50 += (cleared - 1) * 2;
-                p->unk_62 += 3;
+                p->level += 3;
                 p->unk_59C++;
                 if (p->flags & 0x8000000) {
                     Sound_Play(0, 0x24, -1);
                 }
             } else if (cleared >= 2) {
                 p->unk_50 += (cleared - 1) * 2;
-                p->unk_62 += 2;
+                p->level += 2;
                 p->unk_598++;
                 if (p->flags & 0x8000000) {
                     Sound_Play(0, 0x23, -1);
                 }
             } else if (cleared == 1) {
-                p->unk_62 += 1;
+                p->level += 1;
             } else {
                 p->unk_50 = 1;
             }
-            i = p->unk_62 >> 2;
-            if (p->unk_62 & 3) {
+            i = p->level >> 2;
+            if (p->level & 3) {
                 i++;
             }
-            row = (i + D_8012B030[p->unk_34]) * cleared * p->unk_50;
+            row = (i + g_soft_drop_frames[p->index]) * cleared * p->unk_50;
         }
-        p->unk_74 = (i + D_8012B030[p->unk_34]) * cleared;
+        p->unk_74 = (i + g_soft_drop_frames[p->index]) * cleared;
         if (p->flags & 0x40000) {
             if (cleared == 0) {
                 p->flags &= ~0x40000;
@@ -1399,7 +1399,7 @@ void func_80011550(PlayerState *p) {
                 }
             }
         }
-        if ((!(g_debug_flags & 2) || !(g_pad_history[0].u.p[p->unk_34] & 2)) && !(p->flags & 0x100000)) {
+        if ((!(g_debug_flags & 2) || !(g_pad_history[0].u.p[p->index] & 2)) && !(p->flags & 0x100000)) {
             if (D_801C0068.unk_03 == 0) {
                 if (func_8001A040(p) != 0) {
                     if (D_801C1208 & 8) {
@@ -1469,8 +1469,8 @@ void func_80011550(PlayerState *p) {
             other->unk_AA += cleared;
         }
         if (lines != 0) {
-            p->unk_25 = 0x28;
-            p->unk_28 = 0x28;
+            p->phase = 0x28;
+            p->timer = 0x28;
             if (lines == 4) {
                 p->unk_4C = lines;
                 Sound_Play(0, 6, -1);
@@ -1482,32 +1482,32 @@ void func_80011550(PlayerState *p) {
             }
             break;
         }
-        p->unk_25 = 0x3C;
-        p->unk_28 = 0x19;
+        p->phase = 0x3C;
+        p->timer = 0x19;
         break;
     case 0x28:
         if (p->flags & 8) {
             break;
         }
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (!(D_801C1208 & 3)) {
-            p->unk_28--;
+            p->timer--;
             if (p->flags & 0x800) {
                 p->flags &= ~0x800;
-                p->unk_25 = 0x32;
-            } else if (p->unk_28 == 0) {
-                p->unk_25 = 0x32;
+                p->phase = 0x32;
+            } else if (p->timer == 0) {
+                p->phase = 0x32;
                 p->unk_4C &= 0x7FFFFFFF;
             }
         }
         break;
     case 0x32:
         lines = p->unk_4C;
-        p->unk_25 = 0x3C;
-        p->unk_28 = 0x19;
+        p->phase = 0x3C;
+        p->timer = 0x19;
         p->unk_2A = 0;
         p->unk_3A = 0;
         if (lines != 0) {
@@ -1543,7 +1543,7 @@ void func_80011550(PlayerState *p) {
             }
         }
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if ((D_801C1208 & 8) && p->unk_98 != 0) {
@@ -1558,27 +1558,27 @@ void func_80011550(PlayerState *p) {
     case 0x3C:
         if (!(p->flags & 8)) {
             if (p->flags & 0x10) {
-                p->unk_24 = 2;
+                p->mode = 2;
                 break;
             }
-            p->unk_28--;
-            if (g_pad_history[0].u.p[p->unk_34] & 0xA000) {
+            p->timer--;
+            if (g_pad_history[0].u.p[p->index] & 0xA000) {
                 p->unk_3A++;
             } else {
                 p->unk_3A = 0;
             }
         }
-        if (p->unk_28 == 0) {
-            p->unk_25 = 0x64;
+        if (p->timer == 0) {
+            p->phase = 0x64;
             p->unk_2A = 0;
             p->flags &= ~0x20;
             if (!(p->flags & 0x100000)) {
-                if (p->unk_62 < D_80073CC4[9]) {
-                    p->unk_62++;
+                if (p->level < g_section_levels[9]) {
+                    p->level++;
                 }
             }
-            if ((D_801C1208 & 8) && p->unk_62 >= 200) {
-                p->unk_62 = 199;
+            if ((D_801C1208 & 8) && p->level >= 200) {
+                p->level = 199;
             }
             if (D_801C0068.unk_03 == 0) {
                 func_8001A3E0(p);
@@ -1587,7 +1587,7 @@ void func_80011550(PlayerState *p) {
         break;
     case 0x46:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (D_801C1208 & 3) {
@@ -1609,68 +1609,68 @@ void func_80011550(PlayerState *p) {
         for (n = 9; n >= 0; n--) {
             p->unk_2CC[7][n] = 0;
         }
-        p->unk_25 = 0x50;
-        p->unk_28 = 4;
+        p->phase = 0x50;
+        p->timer = 4;
         p->unk_AA--;
         Sound_Play(0, 4, -1);
         break;
     case 0x50:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (D_801C1208 & 3) {
             break;
         }
         if (!(p->flags & 8)) {
-            p->unk_28--;
+            p->timer--;
             if (p->unk_AA == 0) {
-                if (p->unk_28 == 0) {
-                    p->unk_25 = 0x51;
-                    p->unk_28 = 0xF;
+                if (p->timer == 0) {
+                    p->phase = 0x51;
+                    p->timer = 0xF;
                 }
                 break;
             }
         }
-        if (p->unk_28 == 0) {
-            p->unk_25 = 0x46;
+        if (p->timer == 0) {
+            p->phase = 0x46;
         }
         break;
     case 0x51:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (!(D_801C1208 & 3) && !(p->flags & 8)) {
-            p->unk_28--;
-            if (p->unk_28 == 0) {
+            p->timer--;
+            if (p->timer == 0) {
                 p->flags &= ~0x20;
-                if (p->unk_28 == 0) {
-                    p->unk_25 = 0x64;
+                if (p->timer == 0) {
+                    p->phase = 0x64;
                 }
             }
         }
         break;
     case 0x6E:
-        p->unk_28 = 1;
-        p->unk_25++;
+        p->timer = 1;
+        p->phase++;
         p->unk_2A = 4;
         if (!(D_801C1208 & 0x100)) {
             SOUND_CLEAR_800();
         }
-        Sound_KeyOff(p->unk_34 + 6);
+        Sound_KeyOff(p->index + 6);
     case 0x6F:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (!(D_801C1208 & 3)) {
             if (!(D_801C1208 & 0x100)) {
                 SOUND_CLEAR_800();
             }
-            p->unk_25++;
-            func_80019470(p);
-            i = p->unk_28;
+            p->phase++;
+            Piece_Lock(p);
+            i = p->timer;
             for (j = 0; j < 11; j++) {
                 if (p->field[i][j] != 0) {
                     p->field[i][j] = 1;
@@ -1681,34 +1681,34 @@ void func_80011550(PlayerState *p) {
         break;
     case 0x70:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (!(D_801C1208 & 3)) {
             if (!(D_801C1208 & 0x100)) {
                 SOUND_CLEAR_800();
             }
-            if (g_pad_history[0].u.p[p->unk_34] & 0x800) {
+            if (g_pad_history[0].u.p[p->index] & 0x800) {
                 p->unk_2A = 1;
             }
             if (--p->unk_2A == 0) {
-                if (++p->unk_28 >= 0x16) {
-                    p->unk_25++;
-                    p->unk_28 = 400;
+                if (++p->timer >= 0x16) {
+                    p->phase++;
+                    p->timer = 400;
                     if (D_801C1208 & 8) {
-                        p->unk_25 = 0x75;
+                        p->phase = 0x75;
                         D_801C005C |= 0x80;
                     }
                 } else {
-                    p->unk_25 = 0x6F;
+                    p->phase = 0x6F;
                 }
             }
         }
         break;
     case 0x71:
         if (!(p->flags & 0x100000)) {
-            p->unk_25++;
-            p->unk_594 = func_80051E80(p->unk_34);
+            p->phase++;
+            p->unk_594 = func_80051E80(p->index);
             memset(p->unk_594, 0, 0x1A);
             if (func_8001A374(p) != 0) {
                 rank = func_80051EB4(p);
@@ -1731,39 +1731,39 @@ void func_80011550(PlayerState *p) {
         if (p->unk_594->unk_13 != 0 && func_80051F98(p->unk_594, p) != 0) {
             break;
         }
-        p->unk_25++;
+        p->phase++;
     case 0x73:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         k = D_801C1208;
         if (!(k & 3)) {
             if (!(k & 0x100)) {
                 SOUND_CLEAR_800();
-                if (p->unk_24 & 0x100) {
+                if (p->mode & 0x100) {
                     D_801C005C = 0;
                 }
                 key = 1;
-                p->unk_28 = key;
+                p->timer = key;
             } else {
                 key = 1;
-                p->unk_28 = key;
+                p->timer = key;
             }
-            if (--p->unk_28 == 0) {
-                p->unk_28 = 0xF0;
-                i = p->unk_34;
-                p->unk_25++;
+            if (--p->timer == 0) {
+                p->timer = 0xF0;
+                i = p->index;
+                p->phase++;
                 SetPolyFT4(&D_8012AF70[i][0]);
                 SetSemiTrans(&D_8012AF70[i][0], 0);
                 if (D_801C1208 & 0x100) {
                     j = 0xB;
-                    if (p->unk_34 != 0) {
+                    if (p->index != 0) {
                         j = 0xD8;
                     }
                 } else if (D_801C1208 & 8) {
                     j = 0xB;
-                    if (p->unk_34 != 0) {
+                    if (p->index != 0) {
                         j = 0xD8;
                     }
                 } else {
@@ -1782,7 +1782,7 @@ void func_80011550(PlayerState *p) {
         break;
     case 0x74:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
             break;
         }
         if (D_801C1208 & 3) {
@@ -1792,18 +1792,18 @@ void func_80011550(PlayerState *p) {
             SOUND_CLEAR_800();
         }
         func_8001A664(p);
-        if (g_pad_history[0].u.p[p->unk_34] & 0x800) {
-            p->unk_28 = 1;
+        if (g_pad_history[0].u.p[p->index] & 0x800) {
+            p->timer = 1;
         }
         if (!(D_801C1208 & 8)) {
-            if (--p->unk_28 == 0) {
-                p->unk_24 = 1;
-                p->unk_25 = 0;
+            if (--p->timer == 0) {
+                p->mode = 1;
+                p->phase = 0;
                 for (i = 0; i < 6; i++) {
-                    D_80172328[i][p->unk_34] = 0;
+                    D_80172328[i][p->index] = 0;
                 }
-                p->unk_62 = 0;
-                if (p->unk_34 == 0) {
+                p->level = 0;
+                if (p->index == 0) {
                     i = 0x400;
                     D_801C005C &= ~0x200;
                 } else {
@@ -1829,20 +1829,20 @@ void func_80011550(PlayerState *p) {
                     func_8002EF7C();
                 }
                 func_8001A320(p);
-                func_80048ECC(p->unk_34);
+                func_80048ECC(p->index);
                 break;
             }
         }
         if (g_frame_count & 2) {
-            D_8012AF70[p->unk_34][g_db_index].clut = 0x43E;
+            D_8012AF70[p->index][g_db_index].clut = 0x43E;
         } else {
-            D_8012AF70[p->unk_34][g_db_index].clut = 0x47E;
+            D_8012AF70[p->index][g_db_index].clut = 0x47E;
         }
-        Ot_AddPrim(&g_db->ot[4], &D_8012AF70[p->unk_34][g_db_index]);
+        Ot_AddPrim(&g_db->ot[4], &D_8012AF70[p->index][g_db_index]);
         break;
     case 0x75:
         if (p->flags & 0x10) {
-            p->unk_24 = 2;
+            p->mode = 2;
         }
         break;
     }
@@ -1950,9 +1950,9 @@ void func_80015BCC(PlayerState *p) {
         func_80031210(-0xAF, 0, 0);
     } else if (D_801C1208 & 0x8000) {
         if (p->flags & 0x10000000) {
-            func_80031210(g_scene.unk_18[p->unk_34] >> 12, 0x134, 0);
+            func_80031210(g_scene.unk_18[p->index] >> 12, 0x134, 0);
         } else {
-            func_80031210(g_scene.unk_18[p->unk_34] >> 12, 0, 0);
+            func_80031210(g_scene.unk_18[p->index] >> 12, 0, 0);
         }
     } else if (!(D_801C1208 & 0x108)) {
         if (p->flags & 0x10000000) {
@@ -1961,7 +1961,7 @@ void func_80015BCC(PlayerState *p) {
             func_80031210(0, 0, 0);
         }
     } else {
-        switch (p->unk_34) {
+        switch (p->index) {
         case 0:
             if (p->flags & 0x10000000) {
                 func_80031210(-0xAF, g_scene.unk_20 + 0x134, 0);
@@ -2029,8 +2029,8 @@ void func_80015DF8(PlayerState *p, CellList *cl, BarList *bl) {
         }
     }
     bar->prim[0].tag = -1;
-    func_80017060(p, &D_80117E10[p->unk_34].bar_hdr);
-    i = p->unk_34;
+    func_80017060(p, &D_80117E10[p->index].bar_hdr);
+    i = p->index;
     tp = D_8012B010[i];
     SetDrawTPage(tp, 1, 0, 0x40);
     tp[1] = tp[0];
@@ -2080,7 +2080,7 @@ void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_
     u8 pal;
     u8 alpha;
 
-    alpha = D_80179764[p->unk_34] * 255 / 100;
+    alpha = D_80179764[p->index] * 255 / 100;
     SetRotMatrix(&p->mat);
     SetTransMatrix(&p->mat);
     sv = (SVECTOR *)HW_PTR(0x1F800000);
@@ -2120,7 +2120,7 @@ void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_
     cellHdr = &cellModel->hdr;
     bar = barModel->bars;
     barHdr = &barModel->hdr;
-    pal = p->unk_34 * 3;
+    pal = p->index * 3;
     for (i = 1; i < 21; i++) {
         x0 = -70;
         x1 = -56;
@@ -2191,7 +2191,7 @@ void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_
                     u = D_800721A4[c][0] + 10;
                     v = D_800721A4[c][1] + 10;
                 }
-                if ((p->flags & 0x1000) && (c & 0xF) == D_801859B8[p->unk_34]) {
+                if ((p->flags & 0x1000) && (c & 0xF) == D_801859B8[p->index]) {
                     u = 10;
                     v = 50;
                     clut = ((pal + 0x1F8) << 6) + 1;
@@ -2312,7 +2312,7 @@ void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_
                     f->r0 = f->g0 = f->b0 = 0x20;
                     f->code &= ~2;
                 }
-            } else if ((((p->unk_34 == 0) ? (D_801C1208 & 0x200) : (D_801C1208 & 0x400)) && (p->flags & 1)) || D_801C0068.unk_03 != 0) {
+            } else if ((((p->index == 0) ? (D_801C1208 & 0x200) : (D_801C1208 & 0x400)) && (p->flags & 1)) || D_801C0068.unk_03 != 0) {
                 if (!(p->flags & 0x10000)) {
                     if (p->field[i + 1][j] != 0 && i - 1 < 21) {
                         sv[0].vx = x0;
@@ -2469,8 +2469,8 @@ void func_80016084(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_
     if (j != 0) {
         Model_Draw(barModel, &g_db->ot[0x14], g_db_index);
     }
-    Ot_AddPrim(&g_db->ot[0x80], &D_8012B010[p->unk_34][g_db_index]);
-    func_800174B8(p, &D_80117E10[p->unk_34].bar_hdr);
+    Ot_AddPrim(&g_db->ot[0x80], &D_8012B010[p->index][g_db_index]);
+    func_800174B8(p, &D_80117E10[p->index].bar_hdr);
 }
 
 void func_80017060(PlayerState *p, PrimHeader *hdr) {
@@ -2887,7 +2887,7 @@ void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
             p->unk_6C = -1;
         }
     }
-    pal = p->unk_34 * 3;
+    pal = p->index * 3;
     if (pc->flags & 0x100) {
         item = D_800721CC[(pc->flags >> 11) - 1];
     } else {
@@ -2905,7 +2905,7 @@ void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
             if ((pc->flags & 0xF0) == 0x50) {
                 x1 += 14;
             }
-            if (D_80079E88[type][i][rot][j] != 0) {
+            if (g_piece_shapes[type][i][rot][j] != 0) {
                 v = 10;
                 switch (pc->flags & 0xF0) {
                 case 0x10:
@@ -2956,7 +2956,7 @@ void func_80017B74(Piece *pc, PieceModel *model, PlayerState *p) {
                     ft->r0 = ft->g0 = ft->b0 = 0xFF;
                 } else {
                     ft->clut = clut;
-                    ft->r0 = ft->g0 = ft->b0 = p->unk_3C * 3 + 0x46;
+                    ft->r0 = ft->g0 = ft->b0 = p->lock_delay * 3 + 0x46;
                 }
                 if (p->flags & 0x10000000) {
                     if (p->unk_88[2] != 0x800) {
@@ -3126,7 +3126,7 @@ void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p) {
         y0 += 14;
     }
     y1 = y0 + 14;
-    pal = p->unk_34 * 3;
+    pal = p->index * 3;
     if (pc->flags & 0x100) {
         item = D_800721CC[(pc->flags >> 11) - 1];
     } else {
@@ -3143,7 +3143,7 @@ void func_800181F4(Piece *pc, PieceModel *model, PlayerState *p) {
             if ((pc->flags & 0xF0) == 0x50) {
                 x1 += 14;
             }
-            if (D_80079E88[type][i][rot][j] != 0) {
+            if (g_piece_shapes[type][i][rot][j] != 0) {
                 v = 10;
                 switch (pc->flags & 0xF0) {
                 case 0x10:
@@ -3358,7 +3358,7 @@ void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
         y0 += 14;
     }
     y1 = y0 + 14;
-    pal = p->unk_34 * 3;
+    pal = p->index * 3;
     if (pc->flags & 0x100) {
         item = D_800721CC[(pc->flags >> 11) - 1];
     } else {
@@ -3375,7 +3375,7 @@ void func_80018808(Piece *pc, PieceModel *model, PlayerState *p) {
             if ((pc->flags & 0xF0) == 0x50) {
                 x1 += 14;
             }
-            if (D_80079E88[type][i][rot][j] != 0) {
+            if (g_piece_shapes[type][i][rot][j] != 0) {
                 v = 10;
                 switch (pc->flags & 0xF0) {
                 case 0x10:
@@ -3543,8 +3543,8 @@ void func_80018DD8(PlayerState *p, Unk18DD8 *out) {
 
     out->x = col * 14;
     out->y = row * 14;
-    out->unk_4 = p->unk_9C;
-    out->unk_6 = p->unk_9E;
+    out->unk_4 = p->piece;
+    out->unk_6 = p->rot;
     SetRotMatrix(&p->mat);
     SetTransMatrix(&p->mat);
 }
@@ -3552,7 +3552,7 @@ void func_80018DD8(PlayerState *p, Unk18DD8 *out) {
 void func_80018E4C(PlayerState *obj, Vec *v) {
     v->x = -28;
     v->y = 336;
-    v->z = obj->unk_9A;
+    v->z = obj->next_piece;
     v->pad = 0;
     SetRotMatrix(IMPLICIT_ARG(obj));
     SetTransMatrix(obj);
@@ -3564,7 +3564,7 @@ void func_80018E98(PlayerState *p, RECT *r) {
     s32 x = (p->x.w.hi - 6) * 14;
 
     while (i > 0) {
-        if (func_80018F7C(p, p->x.w.hi, y - 1, p->unk_9E) != 0) {
+        if (Piece_Collides(p, p->x.w.hi, y - 1, p->rot) != 0) {
             i = 0;
         } else {
             y = y - 1;
@@ -3574,25 +3574,25 @@ void func_80018E98(PlayerState *p, RECT *r) {
     y *= 14;
     r->x = x;
     r->y = y;
-    r->w = p->unk_9C;
-    r->h = p->unk_9E;
+    r->w = p->piece;
+    r->h = p->rot;
     SetRotMatrix(&p->mat);
     SetTransMatrix(&p->mat);
 }
 
-s32 func_80018F7C(PlayerState *p, s16 x, s16 y, s16 rot) {
+s32 Piece_Collides(PlayerState *p, s16 x, s16 y, s16 rot) {
     s16 type;
     s32 i;
     s32 j;
 
-    type = p->unk_9C & 0xF;
-    if ((p->unk_9C & 0xF0) == 0x50) {
+    type = p->piece & 0xF;
+    if ((p->piece & 0xF0) == 0x50) {
         x -= 2;
         y++;
         for (i = 0; i < 8; i++) {
             if (y - i < 22) {
                 for (j = 0; j < 8; j++) {
-                    if (D_80079E88[type][i / 2][rot][j / 2] != 0 && p->field[y - i][x + j] != 0) {
+                    if (g_piece_shapes[type][i / 2][rot][j / 2] != 0 && p->field[y - i][x + j] != 0) {
                         return 1;
                     }
                 }
@@ -3603,7 +3603,7 @@ s32 func_80018F7C(PlayerState *p, s16 x, s16 y, s16 rot) {
     for (i = 0; i < 4; i++) {
         if (y - i < 22) {
             for (j = 0; j < 4; j++) {
-                if (D_80079E88[type][i][rot][j] != 0 && p->field[y - i][x + j] != 0) {
+                if (g_piece_shapes[type][i][rot][j] != 0 && p->field[y - i][x + j] != 0) {
                     return 1;
                 }
             }
@@ -3612,29 +3612,29 @@ s32 func_80018F7C(PlayerState *p, s16 x, s16 y, s16 rot) {
     return 0;
 }
 
-s32 func_8001910C(PlayerState *p, s16 x, s16 y, s16 rot) {
+s32 Piece_CheckRotation(PlayerState *p, s16 x, s16 y, s16 rot) {
     s16 type;
     s32 i;
     s32 j;
     s32 k;
 
-    type = p->unk_9C & 0xF;
-    if ((p->unk_9C & 0xF0) == 0x50) {
+    type = p->piece & 0xF;
+    if ((p->piece & 0xF0) == 0x50) {
         x -= 2;
         y++;
         for (i = 0; i < 8; i++) {
             if (y - i < 22) {
                 for (j = 0; j < 8; j++) {
-                    if (D_80079E88[type][i / 2][rot][j / 2] != 0 && p->field[y - i][x + j] != 0) {
+                    if (g_piece_shapes[type][i / 2][rot][j / 2] != 0 && p->field[y - i][x + j] != 0) {
                         if (type != 2 && j != 2 && j != 3) {
                             for (k = 1; k < 2; k++) {
-                                if (func_80018F7C(p, x + k * 2 + 2, y - 1, rot) == 0) {
+                                if (Piece_Collides(p, x + k * 2 + 2, y - 1, rot) == 0) {
                                     p->x.w.hi += k * 2;
                                     return 0;
                                 }
                             }
                             for (k = 1; k < 2; k++) {
-                                if (func_80018F7C(p, x - k * 2 + 2, y - 1, rot) == 0) {
+                                if (Piece_Collides(p, x - k * 2 + 2, y - 1, rot) == 0) {
                                     p->x.w.hi -= k * 2;
                                     return 0;
                                 }
@@ -3650,16 +3650,16 @@ s32 func_8001910C(PlayerState *p, s16 x, s16 y, s16 rot) {
     for (i = 0; i < 4; i++) {
         if (y - i < 22) {
             for (j = 0; j < 4; j++) {
-                if ((u32)(x + j) < 12 && D_80079E88[type][i][rot][j] != 0 && p->field[y - i][x + j] != 0) {
+                if ((u32)(x + j) < 12 && g_piece_shapes[type][i][rot][j] != 0 && p->field[y - i][x + j] != 0) {
                     if (type != 2 && j != 1) {
                         for (k = 1; k < 2; k++) {
-                            if (func_80018F7C(p, x + k, y, rot) == 0) {
+                            if (Piece_Collides(p, x + k, y, rot) == 0) {
                                 p->x.w.hi += k;
                                 return 0;
                             }
                         }
                         for (k = 1; k < 2; k++) {
-                            if (func_80018F7C(p, x - k, y, rot) == 0) {
+                            if (Piece_Collides(p, x - k, y, rot) == 0) {
                                 p->x.w.hi -= k;
                                 return 0;
                             }
@@ -3673,7 +3673,7 @@ s32 func_8001910C(PlayerState *p, s16 x, s16 y, s16 rot) {
     return 0;
 }
 
-void func_80019470(PlayerState *p) {
+void Piece_Lock(PlayerState *p) {
     s32 type;
     s16 x;
     s32 rot;
@@ -3682,25 +3682,25 @@ void func_80019470(PlayerState *p) {
     s32 j;
     u32 tmp;
 
-    if (p->unk_9C & 0x400) {
+    if (p->piece & 0x400) {
         return;
     }
-    type = p->unk_9C & 0xF;
+    type = p->piece & 0xF;
     x = p->x.w.hi;
-    rot = (s16)p->unk_9E;
+    rot = (s16)p->rot;
     y = p->y.w.hi;
     i = 0;
-    if ((p->unk_9C & 0xF0) == 0x50) {
+    if ((p->piece & 0xF0) == 0x50) {
         x -= 2;
         y += 1;
         for (; i < 8; i++) {
             if (y - i < 22) {
                 for (j = 0; j < 8; j++) {
-                    if (D_80079E88[type][i / 2][rot][j / 2] != 0) {
-                        p->field[y - i][x + j] = p->unk_9C;
-                        if (p->unk_9C & 0x100) {
+                    if (g_piece_shapes[type][i / 2][rot][j / 2] != 0) {
+                        p->field[y - i][x + j] = p->piece;
+                        if (p->piece & 0x100) {
                             p->field[y - i][x + j] |= 0x100;
-                            tmp = p->unk_9C;
+                            tmp = p->piece;
                             p->field[y - i][x + j] |= tmp & 0xF800;
                         }
                     }
@@ -3711,11 +3711,11 @@ void func_80019470(PlayerState *p) {
         for (; i < 4; i++) {
             if (y - i < 22) {
                 for (j = 0; j < 4; j++) {
-                    if (D_80079E88[type][i][rot][j] != 0) {
-                        p->field[y - i][x + j] = p->unk_9C;
-                        if (p->unk_9C & 0x100) {
+                    if (g_piece_shapes[type][i][rot][j] != 0) {
+                        p->field[y - i][x + j] = p->piece;
+                        if (p->piece & 0x100) {
                             p->field[y - i][x + j] |= 0x100;
-                            tmp = p->unk_9C;
+                            tmp = p->piece;
                             p->field[y - i][x + j] |= tmp & 0xF800;
                         }
                     }
@@ -3723,10 +3723,10 @@ void func_80019470(PlayerState *p) {
             }
         }
     }
-    p->unk_9C |= 0x400;
+    p->piece |= 0x400;
 }
 
-s32 func_8001965C(RepeatState *s, s32 pad) {
+s32 Player_UpdateDas(RepeatState *s, s32 pad) {
     s32 result = 0;
 
     if (g_pad_history[0].u.p[pad] & 0x2000) {
@@ -3761,21 +3761,21 @@ void func_80019740(PlayerState *p) {
     s32 j;
     BlockObj *o;
 
-    if ((u16)p->unk_9C >> 11) {
-        func_80048ECC(p->unk_34);
+    if ((u16)p->piece >> 11) {
+        func_80048ECC(p->index);
     }
     Sound_Play(0, 2, -1);
-    type = p->unk_9C & 0xF;
+    type = p->piece & 0xF;
     x = p->x.w.hi;
-    rot = (s16)p->unk_9E;
+    rot = (s16)p->rot;
     y = p->y.w.hi;
     i = 0;
-    if ((p->unk_9C & 0xF0) == 0x50) {
+    if ((p->piece & 0xF0) == 0x50) {
         x -= 2;
         y += 1;
         for (; i < 4; i++) {
             for (j = 0; j < 4; j++) {
-                if (D_80079E88[type][i][rot][j] != 0) {
+                if (g_piece_shapes[type][i][rot][j] != 0) {
                     o = (BlockObj *)Object_Alloc();
                     if (o != NULL) {
                         o->active = 1;
@@ -3792,7 +3792,7 @@ void func_80019740(PlayerState *p) {
     } else {
         for (; i < 4; i++) {
             for (j = 0; j < 4; j++) {
-                if (D_80079E88[type][i][rot][j] != 0) {
+                if (g_piece_shapes[type][i][rot][j] != 0) {
                     o = (BlockObj *)Object_Alloc();
                     if (o != NULL) {
                         o->active = 1;
@@ -3807,8 +3807,8 @@ void func_80019740(PlayerState *p) {
             }
         }
     }
-    p->unk_9C &= ~0x50;
-    p->unk_9C |= 0x400;
+    p->piece &= ~0x50;
+    p->piece |= 0x400;
 }
 
 void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -3825,9 +3825,9 @@ void func_80019938(MATRIX *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 t;
 
     arg3 &= 0xF;
-    r = D_8007A0C8[arg3][0] * 3 / 4 + 0x40;
-    g = D_8007A0C8[arg3][1] * 3 / 4 + 0x40;
-    b = D_8007A0C8[arg3][2] * 3 / 4 + 0x40;
+    r = g_block_colors[arg3][0] * 3 / 4 + 0x40;
+    g = g_block_colors[arg3][1] * 3 / 4 + 0x40;
+    b = g_block_colors[arg3][2] * 3 / 4 + 0x40;
 
     model.count = 6;
     model.unk02 = 0x28;
@@ -3987,8 +3987,8 @@ void func_80019FD0(PlayerState *p) {
             p->field[i][j] &= ~0x100;
         }
     }
-    p->unk_9A &= ~0x100;
-    func_80048ECC(p->unk_34);
+    p->next_piece &= ~0x100;
+    func_80048ECC(p->index);
 }
 
 s32 func_8001A040(BoardState *arg0) {
@@ -4022,7 +4022,7 @@ void func_8001A0FC(void) {
     LINE_F2 *sp;
 
     for (i = 0; i < 2; i++) {
-        g_players[i].unk_34 = i;
+        g_players[i].index = i;
         func_80015DF8(&g_players[i], &D_800E8370[i], &D_800F3F00[i]);
         sp = D_80124B70[i];
         for (j = 0; j < 800; j++, sp++) {

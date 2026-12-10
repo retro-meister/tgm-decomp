@@ -11,7 +11,7 @@ RCntSample D_80172360;
 extern u16 g_frame_count;
 s32 D_80172270;
 extern s32 D_80176920;
-extern u8 D_80079DB8[];
+extern u8 g_sfx_entries[];
 extern u8 D_8007A820[];
 extern u8 D_8007B844[];
 
@@ -57,7 +57,7 @@ int main(void) {
     Thread_Start(0, Coin_ThreadMain);
     Thread_Start(2, func_8002AC54);
     Sound_Init();
-    Sound_LoadVab(0, D_8007A820, D_8007B844, D_80079DB8);
+    Sound_LoadVab(0, D_8007A820, D_8007B844, g_sfx_entries);
     func_80042F24();
     a = ZnPadRead(1);
     b = ZnPadRead(2);

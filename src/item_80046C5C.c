@@ -69,7 +69,7 @@ void func_80046C5C(PlayerTask *task) {
         }
         break;
     case 2:
-        if (p->unk_25 == 100) {
+        if (p->phase == 100) {
             p->flags |= 0x2008;
             task->step++;
         }

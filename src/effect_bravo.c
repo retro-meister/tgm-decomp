@@ -67,9 +67,9 @@ void func_8003E0D0(Task8003E0D0 *t) {
     case 0:
         t->unk_05 = 1;
         if (D_801C1208 & 0x100) {
-            x = (owner->unk_34 == 0) ? 0x3C : 0x104;
+            x = (owner->index == 0) ? 0x3C : 0x104;
         } else if (D_801C1208 & 8) {
-            x = (owner->unk_34 == 0) ? 0x3C : 0x104;
+            x = (owner->index == 0) ? 0x3C : 0x104;
         } else {
             x = 0xA0;
         }
@@ -103,9 +103,9 @@ void func_8003E0D0(Task8003E0D0 *t) {
             }
         }
         if (D_801C1208 & 0x100) {
-            x = (owner->unk_34 == 0) ? 0xC : 0xD4;
+            x = (owner->index == 0) ? 0xC : 0xD4;
         } else if (D_801C1208 & 8) {
-            x = (owner->unk_34 == 0) ? 0xC : 0xD4;
+            x = (owner->index == 0) ? 0xC : 0xD4;
         } else {
             x = 0x70;
         }

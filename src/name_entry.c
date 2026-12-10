@@ -208,7 +208,7 @@ u8 D_8007A308[7] = { 0, 6, 1, 0x0A, 2, 0x0B, 0x0C };
 s32 func_80051F98(NameEntry *e, PlayerState *p) {
     if (e->state != 0) {
         func_80052D1C(e, p);
-        func_80052A88(e, p->unk_34);
+        func_80052A88(e, p->index);
         if (e->state == 1) {
             if (--e->timer == 0) {
                 e->name[e->cursor] = 'y';
@@ -224,7 +224,7 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
             return 0;
         }
         Sound_Play(0, 9, -1);
-        func_80052BF8(p->unk_34);
+        func_80052BF8(p->index);
         e->timer = 1800;
         *(Str2 *)e->name = *(Str2 *)"A";
         e->holdL = !e->holdR;
@@ -234,8 +234,8 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
         e->state++;
         break;
     case 1:
-        if (!(g_pad_history[0].u.p[p->unk_34] & 0x10)) {
-            if (g_pad_pressed[p->unk_34] & 0x80) {
+        if (!(g_pad_history[0].u.p[p->index] & 0x10)) {
+            if (g_pad_pressed[p->index] & 0x80) {
                 if (e->name[e->cursor] == 'y') {
                     e->state++;
                     break;
@@ -260,29 +260,29 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
                 e->name[e->cursor + 1] = 0;
             }
         }
-        if (!(g_pad_history[0].u.p[p->unk_34] & 0x80)) {
-            if (g_pad_pressed[p->unk_34] & 0x10) {
+        if (!(g_pad_history[0].u.p[p->index] & 0x80)) {
+            if (g_pad_pressed[p->index] & 0x10) {
                 if (e->cursor > 0 && e->cursor < 4) {
                     e->name[e->cursor] = 0;
                     e->cursor--;
                 }
             }
         }
-        if (g_pad_history[0].u.p[p->unk_34] & 0x2000) {
+        if (g_pad_history[0].u.p[p->index] & 0x2000) {
             if (e->holdL < 30) {
                 e->holdL++;
             }
         } else {
             e->holdL = 0;
         }
-        if ((g_pad_history[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30) {
+        if ((g_pad_history[0].u.p[p->index] & 0x2000) && e->holdL >= 30) {
             if (e->rptL < 5) {
                 e->rptL++;
             }
         }
-        if ((g_pad_pressed[p->unk_34] & 0x2000) ||
-            ((g_pad_history[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30)) {
-            if ((g_pad_history[0].u.p[p->unk_34] & 0x2000) && e->holdL >= 30) {
+        if ((g_pad_pressed[p->index] & 0x2000) ||
+            ((g_pad_history[0].u.p[p->index] & 0x2000) && e->holdL >= 30)) {
+            if ((g_pad_history[0].u.p[p->index] & 0x2000) && e->holdL >= 30) {
                 if (e->rptL < 5) {
                     break;
                 }
@@ -301,21 +301,21 @@ s32 func_80051F98(NameEntry *e, PlayerState *p) {
             e->name[e->cursor] = *D_8007A1E8[e->idx];
             e->name[e->cursor + 1] = 0;
         }
-        if (g_pad_history[0].u.p[p->unk_34] & 0x8000) {
+        if (g_pad_history[0].u.p[p->index] & 0x8000) {
             if (e->holdR < 30) {
                 e->holdR++;
             }
         } else {
             e->holdR = 0;
         }
-        if ((g_pad_history[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30) {
+        if ((g_pad_history[0].u.p[p->index] & 0x8000) && e->holdR >= 30) {
             if (e->rptR < 5) {
                 e->rptR++;
             }
         }
-        if ((g_pad_pressed[p->unk_34] & 0x8000) ||
-            ((g_pad_history[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30)) {
-            if ((g_pad_history[0].u.p[p->unk_34] & 0x8000) && e->holdR >= 30) {
+        if ((g_pad_pressed[p->index] & 0x8000) ||
+            ((g_pad_history[0].u.p[p->index] & 0x8000) && e->holdR >= 30)) {
+            if ((g_pad_history[0].u.p[p->index] & 0x8000) && e->holdR >= 30) {
                 if (e->rptR < 5) {
                     break;
                 }
@@ -391,7 +391,7 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
                 D_80170330.e[i].grade = p->grade;
                 strcpy(D_80170330.e[i].name, n->name);
                 D_80170330.e[i].score = p->unk_58;
-                D_80170330.e[i].time = p->unk_62;
+                D_80170330.e[i].time = p->level;
                 D_80170330.e[i].unk_0E = p->unk_35;
             } else if (i > pos) {
                 D_80170330.e[i] = tmp.e[i - 1];
@@ -408,7 +408,7 @@ void func_800527B0(NameEntry *n, PlayerState *p) {
                 D_80171198.e[i].grade = p->grade;
                 strcpy(D_80171198.e[i].name, n->name);
                 D_80171198.e[i].score = p->unk_58;
-                D_80171198.e[i].time = p->unk_62;
+                D_80171198.e[i].time = p->level;
                 D_80171198.e[i].unk_0E = p->unk_35;
             } else if (i > pos) {
                 D_80171198.e[i] = tmp.e[i - 1];
@@ -501,7 +501,7 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
     hud = &D_801602A0[g_db_index];
 
     for (i = 0; i < 7; i++) {
-        pos = &D_8007A178[mode + p->unk_34][i];
+        pos = &D_8007A178[mode + p->index][i];
         if (i == 1) {
             if (arg0->unk_14 & 7) {
                 D_8007A308[1] = ((arg0->unk_14 & 7) >> 1) + 3;
@@ -516,14 +516,14 @@ void func_80052D1C(Unk52D1CArg0 *arg0, PlayerState *p) {
                 D_8007A308[3] = 10;
             }
         }
-        sp = &hud->sprt[p->unk_34][D_8007A308[i]];
+        sp = &hud->sprt[p->index][D_8007A308[i]];
         sp->x0 = pos->x;
         sp->y0 = pos->y;
         Ot_AddPrim(ot, sp);
     }
-    Ot_AddPrim(ot, &hud->tpage[p->unk_34]);
+    Ot_AddPrim(ot, &hud->tpage[p->index]);
 
-    pos = &D_8007A178[mode + p->unk_34][0];
+    pos = &D_8007A178[mode + p->index][0];
     strcpy(buf, func_800295B8(p->unk_58));
     func_80046524(pos->x, 158, buf, 0xFF);
 }

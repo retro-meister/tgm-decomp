@@ -98,7 +98,7 @@ void func_8004C634(PlayerTask *task) {
             if (obj != NULL) {
                 obj->active = 1;
                 obj->type = 2;
-                obj->arg = other->unk_34;
+                obj->arg = other->index;
                 obj->unk_08 = 45;
             }
             other->flags |= 0x2008;
@@ -109,7 +109,7 @@ void func_8004C634(PlayerTask *task) {
     case 1:
         task->unk_02--;
         if (task->unk_02 == 0) {
-            other->unk_9A = (other->unk_9A & 0xFF0F) | 0x20;
+            other->next_piece = (other->next_piece & 0xFF0F) | 0x20;
             task->step++;
         }
         break;
@@ -203,7 +203,7 @@ void func_8004C7D0(PlayerTask *task) {
         break;
     case 2:
         if (w->unk_35C > 0) {
-            if (g_pad_pressed[other->unk_34] & 0x2000) {
+            if (g_pad_pressed[other->index] & 0x2000) {
                 w->unk_360++;
                 if ((u8)(w->unk_360 % 3) == 0) {
                     w->col++;
@@ -211,7 +211,7 @@ void func_8004C7D0(PlayerTask *task) {
                 w->col = (w->col < 0) ? 0 : (w->col >= 10) ? 9 : w->col;
                 w->cursorX = w->col * 0xE - 0x46;
             }
-            if (g_pad_pressed[other->unk_34] & 0x8000) {
+            if (g_pad_pressed[other->index] & 0x8000) {
                 w->unk_361++;
                 if ((u8)(w->unk_361 % 3) == 0) {
                     w->col--;
@@ -488,7 +488,7 @@ void func_8004DAEC(POLY_G4 *poly, s16 amount) {
 }
 
 s16 func_8004DB70(PlayerState *p) {
-    if ((p->unk_9C & 0xF) == 2 && ((s16)p->unk_9E == 1 || (s16)p->unk_9E == 3)) {
+    if ((p->piece & 0xF) == 2 && ((s16)p->rot == 1 || (s16)p->rot == 3)) {
         return p->x.w.hi + 1;
     }
     return p->x.w.hi;

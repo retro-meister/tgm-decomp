@@ -36,7 +36,7 @@ typedef struct {
     u8 pad0E[0xAA];
     CubeWork work;
 } CubeObj;
-extern u8 D_8007A0C8[][3];
+extern u8 g_block_colors[][3];
 s32 rand(void);
 void SetPolyF4(POLY_F4 *p);
 s32 rsin(s32 a);
@@ -86,7 +86,7 @@ void func_80031CCC(CubeObj *o) {
         sx = 0xE;
         sz = 0xA;
     }
-    tbl = D_8007A0C8[0];
+    tbl = g_block_colors[0];
     color = o->color;
     c = tbl + (color & 0xF) * 3;
     row = o->row;

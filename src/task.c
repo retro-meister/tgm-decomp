@@ -51,7 +51,7 @@ typedef struct {
 } DropTask;
 TASK_LAYOUT(DropTask, player);
 extern u8 D_801859B8[];
-extern u8 D_8007A0C8[][3];
+extern u8 g_block_colors[][3];
 extern u16 g_frame_count;
 void SetTile(TILE *p);
 typedef struct {
@@ -326,18 +326,18 @@ void func_8004DE74(DropTask *task) {
             task->timer = 50;
             task->color = rand() % 7 + 2;
             task->count = 0;
-            D_801859B8[other->unk_34] = task->color;
+            D_801859B8[other->index] = task->color;
             SetTile(&w->tile[0]);
             w->tile[0].w = 0x38;
             w->tile[0].h = 0x38;
             w->tile[1] = w->tile[0];
             c = task->color;
-            w->tile[0].r0 = D_8007A0C8[c][0];
-            w->tile[0].g0 = D_8007A0C8[c][1];
-            w->tile[0].b0 = D_8007A0C8[c][2];
-            w->tile[1].r0 = D_8007A0C8[c][0];
-            w->tile[1].g0 = D_8007A0C8[c][1];
-            w->tile[1].b0 = D_8007A0C8[c][2];
+            w->tile[0].r0 = g_block_colors[c][0];
+            w->tile[0].g0 = g_block_colors[c][1];
+            w->tile[0].b0 = g_block_colors[c][2];
+            w->tile[1].r0 = g_block_colors[c][0];
+            w->tile[1].g0 = g_block_colors[c][1];
+            w->tile[1].b0 = g_block_colors[c][2];
             task->step++;
         }
         break;
@@ -352,12 +352,12 @@ void func_8004DE74(DropTask *task) {
     case 2:
         if (D_801C1208 & 0x100) {
             x = 0x3C;
-            if (other->unk_34 != 0) {
+            if (other->index != 0) {
                 x = 0x104;
             }
         } else if (D_801C1208 & 8) {
             x = 0x3C;
-            if (other->unk_34 != 0) {
+            if (other->index != 0) {
                 x = 0x104;
             }
         } else {
@@ -366,17 +366,17 @@ void func_8004DE74(DropTask *task) {
         Text_Print(x - 40, 100, "ROULETTE!!", 1);
         if (!(g_frame_count & 7)) {
             c = rand() % 7 + 2;
-            w->tile[0].r0 = D_8007A0C8[c][0];
-            w->tile[0].g0 = D_8007A0C8[c][1];
-            w->tile[0].b0 = D_8007A0C8[c][2];
-            w->tile[1].r0 = D_8007A0C8[c][0];
-            w->tile[1].g0 = D_8007A0C8[c][1];
-            w->tile[1].b0 = D_8007A0C8[c][2];
+            w->tile[0].r0 = g_block_colors[c][0];
+            w->tile[0].g0 = g_block_colors[c][1];
+            w->tile[0].b0 = g_block_colors[c][2];
+            w->tile[1].r0 = g_block_colors[c][0];
+            w->tile[1].g0 = g_block_colors[c][1];
+            w->tile[1].b0 = g_block_colors[c][2];
             task->color = c;
-            D_801859B8[other->unk_34] = task->color;
+            D_801859B8[other->index] = task->color;
         }
         func_8004EAC8(task);
-        if (g_pad_pressed[other->unk_34] & 0x98) {
+        if (g_pad_pressed[other->index] & 0x98) {
             task->timer = 1;
         }
         if (--task->timer == 0) {

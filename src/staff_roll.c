@@ -36,7 +36,7 @@ typedef struct {
 Unk801606D0 *D_801606D0[2];
 void SetSemiTrans(void *p, s32 abe);
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
-#define SET_SPEED(s, p) if (g_pad_history[0].u.p[p->unk_34] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
+#define SET_SPEED(s, p) if (g_pad_history[0].u.p[p->index] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
 extern char *D_8007A6D8[6];
 extern u8 D_8007A6F0[6];
 
@@ -151,14 +151,14 @@ void func_80053178(PlayerState *p) {
     s32 n;
     s32 idx;
 
-    idx = p->unk_34;
+    idx = p->index;
     D_801606D0[0] = (Unk801606D0 *)RAM_PTR(0x801DEFD0);
     D_801606D0[1] = (Unk801606D0 *)RAM_PTR(0x801E7400);
     s = D_801606D0[idx];
     memset(s, 0, sizeof(*s));
     n = 0;
     if (D_801C1208 & 0x100) {
-        n = p->unk_34 + 1;
+        n = p->index + 1;
     }
     s->unk_0C = n;
     s->x = D_8007A6D0[n];
@@ -188,7 +188,7 @@ s32 func_8005326C(PlayerState *p) {
     s32 gr;
     s32 b;
 
-    s = func_80053144(p->unk_34);
+    s = func_80053144(p->index);
     ot = &g_db->ot[0x59];
     ot2 = &g_db->ot[0x58];
 
@@ -205,7 +205,7 @@ s32 func_8005326C(PlayerState *p) {
         for (j = 0; j < 2; j++) {
             q = &D_801606E0[j];
             for (i = 37; i < 38; i++) {
-                sp = &q->sprt[p->unk_34][i];
+                sp = &q->sprt[p->index][i];
                 sp->r0 = D_8007A508[i].r;
                 sp->g0 = D_8007A508[i].g;
                 sp->b0 = D_8007A508[i].b;
@@ -250,7 +250,7 @@ s32 func_8005326C(PlayerState *p) {
         last = 0;
         q = &D_801606E0[g_db_index];
         for (i = 0; i < 38; i++) {
-            sp = &q->sprt[p->unk_34][i];
+            sp = &q->sprt[p->index][i];
             if (D_8007A508[i].unk_00 != 0) {
                 sum += D_8007A508[i].unk_06;
                 y = i * 8 + (200 - s->unk_0A) + sum;
@@ -277,7 +277,7 @@ s32 func_8005326C(PlayerState *p) {
                 }
             }
         }
-        Ot_AddPrim(ot, &q->tpage[p->unk_34]);
+        Ot_AddPrim(ot, &q->tpage[p->index]);
         if (last == 100) {
             s->timer = 300;
             s->state++;
@@ -289,7 +289,7 @@ s32 func_8005326C(PlayerState *p) {
         }
         Ot_AddPrim(ot2, &s->tpage[g_db_index]);
         q = &D_801606E0[g_db_index];
-        sp = &q->sprt[p->unk_34][37];
+        sp = &q->sprt[p->index][37];
         y = 100;
         setXY0(sp, s->x, y);
         if (s->timer & 4) {
@@ -298,7 +298,7 @@ s32 func_8005326C(PlayerState *p) {
             setRGB0(sp, 0, 0xFF, 0);
         }
         Ot_AddPrim(ot, sp);
-        Ot_AddPrim(ot, &q->tpage[p->unk_34]);
+        Ot_AddPrim(ot, &q->tpage[p->index]);
         if (D_801C1208 & 3) {
             break;
         }
@@ -308,13 +308,13 @@ s32 func_8005326C(PlayerState *p) {
             break;
         }
         q = D_801606E0;
-        q->sprt[p->unk_34][37].r0 = 0xEE;
-        q->sprt[p->unk_34][37].g0 = 0xEE;
-        q->sprt[p->unk_34][37].b0 = 0;
+        q->sprt[p->index][37].r0 = 0xEE;
+        q->sprt[p->index][37].g0 = 0xEE;
+        q->sprt[p->index][37].b0 = 0;
         q++;
-        q->sprt[p->unk_34][37].r0 = 0xEE;
-        q->sprt[p->unk_34][37].g0 = 0xEE;
-        q->sprt[p->unk_34][37].b0 = 0;
+        q->sprt[p->index][37].r0 = 0xEE;
+        q->sprt[p->index][37].g0 = 0xEE;
+        q->sprt[p->index][37].b0 = 0;
         s->state++;
         break;
     case 3:
@@ -324,7 +324,7 @@ s32 func_8005326C(PlayerState *p) {
         Ot_AddPrim(ot2, &s->tpage[g_db_index]);
         y = 100;
         q = &D_801606E0[g_db_index];
-        sp = &q->sprt[p->unk_34][37];
+        sp = &q->sprt[p->index][37];
         setXY0(sp, s->x, y);
         if (!(D_801C1208 & 3)) {
             SET_SPEED(s, p);
@@ -343,7 +343,7 @@ s32 func_8005326C(PlayerState *p) {
             sp->b0 = b;
         }
         Ot_AddPrim(ot, sp);
-        Ot_AddPrim(ot, &q->tpage[p->unk_34]);
+        Ot_AddPrim(ot, &q->tpage[p->index]);
         if (r > 0 || gr > 0 || b > 0) {
             break;
         }
@@ -371,7 +371,7 @@ s32 func_80053C6C(PlayerState *p) {
     s32 c;
     s32 t;
 
-    idx = p->unk_34;
+    idx = p->index;
     s = func_80053144(idx);
     switch (s->state) {
     case 0:
@@ -397,7 +397,7 @@ s32 func_80053C6C(PlayerState *p) {
         if (s->timer % 50 == 0) {
             func_80053FB8(p);
         }
-        if (g_pad_pressed[p->unk_34] & 0xF0F0) {
+        if (g_pad_pressed[p->index] & 0xF0F0) {
             if (++s->count % 10 == 0) {
                 func_80053FB8(p);
             }
@@ -444,12 +444,12 @@ void func_80053FB8(PlayerState *p) {
 
     if (D_801C1208 & 0x100) {
         x = 0x104;
-        if (p->unk_34 == 0) {
+        if (p->index == 0) {
             x = 0x3C;
         }
     } else if (D_801C1208 & 8) {
         x = 0x104;
-        if (p->unk_34 == 0) {
+        if (p->index == 0) {
             x = 0x3C;
         }
     } else {

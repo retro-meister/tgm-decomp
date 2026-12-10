@@ -458,7 +458,7 @@ void func_80047BE4(void) {
     }
     if (!(D_801C1208 & 0x20000)) {
         for (i = 0; i < 2; i++) {
-            v = g_players[i].unk_9A;
+            v = g_players[i].next_piece;
             if (v & 0x100) {
                 v >>= 11;
                 if (v != 0) {
@@ -992,8 +992,8 @@ void func_80048F08(ItemNode *node) {
     if (type != 0) {
         drawn = 0;
         p = node->player;
-        cnt[p->unk_34]++;
-        kind[p->unk_34] = type;
+        cnt[p->index]++;
+        kind[p->index] = type;
         cur = node->next;
         for (i = 0; i < 5 && cur != NULL; i++) {
             node = cur;
@@ -1002,12 +1002,12 @@ void func_80048F08(ItemNode *node) {
             type = side;
             if (type != 0) {
                 p = node->player;
-                side = p->unk_34;
-                cnt[p->unk_34]++;
-                kind[p->unk_34] = type;
+                side = p->index;
+                cnt[p->index]++;
+                kind[p->index] = type;
                 side ^= type - 1;
                 if (!(cnt[0] == 1 && cnt[1] == 1 && kind[0] == kind[1])) {
-                    if (!(cnt[p->unk_34] == 1 && p->unk_AB == node->unk_01)) {
+                    if (!(cnt[p->index] == 1 && p->unk_AB == node->unk_01)) {
                         slot[side]++;
                         s = &prims->sprt[side][i];
                         k = node->unk_01;
@@ -1284,7 +1284,7 @@ void func_80049680(PlayerTask *task) {
         other->flags &= ~8;
         other->flags &= ~0x2000;
         if (task->unk_02 != 0) {
-            other->unk_25 = 30;
+            other->phase = 30;
         }
         task->step++;
         p->unk_AB = 0;

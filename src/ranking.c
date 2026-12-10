@@ -103,16 +103,16 @@ void func_80044630(s32 arg0) {
     switch (arg0) {
     case -1:
         for (i = 0; i < 3; i++) {
-            D_800746D8[i].time = D_80073CC4[2 - i];
-            D_800746D8[i + 3].time = D_80073CC4[2 - i];
+            D_800746D8[i].time = g_section_levels[2 - i];
+            D_800746D8[i + 3].time = g_section_levels[2 - i];
             D_80170330[i] = D_800746D8[i];
             D_80171198[i] = D_800746D8[i + 3];
         }
         break;
     case 0:
         for (i = 0; i < 3; i++) {
-            D_800746D8[i].time = D_80073CC4[2 - i];
-            D_800746D8[i + 3].time = D_80073CC4[2 - i];
+            D_800746D8[i].time = g_section_levels[2 - i];
+            D_800746D8[i + 3].time = g_section_levels[2 - i];
             D_80170330[i] = D_800746D8[i];
             D_80171198[i] = D_800746D8[i + 3];
         }
@@ -130,10 +130,10 @@ void func_80044630(s32 arg0) {
 s32 func_80044854(s16 x) {
     s32 i;
     for (i = 0; i < 9; i++) {
-        if (D_80073CC4[i] >= x) {
+        if (g_section_levels[i] >= x) {
             return i;
         }
-        if (i < 9 && x < D_80073CC4[i + 1]) {
+        if (i < 9 && x < g_section_levels[i + 1]) {
             return i + 1;
         }
     }
@@ -693,10 +693,10 @@ void func_8004626C(void) {
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
-            if (D_80170330[i].time >= D_80073CC4[9]) {
+            if (D_80170330[i].time >= g_section_levels[9]) {
                 hit = 1;
             }
-        } else if (D_80171198[i - 3].time >= D_80073CC4[9]) {
+        } else if (D_80171198[i - 3].time >= g_section_levels[9]) {
             hit = 1;
         }
         p = &h->shadeA[i];
@@ -721,10 +721,10 @@ void func_8004626C(void) {
     for (i = 0; i < 6; i++) {
         hit = 0;
         if (i < 3) {
-            if (D_80170330[i].time >= D_80073CC4[9]) {
+            if (D_80170330[i].time >= g_section_levels[9]) {
                 hit = 1;
             }
-        } else if (D_80171198[i - 3].time >= D_80073CC4[9]) {
+        } else if (D_80171198[i - 3].time >= g_section_levels[9]) {
             hit = 1;
         }
         p = &h->shadeA[i];

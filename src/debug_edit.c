@@ -154,10 +154,10 @@ void func_8001DE14(s16 *done) {
             sel %= 3;
             switch (mode) {
             case 1:
-                x = p->unk_9A;
+                x = p->next_piece;
                 break;
             case 2:
-                x = p->unk_9C;
+                x = p->piece;
                 break;
             default:
                 x = edit;
@@ -205,10 +205,10 @@ void func_8001DE14(s16 *done) {
             }
             switch (mode) {
             case 1:
-                p->unk_9A = x;
+                p->next_piece = x;
                 break;
             case 2:
-                p->unk_9C = x;
+                p->piece = x;
                 break;
             default:
                 edit = x;
@@ -280,10 +280,10 @@ void func_8001DE14(s16 *done) {
         }
         switch (mode) {
         case 1:
-            cur = p->unk_9A;
+            cur = p->next_piece;
             break;
         case 2:
-            cur = p->unk_9C;
+            cur = p->piece;
             break;
         case 3:
             cur = edit;

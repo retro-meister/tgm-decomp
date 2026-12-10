@@ -77,12 +77,12 @@ void func_8001A3E0(PlayerState *p) {
     }
     if (count < 10) {
         p->unk_A8 = 0;
-        Sound_KeyOff(p->unk_34 + 6);
+        Sound_KeyOff(p->index + 6);
         p->flags &= ~0x4000;
     } else if (count != p->unk_A8) {
         p->unk_A8 = count;
-        Sound_Play(0, 8, p->unk_34 + 6);
-        SsUtSetVVol(p->unk_34 + 6, count * 2, count * 2);
+        Sound_Play(0, 8, p->index + 6);
+        SsUtSetVVol(p->index + 6, count * 2, count * 2);
     }
 }
 
@@ -134,9 +134,9 @@ void func_8001A5A8(PlayerState *p) {
             o->active = 1;
             o->type = 7;
             o->arg = n - 1;
-            o->unk_0E = p->unk_34 == 0 ? 0x200 : 0x400;
+            o->unk_0E = p->index == 0 ? 0x200 : 0x400;
             if (D_801C1208 & 0x100) {
-                if (p->unk_34) {
+                if (p->index) {
                     o->unk_AA = 0xF7;
                 } else {
                     o->unk_AA = 0x2B;
@@ -158,7 +158,7 @@ void func_8001A664(PlayerState *p) {
         x = 0x70;
         if (D_801C1208 & 0x100) {
             x = 0xA;
-            if (p->unk_34 != 0) {
+            if (p->index != 0) {
                 x = 0xD6;
             }
         }
@@ -178,8 +178,8 @@ void func_8001A6E4(PlayerState *p, u8 col, u8 row, u32 lines) {
             p->field[i][j] &= ~0x100;
         }
     }
-    p->unk_9A &= ~0x100;
-    func_80048ECC(p->unk_34);
+    p->next_piece &= ~0x100;
+    func_80048ECC(p->index);
     for (y = 1; y < 21; y++) {
         if (lines & (1 << y)) {
             for (x = 1; x < 11; x++) {
@@ -212,7 +212,7 @@ void func_8001A834(PlayerState *p) {
 
     tries = 0;
     p->unk_38 = 0;
-    p->unk_9A = (p->unk_9A | 0x100) & 0x7FF;
+    p->next_piece = (p->next_piece | 0x100) & 0x7FF;
     do {
         level = 9;
         if (p->unk_54 < 18000) {
@@ -239,7 +239,7 @@ void func_8001A834(PlayerState *p) {
         }
         tries++;
     } while (tries < 10000);
-    p->unk_9A |= (piece + 1) << 11;
+    p->next_piece |= (piece + 1) << 11;
     p->bag_count++;
     if (p->bag_count == 10) {
         p->bag_count = 0;

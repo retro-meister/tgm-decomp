@@ -14,7 +14,7 @@ typedef struct {
 Panel D_8012B058[2];
 u16 D_8012B04A;
 u16 D_8012B050[2];
-extern s32 D_80072C84[];
+extern s32 g_gravity_table[];
 u16 D_8012B054[2];
 typedef struct {
     s16 w;
@@ -38,7 +38,7 @@ extern u32 D_80073D2C;
 extern u8 D_80073D30;
 extern u8 D_80073D31;
 extern u32 D_80073D34;
-extern s16 D_80073CC4[];
+extern s16 g_section_levels[];
 typedef struct {
     u8 pad_00[0x62];
     u16 unk_62;
@@ -284,7 +284,7 @@ void func_80028518(s32 x, s32 y, u8 *str, PlayerState *ps) {
                 p->v0 = 0x7B;
                 p->clut = D_8012B04A;
                 if (ps != NULL) {
-                    if (D_80072C84[ps->unk_62] / 0x10000 >= 20 || (ps->flags & 0x800000)) {
+                    if (g_gravity_table[ps->level] / 0x10000 >= 20 || (ps->flags & 0x800000)) {
                         p->clut = 0x43E;
                     }
                 }
@@ -327,7 +327,7 @@ void func_80028688(s32 x, s32 y, u8 *str, PlayerState *ps) {
                 p->v0 = 0x6D;
                 p->clut = D_8012B04A;
                 if (ps != NULL) {
-                    if (D_80072C84[ps->unk_62] / 0x10000 >= 20 || (ps->flags & 0x800000)) {
+                    if (g_gravity_table[ps->level] / 0x10000 >= 20 || (ps->flags & 0x800000)) {
                         p->clut = 0x43E;
                     }
                 }
@@ -710,7 +710,7 @@ void func_800296A4(u8 arg0) {
                 }
                 a->u0 = u;
                 a->v0 = v;
-            } else if (D_80072C84[p->unk_62] / 0x10000 >= 20 || (p->flags & 0x800000)) {
+            } else if (g_gravity_table[p->level] / 0x10000 >= 20 || (p->flags & 0x800000)) {
                 a->clut = GetClut(0x3E0, 0x10);
             } else {
                 a->clut = D_8012B04A;
@@ -743,7 +743,7 @@ void func_800296A4(u8 arg0) {
                 }
                 b->u0 = u;
                 b->v0 = v;
-            } else if (D_80072C84[p2->unk_62] / 0x10000 >= 20 || (p2->flags & 0x800000)) {
+            } else if (g_gravity_table[p2->level] / 0x10000 >= 20 || (p2->flags & 0x800000)) {
                 b->clut = GetClut(0x3E0, 0x10);
             } else {
                 b->clut = D_8012B04A;
@@ -835,12 +835,12 @@ s32 func_80029DDC(void) {
                 return 0;
             }
             if (lv1 != 0) {
-                if (D_800724D4 == p1->unk_62) {
+                if (D_800724D4 == p1->level) {
                     return 0;
                 }
                 if (p1->unk_4C == 0 && !(D_801C1208 & 8)) {
-                    p1->unk_62 = D_80073CC4[lv1 - 1] - 1;
-                    D_800724D4 = p1->unk_62;
+                    p1->level = g_section_levels[lv1 - 1] - 1;
+                    D_800724D4 = p1->level;
                 } else {
                     if (p1->unk_66 >= 9) {
                         return 0;
@@ -850,20 +850,20 @@ s32 func_80029DDC(void) {
                     if (!(D_801C1208 & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
-                    D_800724D4 = p1->unk_62;
-                    if (p1->unk_62 >= p2->unk_62) {
+                    D_800724D4 = p1->level;
+                    if (p1->level >= p2->level) {
                         return p1->unk_66;
                     }
                     goto end;
                 }
             }
             if (lv2 != 0) {
-                if (D_800724D8 == p2->unk_62) {
+                if (D_800724D8 == p2->level) {
                     return 0;
                 }
                 if (p2->unk_4C == 0 && !(D_801C1208 & 8)) {
-                    p2->unk_62 = D_80073CC4[lv2 - 1] - 1;
-                    D_800724D8 = p2->unk_62;
+                    p2->level = g_section_levels[lv2 - 1] - 1;
+                    D_800724D8 = p2->level;
                 } else {
                     if (p2->unk_66 >= 9) {
                         return 0;
@@ -873,8 +873,8 @@ s32 func_80029DDC(void) {
                     if (!(D_801C1208 & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
-                    D_800724D8 = p2->unk_62;
-                    if (p2->unk_62 >= p1->unk_62) {
+                    D_800724D8 = p2->level;
+                    if (p2->level >= p1->level) {
                         return p2->unk_66;
                     }
                 }
@@ -882,15 +882,15 @@ s32 func_80029DDC(void) {
         end:
             return 0;
         } else {
-            if (D_800724D4 == p1->unk_62) {
+            if (D_800724D4 == p1->level) {
                 return 0;
             }
             if (lv1 == 0) {
                 return 0;
             }
             if (p1->unk_4C == 0 && !(D_801C1208 & 8)) {
-                p1->unk_62 = D_80073CC4[lv1 - 1] - 1;
-                D_800724D4 = p1->unk_62;
+                p1->level = g_section_levels[lv1 - 1] - 1;
+                D_800724D4 = p1->level;
             } else {
                 if (p1->unk_66 < 9) {
                     p1->unk_66++;
@@ -899,27 +899,27 @@ s32 func_80029DDC(void) {
                         Sound_Play(0, 0x1B, -1);
                     }
                 }
-                D_800724D4 = p1->unk_62;
+                D_800724D4 = p1->level;
                 return p1->unk_66;
             }
         }
     } else if (active & 0x10) {
-        if (D_800724D8 == p2->unk_62) {
+        if (D_800724D8 == p2->level) {
             return 0;
         }
         if (lv2 == 0) {
             return 0;
         }
         if (p2->unk_4C == 0 && !(D_801C1208 & 8)) {
-            p2->unk_62 = D_80073CC4[lv2 - 1] - 1;
-            D_800724D8 = p2->unk_62;
+            p2->level = g_section_levels[lv2 - 1] - 1;
+            D_800724D8 = p2->level;
         } else if (p2->unk_66 < 9) {
             p2->unk_66++;
             func_8002A228(p2);
             if (!(D_801C1208 & 8)) {
                 Sound_Play(0, 0x1B, -1);
             }
-            D_800724D8 = p2->unk_62;
+            D_800724D8 = p2->level;
             return p2->unk_66;
         }
         return 0;
@@ -941,7 +941,7 @@ s32 func_8002A2E8(Unk8002A2E8 *p)
     s32 i;
 
     for (i = p->unk_66; i < 10; i++) {
-        if (p->unk_62 >= D_80073CC4[i]) {
+        if (p->unk_62 >= g_section_levels[i]) {
             return i + 1;
         }
     }
@@ -953,7 +953,7 @@ s16 func_8002A33C(s16 level)
     if (level >= 10) {
         level = 9;
     }
-    return D_80073CC4[level];
+    return g_section_levels[level];
 }
 
 s32 func_8002A378(PlayerState *p) {
@@ -989,7 +989,7 @@ void func_8002A460(PlayerState *p) {
     if (p->flags & 0x300000) {
         return;
     }
-    if (p->unk_62 < D_80073CC4[9]) {
+    if (p->level < g_section_levels[9]) {
         return;
     }
     func_80053178(p);
@@ -1015,9 +1015,9 @@ void func_8002A580(PlayerState *p) {
     Object *o;
 
     if (!(D_801C1208 & 0x100)) {
-        e = &D_80072294[0][p->unk_34][2];
+        e = &D_80072294[0][p->index][2];
     } else {
-        e = &D_80072384[p->unk_34][2];
+        e = &D_80072384[p->index][2];
     }
     o = Object_Alloc();
     if (o != NULL) {
@@ -1129,10 +1129,10 @@ void func_8002A7D4(u8 arg0) {
         if (i == 0) {
             ps = ps0;
         }
-        if (ps->unk_62 > D_80073CC4[9]) {
-            ps->unk_62 = D_80073CC4[9];
+        if (ps->level > g_section_levels[9]) {
+            ps->level = g_section_levels[9];
         }
-        lv = clamp(D_80072C84[(s16)ps->unk_62] / 0x10000);
+        lv = clamp(g_gravity_table[(s16)ps->level] / 0x10000);
         if (ps->flags & 0x800000) {
             lv = 20;
         }
@@ -1185,18 +1185,18 @@ void func_8002A7D4(u8 arg0) {
             Ot_AddPrim(ot, bar);
         }
         n = ps->unk_66;
-        if (D_80073CC4[(s16)(n < 10 ? n : 9)] > D_80073CC4[9]) {
-            lim = D_80073CC4[9];
+        if (g_section_levels[(s16)(n < 10 ? n : 9)] > g_section_levels[9]) {
+            lim = g_section_levels[9];
         } else {
-            lim = D_80073CC4[(s16)(n < 10 ? n : 9)];
+            lim = g_section_levels[(s16)(n < 10 ? n : 9)];
         }
-        if (ps->unk_62 > lim) {
-            ps->unk_62 = lim;
+        if (ps->level > lim) {
+            ps->level = lim;
         }
         if (pos[i][0].enable != 0) {
             x = pos[i][0].x;
             y = pos[i][0].y;
-            sprintf(buf, "%3d", ps->unk_62);
+            sprintf(buf, "%3d", ps->level);
             func_80028518(x, y, buf, ps);
         }
         if (pos[i][2].enable != 0) {
