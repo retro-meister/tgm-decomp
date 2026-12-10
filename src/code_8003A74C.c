@@ -50,19 +50,19 @@ void func_8003A8B0(SprtSet *h) {
     Ot_AddPrim(&g_db->ot[0x64], &h->tpage[g_db_index]);
     p1 = &g_players[0];
     p2 = &g_players[1];
-    if (!(g_frame_mode_flags & 0x100)) {
-        if (g_frame_mode_flags & 8) {
+    if (!(g_mode_flags_latched & 0x100)) {
+        if (g_mode_flags_latched & 8) {
             mode = 1;
         } else {
             mode = 0;
         }
-    } else if (g_frame_mode_flags & 8) {
+    } else if (g_mode_flags_latched & 8) {
         mode = 1;
     } else {
         mode = 2;
     }
-    if (!(g_frame_mode_flags & 2)) {
-        if (!(g_frame_mode_flags & 8)) {
+    if (!(g_mode_flags_latched & 2)) {
+        if (!(g_mode_flags_latched & 8)) {
             if ((p1->flags & 0x100001) == 1) {
                 Grade_Update(p1);
             }
@@ -71,7 +71,7 @@ void func_8003A8B0(SprtSet *h) {
             }
         }
         id = Section_Update();
-        if (!(g_frame_mode_flags & 8)) {
+        if (!(g_mode_flags_latched & 8)) {
             if ((p1->flags & 0x100001) == 1) {
                 Grade_CheckGm(p1);
             }
@@ -92,13 +92,13 @@ void func_8003A8B0(SprtSet *h) {
             }
         }
     }
-    if (!(g_frame_mode_flags & 0x10)) {
+    if (!(g_mode_flags_latched & 0x10)) {
         func_80028F10(mode);
         func_800296A4(mode);
-        if (!(g_frame_mode_flags & 8)) {
+        if (!(g_mode_flags_latched & 8)) {
             func_8002A7D4(mode);
         }
-        if (g_frame_mode_flags & 8) {
+        if (g_mode_flags_latched & 8) {
             func_80047BE4();
         }
     }

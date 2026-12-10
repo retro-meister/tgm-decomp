@@ -17,7 +17,7 @@ void func_80019FD0(PlayerState *p);
 s32 func_80049D54(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
-void func_8004EDBC(PlayerTask *task);
+void ItemTask_End(PlayerTask *task);
 
 u8 D_800748F4[] = {
     3, 0x10, 0x12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x64, 0, 0x8C, 0, 0x32, 0, 0x50, 0, 0xA0,
@@ -35,7 +35,7 @@ s32 func_80049FD8(PlayerState *p) {
     return 0;
 }
 
-void func_8004A018(PlayerTask *task) {
+void Item_ShiftRight(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;
@@ -153,12 +153,12 @@ void func_8004A018(PlayerTask *task) {
             task->timer[i] = p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
         }
         p->flags &= ~8;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
 
-void func_8004A390(PlayerTask *task) {
+void Item_ShiftLeft(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;
@@ -276,7 +276,7 @@ void func_8004A390(PlayerTask *task) {
             task->timer[i] = p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
         }
         p->flags &= ~8;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }

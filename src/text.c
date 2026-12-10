@@ -20,7 +20,7 @@ void SetSprt8(SPRT_8 *p);
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
-void func_8004EDBC(PlayerTask *task);
+void ItemTask_End(PlayerTask *task);
 typedef struct {
     s16 cell[22][12];
 } FieldCopy;
@@ -266,7 +266,7 @@ void func_8004AE68(s32 x, s32 y, u8 *str, s32 color) {
     }
 }
 
-void func_8004AFC8(PlayerTask *task) {
+void Item_SpinField(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;
@@ -318,12 +318,12 @@ void func_8004AFC8(PlayerTask *task) {
             other->unk_90[i] = 0;
             other->unk_80[i] = 0;
         }
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
 
-void func_8004B188(PlayerTask *task) {
+void Item_DarkField(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;
@@ -378,12 +378,12 @@ void func_8004B188(PlayerTask *task) {
     case 3:
         p->active_item = 0;
         other->flags &= ~0x10000;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
 
-void func_8004B43C(PlayerTask *task) {
+void Item_Shotgun(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     FieldWork *w = &task->u.work;
@@ -479,7 +479,7 @@ void func_8004B43C(PlayerTask *task) {
         other->flags &= ~8;
         other->flags &= ~0x2000;
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }

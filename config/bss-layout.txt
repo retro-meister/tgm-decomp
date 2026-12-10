@@ -369,7 +369,7 @@ var D_801C11FC
 var D_801C1200
 var g_game_settings
 gap 0x2
-var g_frame_mode_flags
+var g_mode_flags_latched
 var D_801C120C
 gap 0x2
 var g_pad_repeat

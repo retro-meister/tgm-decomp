@@ -94,7 +94,7 @@ void func_8003CA6C(RingEffect *e) {
     s16 c;
 
     p = &e->prims;
-    tick = g_frame_mode_flags & 2;
+    tick = g_mode_flags_latched & 2;
     tick = !tick;
     p->ring[0][g_db_index].tpage = 0x25;
     p->ring[0][g_db_index].clut = 0x2B94;

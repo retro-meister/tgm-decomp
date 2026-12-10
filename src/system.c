@@ -40,7 +40,7 @@ void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
-void func_8004EDBC(PlayerTask *task);
+void ItemTask_End(PlayerTask *task);
 u8 D_80172376;
 u8 D_801C5BB0;
 void SetDispMask(s32);
@@ -255,7 +255,7 @@ u32 Input_ReadPads(void) {
     return res;
 }
 
-void func_80042080(PlayerTask *task) {
+void Item_DelUpper(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Flash *w = &task->u.w;
@@ -409,7 +409,7 @@ void func_80042080(PlayerTask *task) {
         p->flags &= ~8;
         w->hit = 0;
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
@@ -658,7 +658,7 @@ void Coin_ThreadMain(void) {
             D_801C0068.unk_03 = 1;
             D_801C0068.unk_06 = 0;
             g_mode_flags = 0x800;
-            g_frame_mode_flags = 0x800;
+            g_mode_flags_latched = 0x800;
             D_801C0068.unk_08 = 0;
             g_scene.unk_14 = 0;
             D_80172376 = 0;

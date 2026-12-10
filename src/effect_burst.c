@@ -136,7 +136,7 @@ void func_8003D4B0(BurstTask *t) {
 
     sp = (Scratch *)HW_PTR(0x1F800000);
     tick = 0;
-    if (!(g_frame_mode_flags & 2)) {
+    if (!(g_mode_flags_latched & 2)) {
         tick = 1;
     }
     w = &t->work;

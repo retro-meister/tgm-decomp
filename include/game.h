@@ -83,8 +83,8 @@ typedef struct {
     s32 doubles;
     s32 triples;
     s32 tetrises;
-    s16 unk_5A4;
-    s16 unk_5A6;
+    s16 field_scale_x;
+    s16 field_scale_y;
 } PlayerState;
 
 /* Work area of a task slot: 0x400 bytes on the board, room for the larger host primitives in the port. */
@@ -374,7 +374,7 @@ extern s32 D_800747F8;
 extern u8 D_800747FC[4];
 extern u8 D_80074800[4];
 extern s16 g_game_settings;
-extern s32 g_frame_mode_flags;
+extern s32 g_mode_flags_latched;
 extern u32 g_mode_flags;
 extern SysConfig D_801C0068;
 extern SceneState g_scene;

@@ -121,7 +121,7 @@ void func_8003DE44(SprtTask *t) {
             obj->owner = NULL;
         }
     }
-    if (!(g_frame_mode_flags & t->unk_0E)) {
+    if (!(g_mode_flags_latched & t->unk_0E)) {
         t->state++;
     }
 }

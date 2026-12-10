@@ -143,31 +143,31 @@ void Task_Yield(void);
 
 void func_8004E908(Unk8004E908Task *task);
 void func_8004EAC8(DropTask *task);
-void func_8004EDBC(u8 *arg0);
+void ItemTask_End(u8 *arg0);
 void ClutFade_StopAll(void);
 void Thread_Exec(void (*arg0)(void));
 void Logo_InitSprites(void);
 void Object_UpdateAll(void);
 
-void func_8004C370();
-void func_80049680();
-void func_8004AFC8();
-void func_80042080();
-void func_8004387C();
-void func_8004A018();
-void func_8004A390();
-void func_80046C5C();
-void func_800471BC();
-void func_8004B43C();
-void func_8004C634();
-void func_8004C7D0();
-void func_8004BC98();
-void func_8004B97C();
-void func_80043FA8();
-void func_8004B188();
-void func_800491F4();
-void func_8004DBFC(PlayerTask *task);
-void func_8004DE74(DropTask *task);
+void Item_BigBlock();
+void Item_NegativeField();
+void Item_SpinField();
+void Item_DelUpper();
+void Item_DelLower();
+void Item_ShiftRight();
+void Item_ShiftLeft();
+void Item_DelEven();
+void Item_Field180();
+void Item_Shotgun();
+void Item_HardBlock();
+void Item_Laser();
+void Item_ColorlessBlocks();
+void Item_Transform();
+void Item_FreeFall();
+void Item_DarkField();
+void Item_ExchangeField();
+void Item_ShrinkField(PlayerTask *task);
+void Item_ColorDrill(DropTask *task);
 void func_80031C40();
 void func_8003AB88();
 void func_8003B078();
@@ -180,11 +180,11 @@ void func_8003E028();
 void func_8003E330();
 void func_8003E86C();
 
-void (*D_800749A8[])(PlayerState *) = {
-    (void *)0x0000000C, func_8004C370, func_80049680, func_8004AFC8, func_80042080, func_8004387C,
-    func_8004A018, func_8004A390, func_80046C5C, func_800471BC, func_8004B43C, func_8004C634,
-    func_8004C7D0, func_8004BC98, func_8004B97C, func_80043FA8, func_8004B188, func_800491F4,
-    func_8004DBFC, func_8004DE74,
+void (*g_item_funcs[])(PlayerState *) = {
+    (void *)0x0000000C, Item_BigBlock, Item_NegativeField, Item_SpinField, Item_DelUpper, Item_DelLower,
+    Item_ShiftRight, Item_ShiftLeft, Item_DelEven, Item_Field180, Item_Shotgun, Item_HardBlock,
+    Item_Laser, Item_ColorlessBlocks, Item_Transform, Item_FreeFall, Item_DarkField, Item_ExchangeField,
+    Item_ShrinkField, Item_ColorDrill,
 };
 
 TimLoadEntry D_800749F8[] = {
@@ -217,7 +217,7 @@ void func_8004DBC4(s16 x, s16 y, s16 z) {
     SetRotMatrix(&m);
 }
 
-void func_8004DBFC(PlayerTask *task) {
+void Item_ShrinkField(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Wobble *w = &task->u.wobble;
@@ -248,8 +248,8 @@ void func_8004DBFC(PlayerTask *task) {
         } else {
             w->x--;
             w->y--;
-            other->unk_5A4 = w->x;
-            other->unk_5A6 = w->y;
+            other->field_scale_x = w->x;
+            other->field_scale_y = w->y;
         }
         break;
     case 2:
@@ -262,8 +262,8 @@ void func_8004DBFC(PlayerTask *task) {
             }
             w->x += w->dir;
             w->y += w->dir;
-            other->unk_5A4 = w->x;
-            other->unk_5A6 = w->y;
+            other->field_scale_x = w->x;
+            other->field_scale_y = w->y;
             task->step_timer = 1;
         }
         if (--task->timer <= 0) {
@@ -277,20 +277,20 @@ void func_8004DBFC(PlayerTask *task) {
         } else {
             w->x++;
             w->y++;
-            other->unk_5A4 = w->x;
-            other->unk_5A6 = w->y;
+            other->field_scale_x = w->x;
+            other->field_scale_y = w->y;
         }
         break;
     case 4:
         p->active_item = 0;
-        other->unk_5A6 = 100;
-        other->unk_5A4 = 100;
-        func_8004EDBC(task);
+        other->field_scale_y = 100;
+        other->field_scale_x = 100;
+        ItemTask_End(task);
         break;
     }
 }
 
-void func_8004DE74(DropTask *task) {
+void Item_ColorDrill(DropTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     DropWork *w = &task->u.work;
@@ -350,12 +350,12 @@ void func_8004DE74(DropTask *task) {
         }
         break;
     case 2:
-        if (g_frame_mode_flags & 0x100) {
+        if (g_mode_flags_latched & 0x100) {
             x = 0x3C;
             if (other->index != 0) {
                 x = 0x104;
             }
-        } else if (g_frame_mode_flags & 8) {
+        } else if (g_mode_flags_latched & 8) {
             x = 0x3C;
             if (other->index != 0) {
                 x = 0x104;
@@ -521,7 +521,7 @@ void func_8004DE74(DropTask *task) {
         other->flags &= ~0x2000;
         other->flags &= ~0x1000;
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
@@ -603,17 +603,17 @@ void func_8004EBEC(void) {
     s32 i;
     s32 state;
 
-    if (g_frame_mode_flags & 8) {
+    if (g_mode_flags_latched & 8) {
         for (i = 0; i < 2; i++) {
             state = (s16)g_players[i].state;
             if (state > 0 && state < 20) {
-                D_800749A8[state](&g_players[i]);
+                g_item_funcs[state](&g_players[i]);
             }
         }
     }
 }
 
-void func_8004EC7C(void) {
+void ItemTask_Init(void) {
     s32 i;
 
     D_801C42C4 = 6;
@@ -626,7 +626,7 @@ void func_8004EC7C(void) {
     }
 }
 
-Channel *func_8004ED18(void) {
+Channel *ItemTask_Alloc(void) {
     s32 i;
     Channel *p;
     Channel *tail;
@@ -655,11 +655,11 @@ Channel *func_8004ED18(void) {
     return NULL;
 }
 
-void func_8004EDBC(u8 *arg0) {
+void ItemTask_End(u8 *arg0) {
     *arg0 = 2;
 }
 
-void func_8004EDC8(void) {
+void ItemTask_UpdateAll(void) {
     Channel *node;
     u8 type;
 
@@ -672,7 +672,7 @@ void func_8004EDC8(void) {
         if (node->hdr.s.active == 1) {
             type = node->hdr.s.type;
             if (type > 0 && type < 20) {
-                ((ChannelFunc *)&D_800749A8)[type](node);
+                ((ChannelFunc *)&g_item_funcs)[type](node);
             } else {
                 node->hdr.s.active = 2;
             }
@@ -1145,19 +1145,19 @@ void func_800500F8(void) {
     s32 buf[10];
 
     do {
-        if (!(g_frame_mode_flags & 0x40)) {
+        if (!(g_mode_flags_latched & 0x40)) {
             goto next;
         }
     loop:
         do {
             Task_Yield();
-        } while (g_frame_mode_flags & 0x40);
+        } while (g_mode_flags_latched & 0x40);
         for (;;) {
         next:
             do {
                 Task_Yield();
-            } while (g_frame_mode_flags & 1);
-            if (g_frame_mode_flags & 0x40) {
+            } while (g_mode_flags_latched & 1);
+            if (g_mode_flags_latched & 0x40) {
                 goto loop;
             }
         }

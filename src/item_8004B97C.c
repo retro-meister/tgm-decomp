@@ -15,9 +15,9 @@ TASK_LAYOUT(PlayerTask, player);
 
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
-void func_8004EDBC(PlayerTask *task);
+void ItemTask_End(PlayerTask *task);
 
-void func_8004B97C(PlayerTask *task) {
+void Item_Transform(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Object *obj;
@@ -90,7 +90,7 @@ void func_8004B97C(PlayerTask *task) {
         other->flags &= ~0x2000;
         other->flags |= 0x4000000;
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }

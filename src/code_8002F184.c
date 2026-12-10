@@ -12,7 +12,7 @@ s32 D_80179478;
 s16 D_8017947C[130];
 void func_80031010(MATRIX *m);
 void func_80031210(s32 x, s32 y, s32 z);
-void func_80031250(s32 x, s32 y, s32 z);
+void Matrix_ScalePercent(s32 x, s32 y, s32 z);
 MATRIX D_80179788;
 #define SCRATCH_MTX ((MATRIX *)HW_PTR(0x1F800200))
 extern u16 g_pad_repeat[2];
@@ -73,15 +73,15 @@ void *D_80072A20[] = { (void *)RAM_PTR(0x801D8C70), (void *)RAM_PTR(0x801D9690),
 
 void func_8002F184(void) {
     for (;;) {
-        while (g_frame_mode_flags & 0x40) {
+        while (g_mode_flags_latched & 0x40) {
             Task_Yield();
         }
         func_8002F218();
         for (;;) {
             do {
                 Task_Yield();
-            } while (g_frame_mode_flags & 1);
-            if (g_frame_mode_flags & 0x40) {
+            } while (g_mode_flags_latched & 1);
+            if (g_mode_flags_latched & 0x40) {
                 break;
             }
             func_8002F408();
@@ -124,7 +124,7 @@ void func_8002F218(void) {
 void func_8002F408(void) {
     func_80031010(NULL);
     func_80031210(0, -40, -400);
-    func_80031250(200, 200, 200);
+    Matrix_ScalePercent(200, 200, 200);
     func_800313D8(0x800, 'x');
     CompMatrix(D_801C2150, D_801C1218, D_801C2148);
     SetRotMatrix(D_801C2148);
@@ -173,7 +173,7 @@ void func_8002F5A0(void) {
 
 void func_8002F6B8(void *obj, s32 idx, u16 *angles) {
     *SCRATCH_MTX = D_80179788;
-    if (!(g_frame_mode_flags & 3)) {
+    if (!(g_mode_flags_latched & 3)) {
         angles[idx] = (angles[idx] + 0x80) & 0xFFF;
     }
     SCRATCH_MTX->t[1] = rcos((s16)angles[idx]) * 8 >> 12;

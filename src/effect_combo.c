@@ -78,7 +78,7 @@ void func_8003E3BC(Task8003E3BC *t) {
     t->state++;
     w = &t->work;
     owner = w->owner;
-    if (!(g_frame_mode_flags & 0x100)) {
+    if (!(g_mode_flags_latched & 0x100)) {
         x = 0x78;
     } else {
         if (owner->index == 0) {
@@ -147,7 +147,7 @@ void func_8003E554(Task3E554 *task) {
     poly = &work->poly[g_db_index];
     Ot_AddPrim(ot, poly);
     Ot_AddPrim(ot, &work->tpage[g_db_index]);
-    if (g_frame_mode_flags & 3) {
+    if (g_mode_flags_latched & 3) {
         return;
     }
     switch (task->step) {

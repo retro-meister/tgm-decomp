@@ -115,7 +115,7 @@ void func_8003C40C(Task *task) {
     cx = work->cx;
     cy = work->cy;
     tick = 0;
-    if (!(g_frame_mode_flags & 2)) {
+    if (!(g_mode_flags_latched & 2)) {
         tick = 1;
     }
     r = task->unk_0A;

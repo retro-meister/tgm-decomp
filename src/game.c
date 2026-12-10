@@ -30,8 +30,8 @@ s32 func_80039728(u8 type, u8 arg, s16 timer);
 void Sound_KeyOff(s16 arg0);
 void Sound_StopAll(void);
 void func_800477A0(void);
-void func_8004EC7C(void);
-void func_8004EDC8(void);
+void ItemTask_Init(void);
+void ItemTask_UpdateAll(void);
 void Object_InitPool(void);
 u16 func_80051DCC(s32 arg0);
 u16 func_80051E10(s32 arg0);
@@ -45,7 +45,7 @@ void func_8001AC1C(void) {
     g_scene.unk_01 = 1;
     Players_Init();
     func_8003A74C(&D_80170370);
-    if (g_frame_mode_flags & 0x200) {
+    if (g_mode_flags_latched & 0x200) {
         g_players[0].mode = 2;
         p = &g_players[0];
         for (i = 0; i < 22; i++) {
@@ -57,7 +57,7 @@ void func_8001AC1C(void) {
                 }
             }
         }
-    } else if (g_frame_mode_flags & 0x400) {
+    } else if (g_mode_flags_latched & 0x400) {
         g_players[1].mode = 2;
         p = &g_players[1];
         for (i = 0; i < 22; i++) {
@@ -70,37 +70,37 @@ void func_8001AC1C(void) {
             }
         }
     }
-    if (g_frame_mode_flags & 0x10000) {
+    if (g_mode_flags_latched & 0x10000) {
         g_mode_flags &= ~0x10000;
         p->flags |= 0x800000;
     } else {
         p->flags &= ~0x800000;
     }
-    if (g_frame_mode_flags & 0x40000) {
+    if (g_mode_flags_latched & 0x40000) {
         g_mode_flags &= ~0x40000;
         p->flags |= 0x1000000;
     } else {
         p->flags &= ~0x1000000;
     }
-    if (g_frame_mode_flags & 0x80000) {
+    if (g_mode_flags_latched & 0x80000) {
         g_mode_flags &= ~0x80000;
         p->flags |= 0x8000000;
     } else {
         p->flags &= ~0x8000000;
     }
-    if (g_frame_mode_flags & 0x100000) {
+    if (g_mode_flags_latched & 0x100000) {
         g_mode_flags &= ~0x100000;
         p->flags |= 0x10000000;
     } else {
         p->flags &= ~0x10000000;
     }
-    if (g_frame_mode_flags & 0x200000) {
+    if (g_mode_flags_latched & 0x200000) {
         g_mode_flags &= ~0x200000;
         p->flags |= 0x20000000;
     } else {
         p->flags &= ~0x20000000;
     }
-    if (g_frame_mode_flags & 0x800000) {
+    if (g_mode_flags_latched & 0x800000) {
         g_mode_flags &= ~0x800000;
         p->flags |= 0x40000000;
     } else {
@@ -123,7 +123,7 @@ void func_8001AF84(void) {
     s32 max;
     s32 sound;
 
-    if (g_frame_mode_flags & 0x200) {
+    if (g_mode_flags_latched & 0x200) {
         if (p1->flags & 0x100000) {
             level = 50;
         }
@@ -134,7 +134,7 @@ void func_8001AF84(void) {
             level = 30;
         }
     }
-    if (g_frame_mode_flags & 0x400) {
+    if (g_mode_flags_latched & 0x400) {
         if (p2->flags & 0x100000) {
             level = 50;
         }
@@ -209,7 +209,7 @@ void func_8001B1B4(void) {
         func_800155B4();
         func_8003A8B0(&D_80170370);
         func_8001AF84();
-        if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(g_frame_mode_flags & 3)) {
+        if (!((g_debug_flags & 2) && (g_pad_history[0].u.p[0] & 0x40)) && !(g_mode_flags_latched & 3)) {
             if ((p1->flags & 0x120001) == 1) {
                 p1->time++;
             }
@@ -224,7 +224,7 @@ void func_8001B1B4(void) {
             Music_Queue(0);
             Music_Queue(0x411);
         }
-        if (!(g_frame_mode_flags & 0x600)) {
+        if (!(g_mode_flags_latched & 0x600)) {
             g_scene.state++;
             SetDispMask(0);
             D_801C0068.unk_06 = 1;
@@ -271,7 +271,7 @@ void func_8001B3B8(void) {
         func_80048ECC(-1);
         Sound_KeyOff(6);
         Sound_KeyOff(7);
-        if (g_frame_mode_flags & 0x1000) {
+        if (g_mode_flags_latched & 0x1000) {
             func_80010630(p1);
             g_scene.unk_18[0] = -0x676000;
             g_scene.unk_18[1] = 0;
@@ -313,7 +313,7 @@ void func_8001B3B8(void) {
             g_scene.sub = 1;
             g_scene.timer = 50;
         case 1:
-            if (g_frame_mode_flags & 0x1000) {
+            if (g_mode_flags_latched & 0x1000) {
                 i = -0x62000;
                 g_scene.unk_18[0] += (i - g_scene.unk_18[0]) >> 1;
             } else {
@@ -396,7 +396,7 @@ void func_8001B3B8(void) {
             g_scene.unk_06 += (0x400 - g_scene.unk_06) >> 5;
             i = g_scene.unk_06 >> 4;
             setRGB0(&vs->f4[g_db_index], i, i, i);
-            if (g_frame_mode_flags & 4) {
+            if (g_mode_flags_latched & 4) {
                 vs->ft4[4][g_db_index].clut = ((vs->frame + 0x1E8) << 6) | 4;
                 if (vs->dir) {
                     if (vs->frame == 0) {
@@ -431,7 +431,7 @@ void func_8001B3B8(void) {
             g_scene.state++;
             SetDispMask(1);
             func_8003A74C(&D_80170370);
-            func_8004EC7C();
+            ItemTask_Init();
             Object_InitPool();
             func_800406E0();
             g_scene.timer = 60;
@@ -506,7 +506,7 @@ void func_8001B3B8(void) {
         if ((g_pad_history[0].u.p[0] & 0x800) && (*(g_pad_history[0].u.p + 1) & 0x800) && g_scene.round == 1) {
             g_mode_flags |= 0x2000;
         }
-        if (g_frame_mode_flags & 0x2000) {
+        if (g_mode_flags_latched & 0x2000) {
             Text_Print(0x70, 0x96, "NO ITEM MODE", 0xB);
         }
         i = (vs->scale * 0xB2) >> 16;
@@ -546,7 +546,7 @@ void func_8001B3B8(void) {
         if ((g_pad_history[0].u.p[0] & 0x800) && (*(g_pad_history[0].u.p + 1) & 0x800) && g_scene.round == 1) {
             g_mode_flags |= 0x2000;
         }
-        if (g_frame_mode_flags & 0x2000) {
+        if (g_mode_flags_latched & 0x2000) {
             Text_Print(0x70, 0x96, "NO ITEM MODE", 0xB);
         }
         i = (vs->scale * 0x7C) >> 16;
@@ -580,7 +580,7 @@ void func_8001B3B8(void) {
         Player_Update(p2);
         break;
     case 6:
-        if (!(g_frame_mode_flags & 3)) {
+        if (!(g_mode_flags_latched & 3)) {
             PlayerState *a = &g_players[0];
             PlayerState *b = &g_players[1];
             if (a->flags & 1) {
@@ -599,7 +599,7 @@ void func_8001B3B8(void) {
         }
         Player_Update(p1);
         Player_Update(p2);
-        func_8004EDC8();
+        ItemTask_UpdateAll();
         Object_UpdateAll();
         func_800155B4();
         func_8003A8B0(&D_80170370);
@@ -692,7 +692,7 @@ void func_8001B3B8(void) {
             Ot_AddPrim(&g_db->ot[1], &vs->ft4[1][g_db_index]);
             break;
         }
-        if (!(g_frame_mode_flags & 2)) {
+        if (!(g_mode_flags_latched & 2)) {
             if (g_scene.unk_06 == 1 || g_scene.unk_06 == 2) {
                 if (g_pad_pressed[g_scene.unk_06 - 1] & 0xF0F0) {
                     g_scene.unk_0A++;
@@ -750,7 +750,7 @@ void func_8001B3B8(void) {
                         g_mode_flags &= ~0x400;
                         g_players[1].phase = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || (g_frame_mode_flags & 0x1000)) {
+                        if (g_scene.unk_10 == 0 || (g_mode_flags_latched & 0x1000)) {
                             g_scene.unk_10 = 1;
                             g_mode_flags &= ~0x1000;
                         } else if (g_scene.unk_10 < 99) {
@@ -761,7 +761,7 @@ void func_8001B3B8(void) {
                         g_mode_flags &= ~0x200;
                         g_players[0].phase = 0x71;
                         p1->flags = (p1->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || !(g_frame_mode_flags & 0x1000)) {
+                        if (g_scene.unk_10 == 0 || !(g_mode_flags_latched & 0x1000)) {
                             g_scene.unk_10 = 1;
                             g_mode_flags |= 0x1000;
                         } else if (g_scene.unk_10 < 99) {
@@ -771,7 +771,7 @@ void func_8001B3B8(void) {
                     }
                 } else if (g_scene.wins[0] >= i) {
                     if (g_scene.wins[1] >= i) {
-                        if (!(g_frame_mode_flags & 0x1000)) {
+                        if (!(g_mode_flags_latched & 0x1000)) {
                             p1->mode = 2;
                             p2->phase = 0x71;
                             g_mode_flags &= ~0x400;
@@ -791,7 +791,7 @@ void func_8001B3B8(void) {
                         g_mode_flags &= ~0x400;
                         g_players[1].phase = 0x71;
                         p2->flags = (p2->flags & ~1) | 0x8000;
-                        if (g_scene.unk_10 == 0 || (g_frame_mode_flags & 0x1000)) {
+                        if (g_scene.unk_10 == 0 || (g_mode_flags_latched & 0x1000)) {
                             g_scene.unk_10 = 1;
                             g_mode_flags &= ~0x1000;
                         } else if (g_scene.unk_10 < 99) {
@@ -803,7 +803,7 @@ void func_8001B3B8(void) {
                     g_mode_flags &= ~0x200;
                     g_players[0].phase = 0x71;
                     p1->flags = (p1->flags & ~1) | 0x8000;
-                    if (g_scene.unk_10 == 0 || !(g_frame_mode_flags & 0x1000)) {
+                    if (g_scene.unk_10 == 0 || !(g_mode_flags_latched & 0x1000)) {
                         g_scene.unk_10 = 1;
                         g_mode_flags |= 0x1000;
                     } else if (g_scene.unk_10 < 99) {
@@ -862,7 +862,7 @@ void func_8001B3B8(void) {
             g_mode_flags &= ~0x80;
             g_mode_flags &= ~0x400000;
             Object_InitPool();
-            func_8004EC7C();
+            ItemTask_Init();
             func_8001E7E4();
             g_mode_flags |= 0x800;
         }

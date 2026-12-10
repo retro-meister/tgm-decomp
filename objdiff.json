@@ -310,8 +310,8 @@
       }
     },
     {
-      "name": "func_8004387C",
-      "target_path": "build/objdiff/func_8004387C.target.o",
+      "name": "Item_DelLower",
+      "target_path": "build/objdiff/Item_DelLower.target.o",
       "base_path": "build/split/objects/src/item_8004387C.c.o",
       "metadata": {
         "complete": true
@@ -326,16 +326,16 @@
       }
     },
     {
-      "name": "func_80046C5C",
-      "target_path": "build/objdiff/func_80046C5C.target.o",
+      "name": "Item_DelEven",
+      "target_path": "build/objdiff/Item_DelEven.target.o",
       "base_path": "build/split/objects/src/item_80046C5C.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_800471BC",
-      "target_path": "build/objdiff/func_800471BC.target.o",
+      "name": "Item_Field180",
+      "target_path": "build/objdiff/Item_Field180.target.o",
       "base_path": "build/split/objects/src/item_800471BC.c.o",
       "metadata": {
         "complete": true
@@ -358,16 +358,16 @@
       }
     },
     {
-      "name": "func_8004B97C",
-      "target_path": "build/objdiff/func_8004B97C.target.o",
+      "name": "Item_Transform",
+      "target_path": "build/objdiff/Item_Transform.target.o",
       "base_path": "build/split/objects/src/item_8004B97C.c.o",
       "metadata": {
         "complete": true
       }
     },
     {
-      "name": "func_8004BC98",
-      "target_path": "build/objdiff/func_8004BC98.target.o",
+      "name": "Item_ColorlessBlocks",
+      "target_path": "build/objdiff/Item_ColorlessBlocks.target.o",
       "base_path": "build/split/objects/src/item_8004BC98.c.o",
       "metadata": {
         "complete": true
@@ -382,8 +382,8 @@
       }
     },
     {
-      "name": "func_8004C370",
-      "target_path": "build/objdiff/func_8004C370.target.o",
+      "name": "Item_BigBlock",
+      "target_path": "build/objdiff/Item_BigBlock.target.o",
       "base_path": "build/split/objects/src/item_8004C370.c.o",
       "metadata": {
         "complete": true

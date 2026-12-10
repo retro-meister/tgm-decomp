@@ -115,7 +115,7 @@ void func_80031210(s32 x, s32 y, s32 z)
     CompMatrix(D_801C1218, m, D_801C1218);
 }
 
-void func_80031250(s32 x, s32 y, s32 z) {
+void Matrix_ScalePercent(s32 x, s32 y, s32 z) {
     VECTOR v;
 
     v.vx = (x << 12) / 100;

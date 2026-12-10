@@ -6,7 +6,7 @@ s32 KanjiFntOpen(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
-void func_8004EDBC(PlayerTask *task);
+void ItemTask_End(PlayerTask *task);
 typedef struct {
     POLY_G4 poly[10];
     LINE_F3 line0[4];
@@ -80,7 +80,7 @@ void func_8004C590(void) {
     KanjiFntFlush(-1);
 }
 
-void func_8004C634(PlayerTask *task) {
+void Item_HardBlock(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Object *obj;
@@ -121,12 +121,12 @@ void func_8004C634(PlayerTask *task) {
         other->flags &= ~0x2000;
         other->flags &= ~8;
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
 
-void func_8004C7D0(PlayerTask *task) {
+void Item_Laser(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Work4C7D0 *w = &task->u.work;
@@ -405,7 +405,7 @@ void func_8004C7D0(PlayerTask *task) {
         other->flags &= ~8;
         other->flags &= ~0x2000;
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }

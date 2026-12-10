@@ -83,7 +83,7 @@ void Object_UpdateAll(void);
 s32 KanjiFntOpen(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void SetTile(TILE *p);
 #define DEMO_FRAME()                                                    \
-    if (!(g_frame_mode_flags & 1) && g_players[0].phase < 110) {              \
+    if (!(g_mode_flags_latched & 1) && g_players[0].phase < 110) {              \
         pad = *w->demo & 0xFF9D;                                        \
         g_pad_history[0].u.p[0] = pad;                                            \
         g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];                           \
@@ -94,7 +94,7 @@ void SetTile(TILE *p);
         g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];                                  \
     }                                                                   \
     p1 = &g_players[0];                                                \
-    g_frame_mode_flags = g_mode_flags;                                            \
+    g_mode_flags_latched = g_mode_flags;                                            \
     Player_Update(p1);                                                  \
     Object_UpdateAll();                                                    \
     func_800155B4();                                                    \
@@ -259,16 +259,16 @@ DemoData D_80073F40 = {
 s32 func_80032464(s32 player) {
     if ((g_system_settings & 0x1F) == 0x11) {
         if (g_cur_thread->state[0] >= 1 && g_cur_thread->state[0] <= 4) {
-            if ((g_pad_pressed[player] & 0x800) && !(g_frame_mode_flags & 0x20)) {
+            if ((g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
                 g_coin.unk_18++;
                 func_80020B34();
                 return 1;
             }
-        } else if ((g_pad_pressed[player] & 0x800) && !(g_frame_mode_flags & 0x20)) {
+        } else if ((g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
             SetDispMask(0);
             g_cur_thread->state[0] = 1;
         }
-    } else if (g_coin.credits[player] != 0 && (g_pad_pressed[player] & 0x800) && !(g_frame_mode_flags & 0x20)) {
+    } else if (g_coin.credits[player] != 0 && (g_pad_pressed[player] & 0x800) && !(g_mode_flags_latched & 0x20)) {
         func_800209C0(player, D_801C0068.unk_0E[player]);
         func_80020B34();
         return 1;
@@ -288,7 +288,7 @@ void func_800325D0(void) {
     }
     D_8012B580 = 0;
     D_801C0068.unk_13 = 0;
-    g_frame_mode_flags = g_mode_flags |= 0x800;
+    g_mode_flags_latched = g_mode_flags |= 0x800;
     if (D_801C0068.unk_08 != 0) {
         g_cur_thread->state[1] = 5;
         D_801C0068.unk_08 = 0;
@@ -391,7 +391,7 @@ void func_800325D0(void) {
             Ot_AddPrim(&g_db->ot[4], &w->tpage[g_db_index]);
             Ot_AddPrim(&g_db->ot[5], &w->tpage2[g_db_index]);
             func_80039548();
-            g_frame_mode_flags = g_mode_flags;
+            g_mode_flags_latched = g_mode_flags;
             for (i = 0; i < 2; i++) {
                 x = g_pad_pressed[i] & 0xF0FA;
                 if (x != 0) {
@@ -472,22 +472,22 @@ void func_800325D0(void) {
                     g_mode_flags |= 0x800000;
                 }
             }
-            if (g_frame_mode_flags & 0x800000) {
+            if (g_mode_flags_latched & 0x800000) {
                 Text_Print(0xF0, 0xBC, "TLS  MODE", 2);
             }
-            if (g_frame_mode_flags & 0x10000) {
+            if (g_mode_flags_latched & 0x10000) {
                 Text_Print(0xF0, 0xC4, "20G  MODE", 2);
             }
-            if (g_frame_mode_flags & 0x40000) {
+            if (g_mode_flags_latched & 0x40000) {
                 Text_Print(0xF0, 0xCC, "BIG  MODE", 2);
             }
-            if (g_frame_mode_flags & 0x80000) {
+            if (g_mode_flags_latched & 0x80000) {
                 Text_Print(0xF0, 0xD4, "UKI  MODE", 2);
             }
-            if (g_frame_mode_flags & 0x100000) {
+            if (g_mode_flags_latched & 0x100000) {
                 Text_Print(0xF0, 0xDC, "REV  MODE", 2);
             }
-            if (g_frame_mode_flags & 0x200000) {
+            if (g_mode_flags_latched & 0x200000) {
                 Text_Print(0xF0, 0xE4, "MONO MODE", 2);
             }
             break;
@@ -1496,7 +1496,7 @@ s32 func_80036304(void) {
             func_800396E4();
             func_80039728(0, 0, 60);
         }
-        if (!(g_frame_mode_flags & 1) && g_players[0].phase < 110) {
+        if (!(g_mode_flags_latched & 1) && g_players[0].phase < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
             g_pad_history[0].u.p[0] = pad;
             g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];
@@ -1506,7 +1506,7 @@ s32 func_80036304(void) {
         } else {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
-        g_frame_mode_flags = g_mode_flags;
+        g_mode_flags_latched = g_mode_flags;
         p = &g_players[0];
         Player_Update(p);
         Object_UpdateAll();
@@ -1644,7 +1644,7 @@ s32 func_80036304(void) {
         SetDispMask(1);
         break;
     case 4:
-        if (!(g_frame_mode_flags & 1) && g_players[0].phase < 110) {
+        if (!(g_mode_flags_latched & 1) && g_players[0].phase < 110) {
             u16 pad = *w->replayPtr & 0xFF9D;
             g_pad_history[0].u.p[0] = pad;
             g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];
@@ -1655,7 +1655,7 @@ s32 func_80036304(void) {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
         Ot_AddPrim(&g_db->ot[0x84], &w->bar[g_db_index]);
-        g_frame_mode_flags = g_mode_flags;
+        g_mode_flags_latched = g_mode_flags;
         p = &g_players[0];
         Player_Update(p);
         Object_UpdateAll();
@@ -1848,7 +1848,7 @@ void func_80037AAC(void) {
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
-        g_frame_mode_flags = g_mode_flags |= 1;
+        g_mode_flags_latched = g_mode_flags |= 1;
         Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
@@ -1893,7 +1893,7 @@ void func_80037AAC(void) {
             SetDispMask(0);
             break;
         }
-        if (!(g_frame_mode_flags & 1)) {
+        if (!(g_mode_flags_latched & 1)) {
             key = *w->demo;
             w->demo++;
             g_pad_history[0].u.p[0] = key;
@@ -1903,7 +1903,7 @@ void func_80037AAC(void) {
         } else {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
-        g_frame_mode_flags = g_mode_flags;
+        g_mode_flags_latched = g_mode_flags;
         Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
@@ -2067,7 +2067,7 @@ void func_80038704(void) {
         func_800396E4();
         func_80039728(1, 0, 60);
     case 2:
-        g_frame_mode_flags = g_mode_flags |= 1;
+        g_mode_flags_latched = g_mode_flags |= 1;
         Player_Update(p);
         Object_UpdateAll();
         func_800155B4();
@@ -2113,7 +2113,7 @@ void func_80038704(void) {
             SetDispMask(0);
             break;
         }
-        if (!(g_frame_mode_flags & 1)) {
+        if (!(g_mode_flags_latched & 1)) {
             key = *w->demo;
             w->demo++;
             g_pad_history[0].u.p[0] = key;
@@ -2123,7 +2123,7 @@ void func_80038704(void) {
         } else {
             g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];
         }
-        g_frame_mode_flags = g_mode_flags;
+        g_mode_flags_latched = g_mode_flags;
         Player_Update(p);
         Object_UpdateAll();
         func_800155B4();

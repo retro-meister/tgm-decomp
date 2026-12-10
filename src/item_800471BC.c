@@ -10,7 +10,7 @@ typedef struct {
 } SavedField;
 typedef struct PlayerTask PlayerTask;
 void func_80019FD0(PlayerState *p);
-void func_8004EDBC(PlayerTask *task);
+void ItemTask_End(PlayerTask *task);
 typedef struct {
     SPRT sprt[2][3];
     DR_TPAGE tpage[2][3];
@@ -197,7 +197,7 @@ u8 D_800748DC[] = { 4, 5, 6, 7, 8, 0x0F, 0, 0 };
 
 u8 D_800748E4[] = { 1, 2, 3, 9, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0, 0, 0 };
 
-void func_800471BC(PlayerTask *task) {
+void Item_Field180(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     SavedField *s = &task->u.saved;
@@ -335,7 +335,7 @@ void func_800471BC(PlayerTask *task) {
         }
         other->flags &= ~8;
         other->flags &= ~0x2000;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
@@ -456,7 +456,7 @@ void func_80047BE4(void) {
             }
         }
     }
-    if (!(g_frame_mode_flags & 0x20000)) {
+    if (!(g_mode_flags_latched & 0x20000)) {
         for (i = 0; i < 2; i++) {
             v = g_players[i].next_piece;
             if (v & 0x100) {
@@ -467,15 +467,15 @@ void func_80047BE4(void) {
             }
         }
     }
-    if (g_frame_mode_flags & 0x20000) {
+    if (g_mode_flags_latched & 0x20000) {
         D_800748BC = 1;
     }
-    if (D_800748BC != 0 && !(g_frame_mode_flags & 0x20000)) {
+    if (D_800748BC != 0 && !(g_mode_flags_latched & 0x20000)) {
         func_80048ECC(-1);
         func_800484E8();
         D_800748BC = 0;
     }
-    if (!(g_frame_mode_flags & 0x2000)) {
+    if (!(g_mode_flags_latched & 0x2000)) {
         func_80048DDC();
         func_800486F4();
     }
@@ -820,7 +820,7 @@ void func_800486F4(void) {
             poly = &p->bar[2][i];
             break;
         }
-        if (!(g_frame_mode_flags & 3)) {
+        if (!(g_mode_flags_latched & 3)) {
             func_80048BA8(m, poly, i, pl);
         }
         x0 = D_800748C0[i].x + 1;
@@ -1037,7 +1037,7 @@ u8 func_800491D0(void) {
     return D_80074800[g_game_settings & 3];
 }
 
-void func_800491F4(PlayerTask *task) {
+void Item_ExchangeField(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Wipe *w = &task->u.w;
@@ -1123,13 +1123,13 @@ void func_800491F4(PlayerTask *task) {
             other->flags &= ~8;
             other->flags &= ~0x2000;
             p->active_item = 0;
-            func_8004EDBC(task);
+            ItemTask_End(task);
         }
         break;
     }
 }
 
-void func_80049680(PlayerTask *task) {
+void Item_NegativeField(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;
@@ -1169,7 +1169,7 @@ void func_80049680(PlayerTask *task) {
         if (task->unk_02 <= 0) {
             other->flags &= ~8;
             p->active_item = 0;
-            func_8004EDBC(task);
+            ItemTask_End(task);
         } else {
             task->unk_04 = 1;
             task->unk_06 = 4;
@@ -1288,7 +1288,7 @@ void func_80049680(PlayerTask *task) {
         }
         task->step++;
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
@@ -1359,10 +1359,10 @@ s32 func_80049E64(PlayerTask *task) {
     PlayerState *p = task->player;
     s32 i;
 
-    if (g_frame_mode_flags & 3) {
+    if (g_mode_flags_latched & 3) {
         return 1;
     }
-    if (!(p->flags & 1) || (g_frame_mode_flags & 0x40)) {
+    if (!(p->flags & 1) || (g_mode_flags_latched & 0x40)) {
         for (i = 0; i < 3; i++) {
             p->unk_88[i] = 0;
             p->unk_78[i] = 0;
@@ -1370,7 +1370,7 @@ s32 func_80049E64(PlayerTask *task) {
             p->unk_80[i] = 0;
         }
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         return 1;
     }
     return 0;

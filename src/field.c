@@ -135,7 +135,7 @@ void SecretGrade_Show(PlayerState *p) {
             o->type = 7;
             o->arg = n - 1;
             o->unk_0E = p->index == 0 ? 0x200 : 0x400;
-            if (g_frame_mode_flags & 0x100) {
+            if (g_mode_flags_latched & 0x100) {
                 if (p->index) {
                     o->unk_AA = 0xF7;
                 } else {
@@ -156,7 +156,7 @@ void SecretGrade_Print(PlayerState *p) {
     if (n >= 5) {
         sprintf((char *)HW_PTR(0x1F800000), "SECRET GRADE", n);
         x = 0x70;
-        if (g_frame_mode_flags & 0x100) {
+        if (g_mode_flags_latched & 0x100) {
             x = 0xA;
             if (p->index != 0) {
                 x = 0xD6;

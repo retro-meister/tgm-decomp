@@ -24,7 +24,7 @@ void func_80019FD0(PlayerState *p);
 s32 func_80049E64(Task8004387C *);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
-void func_8004EDBC(Task8004387C *);
+void ItemTask_End(Task8004387C *);
 typedef struct {
     u8 active;
     u8 type;
@@ -40,7 +40,7 @@ typedef struct {
 TASK_LAYOUT(PlayerTask, player);
 s32 func_80049D54(PlayerState *p);
 
-void func_8004387C(Task8004387C *task) {
+void Item_DelLower(Task8004387C *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Work8004387C *w = &task->u.w;
@@ -202,12 +202,12 @@ void func_8004387C(Task8004387C *task) {
         p->flags &= ~8;
         w->hit = 0;
         p->active_item = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }
 
-void func_80043FA8(PlayerTask *task) {
+void Item_FreeFall(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;
@@ -382,7 +382,7 @@ void func_80043FA8(PlayerTask *task) {
                 p->unk_80[i] = p->unk_90[i] = p->unk_78[i] = p->unk_88[i] = 0;
             }
             p->flags &= ~8;
-            func_8004EDBC(task);
+            ItemTask_End(task);
         }
         break;
     }

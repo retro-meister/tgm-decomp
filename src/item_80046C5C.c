@@ -28,9 +28,9 @@ void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 s32 func_80049F24(PlayerState *p);
 s32 func_80049FD8(PlayerState *p);
-void func_8004EDBC(PlayerTask *task);
+void ItemTask_End(PlayerTask *task);
 
-void func_80046C5C(PlayerTask *task) {
+void Item_DelEven(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Wipe *w = &task->u.w;
@@ -93,7 +93,7 @@ void func_80046C5C(PlayerTask *task) {
         }
         if (w->count < 2) {
             p->active_item = 0;
-            func_8004EDBC(task);
+            ItemTask_End(task);
             p->flags &= ~8;
             break;
         }
@@ -175,7 +175,7 @@ void func_80046C5C(PlayerTask *task) {
         p->flags &= ~8;
         p->active_item = 0;
         w->hit = 0;
-        func_8004EDBC(task);
+        ItemTask_End(task);
         break;
     }
 }

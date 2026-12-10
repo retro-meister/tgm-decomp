@@ -42,11 +42,11 @@ void Game_ThreadMain(void) {
     while (1) {
         Thread_Wait(1);
         g_random_seed = (u16)(g_random_seed + 1) + rand();
-        g_frame_mode_flags = g_mode_flags;
+        g_mode_flags_latched = g_mode_flags;
         p1 = &g_players[0];
         p2 = &g_players[1];
         if (!(p1->flags & 1) && !(p2->flags & 1)) {
-            g_frame_mode_flags = g_mode_flags &= ~2;
+            g_mode_flags_latched = g_mode_flags &= ~2;
         }
         Task_RunAll();
         D_800721F8[g_scene.unk_00]();

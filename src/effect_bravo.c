@@ -60,15 +60,15 @@ void func_8003E0D0(Task8003E0D0 *t) {
     s16 y;
     s32 active;
 
-    active = g_frame_mode_flags & 2;
+    active = g_mode_flags_latched & 2;
     active = !active;
     owner = t->owner;
     switch (t->unk_05) {
     case 0:
         t->unk_05 = 1;
-        if (g_frame_mode_flags & 0x100) {
+        if (g_mode_flags_latched & 0x100) {
             x = (owner->index == 0) ? 0x3C : 0x104;
-        } else if (g_frame_mode_flags & 8) {
+        } else if (g_mode_flags_latched & 8) {
             x = (owner->index == 0) ? 0x3C : 0x104;
         } else {
             x = 0xA0;
@@ -102,9 +102,9 @@ void func_8003E0D0(Task8003E0D0 *t) {
                 t->unk_0A++;
             }
         }
-        if (g_frame_mode_flags & 0x100) {
+        if (g_mode_flags_latched & 0x100) {
             x = (owner->index == 0) ? 0xC : 0xD4;
-        } else if (g_frame_mode_flags & 8) {
+        } else if (g_mode_flags_latched & 8) {
             x = (owner->index == 0) ? 0xC : 0xD4;
         } else {
             x = 0x70;
