@@ -4,14 +4,12 @@ HudPrims g_hud;
 
 u16 Tex_GetClut(s32 id);
 s32 Tex_GetTPage(s32 id);
-extern s32 g_db_index;
 u16 g_vblank_ticks;
 u8 g_hud_show_in_attract;
 
 void Hud_Update(void);
 void Hud_DrawPlayer(s32 player);
 void Hud_PrintFooterStub(char *str, s32 y);
-void Hud_DrawCredits(s32 pool, s32 split, s32 player);
 
 u8 g_hud_digit_uv[][2] = {
     { 0, 0x9F },
@@ -1860,8 +1858,10 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[9] + g_db_index)->v0 = g_hud_digit_uv[11][1];
             (h->hud[player].spr[9] + g_db_index)->w = 0xA;
             (h->hud[player].spr[9] + g_db_index)->h = 0xC;
-            (h->hud[player].spr[10] + g_db_index)->u0 = g_hud_digit_uv[g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7)][0];
-            (h->hud[player].spr[10] + g_db_index)->v0 = g_hud_digit_uv[g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7)][1];
+            (h->hud[player].spr[10] + g_db_index)->u0 =
+                g_hud_digit_uv[g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7)][0];
+            (h->hud[player].spr[10] + g_db_index)->v0 =
+                g_hud_digit_uv[g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7)][1];
             (h->hud[player].spr[10] + g_db_index)->w = 0xA;
             (h->hud[player].spr[10] + g_db_index)->h = 0xC;
             (h->hud[player].spr[11] + g_db_index)->u0 = g_hud_digit_uv[10][0];
@@ -1918,8 +1918,10 @@ void Hud_DrawCredits(s32 pool, s32 split, s32 player) {
             (h->hud[player].spr[9] + g_db_index)->v0 = g_hud_digit_uv[11][1];
             (h->hud[player].spr[9] + g_db_index)->w = 0xA;
             (h->hud[player].spr[9] + g_db_index)->h = 0xC;
-            (h->hud[player].spr[10] + g_db_index)->u0 = g_hud_digit_uv[g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7)][0];
-            (h->hud[player].spr[10] + g_db_index)->v0 = g_hud_digit_uv[g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7)][1];
+            (h->hud[player].spr[10] + g_db_index)->u0 =
+                g_hud_digit_uv[g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7)][0];
+            (h->hud[player].spr[10] + g_db_index)->v0 =
+                g_hud_digit_uv[g_coin.coins[pool] % ((g_system_settings & 0x1F) - 7)][1];
             (h->hud[player].spr[10] + g_db_index)->w = 0xA;
             (h->hud[player].spr[10] + g_db_index)->h = 0xC;
             (h->hud[player].spr[11] + g_db_index)->u0 = g_hud_digit_uv[10][0];

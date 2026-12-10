@@ -1,27 +1,22 @@
 #include "game.h"
 
 void Coin_UseCredit(s32 player, s32 pool);
-void Coin_SaveCounters(void);
-void SetDispMask(s32 mask);
 typedef struct {
     SPRT logo[2];
     SPRT logo2[2];
     DR_TPAGE tpage[2];
     DR_TPAGE tpage2[2];
 } LogoWork;
+
 u8 g_attract_credit_seen;
 extern s32 g_play_count;
 s32 Player_NoSecretModes(PlayerState *p);
 void Coin_DrawCounters(void);
 void Transition_Reset(void);
 s32 Transition_Start(u8, u8, s16);
-s32 File_Load(void *dst, char *name);
 void Tim_Load(u32 *, s32);
 void Game_StartThread(void);
 void Thread_Exec(void (*fn)(void));
-s32 rand(void);
-void SetSemiTrans(void *p, s32 abe);
-void SetSprt(SPRT *p);
 s32 Logo_Load(void);
 void Logo_LoadQSound(void);
 void Logo_Draw(s32 i);
@@ -33,6 +28,7 @@ typedef union {
     s32 all;
     u8 n[3];
 } PadCount;
+
 typedef struct {
     TILE frame[2];
     TILE back[2];
@@ -47,6 +43,7 @@ typedef struct {
     PadCount dirCnt;
     PadCount btnCnt;
 } PadView;
+
 typedef struct {
     TILE frame[2];
     TILE back[2];
@@ -65,9 +62,11 @@ typedef struct {
     TILE boxB[2];
     TILE boxA[2];
 } DemoWork;
+
 typedef struct {
     u8 data[32];
 } DemoHeader;
+
 u16 g_pad_changed[2];
 void Players_Init(void);
 void Player_Update(PlayerState *p);
@@ -82,41 +81,39 @@ void Object_InitPool(void);
 void Object_UpdateAll(void);
 s32 KanjiFntOpen(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void SetTile(TILE *p);
-#define DEMO_FRAME()                                                    \
-    if (!(g_mode_flags_latched & 1) && g_players[0].phase < 110) {              \
-        pad = *w->demo & 0xFF9D;                                        \
-        g_pad_history[0].u.p[0] = pad;                                            \
-        g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];                           \
-        g_pad_changed[0] = g_pad_history[1].u.p[0] ^ pad;                            \
-        w->demo++;                                                      \
-        g_cur_thread->work[4]++;                                           \
-    } else {                                                            \
-        g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];                                  \
-    }                                                                   \
-    p1 = &g_players[0];                                                \
-    g_mode_flags_latched = g_mode_flags;                                            \
-    Player_Update(p1);                                                  \
-    Object_UpdateAll();                                                    \
-    Field_DrawAll();                                                    \
-    Demo_DrawInput();                                                    \
-    Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);            \
-    Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);           \
-    Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);             \
+#define DEMO_FRAME()                                               \
+    if (!(g_mode_flags_latched & 1) && g_players[0].phase < 110) { \
+        pad = *w->demo & 0xFF9D;                                   \
+        g_pad_history[0].u.p[0] = pad;                             \
+        g_pad_pressed[0] = pad & ~g_pad_history[1].u.p[0];         \
+        g_pad_changed[0] = g_pad_history[1].u.p[0] ^ pad;          \
+        w->demo++;                                                 \
+        g_cur_thread->work[4]++;                                   \
+    } else {                                                       \
+        g_pad_history[0].u.p[0] = g_pad_history[1].u.p[0];         \
+    }                                                              \
+    p1 = &g_players[0];                                            \
+    g_mode_flags_latched = g_mode_flags;                           \
+    Player_Update(p1);                                             \
+    Object_UpdateAll();                                            \
+    Field_DrawAll();                                               \
+    Demo_DrawInput();                                              \
+    Ot_AddPrim(&g_db->ot[0x84], &w->back[g_db_index]);             \
+    Ot_AddPrim(&g_db->ot[0x84], &w->frame[g_db_index]);            \
+    Ot_AddPrim(&g_db->ot[0x84], &w->bgL[g_db_index]);              \
     Ot_AddPrim(&g_db->ot[0x84], &w->bgR[g_db_index])
-#define DEMO_TIMER()                                                    \
-    if (--g_cur_thread->work[5] == 0) {                                    \
-        g_mode_flags &= ~1;                                               \
-        g_players[0].flags &= ~8;                                      \
+#define DEMO_TIMER()                    \
+    if (--g_cur_thread->work[5] == 0) { \
+        g_mode_flags &= ~1;             \
+        g_players[0].flags &= ~8;       \
     }
-#define DEMO_NEXT(t)                                                    \
-    g_cur_thread->work[5] = (t);                                           \
-    g_cur_thread->state[3]++;                                             \
-    g_mode_flags |= 1;                                                    \
+#define DEMO_NEXT(t)             \
+    g_cur_thread->work[5] = (t); \
+    g_cur_thread->state[3]++;    \
+    g_mode_flags |= 1;           \
     g_players[0].flags |= 8
 #define setWH(p, _w, _h) \
     (p)->w = (_w), (p)->h = (_h)
-#define setUV0(p, _u0, _v0) \
-    (p)->u0 = (_u0), (p)->v0 = (_v0)
 #define setUVWH(p, _u0, _v0, _w, _h) \
     (p)->u0 = (_u0), (p)->v0 = (_v0), \
     (p)->u1 = (_u0) + (_w), (p)->v1 = (_v0), \
@@ -141,11 +138,13 @@ typedef struct {
     TILE tile3[2];
     TILE tile2[2];
 } TutorialWork;
+
 u16 Tex_GetTPage(s32 id);
 u16 Tex_GetClut(s32 id);
 typedef struct {
     u8 data[0x208];
 } DemoData;
+
 void Ranking_Init(s32);
 void Ranking_ResetAnim(void);
 void Ranking_DrawFrame(void);
@@ -154,6 +153,7 @@ void Ranking_Draw(void);
 typedef struct {
     char s[24];
 } RomName;
+
 typedef struct {
     RomName name;
     char nul;

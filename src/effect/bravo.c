@@ -7,6 +7,7 @@ typedef struct {
     s16 timer;
     s16 count;
 } Obj;
+
 typedef struct {
     u8 active;
     u8 pad_01;

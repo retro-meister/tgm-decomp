@@ -5,6 +5,7 @@ typedef struct {
     DR_TPAGE tpage[2];
     s16 grade_up_spawned;
 } SprtWork;
+
 typedef struct {
     u8 active;
     u8 pad_01;
@@ -23,6 +24,7 @@ typedef struct {
     u8 pad_B0[0x08];
     SprtWork work;
 } SprtTask;
+
 s32 Tex_GetTPage(s32 id);
 u16 Tex_GetClutRow(s32 id, s32 row);
 

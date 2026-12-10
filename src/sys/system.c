@@ -21,6 +21,7 @@ typedef struct {
     s16 top;
     s16 hit;
 } Flash;
+
 typedef struct {
     u8 active;
     u8 type;
@@ -35,6 +36,7 @@ typedef struct {
     } u;
     PlayerState *player;
 } PlayerTask;
+
 TASK_LAYOUT(PlayerTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
 s32 ItemTask_ShouldStop(PlayerTask *task);
@@ -57,15 +59,15 @@ void Hud_ThreadMain(void);
 void Attract_ThreadMain(void);
 void Thread_Exec(void (*)(void));
 #define COIN_FLAGS (*(volatile u8 *)&g_coin.flags)
-#define SET_SCREEN(w, cx)                                                  \
-    DrawSync(0);                                                      \
-    GsInitGraph(w, 0xF0, 0, 0, 0);                                       \
-    SetGeomOffset(cx, 0x80);                                               \
-    SetDefDrawEnv(&DB_BUF[0].draw, 0, 0, w, 0xF0);             \
-    SetDefDispEnv(&DB_BUF[0].disp, 0, 0xF0, w, 0xF0);          \
-    SetDefDrawEnv(&DB_BUF[1].draw, 0, 0xF0, w, 0xF0);          \
-    SetDefDispEnv(&DB_BUF[1].disp, 0, 0, w, 0xF0);             \
-    DB_BUF[0].draw.isbg = DB_BUF[1].draw.isbg = 1; \
+#define SET_SCREEN(w, cx)                             \
+    DrawSync(0);                                      \
+    GsInitGraph(w, 0xF0, 0, 0, 0);                    \
+    SetGeomOffset(cx, 0x80);                          \
+    SetDefDrawEnv(&DB_BUF[0].draw, 0, 0, w, 0xF0);    \
+    SetDefDispEnv(&DB_BUF[0].disp, 0, 0xF0, w, 0xF0); \
+    SetDefDrawEnv(&DB_BUF[1].draw, 0, 0xF0, w, 0xF0); \
+    SetDefDispEnv(&DB_BUF[1].disp, 0, 0, w, 0xF0);    \
+    DB_BUF[0].draw.isbg = DB_BUF[1].draw.isbg = 1;    \
     DB_BUF[0].draw.dtd = DB_BUF[1].draw.dtd = 1
 typedef struct {
     u16 x;
@@ -73,6 +75,7 @@ typedef struct {
     u8 attr;
     char *str;
 } TextEntry;
+
 s32 ZnEepromRead(u32 *, s32, s32);
 extern s32 g_play_count;
 extern s32 g_vs_play_time;
@@ -81,11 +84,11 @@ extern s32 g_play_time;
 typedef struct {
     char s[5];
 } Str5;
+
 s32 ZnEepromWrite(void *buf, s32 size, s32 addr);
 void Ranking_Save(void);
 
 void Thread_TickTimers(void);
-void Debug_PauseLoop(void);
 u32 Input_ReadPads(void);
 void Boot_DrawRegionScreen(void);
 void Boot_DrawWarning(void);
@@ -231,9 +234,11 @@ u32 Input_ReadPads(void) {
     jamma = (~*(u16 *)HW_PTR(0x1FB40010) & 0x37) | ((s32)(~*(s16 *)HW_PTR(0x1FB40020) & 0x4000) >> 8);
     j1 = jamma & 7;
     j2 = jamma >> 4;
-    res = (g_pad_bit_map[p2 & 0xF] | (g_pad_bit_map + 16)[(p2 >> 4) & 7]) | (g_pad_bit_map + 24)[b2 | j2] | ((p2 << 2) & 0x800) | ((test << 8) & 0x100);
+    res = (g_pad_bit_map[p2 & 0xF] | (g_pad_bit_map + 16)[(p2 >> 4) & 7]) | (g_pad_bit_map + 24)[b2 | j2] |
+          ((p2 << 2) & 0x800) | ((test << 8) & 0x100);
     res <<= 16;
-    res |= (g_pad_bit_map[p1 & 0xF] | (g_pad_bit_map + 16)[(p1 >> 4) & 7]) | (g_pad_bit_map + 24)[b1 | j1] | ((p1 << 2) & 0x800) | ((test << 8) & 0x100);
+    res |= (g_pad_bit_map[p1 & 0xF] | (g_pad_bit_map + 16)[(p1 >> 4) & 7]) | (g_pad_bit_map + 24)[b1 | j1] |
+           ((p1 << 2) & 0x800) | ((test << 8) & 0x100);
     g_debug_pads[3] = 0;
     g_debug_pads[2] = 0;
     g_debug_pads[1] = 0;
@@ -596,12 +601,14 @@ TextEntry g_region_warning_odawara[] = {
 };
 
 TextEntry *g_region_titles[10] = {
-    g_region_title_japan, g_region_title_usa, g_region_title_asia, g_region_title_euro, g_region_title_hispanic,
-    g_region_title_brazil, g_region_title_nigata, g_region_title_odawara, g_region_title_japan_pub, g_region_title_usa_pub,
+    g_region_title_japan, g_region_title_usa, g_region_title_asia, g_region_title_euro,
+    g_region_title_hispanic, g_region_title_brazil, g_region_title_nigata, g_region_title_odawara,
+    g_region_title_japan_pub, g_region_title_usa_pub,
 };
 
 TextEntry *g_region_warnings[8] = {
-    g_region_warning_japan, g_region_warning_usa, g_region_warning_asia, g_region_warning_euro, g_region_warning_hispanic, g_region_warning_brazil, g_region_warning_nigata, g_region_warning_odawara,
+    g_region_warning_japan, g_region_warning_usa, g_region_warning_asia, g_region_warning_euro,
+    g_region_warning_hispanic, g_region_warning_brazil, g_region_warning_nigata, g_region_warning_odawara,
 };
 
 void Coin_ThreadMain(void) {

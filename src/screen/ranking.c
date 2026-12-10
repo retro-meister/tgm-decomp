@@ -8,6 +8,7 @@ typedef struct {
     u8 bravos;
     u8 pad_0F[5];
 } RankEntry;
+
 RankEntry g_ranking[3];
 RankEntry g_ranking_today[3];
 typedef struct {
@@ -18,14 +19,17 @@ typedef struct {
     SPRT row[2][3];
     DR_TPAGE tpage[2];
 } HudShades;
+
 typedef struct {
     s16 x, y;
 } Pos16;
+
 typedef struct {
     s16 w, h;
     s16 u, v;
     s16 x, y;
 } SprDef;
+
 HudShades g_ranking_shades[2];
 SPRT g_ranking_text_sprites[2][96];
 u16 g_ranking_text_count[2];
@@ -51,16 +55,19 @@ typedef struct {
     s16 pad_06;
     u8 flags;
 } RankAnim;
+
 void Background_Draw(void);
 char *Str_FromTime(u32 val);
 typedef struct {
     char s[4];
 } Name4;
+
 extern u8 *g_ranking_symbols;
 typedef struct {
     SPRT sprt[6];
     DR_TPAGE tpage;
 } SprtGroup6;
+
 SprtGroup6 g_ranking_bravo_icons[2];
 
 s32 Section_FromLevel(s16 level);
@@ -622,7 +629,8 @@ void Ranking_DrawEntries(void) {
             buf[0] = grade + 0x58;
             buf[1] = 0;
             if (grade == 18) {
-                Ranking_PrintGrade(g_ranking_pos[i].x + 0x6E, g_ranking_pos[i].y + 1, buf, (g_ranking_blink & 4) ? 8 : 15);
+                Ranking_PrintGrade(g_ranking_pos[i].x + 0x6E, g_ranking_pos[i].y + 1,
+                                   buf, (g_ranking_blink & 4) ? 8 : 15);
             } else {
                 Ranking_PrintGrade(g_ranking_pos[i].x + 0x6E, g_ranking_pos[i].y + 1, buf, 8);
             }
@@ -636,7 +644,8 @@ void Ranking_DrawEntries(void) {
         Ranking_Print(g_ranking_pos[i + 3].x, g_ranking_pos[i + 3].y + 1, buf, 0);
         sprintf(buf, "%s", g_ranking_today[i].name);
         if (Ranking_FilterName(buf)) {
-            Ranking_Print(g_ranking_pos[i + 3].x + 0x28, g_ranking_pos[i + 3].y + 1, buf, (g_ranking_blink & 4) ? 8 : 15);
+            Ranking_Print(g_ranking_pos[i + 3].x + 0x28, g_ranking_pos[i + 3].y + 1,
+                          buf, (g_ranking_blink & 4) ? 8 : 15);
         } else {
             Ranking_Print(g_ranking_pos[i + 3].x + 0x28, g_ranking_pos[i + 3].y + 1, buf, 0);
         }
@@ -648,14 +657,16 @@ void Ranking_DrawEntries(void) {
             buf[0] = grade + 0x58;
             buf[1] = 0;
             if (grade == 18) {
-                Ranking_PrintGrade(g_ranking_pos[i + 3].x + 0x6E, g_ranking_pos[i + 3].y + 1, buf, (g_ranking_blink & 4) ? 8 : 15);
+                Ranking_PrintGrade(g_ranking_pos[i + 3].x + 0x6E, g_ranking_pos[i + 3].y + 1,
+                                   buf, (g_ranking_blink & 4) ? 8 : 15);
             } else {
                 Ranking_PrintGrade(g_ranking_pos[i + 3].x + 0x6E, g_ranking_pos[i + 3].y + 1, buf, 8);
             }
         } else {
             Ranking_Print(g_ranking_pos[i + 3].x + 0x6E, g_ranking_pos[i + 3].y + 1, "?", 0);
         }
-        Ranking_Print(g_ranking_pos[i + 3].x + 0xB1, g_ranking_pos[i + 3].y + 1, Str_FromTime(g_ranking_today[i].time), 0);
+        Ranking_Print(g_ranking_pos[i + 3].x + 0xB1, g_ranking_pos[i + 3].y + 1,
+                      Str_FromTime(g_ranking_today[i].time), 0);
     }
     Ranking_DrawBravos();
 }

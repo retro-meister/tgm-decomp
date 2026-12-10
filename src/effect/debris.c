@@ -6,12 +6,14 @@ typedef struct {
     SVECTOR v[4];
     u8 pad54[8];
 } CubeFace;
+
 typedef struct {
     s16 count;
     s16 code;
     CubeFace face[6];
     s32 end;
 } CubeModel;
+
 typedef struct {
     MATRIX *src;
     MATRIX m;
@@ -25,6 +27,7 @@ typedef struct {
     s32 vz;
     CubeModel model;
 } CubeWork;
+
 typedef struct {
     u8 pad00[3];
     u8 big;
@@ -36,11 +39,8 @@ typedef struct {
     u8 pad0E[0xAA];
     CubeWork work;
 } CubeObj;
+
 extern u8 g_block_colors[][3];
-s32 rand(void);
-void SetPolyF4(POLY_F4 *p);
-s32 rsin(s32 a);
-s32 rcos(s32 a);
 void Matrix_Load(MATRIX *m);
 void Matrix_Translate(s32 x, s32 y, s32 z);
 

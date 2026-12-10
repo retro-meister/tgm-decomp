@@ -7,6 +7,7 @@ typedef struct {
     s16 alpha;
     s16 unused_5E;
 } ComboInitWork;
+
 typedef struct {
     u8 active;
     u8 pad_01;
@@ -22,18 +23,21 @@ typedef struct {
     u8 pad_10[0xA8];
     ComboInitWork work;
 } ComboInitTask;
+
 typedef struct {
     u8 pad_00[0x50];
     u32 combo;
     u8 pad_54[0x20];
     u16 clear_score;
 } ComboOwner;
+
 typedef struct {
     ComboOwner *owner;
     POLY_G4 poly[2];
     DR_TPAGE tpage[2];
     s16 alpha;
 } ComboWork;
+
 typedef struct {
     u8 pad_00[4];
     u8 state;

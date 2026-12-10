@@ -39,7 +39,7 @@ target_include_directories(tgmj PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include
     ${CMAKE_CURRENT_SOURCE_DIR}/chips)
 
 # The game keeps its own main(); the port starts first and then calls it.
-set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../src/sys/main.c
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../src/main.c
     PROPERTIES COMPILE_DEFINITIONS main=game_main)
 
 # Put all game .data/.bss into dedicated contiguous sections for save states

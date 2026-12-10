@@ -6,6 +6,7 @@ typedef struct {
     POLY_G3 poly[32][2];
     DR_TPAGE tpage[2];
 } ItemActivateWork;
+
 void SetPolyG3(POLY_G3 *p);
 
 void Effect_ItemActivateInit(Task *task);

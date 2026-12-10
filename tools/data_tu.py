@@ -15,7 +15,6 @@ file, and the build must still be byte-identical (`uv run tools/configure.py && 
 """
 import argparse
 import json
-from pathlib import Path
 import re
 import struct
 import subprocess
@@ -450,7 +449,7 @@ class Emitter:
     def borrowed(self, defs):
         """Typedefs, externs and prototypes this file lacks for the definitions: (text block, names)."""
         have_types = set(self.own.types) | set(header_decls()[0]) if self.own else set(header_decls()[0])
-        types, externs, protos, defined = [], [], [], {d["name"] for d in defs}
+        types, externs, protos = [], [], []
 
         def need_types(view, text):
             for name in view.closure(text):

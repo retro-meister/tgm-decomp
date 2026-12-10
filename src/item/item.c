@@ -4,10 +4,12 @@
 typedef struct {
     s16 cell[22][12];
 } Field;
+
 typedef struct {
     s16 count;
     Field field;
 } SavedField;
+
 typedef struct PlayerTask PlayerTask;
 void Field_ClearItemBlocks(PlayerState *p);
 void ItemTask_End(PlayerTask *task);
@@ -15,6 +17,7 @@ typedef struct {
     SPRT sprt[2][3];
     DR_TPAGE tpage[2][3];
 } SprtSet2x3;
+
 SprtSet2x3 g_vs_win_lamps[2];
 u16 Tex_GetTPage(s32);
 u16 Tex_GetClut(s32 id);
@@ -22,10 +25,12 @@ typedef struct {
     SPRT sprt[2];
     DR_TPAGE tpage[2];
 } SprtSet2;
+
 typedef struct {
     SPRT sprt[2][6];
     DR_TPAGE tpage[2];
 } SprtSet2x6;
+
 SprtSet2 g_vs_next_item_icons[2];
 SprtSet2x6 g_vs_item_queue_icons[2];
 s16 g_vs_next_item[2];
@@ -39,6 +44,7 @@ typedef struct {
     DR_TPAGE tpage1[2];
     DR_TPAGE tpage2[2];
 } Gauge;
+
 typedef struct {
     s16 state;
     s16 timer;
@@ -48,18 +54,16 @@ typedef struct {
     s16 flag;
     s16 pad_14;
 } GaugeState;
+
 typedef struct {
     u16 x;
     u16 pad02;
     u16 y;
     u16 pad06;
 } GaugePos;
+
 Gauge g_vs_gauges[2];
 GaugeState g_vs_gauge_state[2];
-u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-void SetPolyG4(POLY_G4 *p);
-void SetSemiTrans(void *p, s32 abe);
-void SetSprt(SPRT *p);
 u16 Tex_GetClutRow(s32 a, s32 b);
 typedef struct ItemNode {
     u8 active;
@@ -70,11 +74,13 @@ typedef struct ItemNode {
     struct ItemNode *prev;
     struct ItemNode *next;
 } ItemNode;
+
 TASK_LAYOUT(ItemNode, player);
 typedef struct {
     SPRT sprt[2][6];
     DR_TPAGE tpage[2];
 } ItemQueuePrims;
+
 #define SP_I (*(s32 *)HW_PTR(0x1F800000))
 #define SP_T (*(s32 *)HW_PTR(0x1F800008))
 #define SP_RECT ((RECT *)HW_PTR(0x1F800010))
@@ -84,6 +90,7 @@ typedef struct {
     s16 x0;
     s16 x1;
 } Wipe;
+
 struct PlayerTask {
     u8 active;
     u8 type;
@@ -99,8 +106,8 @@ struct PlayerTask {
     } u;
     PlayerState *player;
 };
+
 TASK_LAYOUT(PlayerTask, player);
-void Sound_Play(s32 bank, s32 id, s32 voice);
 void VsHud_InitWinLamps(void);
 void VsHud_InitItemIcons(void);
 void VsHud_InitGauges(void);
@@ -1011,7 +1018,8 @@ void Item_ExchangeField(PlayerTask *task) {
     switch (task->step) {
     case 0:
         Field_ClearItemBlocks(p);
-        if (!(other->flags & 0x20) && p->active_item == 0 && Item_IsHelperActive(other) == 0 && Item_IsAttackActive(other) == 0) {
+        if (!(other->flags & 0x20) && p->active_item == 0 &&
+            Item_IsHelperActive(other) == 0 && Item_IsAttackActive(other) == 0) {
             p->active_item = 0x11;
             for (i = 0; i < 2; i++) {
                 SetPolyG4(&w->g4[0][i]);

@@ -5,6 +5,7 @@ typedef struct {
     u32 offset;
     s32 size;
 } RomEntry;
+
 typedef struct {
     s32 bank;
     union {
@@ -16,6 +17,7 @@ typedef struct {
     s32 saved2;
     s32 saved3;
 } RomReader;
+
 void ZnBusRegSet(s32 reg, s32 value);
 s32 ZnBusRegGet(s32 reg);
 RomReader g_rom_reader;
@@ -23,6 +25,7 @@ RomEntry g_rom_directory[0x200];
 typedef struct {
     s32 w[8];
 } Block32;
+
 s32 close(s32 fd);
 s32 PCopen(char *name, s32 flags, s32 perms);
 void PCclose(s32 fd);
@@ -32,6 +35,7 @@ typedef struct {
     u32 size;
     char name[16];
 } CdlFILE;
+
 typedef struct {
     s16 state;
     u8 pad_02[0x6];
@@ -42,6 +46,7 @@ typedef struct {
     CdlFILE file;
     RomReader rom;
 } FileLoader;
+
 s32 CdControl(u8 com, u8 *param, u8 *result);
 CdlFILE *CdSearchFile(CdlFILE *fp, char *name);
 s32 CdRead(s32 sectors, void *buf, s32 mode);
@@ -56,6 +61,7 @@ typedef struct {
     s16 index;
     char *filename;
 } BgLoader;
+
 BgLoader g_bg_loader;
 u8 g_bg_vs_fade_state;
 
@@ -74,7 +80,6 @@ char g_file_prefix[] = { 0, 0, 0, 0 };
 extern char *g_bg_files[10];
 extern RECT g_bg_rects[2];
 extern s32 g_bg_page;
-extern s32 g_bg_dim;
 extern s32 g_bg_vs_fade;
 
 s32 File_Load(void *dst, char *name) {

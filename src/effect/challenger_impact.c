@@ -5,18 +5,21 @@ typedef struct {
     u8 pad_01[7];
     LINE_G2 line[2];
 } ImpactLine;
+
 typedef struct {
     u8 state;
     u8 unused_01;
     u8 pad_02[6];
     POLY_FT4 poly[2];
 } ImpactShard;
+
 typedef struct {
     PlayerState *owner;
     ImpactLine a[27];
     ImpactShard b[8];
     DR_TPAGE tpage[2];
 } ChallengerImpactWork;
+
 void SetLineG2(LINE_G2 *p);
 typedef struct {
     u8 state;
@@ -25,6 +28,7 @@ typedef struct {
     s32 speed;
     LINE_G2 line[2];
 } Spark;
+
 typedef struct {
     u8 state;
     u8 unused_01;

@@ -21,6 +21,7 @@ typedef struct {
     s32 rz;
     s32 unused_58;
 } CameraViewSetup;
+
 typedef struct {
     u8 pad_00[0x0C];
     MATRIX mat;
@@ -42,6 +43,7 @@ typedef struct {
     MATRIX rot;
     SVECTOR ang;
 } CameraView;
+
 CameraView g_camera_view;
 MATRIX GsIDMATRIX2;
 extern MATRIX GsIDMATRIX;
@@ -52,6 +54,7 @@ typedef struct {
     MATRIX rot;
     SVECTOR ang;
 } RefViewCamera;
+
 MATRIX GsWSMATRIX;
 typedef struct {
     MATRIX m;
@@ -60,12 +63,13 @@ typedef struct {
     u8 pad_60[0x28];
     SVECTOR rot;
 } Camera;
+
 u8 g_display_unused_a;
 u8 g_display_unused_b;
-void SetDispMask(s32 mask);
 typedef struct {
     s32 v[5];
 } WidthTable;
+
 u16 g_debug_pads[4];
 u16 g_vblank_count;
 u16 g_lcg_seed;
@@ -148,11 +152,13 @@ void CameraView_Update(CameraView *cam) {
     mat = &cam->mat;
     *mat = GsIDMATRIX2;
     gte_rotate_z_matrix(mat, -((cam->rz << 12) / 360));
-    len = SquareRoot0((cam->vrx - cam->vpx) * (cam->vrx - cam->vpx) + (cam->vry - cam->vpy) * (cam->vry - cam->vpy) + (cam->vrz - cam->vpz) * (cam->vrz - cam->vpz));
+    len = SquareRoot0((cam->vrx - cam->vpx) * (cam->vrx - cam->vpx) + (cam->vry - cam->vpy) * (cam->vry - cam->vpy) +
+                      (cam->vrz - cam->vpz) * (cam->vrz - cam->vpz));
     if (len != 0) {
         flat = cam->vpy - cam->vry;
         s = (flat << 12) / len;
-        flat = SquareRoot0((cam->vrx - cam->vpx) * (cam->vrx - cam->vpx) + (cam->vrz - cam->vpz) * (cam->vrz - cam->vpz));
+        flat = SquareRoot0((cam->vrx - cam->vpx) * (cam->vrx - cam->vpx) +
+                           (cam->vrz - cam->vpz) * (cam->vrz - cam->vpz));
         c = (flat << 12) / len;
         mp = &m;
         *mp = GsIDMATRIX;
@@ -171,7 +177,9 @@ void CameraView_Update(CameraView *cam) {
             *mp = GsIDMATRIX;
             mp->m[0][0] = mp->m[2][2] = c;
             mp->m[0][2] = t = -s;
-            if (!len) t = 0;
+            if (!len) {
+                t = 0;
+            }
             mp->m[2][0] = -t;
             MulMatrix(mat, mp);
         }
@@ -262,7 +270,8 @@ void Camera_BuildBillboard(Camera *cam) {
         cam->m = m;
         RotMatrixY(cam->rot.vy, &cam->m);
     } else {
-        cam->m.m[0][0] = cam->m.m[0][1] = cam->m.m[0][2] = cam->m.m[1][0] = cam->m.m[1][1] = cam->m.m[1][2] = cam->m.m[2][0] = cam->m.m[2][1] = cam->m.m[2][2] = 0;
+        cam->m.m[0][0] = cam->m.m[0][1] = cam->m.m[0][2] = cam->m.m[1][0] = cam->m.m[1][1] =
+            cam->m.m[1][2] = cam->m.m[2][0] = cam->m.m[2][1] = cam->m.m[2][2] = 0;
     }
 }
 

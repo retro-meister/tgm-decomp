@@ -18,6 +18,7 @@ typedef struct {
     u8 frame;
     u8 dir;
 } VsPrims;
+
 #define VS ((VsPrims *)RAM_PTR(0x801E6000))
 s32 g_db_index;
 extern u16 g_frame_count;
@@ -35,7 +36,6 @@ void ItemTask_UpdateAll(void);
 void Object_InitPool(void);
 u16 Tex_GetTPage(s32 id);
 u16 Tex_GetClut(s32 id);
-s32 rand(void);
 
 void Game_SceneInit(void) {
     PlayerState *p;

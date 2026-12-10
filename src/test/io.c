@@ -4,14 +4,17 @@
 typedef struct {
     LINE_F2 line[2];
 } GridLine;
+
 typedef struct {
     GridLine lines[49];
     s32 seq;
 } Grid;
+
 #define GRID ((Grid *)RAM_PTR(0x801E6000))
 typedef struct {
     POLY_F4 poly[2];
 } Bar;
+
 #define BARS ((Bar *)RAM_PTR(0x801E6000))
 extern u8 g_sfx_entries[];
 extern u8 g_vab_header[];
@@ -26,6 +29,7 @@ typedef struct {
     s16 x;
     s16 y;
 } LeverPos;
+
 void ZnCoinOutSet2(s32);
 void ZnCoinOutClear2(s32);
 
@@ -585,7 +589,8 @@ void Test_Input(void) {
     }
     for (i = 0; i < 8; i++) {
         sprintf((char *)HW_PTR(0x1F800000), "%d", lever[i]);
-        Text_Print((g_lever_layout[i].x + 0x18) * 8, (g_lever_layout[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
+        Text_Print((g_lever_layout[i].x + 0x18) * 8, (g_lever_layout[i].y + 0xC) * 8,
+                   (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
     }
 
     pad = g_pad_history[0].u.p[1];
@@ -615,7 +620,8 @@ void Test_Input(void) {
     }
     for (i = 0; i < 8; i++) {
         sprintf((char *)HW_PTR(0x1F800000), "%d", lever[i]);
-        Text_Print((g_lever_layout[i].x + 0x2C) * 8, (g_lever_layout[i].y + 0xC) * 8, (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
+        Text_Print((g_lever_layout[i].x + 0x2C) * 8, (g_lever_layout[i].y + 0xC) * 8,
+                   (char *)HW_PTR(0x1F800000), (lever[i] != 0) * 2);
     }
 
     pad = g_pad_history[0].u.p[0] & 0xFA;

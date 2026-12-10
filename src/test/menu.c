@@ -11,9 +11,11 @@ typedef struct {
     s16 y;
     char *text;
 } MenuItem;
+
 typedef struct {
     MenuItem item[9];
 } Menu;
+
 void Coin_ThreadMain(void);
 
 void Test_CheckSwitch(void);

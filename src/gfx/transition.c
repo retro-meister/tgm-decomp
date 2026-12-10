@@ -7,7 +7,7 @@ typedef struct {
     s32 level;
     s16 alpha;
 } FadeWork;
-void SetSemiTrans(void *p, s32 abe);
+
 void SetTile(TILE *p);
 typedef struct {
     POLY_G4 g4[2];
@@ -15,6 +15,7 @@ typedef struct {
     s16 y;
     s16 timer;
 } WipeWork;
+
 typedef struct {
     EffectState state;
     DR_TPAGE tpage[2];
@@ -23,9 +24,8 @@ typedef struct {
         WipeWork wipe;
     } work;
 } Effect;
+
 Effect g_transition;
-void SetPolyF4(POLY_F4 *p);
-void SetPolyG4(POLY_G4 *p);
 
 void Transition_FadeOutBlack(void);
 void Transition_FadeInBlack(void);
@@ -35,8 +35,8 @@ void Transition_None(void);
 void Transition_WipeBlack(void);
 
 void (*g_transition_funcs[])(void) = {
-    Transition_FadeOutBlack, Transition_FadeInBlack, Transition_FadeOutWhite, Transition_FadeInWhite, Transition_None, Transition_None,
-    Transition_WipeBlack,
+    Transition_FadeOutBlack, Transition_FadeInBlack, Transition_FadeOutWhite, Transition_FadeInWhite,
+    Transition_None, Transition_None, Transition_WipeBlack,
 };
 
 void Transition_None(void) {

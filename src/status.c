@@ -11,10 +11,10 @@ typedef struct {
     DR_TPAGE tpage1;
     DR_TPAGE tpage2;
 } Panel;
+
 Panel g_status_prims[2];
 u16 g_status_clut;
 u16 g_status_small_count[2];
-extern s32 g_gravity_table[];
 u16 g_status_big_count[2];
 typedef struct {
     s16 w;
@@ -22,6 +22,7 @@ typedef struct {
     s16 u;
     s16 v;
 } SprDef;
+
 u16 Tex_GetTPage(s32 a);
 u16 Tex_GetClutRow(s32 a, s32 b);
 typedef struct {
@@ -29,6 +30,7 @@ typedef struct {
     s16 x;
     s16 y;
 } PanelPos;
+
 s16 g_status_layout_mode;
 char g_time_str[16];
 u16 GetClut(s32 x, s32 y);
@@ -45,6 +47,7 @@ typedef struct {
     u8 pad_64[2];
     u16 section;
 } SectionView;
+
 extern u32 g_gm_time_limit;
 extern s32 g_grade_score_table[];
 POLY_G4 g_level_bar_prims[2][4];
@@ -53,6 +56,7 @@ typedef struct {
     u16 x;
     u16 y;
 } HudPos;
+
 void Status_LayoutLabels(u8 mode);
 char *Str_FromTime(u32 frames);
 void Status_DrawWinStreak(u8 mode, s32 alt);

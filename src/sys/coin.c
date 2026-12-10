@@ -14,8 +14,6 @@ void Coin_AddCredits(s32 player);
 void Coin_AddCreditsShared(s32 player);
 void Coin_LockIfFull(s32 player, s32 out, s32 flag);
 void Coin_LockIfFullShared(s32 player);
-void Coin_ReadSwitch(s32 mask, s32 id);
-void Coin_ReadSwitchShared(s32 mask, s32 id);
 void Coin_ReadService(s32 both);
 void Coin_UpdateMeter(void);
 

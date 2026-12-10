@@ -33,6 +33,7 @@ typedef struct {
     s32 item;
     s32 unused_08;
 } ItemSlot;
+
 /* Core per-player gameplay state (fields filled in as functions are matched). */
 typedef struct {
     MATRIX mat;
@@ -108,13 +109,15 @@ typedef union {
     u8 b[TASK_WORK_SIZE];
     void *align;
 } TaskWork;
+
 #define TASK_LAYOUT(T, owner) typedef char T##_layout_check[offsetof(T, owner) == 0x10 + TASK_WORK_SIZE ? 1 : -1]
 #else
 typedef u8 TaskWork[0x400];
 #define TASK_LAYOUT(T, owner) typedef char T##_layout_check[1]
 #endif
 
-/* A value the original reads just past the end of a table, where the board finds the next variable. The port stores it after the table. */
+/* A value the original reads just past the end of a table, where the board finds the next
+ * variable. The port stores it after the table. */
 #ifdef __psyz
 #define OVERREAD(x) , x
 #else
@@ -351,33 +354,39 @@ typedef struct {
     s32 host_pad;
 #endif
 } PrimHeader;
+
 typedef struct {
     POLY_FT4 prim[2];
     SVECTOR v[4];
     u8 pad_70[0x08];
 } CellPrim;
+
 typedef struct {
     POLY_F4 prim[2];
     u8 pad_30[0x04];
     SVECTOR v[4];
     u8 pad_54[0x08];
 } BarPrim;
+
 typedef struct {
     POLY_G4 prim[2];
     u8 pad_48[0x04];
     SVECTOR v[4];
     u8 pad_6C[0x20];
 } FacePrim;
+
 typedef struct {
     PrimHeader hdr;
     CellPrim cells[200];
     u32 end;
 } CellList;
+
 typedef struct {
     PrimHeader hdr;
     BarPrim bars[800];
     u32 end;
 } BarList;
+
 typedef struct {
     PrimHeader bar_hdr;
     BarPrim bars[8];
@@ -386,11 +395,13 @@ typedef struct {
     u32 end;
     u8 pad_74C[0x41A0];
 } WellModel;
+
 typedef struct {
     s32 unused_00;
     DR_TPAGE tpage[2];
     SPRT spr[2][16];
 } SprtSet;
+
 extern MATRIX *g_light_color_matrix;
 extern MATRIX *g_light_matrix;
 extern s16 g_light_colors[][3];
@@ -403,6 +414,7 @@ typedef struct {
     } u;
     u32 pad;
 } PadSlot;
+
 extern PadSlot g_pad_history[4];
 extern MATRIX *g_matrix;
 extern MATRIX *g_matrix_translate;

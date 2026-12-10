@@ -10,7 +10,6 @@ them, so the layout lists every variable. Run it on a matching build:
 and _spu_RQ given its real size.)
 """
 import re
-from pathlib import Path
 
 from common import ROOT
 

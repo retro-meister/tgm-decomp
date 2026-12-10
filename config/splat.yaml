@@ -79,7 +79,7 @@ segments:
       - [0x3a710, c, text]
       - [0x3b97c, c, item/transform]
       - [0x3bc98, c, item/roll_roll]
-      - [0x3bf90, c, sys/main]
+      - [0x3bf90, c, main]
       - [0x3c370, c, item/death_block]
       - [0x3c528, c, item/laser_block]
       - [0x3dbc4, c, sys/task]

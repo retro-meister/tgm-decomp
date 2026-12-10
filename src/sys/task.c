@@ -8,6 +8,7 @@ typedef struct {
     s16 y;
     s16 dir;
 } Wobble;
+
 typedef struct {
     u8 active;
     u8 type;
@@ -22,6 +23,7 @@ typedef struct {
     } u;
     PlayerState *player;
 } PlayerTask;
+
 TASK_LAYOUT(PlayerTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
 s32 ItemTask_ShouldStop(PlayerTask *);
@@ -29,11 +31,13 @@ typedef struct {
     Fixed x;
     Fixed y;
 } TrailPos;
+
 typedef struct {
     TrailPos trail[8];
     POLY_FT4 prim[4][2];
     TILE tile[2];
 } DropWork;
+
 typedef struct {
     u8 active;
     u8 pad_01;
@@ -49,6 +53,7 @@ typedef struct {
     } u;
     PlayerState *player;
 } DropTask;
+
 TASK_LAYOUT(DropTask, player);
 extern u8 g_drill_color[];
 extern u8 g_block_colors[][3];
@@ -61,10 +66,12 @@ typedef struct {
     s16 y;
     u8 pad_08[8];
 } DrillTrailPoint;
+
 typedef struct {
     DrillTrailPoint items[4];
     POLY_FT4 poly[4][2];
 } DrillTrailWork;
+
 typedef struct {
     u8 pad_00[0x0C];
     union {
@@ -73,6 +80,7 @@ typedef struct {
     } u;
     PlayerState *player;
 } DrillTrailTask;
+
 TASK_LAYOUT(DrillTrailTask, player);
 void Field_SetupView(PlayerState *p);
 typedef struct Channel {
@@ -92,6 +100,7 @@ typedef struct Channel {
     struct Channel *prev;
     struct Channel *next;
 } Channel;
+
 TASK_LAYOUT(Channel, player);
 s16 g_item_task_free;
 Channel *g_item_task_head;
@@ -105,6 +114,7 @@ typedef struct {
     s16 y;
     s16 clut;
 } TimLoadEntry;
+
 void Matrix_InitScratch(void);
 void Game_ThreadMain(void);
 void GameCommon_Reset(void);
@@ -113,8 +123,7 @@ typedef struct {
     u32 sr;
     u8 pad_98[0x28];
 } ThreadCB;
-void EnterCriticalSection(void);
-void ExitCriticalSection(void);
+
 void Tim_LoadAt(u32 *addr, TimPos *pos);
 SprtPair g_logo_sprites[2];
 void Background_InitSprites(void);
@@ -132,6 +141,7 @@ typedef struct {
     s16 h;
     u16 data[1];
 } TimPixel;
+
 typedef struct {
     u16 pad_00;
     u16 mode;
@@ -139,7 +149,6 @@ typedef struct {
     u16 h;
     u16 data[1];
 } RawImage;
-void Task_Yield(void);
 
 void ColorDrill_DrawTrail(DrillTrailTask *task);
 void ColorDrill_DrawRoulette(DropTask *task);
@@ -759,7 +768,9 @@ s32 ClutFade_UpdateAll(void) {
                 g_clut_fades[i].r[j] += g_clut_fades[i].dr[j];
                 g_clut_fades[i].g[j] += g_clut_fades[i].dg[j];
                 g_clut_fades[i].b[j] += g_clut_fades[i].db[j];
-                g_clut_fades[i].clut[j] = ((g_clut_fades[i].r[j] & 0x7C00) >> 10) | ((g_clut_fades[i].g[j] & 0x7C00) >> 5) | (g_clut_fades[i].b[j] & 0x7C00);
+                g_clut_fades[i].clut[j] = ((g_clut_fades[i].r[j] & 0x7C00) >> 10) |
+                                          ((g_clut_fades[i].g[j] & 0x7C00) >> 5) |
+                                          (g_clut_fades[i].b[j] & 0x7C00);
                 if (g_clut_fades[i].stp_mask & (1 << j)) {
                     g_clut_fades[i].clut[j] |= 0x8000;
                 }
@@ -846,7 +857,8 @@ void Thread_InitAll(void) {
 }
 
 void Thread_Schedule(void) {
-    for (g_cur_thread = (Process *)RAM_PTR(0x801F2000); g_cur_thread < (Process *)RAM_PTR(0x801F2000) + 3; g_cur_thread++) {
+    for (g_cur_thread = (Process *)RAM_PTR(0x801F2000);
+         g_cur_thread < (Process *)RAM_PTR(0x801F2000) + 3; g_cur_thread++) {
         switch ((u16)g_cur_thread->flags) {
         case 3:
             EnterCriticalSection();

@@ -15,11 +15,13 @@ typedef struct {
     u8 fine;
     u8 vol;
 } SfxEntry;
+
 SfxEntry *g_sfx_tables[8];
 typedef struct {
     s16 timer;
     s16 pad[6];
 } SfxEchoSlot;
+
 SfxEchoSlot g_sfx_echoes[2];
 typedef struct {
     s16 timer;
@@ -30,8 +32,6 @@ typedef struct {
     s16 vol;
     s16 pitch_step;
 } SfxEcho;
-
-void Sound_CloseVab(s32 i);
 
 s16 *g_zn_reg_1FB40040 = (void *)HW_PTR(0x1FB40040);
 

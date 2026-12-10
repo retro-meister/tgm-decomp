@@ -1,6 +1,5 @@
 #include "game.h"
 
-
 s32 Flash_EraseChip(u8 bank) {
     volatile u16 *flash;
     volatile u16 *status;

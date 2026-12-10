@@ -4,6 +4,7 @@ typedef struct {
     SPRT sprt[2][38];
     DR_TPAGE tpage[2];
 } StaffRollSprites;
+
 typedef struct {
     u16 visible;
     u8 u;
@@ -16,6 +17,7 @@ typedef struct {
     u8 b;
     u8 pad_0B;
 } StaffRollLine;
+
 StaffRollSprites g_staff_roll_sprites[2];
 void Tim_LoadAt(void *buf, TimPos *pos);
 u16 GetClut(s32 x, s32 y);
@@ -33,8 +35,8 @@ typedef struct {
     POLY_G4 g4[4];
     DR_TPAGE tpage[2];
 } EndingState;
+
 EndingState *g_ending_states[2];
-void SetSemiTrans(void *p, s32 abe);
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
 #define SET_SPEED(s, p) if (g_pad_history[0].u.p[p->index] & 0x800) s->speed_div = 1; else s->speed_div = 3
 extern char *g_ending_text[6];

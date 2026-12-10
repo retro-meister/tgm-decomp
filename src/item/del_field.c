@@ -7,6 +7,7 @@ typedef struct {
     s16 pad_62;
     s16 hit;
 } DelFieldDownWork;
+
 typedef struct {
     u8 active;
     u8 type;
@@ -19,6 +20,7 @@ typedef struct {
     } u;
     PlayerState *player;
 } DelFieldDownTask;
+
 TASK_LAYOUT(DelFieldDownTask, player);
 void Field_ClearItemBlocks(PlayerState *p);
 s32 ItemTask_ShouldStop(DelFieldDownTask *);
@@ -37,6 +39,7 @@ typedef struct {
     } u;
     PlayerState *player;
 } PlayerTask;
+
 TASK_LAYOUT(PlayerTask, player);
 s32 Field_Collapse(PlayerState *p);
 

@@ -9,6 +9,7 @@ typedef struct {
     s32 y;
     POLY_FT4 poly[2];
 } ChargeParticle;
+
 typedef struct {
     PlayerState *owner;
     s16 x;
@@ -16,6 +17,7 @@ typedef struct {
     ChargeParticle item[16];
     DR_TPAGE tpage[2];
 } ItemChargeWork;
+
 typedef struct {
     u8 active;
     u8 pad_01;
@@ -30,7 +32,7 @@ typedef struct {
     u8 pad_10[0xA8];
     PlayerState *owner;
 } ItemChargeTask;
-s32 rand(void);
+
 void Effect_ItemChargeInit(Task *task);
 void Effect_ItemChargeUpdate(ItemChargeTask *task);
 

@@ -1,6 +1,5 @@
 #include "game.h"
 
-void SetSprt(SPRT *p);
 void Grade_CheckGm(PlayerState *p);
 s32 Section_Update(void);
 void Status_DrawValues(u8 mode);

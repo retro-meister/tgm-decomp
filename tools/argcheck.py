@@ -7,8 +7,11 @@ read from above the callee's frame. Each call site in src/**/*.c and
 nonmatching/*/draft.c (or --c files) is compared against it, and against the
 target's own a-register setup before that jal.
 """
-import argparse, json, re, subprocess, sys
-from collections import defaultdict
+import argparse
+import json
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +27,9 @@ def disasm():
     for line in out.splitlines():
         m = re.match(r"^([0-9a-f]{8}) <([^>]+)>:", line)
         if m:
-            cur = m.group(2); funcs[cur] = []; continue
+            cur = m.group(2)
+            funcs[cur] = []
+            continue
         m = re.match(r"^\s*([0-9a-f]+):\s+(\S+)\s*(.*)$", line)
         if m and cur:
             funcs[cur].append((int(m.group(1), 16), m.group(2), m.group(3)))
@@ -66,7 +71,8 @@ def arity(insns):
         if op in ("mtc2", "ctc2"):
             reads = [REG.get(o[0], o[0])]
         elif op in ("mfc2", "cfc2"):
-            written.add(REG.get(o[0], o[0])); continue
+            written.add(REG.get(o[0], o[0]))
+            continue
         elif op in ("lwc2", "swc2"):
             reads = regs_in(o[1]) if len(o) > 1 else []
         elif op in ("sw", "sh", "sb", "beq", "bne", "jr", "mult", "multu", "div", "divu", "mthi", "mtlo") or op.startswith("b"):
@@ -106,10 +112,14 @@ def calls(src):
         i, depth, n, nonempty = m.end(), 1, 0, False
         while i < len(src) and depth:
             c = src[i]
-            if c in "([{": depth += 1
-            elif c in ")]}": depth -= 1
-            elif c == "," and depth == 1: n += 1
-            if depth and not c.isspace(): nonempty = True
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            elif c == "," and depth == 1:
+                n += 1
+            if depth and not c.isspace():
+                nonempty = True
             i += 1
         after = src[i:i + 3].lstrip()
         if after.startswith("{") or re.search(r"(\b(void|s32|u32|s16|u16|u8|s8|int|char|long|short)\b[\s*]*|[\w*]\s+\**)$", before) and not re.search(r"(=|return|,|\(|;|\{|\}|&&|\|\||!)\s*$", before):

@@ -1,6 +1,5 @@
 #include "game.h"
 
-
 extern char *g_tex_files[3];
 extern TimPos g_tex_pages[3];
 void StaffRoll_Init(void);
@@ -11,6 +10,7 @@ typedef struct {
     s16 cx;
     s16 cy;
 } TexPage;
+
 u16 GetClut(s32 a, s32 b);
 NameEntry *g_name_entries[4];
 typedef struct {
@@ -21,9 +21,11 @@ typedef struct {
     u8 bravos;
     u8 pad_0F[5];
 } RankEntry;
+
 typedef struct {
     RankEntry e[3];
 } RankTable;
+
 extern RankTable g_ranking;
 extern RankTable g_ranking_today;
 extern u8 g_ranking_place_bits[2][3];
@@ -32,21 +34,25 @@ void Ranking_Save(void);
 typedef struct {
     u16 w;
 } Str2;
+
 typedef struct {
     s16 w;
     s16 h;
     s16 u;
     s16 v;
 } SprtSpec;
+
 typedef struct {
     SPRT sprt[2][13];
     DR_TPAGE tpage[2];
 } NameEntrySprites;
+
 NameEntrySprites g_name_entry_sprites[2];
 typedef struct {
     s16 x;
     s16 y;
 } Pos2D;
+
 char *Str_FromTime(u32 val);
 
 void NameEntry_Sanitize(NameEntry *e, PlayerState *p);
@@ -548,7 +554,9 @@ char *g_caption_game_over_ja[] = {
     "\201@\202\275\202\347\203Q\201[\203\200\203I\201[\203o\201[\202\305\202\267\201B", NULL,
 };
 
-char *g_caption_game_over_en[] = { "\n", "If the stack of the\n", "blocks reaches the top,\n", "the game is over !\n", NULL };
+char *g_caption_game_over_en[] = {
+    "\n", "If the stack of the\n", "blocks reaches the top,\n", "the game is over !\n", NULL,
+};
 
 char *g_caption_lock_delay_ja[] = {
     "\n", "\n",
@@ -574,7 +582,9 @@ char *g_caption_irs_ja[] = {
     "\201@\214`\202\305\227\216\202\277\202\304\202\253\202\334\202\267\201B\n", NULL,
 };
 
-char *g_caption_irs_en[] = { "\n", "Hold the button to\n", "rotate the Tetramino\n", "before it starts falling.\n", NULL };
+char *g_caption_irs_en[] = {
+    "\n", "Hold the button to\n", "rotate the Tetramino\n", "before it starts falling.\n", NULL,
+};
 
 char *g_caption_tight_spot_ja[] = {
     "\n",
@@ -602,11 +612,13 @@ char *g_caption_tight_spot_lever_en[] = {
 };
 
 char **g_demo_captions_ja[] = {
-    g_caption_move_ja, g_caption_rotate_ja, g_caption_drop_ja, g_caption_line_clear_ja, g_caption_game_over_ja,
-    g_caption_lock_delay_ja, g_caption_lock_rotate_ja, g_caption_irs_ja, g_caption_tight_spot_ja, g_caption_tight_spot_lever_ja,
+    g_caption_move_ja, g_caption_rotate_ja, g_caption_drop_ja, g_caption_line_clear_ja,
+    g_caption_game_over_ja, g_caption_lock_delay_ja, g_caption_lock_rotate_ja, g_caption_irs_ja,
+    g_caption_tight_spot_ja, g_caption_tight_spot_lever_ja,
 };
 
 char **g_demo_captions_en[] = {
-    g_caption_move_en, g_caption_rotate_en, g_caption_drop_en, g_caption_line_clear_en, g_caption_game_over_en,
-    g_caption_lock_delay_en, g_caption_lock_rotate_en, g_caption_irs_en, g_caption_tight_spot_en, g_caption_tight_spot_lever_en,
+    g_caption_move_en, g_caption_rotate_en, g_caption_drop_en, g_caption_line_clear_en,
+    g_caption_game_over_en, g_caption_lock_delay_en, g_caption_lock_rotate_en, g_caption_irs_en,
+    g_caption_tight_spot_en, g_caption_tight_spot_lever_en,
 };

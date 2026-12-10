@@ -9,16 +9,19 @@ typedef struct {
     s16 cy;
     POLY_G3 poly[8][2];
 } FireworkWork;
+
 void SetLineG2(LINE_G2 *p);
 void SetPolyG3(POLY_G3 *p);
 typedef struct {
     s32 x;
     s32 y;
 } Point32;
+
 typedef struct {
     s16 x;
     s16 y;
 } Point16;
+
 typedef struct {
     u32 owner;
     LINE_G2 line[10][3][2];
@@ -28,6 +31,7 @@ typedef struct {
     s16 cy;
     POLY_G3 tri[8][2];
 } BurstWork;
+
 typedef struct {
     u8 pad00[3];
     u8 flags;
@@ -41,10 +45,12 @@ typedef struct {
     u8 pad10[0xA8];
     BurstWork work;
 } BurstTask;
+
 typedef struct {
     u8 pad00[0x28];
     Point16 pt[8];
 } Scratch;
+
 extern u16 g_frame_count;
 
 void Effect_FireworkInit(Task *task);

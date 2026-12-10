@@ -21,6 +21,7 @@ typedef struct {
     u8 right_presses;
     u8 left_presses;
 } LaserBlockWork;
+
 struct PlayerTask {
     u8 active;
     u8 type;
@@ -35,6 +36,7 @@ struct PlayerTask {
     } u;
     PlayerState *player;
 };
+
 TASK_LAYOUT(PlayerTask, player);
 void Sound_PlayScaled(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 void LaserBlock_DrawBeam(LaserBlockWork *w, MATRIX *m);

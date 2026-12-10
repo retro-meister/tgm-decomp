@@ -5,6 +5,7 @@ typedef struct {
     SPRT_8 small[768];
     SPRT large[512];
 } TextBuf;
+
 TextBuf g_text_buf[2];
 DR_TPAGE g_text_top_tpage[2];
 DR_TPAGE g_text_tpage[2];
@@ -24,11 +25,13 @@ void ItemTask_End(PlayerTask *task);
 typedef struct {
     s16 cell[22][12];
 } FieldCopy;
+
 typedef struct {
     FieldCopy save;
     s16 list[22];
     s16 num;
 } FieldWork;
+
 struct PlayerTask {
     u8 active;
     u8 type;
@@ -43,6 +46,7 @@ struct PlayerTask {
     } u;
     PlayerState *player;
 };
+
 TASK_LAYOUT(PlayerTask, player);
 #define SP_COL (*(s32 *)HW_PTR(0x1F800004))
 

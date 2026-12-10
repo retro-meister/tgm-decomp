@@ -33,7 +33,7 @@ import sys
 from common import BUILD, ROOT, TOOLCHAINS, compiler_dir, maspsx_script, objdiff_path, require_local, target_compiler
 from compile import compile_c
 from match import find_function_asm, localize_jump_tables
-from regtrace import BRANCH_OPS, REG_SET, align, disasm, norm, shape
+from regtrace import BRANCH_OPS, REG_SET, disasm, norm, shape
 from split import split
 
 STAGES = [
@@ -402,7 +402,6 @@ def main():
     if not moved:
         print("\nNo instruction is merely in a different place: the remaining differences are not ordering.")
         print("Use tools/regtrace.py (registers/stack) or match.py --sbs (structure).")
-    a_by_o = dict(aligned)
     blame_count = defaultdict(int)
 
     print("\n== Moved instructions (same instruction, different place) ==")
@@ -488,7 +487,7 @@ def main():
             common = [u for u in sorted(b, key=b.get) if u in a]
             ranks = [a[u] for u in common]
             # longest increasing subsequence = insns that kept their relative order
-            tails, link, idx = [], [None] * len(ranks), []
+            link, idx = [None] * len(ranks), []
             for i, r in enumerate(ranks):
                 k = bisect_right([ranks[j] for j in idx], r)
                 link[i] = idx[k - 1] if k else None

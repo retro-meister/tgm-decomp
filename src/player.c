@@ -34,12 +34,16 @@ typedef struct {
     TaskWork work;
     PlayerState *owner;
 } Channel;
+
 TASK_LAYOUT(Channel, owner);
 typedef struct {
     POLY_FT4 poly[2][2];
     POLY_FT4 poly2[2][2];
 } IntroWork;
-#define setUVWH(p, _u0, _v0, _w, _h) ((p)->u0 = (p)->u2 = (_u0), (p)->v0 = (p)->v1 = (_v0), (p)->u1 = (p)->u3 = (_u0) + (_w), (p)->v2 = (p)->v3 = (_v0) + (_h))
+
+#define setUVWH(p, _u0, _v0, _w, _h)                       \
+    ((p)->u0 = (p)->u2 = (_u0), (p)->v0 = (p)->v1 = (_v0), \
+     (p)->u1 = (p)->u3 = (_u0) + (_w), (p)->v2 = (p)->v3 = (_v0) + (_h))
 DB *g_db;
 u16 g_frame_count;
 s32 g_vs_play_time;
@@ -65,10 +69,12 @@ typedef struct {
     POLY_FT4 prim[2];
     u8 pad_50[0x28];
 } PanelCell;
+
 typedef struct {
     POLY_F4 prim[2];
     u8 pad_30[0x2C];
 } PanelBar;
+
 typedef struct {
     s16 cell_w;
     s16 cell_h;
@@ -78,6 +84,7 @@ typedef struct {
     PanelBar bars[16];
     u32 end;
 } Panel;
+
 typedef struct {
     u16 x;
     u16 y;
@@ -86,6 +93,7 @@ typedef struct {
     s32 pad_08;
     s32 pad_0C;
 } Piece;
+
 CellList g_field_cells[2];
 BarList g_field_bars[2];
 LINE_F2 g_field_lines[2][2][400];
@@ -99,9 +107,6 @@ void Matrix_RotateZYX(void *arg);
 #define SCRATCH_ROT ((SVECTOR *)HW_PTR(0x1F800020))
 WellModel g_well_models[2];
 DR_TPAGE g_well_tpages[2][2];
-void SetPolyFT4(POLY_FT4 *p);
-void SetPolyF4(POLY_F4 *p);
-u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 s32 *g_scratch_sxy0;
 s32 *g_scratch_sxy1;
 s32 *g_scratch_sxy2;
@@ -113,24 +118,27 @@ typedef struct {
     PrimHeader bar_hdr;
     BarPrim bars[32];
 } PieceModel;
+
 extern u8 g_piece_shapes[][4][4][4];
-s32 rand(void);
 typedef struct {
     s16 x;
     s16 y;
     u16 piece;
     u16 rot;
 } ActivePiece;
+
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
     s16 pad;
 } Vec;
+
 typedef struct {
     u8 pad_00[0x3A];
     s16 repeat;
 } RepeatState;
+
 typedef struct {
     u8 active;
     u8 pad_01;
@@ -143,23 +151,23 @@ typedef struct {
     u8 pad_0E[0xAA];
     PlayerState *owner;
 } BlockObj;
+
 typedef struct {
     POLY_F4 poly[2];
     s32 pad_30;
     SVECTOR v[4];
     u8 pad54[8];
 } CubeFace;
+
 typedef struct {
     s16 count;
     s16 code;
     CubeFace face[6];
     s32 end;
 } CubeModel;
+
 extern u8 g_block_colors[][3];
 void Task_Exit(void);
-void Task_Yield(void);
-s32 rsin(s32 a);
-s32 rcos(s32 a);
 typedef struct {
     u8 pad[0xBC];
     s16 board[22][12];
@@ -169,7 +177,6 @@ void Player_UpdateGreyOut(PlayerState *p);
 void Player_UpdateWaiting(PlayerState *p);
 void Player_PrepareGame(PlayerState *obj);
 void Player_StartGame(PlayerState *p);
-void Player_UpdatePlay(PlayerState *p);
 void Field_SetupView(PlayerState *p);
 void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 *line);
 void Well_InitPrims(PlayerState *p, PrimHeader *hdr);
@@ -214,7 +221,10 @@ u8 g_item_block_uv[19][2] = {
 
 u8 g_item_block_clut[] = { 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 4, 1, 4, 1, 1 };
 
-u8 g_next_piece_sounds[] = { 0x18, 0x15, 0x16, 0x13, 0x14, 0x12, 0x17, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0x74, 0x44, 0x72 };
+u8 g_next_piece_sounds[] = {
+    0x18, 0x15, 0x16, 0x13, 0x14, 0x12, 0x17, 0, 0, 0, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 0, 0x74, 0x44, 0x72,
+};
 
 void Players_Init(void) {
     PlayerState *p;
@@ -1419,7 +1429,8 @@ void Player_UpdatePlay(PlayerState *p) {
                             for (i = 0; i < cleared; i++) {
                                 for (j = 1; j < 11; j++) {
                                     if (other->garbage_count + i + cleared < 8) {
-                                        other->garbage[other->garbage_count + i + cleared][j - 1] = g_field_before_lock[i][j];
+                                        other->garbage[other->garbage_count + i + cleared][j - 1] =
+                                            g_field_before_lock[i][j];
                                     }
                                 }
                             }
@@ -2312,7 +2323,9 @@ void Field_Draw(PlayerState *p, CellList *cellModel, BarList *barModel, LINE_F2 
                     f->r0 = f->g0 = f->b0 = 0x20;
                     f->code &= ~2;
                 }
-            } else if ((((p->index == 0) ? (g_mode_flags_latched & 0x200) : (g_mode_flags_latched & 0x400)) && (p->flags & 1)) || g_sys.attract != 0) {
+            } else if ((((p->index == 0) ? (g_mode_flags_latched & 0x200) : (g_mode_flags_latched & 0x400)) &&
+                        (p->flags & 1)) ||
+                       g_sys.attract != 0) {
                 if (!(p->flags & 0x10000)) {
                     if (p->field[i + 1][j] != 0 && i - 1 < 21) {
                         sv[0].vx = x0;
@@ -2682,60 +2695,84 @@ void Well_Draw(PlayerState *p, PrimHeader *model) {
             pp = &face->prim[j];
             switch (mode) {
             case 0:
-                    c = pp->r0; c += (0xFA - c) >> 1; pp->r0 = c;
-                    c = pp->g0; c += (0xFA - c) >> 1; pp->g0 = c;
-                    c = pp->b0; c += (0xFA - c) >> 1; pp->b0 = c;
-                    c = pp->r1; c += (0x96 - c) >> 1; pp->r1 = c;
-                    c = pp->g1; c += (0x96 - c) >> 1; pp->g1 = c;
-                    c = pp->b1; c += (0x9B - c) >> 1; pp->b1 = c;
-                    c = pp->r2; c += (0x82 - c) >> 1; pp->r2 = c;
-                    c = pp->g2; c += (0x82 - c) >> 1; pp->g2 = c;
-                    c = pp->b2; c += (0x87 - c) >> 1; pp->b2 = c;
-                    c = pp->r3; c += (0x64 - c) >> 1; pp->r3 = c;
-                    c = pp->g3; c += (0x64 - c) >> 1; pp->g3 = c;
-                    c = pp->b3; c += (0x69 - c) >> 1; pp->b3 = c;
+                c = pp->r0;
+                c += (0xFA - c) >> 1;
+                pp->r0 = c;
+                c = pp->g0;
+                c += (0xFA - c) >> 1;
+                pp->g0 = c;
+                c = pp->b0;
+                c += (0xFA - c) >> 1;
+                pp->b0 = c;
+                c = pp->r1;
+                c += (0x96 - c) >> 1;
+                pp->r1 = c;
+                c = pp->g1;
+                c += (0x96 - c) >> 1;
+                pp->g1 = c;
+                c = pp->b1;
+                c += (0x9B - c) >> 1;
+                pp->b1 = c;
+                c = pp->r2;
+                c += (0x82 - c) >> 1;
+                pp->r2 = c;
+                c = pp->g2;
+                c += (0x82 - c) >> 1;
+                pp->g2 = c;
+                c = pp->b2;
+                c += (0x87 - c) >> 1;
+                pp->b2 = c;
+                c = pp->r3;
+                c += (0x64 - c) >> 1;
+                pp->r3 = c;
+                c = pp->g3;
+                c += (0x64 - c) >> 1;
+                pp->g3 = c;
+                c = pp->b3;
+                c += (0x69 - c) >> 1;
+                pp->b3 = c;
                 break;
             case 1:
-                    pp->r0 = 0x7D;
-                    pp->g0 = 0x7D;
-                    pp->b0 = 0xFA;
-                    pp->r1 = 0x4B;
-                    pp->g1 = 0x4B;
-                    pp->b1 = 0x9B;
-                    pp->r2 = 0x41;
-                    pp->g2 = 0x41;
-                    pp->b2 = 0x87;
-                    pp->r3 = 0x32;
-                    pp->g3 = 0x32;
-                    pp->b3 = 0x69;
+                pp->r0 = 0x7D;
+                pp->g0 = 0x7D;
+                pp->b0 = 0xFA;
+                pp->r1 = 0x4B;
+                pp->g1 = 0x4B;
+                pp->b1 = 0x9B;
+                pp->r2 = 0x41;
+                pp->g2 = 0x41;
+                pp->b2 = 0x87;
+                pp->r3 = 0x32;
+                pp->g3 = 0x32;
+                pp->b3 = 0x69;
                 break;
             case 2:
-                    pp->r0 = 0xFA;
-                    pp->g0 = 0x7D;
-                    pp->b0 = 0x7D;
-                    pp->r1 = 0x96;
-                    pp->g1 = 0x4B;
-                    pp->b1 = 0x4D;
-                    pp->r2 = 0x82;
-                    pp->g2 = 0x41;
-                    pp->b2 = 0x43;
-                    pp->r3 = 0x64;
-                    pp->g3 = 0x32;
-                    pp->b3 = 0x34;
+                pp->r0 = 0xFA;
+                pp->g0 = 0x7D;
+                pp->b0 = 0x7D;
+                pp->r1 = 0x96;
+                pp->g1 = 0x4B;
+                pp->b1 = 0x4D;
+                pp->r2 = 0x82;
+                pp->g2 = 0x41;
+                pp->b2 = 0x43;
+                pp->r3 = 0x64;
+                pp->g3 = 0x32;
+                pp->b3 = 0x34;
                 break;
             case 3:
-                    pp->r0 = 0x7D;
-                    pp->g0 = 0xFA;
-                    pp->b0 = 0x7D;
-                    pp->r1 = 0x4B;
-                    pp->g1 = 0x96;
-                    pp->b1 = 0x4D;
-                    pp->r2 = 0x41;
-                    pp->g2 = 0x82;
-                    pp->b2 = 0x43;
-                    pp->r3 = 0x32;
-                    pp->g3 = 0x64;
-                    pp->b3 = 0x34;
+                pp->r0 = 0x7D;
+                pp->g0 = 0xFA;
+                pp->b0 = 0x7D;
+                pp->r1 = 0x4B;
+                pp->g1 = 0x96;
+                pp->b1 = 0x4D;
+                pp->r2 = 0x41;
+                pp->g2 = 0x82;
+                pp->b2 = 0x43;
+                pp->r3 = 0x32;
+                pp->g3 = 0x64;
+                pp->b3 = 0x34;
                 break;
             }
         }
@@ -2744,60 +2781,84 @@ void Well_Draw(PlayerState *p, PrimHeader *model) {
             pp = &face->prim[j];
             switch (mode) {
             case 0:
-                    c = pp->r0; c += (0x96 - c) >> 1; pp->r0 = c;
-                    c = pp->g0; c += (0x96 - c) >> 1; pp->g0 = c;
-                    c = pp->b0; c += (0x96 - c) >> 1; pp->b0 = c;
-                    c = pp->r1; c += (0x5A - c) >> 1; pp->r1 = c;
-                    c = pp->g1; c += (0x5A - c) >> 1; pp->g1 = c;
-                    c = pp->b1; c += (0x5A - c) >> 1; pp->b1 = c;
-                    c = pp->r2; c += (0x50 - c) >> 1; pp->r2 = c;
-                    c = pp->g2; c += (0x50 - c) >> 1; pp->g2 = c;
-                    c = pp->b2; c += (0x50 - c) >> 1; pp->b2 = c;
-                    c = pp->r3; c += (0x32 - c) >> 1; pp->r3 = c;
-                    c = pp->g3; c += (0x32 - c) >> 1; pp->g3 = c;
-                    c = pp->b3; c += (0x32 - c) >> 1; pp->b3 = c;
+                c = pp->r0;
+                c += (0x96 - c) >> 1;
+                pp->r0 = c;
+                c = pp->g0;
+                c += (0x96 - c) >> 1;
+                pp->g0 = c;
+                c = pp->b0;
+                c += (0x96 - c) >> 1;
+                pp->b0 = c;
+                c = pp->r1;
+                c += (0x5A - c) >> 1;
+                pp->r1 = c;
+                c = pp->g1;
+                c += (0x5A - c) >> 1;
+                pp->g1 = c;
+                c = pp->b1;
+                c += (0x5A - c) >> 1;
+                pp->b1 = c;
+                c = pp->r2;
+                c += (0x50 - c) >> 1;
+                pp->r2 = c;
+                c = pp->g2;
+                c += (0x50 - c) >> 1;
+                pp->g2 = c;
+                c = pp->b2;
+                c += (0x50 - c) >> 1;
+                pp->b2 = c;
+                c = pp->r3;
+                c += (0x32 - c) >> 1;
+                pp->r3 = c;
+                c = pp->g3;
+                c += (0x32 - c) >> 1;
+                pp->g3 = c;
+                c = pp->b3;
+                c += (0x32 - c) >> 1;
+                pp->b3 = c;
                 break;
             case 1:
-                    pp->r0 = 0x4B;
-                    pp->g0 = 0x4B;
-                    pp->b0 = 0x96;
-                    pp->r1 = 0x2D;
-                    pp->g1 = 0x2D;
-                    pp->b1 = 0x5A;
-                    pp->r2 = 0x28;
-                    pp->g2 = 0x28;
-                    pp->b2 = 0x50;
-                    pp->r3 = 0x19;
-                    pp->g3 = 0x19;
-                    pp->b3 = 0x32;
+                pp->r0 = 0x4B;
+                pp->g0 = 0x4B;
+                pp->b0 = 0x96;
+                pp->r1 = 0x2D;
+                pp->g1 = 0x2D;
+                pp->b1 = 0x5A;
+                pp->r2 = 0x28;
+                pp->g2 = 0x28;
+                pp->b2 = 0x50;
+                pp->r3 = 0x19;
+                pp->g3 = 0x19;
+                pp->b3 = 0x32;
                 break;
             case 2:
-                    pp->r0 = 0x96;
-                    pp->g0 = 0x4B;
-                    pp->b0 = 0x4B;
-                    pp->r1 = 0x5A;
-                    pp->g1 = 0x2D;
-                    pp->b1 = 0x2D;
-                    pp->r2 = 0x50;
-                    pp->g2 = 0x28;
-                    pp->b2 = 0x28;
-                    pp->r3 = 0x32;
-                    pp->g3 = 0x19;
-                    pp->b3 = 0x19;
+                pp->r0 = 0x96;
+                pp->g0 = 0x4B;
+                pp->b0 = 0x4B;
+                pp->r1 = 0x5A;
+                pp->g1 = 0x2D;
+                pp->b1 = 0x2D;
+                pp->r2 = 0x50;
+                pp->g2 = 0x28;
+                pp->b2 = 0x28;
+                pp->r3 = 0x32;
+                pp->g3 = 0x19;
+                pp->b3 = 0x19;
                 break;
             case 3:
-                    pp->r0 = 0x4B;
-                    pp->g0 = 0x96;
-                    pp->b0 = 0x4B;
-                    pp->r1 = 0x2D;
-                    pp->g1 = 0x5A;
-                    pp->b1 = 0x2D;
-                    pp->r2 = 0x28;
-                    pp->g2 = 0x50;
-                    pp->b2 = 0x28;
-                    pp->r3 = 0x19;
-                    pp->g3 = 0x32;
-                    pp->b3 = 0x19;
+                pp->r0 = 0x4B;
+                pp->g0 = 0x96;
+                pp->b0 = 0x4B;
+                pp->r1 = 0x2D;
+                pp->g1 = 0x5A;
+                pp->b1 = 0x2D;
+                pp->r2 = 0x28;
+                pp->g2 = 0x50;
+                pp->b2 = 0x28;
+                pp->r3 = 0x19;
+                pp->g3 = 0x32;
+                pp->b3 = 0x19;
                 break;
             }
         }

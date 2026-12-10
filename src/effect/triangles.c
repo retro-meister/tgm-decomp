@@ -8,6 +8,7 @@ typedef struct {
     s16 cy;
     s16 angles[32];
 } TriangleBurstInitWork;
+
 typedef struct {
     u8 active;
     u8 pad_01;
@@ -20,7 +21,7 @@ typedef struct {
     u8 pad_0C[0xAC];
     TriangleBurstInitWork work;
 } TriangleBurstInitTask;
-s32 rand(void);
+
 void SetPolyG3(POLY_G3 *p);
 typedef struct {
     PlayerState *owner;
@@ -30,10 +31,12 @@ typedef struct {
     s16 cy;
     s16 ang[32];
 } TriangleBurstWork;
+
 typedef struct {
     s16 x;
     s16 y;
 } Point;
+
 typedef struct {
     Point p[32];
 } Scratch;

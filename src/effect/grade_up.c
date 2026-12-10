@@ -12,6 +12,7 @@ typedef struct {
     u8 pad_0C[0xAC];
     PlayerState *owner;
 } GradeUpInitTask;
+
 typedef struct {
     PlayerState *owner;
     POLY_FT4 poly[2];
@@ -19,6 +20,7 @@ typedef struct {
     s16 shade_dir;
     s16 phase;
 } GradeUpInitWork;
+
 u16 Tex_GetTPage(s32 id);
 u16 Tex_GetClutRow(s32 id, s32 row);
 typedef struct {
@@ -29,6 +31,7 @@ typedef struct {
     s16 phase;
     s16 flashes;
 } GradeUpWork;
+
 typedef struct {
     u8 active;
     u8 pad_01;

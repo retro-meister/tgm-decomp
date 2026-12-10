@@ -1,11 +1,7 @@
 #include "game.h"
 #include "psyq.h"
 
-
 Process *g_cur_thread;
-
-s32 File_Load(void *dst, char *name);
-void SetDispMask(s32 mask);
 
 typedef struct {
     char name[0x18];
@@ -21,7 +17,6 @@ RomEntry *g_romw_dir_entry;
 u16 g_romw_bank;
 u16 g_romw_file_index;
 extern char *g_rom_file_table[];
-
 
 s32 ZnBusRegSet(s32 reg, s32 value);
 s32 ZnBusRegGet(s32 reg);

@@ -8,6 +8,7 @@ typedef struct {
     s16 cx;
     s16 cy;
 } BgTim;
+
 s32 g_bg3d_unused;
 s16 g_bg3d_bob_angles[130];
 void Matrix_Load(MATRIX *m);
@@ -18,7 +19,6 @@ MATRIX GsIDMATRIX;
 extern u16 g_pad_repeat[2];
 void Bg3D_Load(void);
 void Bg3D_Draw(void);
-void Bg3D_DrawFloaters(void);
 void Bg3D_DrawBobbing(void *obj, s32 idx, u16 *angles);
 
 u8 g_bg3d_clear_colors[][3] = {
@@ -67,9 +67,15 @@ s32 g_bg3d_tims_6[] = {
     31850496, 15296, 16778204, 31850512, -1, 0, 0,
 };
 
-BgTim *g_bg3d_tims[] = { g_bg3d_tims_0, g_bg3d_tims_1, g_bg3d_tims_2, g_bg3d_tims_3, g_bg3d_tims_4, g_bg3d_tims_5, g_bg3d_tims_6 };
+BgTim *g_bg3d_tims[] = {
+    g_bg3d_tims_0, g_bg3d_tims_1, g_bg3d_tims_2, g_bg3d_tims_3,
+    g_bg3d_tims_4, g_bg3d_tims_5, g_bg3d_tims_6,
+};
 
-void *g_bg3d_floater_models[] = { (void *)RAM_PTR(0x801D8C70), (void *)RAM_PTR(0x801D9690), (void *)RAM_PTR(0x801DA024), (void *)RAM_PTR(0x801DAA44) };
+void *g_bg3d_floater_models[] = {
+    (void *)RAM_PTR(0x801D8C70), (void *)RAM_PTR(0x801D9690),
+    (void *)RAM_PTR(0x801DA024), (void *)RAM_PTR(0x801DAA44),
+};
 
 void Bg3D_ThreadMain(void) {
     for (;;) {
@@ -98,8 +104,10 @@ void Bg3D_Load(void) {
     for (tim = g_bg3d_tims[g_scene.bg]; (i = tim->offset) >= 0; tim++) {
         Tim_Upload(i + RAM_PTR(0x801C9000), tim->x, tim->y, (tim->cy << 6) | (((u16)tim->cx >> 4) & 0x3F));
     }
-    setRGB0(&DB_BUF[0].draw, g_bg3d_clear_colors[g_scene.bg][0], g_bg3d_clear_colors[g_scene.bg][1], g_bg3d_clear_colors[g_scene.bg][2]);
-    setRGB0(&DB_BUF[1].draw, g_bg3d_clear_colors[g_scene.bg][0], g_bg3d_clear_colors[g_scene.bg][1], g_bg3d_clear_colors[g_scene.bg][2]);
+    setRGB0(&DB_BUF[0].draw, g_bg3d_clear_colors[g_scene.bg][0], g_bg3d_clear_colors[g_scene.bg][1],
+            g_bg3d_clear_colors[g_scene.bg][2]);
+    setRGB0(&DB_BUF[1].draw, g_bg3d_clear_colors[g_scene.bg][0], g_bg3d_clear_colors[g_scene.bg][1],
+            g_bg3d_clear_colors[g_scene.bg][2]);
 
     p = &g_bg3d_unused;
     i = 0x41;

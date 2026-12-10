@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlparse
 from common import CONFIG, ROOT
 from inventory import build_inventory
 from match import find_function_asm
-from split import splat_yaml_path, split_dir, symbols_path
+from split import split_dir
 
 MATCH_LOG = CONFIG / "match-log.jsonl"
 TRYCLOUDFLARE_RE = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")

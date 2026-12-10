@@ -7,6 +7,7 @@ typedef struct {
     s16 y;
     char *str;
 } MenuEntry;
+
 extern s32 g_play_count;
 extern s32 g_vs_play_time;
 extern s32 g_vs_play_count;

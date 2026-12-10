@@ -8,6 +8,7 @@ typedef struct {
     s16 cx;
     s16 cy;
 } RingPrims;
+
 typedef struct {
     u8 active;
     u8 pad_01;

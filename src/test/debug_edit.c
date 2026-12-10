@@ -5,6 +5,7 @@ typedef struct {
     char name[12];
     void (*fn)(void);
 } DebugMenuItem;
+
 u16 Task_Create(void (*fn)(void), s32 pool, u16 *done);
 s32 g_play_count;
 char g_debug_edit_label[16];

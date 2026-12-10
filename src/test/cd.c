@@ -6,11 +6,13 @@ typedef struct {
     u8 sector;
     u8 track;
 } CdlLOC;
+
 typedef struct {
     CdlLOC pos;
     u32 size;
     char name[16];
 } CdlFILE;
+
 extern u16 g_pad_repeat[2];
 void CdInit(void);
 s32 CdControl(u8 com, u8 *param, u8 *result);

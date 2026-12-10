@@ -101,7 +101,6 @@ def parse_greg(text):
 
 def simulate(glob, local_refs, allocnos, trace=False):
     """Return ({pseudo: hardreg or None}, [log lines]) following global_alloc/find_reg."""
-    by_reg = {a.reg: a for a in allocnos}
     order = sorted(allocnos, key=lambda a: (-priority(a), a.reg))
     # prune_preferences: regs_someone_prefers from lower-priority conflicting allocnos
     someone = {}

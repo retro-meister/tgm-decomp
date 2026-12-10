@@ -22,6 +22,7 @@ typedef struct {
     } u;
     PlayerState *player;
 } PlayerTask;
+
 TASK_LAYOUT(PlayerTask, player);
 
 void Field_ClearItemBlocks(PlayerState *p);
