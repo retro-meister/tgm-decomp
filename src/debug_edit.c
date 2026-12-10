@@ -14,16 +14,16 @@ void Str_FromInt(char *buf, s32 x, s32 len);
 void Task_Sleep(s32 arg0);
 void SetTile(TILE *p);
 
-void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);
+void Debug_DrawBox(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z);
 
-void func_8001DE14(s16 *done);
+void Debug_FieldEdit(s16 *done);
 
-DebugMenuItem D_80072208[] = {
-    { "FIELD EDIT", func_8001DE14 },
+DebugMenuItem g_debug_menu[] = {
+    { "FIELD EDIT", Debug_FieldEdit },
     { "", NULL },
 };
 
-void func_8001DB70(void) {
+void Debug_MenuTask(void) {
     TILE tiles[2];
     u16 done;
     s32 prev;
@@ -62,26 +62,26 @@ void func_8001DB70(void) {
             sel--;
             if (sel < 0) {
                 sel = 0;
-                while (D_80072208[sel + 1].fn != NULL) {
+                while (g_debug_menu[sel + 1].fn != NULL) {
                     sel++;
                 }
             }
         }
         if (pad & 0x4000) {
             sel++;
-            if (D_80072208[sel].fn == NULL) {
+            if (g_debug_menu[sel].fn == NULL) {
                 sel = 0;
             }
         }
-        for (i = 0; D_80072208[i].fn != NULL; i++) {
+        for (i = 0; g_debug_menu[i].fn != NULL; i++) {
             color = (i == sel) * 2;
-            Text_Print(0xA0 - strlen(D_80072208[i].name) * 4, 0x80 + i * 8, D_80072208[i].name, color);
+            Text_Print(0xA0 - strlen(g_debug_menu[i].name) * 4, 0x80 + i * 8, g_debug_menu[i].name, color);
         }
-        func_8001E700(tiles, 0x74, 0x80, 0x58, (s16)(i * 8), 5);
+        Debug_DrawBox(tiles, 0x74, 0x80, 0x58, (s16)(i * 8), 5);
         if (!(pad & 0x20)) {
             continue;
         }
-        done = Task_Create(D_80072208[sel].fn, 1, &done);
+        done = Task_Create(g_debug_menu[sel].fn, 1, &done);
         if (!done) {
             continue;
         }
@@ -91,7 +91,7 @@ void func_8001DB70(void) {
     }
 }
 
-void func_8001DE14(s16 *done) {
+void Debug_FieldEdit(s16 *done) {
     TILE box[2];
     TILE cursor[2];
     u8 sel;
@@ -324,7 +324,7 @@ void func_8001DE14(s16 *done) {
             color = sel == i ? (mode != 0) * 2 : 0;
             Text_Print(x, y + i * 8, D_801711F8, color);
         }
-        func_8001E700(box, (s16)x, (s16)y, 0x40, 0x18, 5);
+        Debug_DrawBox(box, (s16)x, (s16)y, 0x40, 0x18, 5);
         if ((g_pad_pressed[0] | g_pad_pressed[1]) & 0x40) {
             break;
         }
@@ -333,7 +333,7 @@ void func_8001DE14(s16 *done) {
     *done = 0;
 }
 
-void func_8001E700(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z) {
+void Debug_DrawBox(TILE *tiles, s32 x, s32 y, s32 w, s32 h, s16 z) {
     TILE *p = &tiles[g_db_index];
     s16 x0 = x - 2;
     s16 y0 = y - 2;

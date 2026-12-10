@@ -19,11 +19,11 @@ s32 CdPosToInt(CdlLOC *p);
 s32 CdRead2(s32 mode);
 extern u16 D_80172248;
 
-s32 func_8002FD60(s32 bits);
-s32 func_8002FED4(s32 value);
-void func_8002FFBC(char *name, s32 len);
+s32 CdTest_EditMode(s32 bits);
+s32 CdTest_EditChannel(s32 value);
+void CdTest_EditName(char *name, s32 len);
 
-char D_80072A30[6][16] = {
+char g_cd_test_commands[6][16] = {
     "CdRead2",
     "CdlPlay",
     "CdlReadS",
@@ -32,7 +32,7 @@ char D_80072A30[6][16] = {
     "CdSearchFile",
 };
 
-char D_80072A90[8][16] = {
+char g_cd_status_bits[8][16] = {
     "COMMAND ERROR",
     "MOTOR ROTATE",
     "SEEK ERROR",
@@ -43,7 +43,7 @@ char D_80072A90[8][16] = {
     "DA PLAYING",
 };
 
-char D_80072B10[8][2][20] = {
+char g_cd_mode_bits[8][2][20] = {
     {
         "CD-DA           OFF",
         "CD-DA           ON ",
@@ -85,7 +85,7 @@ char D_80072C50[4][10] = {
     "0123456789",
 };
 
-void func_8002F850(void) {
+void Test_CdRom(void) {
     char name[24];
     u8 result[8];
     CdlFILE file;
@@ -143,15 +143,15 @@ void func_8002F850(void) {
                 CdControl(0x1B, 0, result);
                 break;
             case 3:
-                mode = func_8002FD60(mode);
+                mode = CdTest_EditMode(mode);
                 CdControl(0xE, &mode, result);
                 break;
             case 4:
-                filter[1] = func_8002FED4(filter[1]);
+                filter[1] = CdTest_EditChannel(filter[1]);
                 CdControl(0xD, filter, result);
                 break;
             case 5:
-                func_8002FFBC(name, 20);
+                CdTest_EditName(name, 20);
                 strcpy((char *)0x1F800000, "\\");
                 strcat((char *)0x1F800000, name);
                 strcat((char *)0x1F800000, ";1");
@@ -180,7 +180,7 @@ void func_8002F850(void) {
         y = 0x50;
         Text_Print(0x10, y, "CD COMMAND", 1);
         for (i = 0, j = cur; i < 6; i++) {
-            Text_Print(0x24, y + 8 + i * 8, D_80072A30[i], (j == i) * 2);
+            Text_Print(0x24, y + 8 + i * 8, g_cd_test_commands[i], (j == i) * 2);
         }
         sprintf((char *)0x1F800000, "RESULT   :%2.2X", (u8)res);
         Text_Print(0xA0, y, (char *)0x1F800000, 1);
@@ -189,14 +189,14 @@ void func_8002F850(void) {
         Text_Print(0xA0, y + 8, (char *)0x1F800000, 1);
         for (i = 0, j = y, x = 0x10; i < 8; i++) {
             if ((result[0] >> i) & 1) {
-                Text_Print(0xB0, j + x, D_80072A90[i], 5);
+                Text_Print(0xB0, j + x, g_cd_status_bits[i], 5);
                 x += 8;
             }
         }
     }
 }
 
-s32 func_8002FD60(s32 bits) {
+s32 CdTest_EditMode(s32 bits) {
     s32 cur;
     s32 i;
     s32 sel;
@@ -221,13 +221,13 @@ s32 func_8002FD60(s32 bits) {
         sprintf((char *)0x1F800000, "CD-ROM MODE:%2.2X", bits);
         Text_Print(0x48, 0x50, (char *)0x1F800000, 5);
         for (i = 0, sel = (u8)cur; i < 8; i++) {
-            Text_Print(0x58, 0x58 + i * 8, D_80072B10[i][(bits >> i) & 1], (sel == i) * 2);
+            Text_Print(0x58, 0x58 + i * 8, g_cd_mode_bits[i][(bits >> i) & 1], (sel == i) * 2);
         }
     } while (!(g_pad_pressed[0] & 0x60));
     return bits;
 }
 
-s32 func_8002FED4(s32 value) {
+s32 CdTest_EditChannel(s32 value) {
     do {
         Thread_Wait(1);
         if ((g_pad_repeat[0] & 0x8000) && value > 0) {
@@ -244,7 +244,7 @@ s32 func_8002FED4(s32 value) {
     return value;
 }
 
-void func_8002FFBC(char *name, s32 len) {
+void CdTest_EditName(char *name, s32 len) {
     u8 pos;
     u8 row;
     u8 col;

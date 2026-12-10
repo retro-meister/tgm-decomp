@@ -94,11 +94,11 @@ void Thread_TickTimers(void);
 void Debug_PauseLoop(void);
 u32 Input_ReadPads(void);
 void Boot_DrawRegionScreen(void);
-void func_80042E40(void);
-void func_80042F88(void);
+void Boot_DrawWarning(void);
+void Eeprom_Load(void);
 void Eeprom_LoadRandomSeed(void);
-void func_80043358(void);
-void func_800434BC(void);
+void Stats_Load(void);
+void Coin_LoadCounters(void);
 void Eeprom_Format(void);
 
 u16 g_pad_bit_map[] = {
@@ -601,12 +601,12 @@ SpawnEntry D_8007462C[] = {
     { 0xFFFF, 0, 0x00, NULL },
 };
 
-TextEntry *D_8007468C[10] = {
+TextEntry *g_region_titles[10] = {
     D_80074264, D_800742FC, D_8007439C, D_80074414, D_80074494,
     D_80074514, D_8007458C, D_8007460C, D_80074284, D_8007431C,
 };
 
-SpawnEntry *D_800746B4[8] = {
+SpawnEntry *g_region_warnings[8] = {
     D_800742AC, D_80074344, D_800743BC, D_80074434, D_800744B4, D_80074534, D_800745AC, D_8007462C,
 };
 
@@ -637,7 +637,7 @@ void Coin_ThreadMain(void) {
             Country_ReadRegion();
             g_system_settings = 0xE0;
             g_game_settings = 0;
-            func_80042F88();
+            Eeprom_Load();
             sel = g_system_settings;
             g_sys.credit_pool[0] = D_8007425C[0][(sel >> 8) & 3];
             g_sys.credit_pool[1] = D_8007425C[1][(sel >> 8) & 3];
@@ -709,7 +709,7 @@ void Coin_ThreadMain(void) {
                 }
                 break;
             case 11:
-                func_80042E40();
+                Boot_DrawWarning();
                 if (g_pad_pressed[0] | g_pad_pressed[1]) {
                     g_cur_thread->state[1] = 0;
                     g_cur_thread->work[1] = 0;
@@ -725,7 +725,7 @@ void Coin_ThreadMain(void) {
             }
             break;
         case 3:
-            func_80043358();
+            Stats_Load();
             Tex_LoadAll();
             Ranking_Init(0);
             Ranking_Init(2);
@@ -744,9 +744,9 @@ void Coin_ThreadMain(void) {
 void Boot_DrawRegionScreen(void) {
     TextEntry *e;
 
-    e = D_8007468C[g_sys.region];
+    e = g_region_titles[g_sys.region];
     if (*(u8 *)HW_PTR(0x1FBFFFFE) & 1) {
-        e = D_8007468C[g_sys.region + 8];
+        e = g_region_titles[g_sys.region + 8];
     }
     while (e->x != 0xFFFF) {
         Text_Print(e->x, e->y, e->str, e->attr & 0xF);
@@ -754,10 +754,10 @@ void Boot_DrawRegionScreen(void) {
     }
 }
 
-void func_80042E40(void) {
+void Boot_DrawWarning(void) {
     SpawnEntry *e;
 
-    for (e = D_800746B4[g_sys.region]; e->id != 0xFFFF; e++) {
+    for (e = g_region_warnings[g_sys.region]; e->id != 0xFFFF; e++) {
         Text_Print((u16)e->id, (u8)e->unk_02, e->str, e->unk_03 & 0xF);
     }
 }
@@ -772,7 +772,7 @@ void Settings_Reset(void) {
     Eeprom_Format();
 }
 
-void func_80042F24(void) {
+void Eeprom_ReadAll(void) {
     u32 *buf = (u32 *)HW_PTR(0x1F800000);
     s32 i;
     g_sys.eeprom_busy = 1;
@@ -792,7 +792,7 @@ static inline void Settings_ResetInline(void) {
     Eeprom_Format();
 }
 
-void func_80042F88(void) {
+void Eeprom_Load(void) {
     u32 i;
     s32 *buf;
     char *id;
@@ -906,7 +906,7 @@ void func_80042F88(void) {
         }
     }
 
-    func_800434BC();
+    Coin_LoadCounters();
     g_sys.eeprom_busy = 0;
 }
 
@@ -929,7 +929,7 @@ void Eeprom_LoadRandomSeed(void) {
     g_sys.eeprom_busy = 0;
 }
 
-void func_80043358(void) {
+void Stats_Load(void) {
     u32 i;
     s32 *buf;
 
@@ -987,11 +987,11 @@ void func_80043358(void) {
         }
     }
 
-    func_800434BC();
+    Coin_LoadCounters();
     g_sys.eeprom_busy = 0;
 }
 
-void func_800434BC(void) {
+void Coin_LoadCounters(void) {
     u32 i;
     s32 *buf;
 

@@ -1,7 +1,7 @@
 #include "game.h"
 #include "gtemac.h"
 
-s32 D_8013E188[2];
+s32 g_grade_kanji_streams[2];
 s32 KanjiFntOpen(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
 typedef struct PlayerTask PlayerTask;
 void Field_ClearItemBlocks(PlayerState *p);
@@ -37,11 +37,11 @@ struct PlayerTask {
 };
 TASK_LAYOUT(PlayerTask, player);
 void Sound_PlayScaled(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
-void func_8004D878(Work4C7D0 *w, MATRIX *m);
-void func_8004DAEC(POLY_G4 *poly, s16 amount);
-s16 func_8004DB70(PlayerState *p);
+void LaserBlock_DrawBeam(Work4C7D0 *w, MATRIX *m);
+void Poly_DarkenG4(POLY_G4 *poly, s16 amount);
+s16 LaserBlock_GetColumn(PlayerState *p);
 
-char *D_80074914[] = {
+char *g_grade_names_ja[] = {
     "\x82\x58\x8B\x89", "\x82\x57\x8B\x89", "\x82\x56\x8B\x89", "\x82\x55\x8B\x89", "\x82\x54\x8B\x89",
     "\x82\x53\x8B\x89", "\x82\x52\x8B\x89", "\x82\x51\x8B\x89", "\x82\x50\x8B\x89", "\x8F\x89\x92\x69",
     "\x93\xF1\x92\x69", "\x8E\x4F\x92\x69", "\x8E\x6C\x92\x69", "\x8C\xDC\x92\x69", "\x98\x5A\x92\x69",
@@ -60,15 +60,15 @@ u8 D_8007499C[] = { 0, 0x0A, 0x0D, 0x0F, 0x12, 0, 0, 0 };
 
 u8 D_800749A4[] = { 0x0A, 3, 2, 3 OVERREAD(0x0C) };
 
-void func_8004C528(void) {
+void Grade_OpenKanjiFont(void) {
     s32 r;
     KanjiFntClose();
     r = KanjiFntOpen(0x78, 0x9C, 0x60, 0x40, 0x3C0, 0x100, 0x3C0, 0x200, 0, 0x40);
-    D_8013E188[1] = r;
-    D_8013E188[0] = r;
+    g_grade_kanji_streams[1] = r;
+    g_grade_kanji_streams[0] = r;
 }
 
-void func_8004C590(void) {
+void Grade_PrintKanji(void) {
     s32 sel[2];
     s32 i;
 
@@ -76,7 +76,7 @@ void func_8004C590(void) {
         sel[i] = g_players[i].grade;
         sel[i] = (sel[i] < 0) ? 0 : (sel[i] > 18) ? 18 : sel[i];
     }
-    KanjiFntPrint("%s %s", D_80074914[sel[0]], D_80074914[sel[1]]);
+    KanjiFntPrint("%s %s", g_grade_names_ja[sel[0]], g_grade_names_ja[sel[1]]);
     KanjiFntFlush(-1);
 }
 
@@ -182,7 +182,7 @@ void Item_LaserBlock(PlayerTask *task) {
                     SetLineF3(&w->trail[buf][i]);
                 }
             }
-            w->col = func_8004DB70(other);
+            w->col = LaserBlock_GetColumn(other);
             w->cursorX = w->col * 0xE - 0x46;
             w->unk_35C = 0x54;
             w->unk_35F = 0;
@@ -220,7 +220,7 @@ void Item_LaserBlock(PlayerTask *task) {
                 w->cursorX = w->col * 0xE - 0x46;
             }
         }
-        func_8004D878(w, &other->mat);
+        LaserBlock_DrawBeam(w, &other->mat);
         if (w->unk_35C > 0) {
             SetRotMatrix(&other->mat);
             SetTransMatrix(&other->mat);
@@ -353,7 +353,7 @@ void Item_LaserBlock(PlayerTask *task) {
         for (i = 0; i < 5; i++) {
             g = &w->poly[buf * 5 + i];
             if (task->unk_02 <= 0) {
-                func_8004DAEC(g, 0x10);
+                Poly_DarkenG4(g, 0x10);
             }
             D_80185BC8->vz = 5;
             t = w->col * 0xE;
@@ -410,7 +410,7 @@ void Item_LaserBlock(PlayerTask *task) {
     }
 }
 
-void func_8004D878(Work4C7D0 *w, MATRIX *m) {
+void LaserBlock_DrawBeam(Work4C7D0 *w, MATRIX *m) {
     LINE_F3 *l0;
     LINE_F3 *l1;
     s32 z0;
@@ -464,7 +464,7 @@ void func_8004D878(Work4C7D0 *w, MATRIX *m) {
     AddPrim(&g_db->ot[z1 / 4], l1);
 }
 
-void func_8004DAEC(POLY_G4 *poly, s16 amount) {
+void Poly_DarkenG4(POLY_G4 *poly, s16 amount) {
     u8 *colors[4];
     u8 *c;
     s32 i;
@@ -487,7 +487,7 @@ void func_8004DAEC(POLY_G4 *poly, s16 amount) {
     }
 }
 
-s16 func_8004DB70(PlayerState *p) {
+s16 LaserBlock_GetColumn(PlayerState *p) {
     if ((p->piece & 0xF) == 2 && ((s16)p->rot == 1 || (s16)p->rot == 3)) {
         return p->x.w.hi + 1;
     }

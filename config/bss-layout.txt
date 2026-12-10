@@ -76,7 +76,7 @@ var g_vs_item_queue_icons
 var g_vs_gauges
 var g_vs_gauge_state
 gap 0x4
-var D_8013E188
+var g_grade_kanji_streams
 var D_8013E190
 var D_8013E192
 var D_8013E194

@@ -1,7 +1,7 @@
 #include "game.h"
 
 
-s32 func_80054074(u8 bank) {
+s32 Flash_EraseChip(u8 bank) {
     volatile u16 *flash;
     volatile u16 *status;
 
@@ -32,7 +32,7 @@ s32 func_80054074(u8 bank) {
     return (s32)flash;
 }
 
-s32 func_80054158(u8 bank, u16 *src, u32 size) {
+s32 Flash_Program(u8 bank, u16 *src, u32 size) {
     volatile u16 *flash;
     volatile u16 *dst;
     u32 i;
@@ -63,7 +63,7 @@ s32 func_80054158(u8 bank, u16 *src, u32 size) {
     return (s32)flash;
 }
 
-volatile u16 *func_80054228(u32 addr, u16 *src, u32 size) {
+volatile u16 *Flash_Write(u32 addr, u16 *src, u32 size) {
     volatile u16 *base;
     volatile u16 *dst;
     volatile u16 *erase_base;

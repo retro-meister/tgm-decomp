@@ -23,7 +23,7 @@ void Coin_ThreadMain(void);
 void Test_ThreadMain(void);
 void Sound_Init(void);
 void Sound_LoadVab(s32, void *, void *, void *);
-void func_80042F24(void);
+void Eeprom_ReadAll(void);
 s32 ZnPadRead(s32);
 void Coin_SaveCounters(void);
 void Coin_Reset(void);
@@ -58,7 +58,7 @@ int main(void) {
     Thread_Start(2, Test_ThreadMain);
     Sound_Init();
     Sound_LoadVab(0, g_vab_header, g_vab_body, g_sfx_entries);
-    func_80042F24();
+    Eeprom_ReadAll();
     a = ZnPadRead(1);
     b = ZnPadRead(2);
     pad = ZnSystemRead() & 0x23;

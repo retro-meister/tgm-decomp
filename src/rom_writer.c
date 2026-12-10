@@ -25,8 +25,8 @@ extern char *g_rom_file_table[];
 
 s32 ZnBusRegSet(s32 arg0, s32 arg1);
 s32 ZnBusRegGet(s32 arg0);
-s32 func_80054074(u8 arg0);
-s32 func_80054228(u32 dst, u32 src, u32 size);
+s32 Flash_EraseChip(u8 bank);
+s32 Flash_Write(u32 dst, u32 src, u32 size);
 s16 RomFile_Dump(s32 data, s16 chip);
 s32 RomFile_Write(s32 data);
 void Transition_Reset(void);
@@ -75,7 +75,7 @@ void Test_RomWriter(void) {
             g_cur_thread->state[2]++;
             break;
         case 2:
-            if (func_80054074(D_8012B564) == 0) {
+            if (Flash_EraseChip(D_8012B564) == 0) {
                 g_cur_thread->state[1] = 0x5B;
                 return;
             }
@@ -101,7 +101,7 @@ void Test_RomWriter(void) {
             break;
         case 1:
             D_8012B550 = (D_8012B550 + 8) & ~3;
-            if (func_80054228(D_8012B55C, 0x80800000, D_8012B550)) {
+            if (Flash_Write(D_8012B55C, 0x80800000, D_8012B550)) {
                 D_8012B55C += D_8012B550 / 2 * 2;
                 g_cur_thread->state[1]++;
             } else {
@@ -128,7 +128,7 @@ void Test_RomWriter(void) {
             D_8012B560->offset = D_8012B55C;
             D_8012B554 = (D_8012B554 + 8) & ~3;
             D_8012B560->size = D_8012B554;
-            if (func_80054228(D_8012B55C, 0x80800000, D_8012B554)) {
+            if (Flash_Write(D_8012B55C, 0x80800000, D_8012B554)) {
                 D_8012B566++;
                 D_8012B560++;
                 g_cur_thread->state[1]++;
@@ -137,7 +137,7 @@ void Test_RomWriter(void) {
                 g_cur_thread->state[1] = 0x5D;
             }
             g_cur_thread->state[2] = 0;
-            func_80054228(0x1F100000, 0x80800000, D_8012B554);
+            Flash_Write(0x1F100000, 0x80800000, D_8012B554);
             break;
         }
         break;
@@ -166,7 +166,7 @@ void Test_RomWriter(void) {
             D_8012B560->size = D_8012B558;
             break;
         case 3:
-            if (func_80054228(D_8012B55C, 0x801C9000, D_8012B558)) {
+            if (Flash_Write(D_8012B55C, 0x801C9000, D_8012B558)) {
                 g_cur_thread->state[2] = 4;
                 g_cur_thread->work[0] = 1;
                 D_8012B566++;
@@ -191,7 +191,7 @@ void Test_RomWriter(void) {
             g_cur_thread->state[2]++;
             break;
         case 2:
-            if (func_80054228(0x1F3F8000, 0x804F8000, 0x8000)) {
+            if (Flash_Write(0x1F3F8000, 0x804F8000, 0x8000)) {
                 g_cur_thread->state[1]++;
             } else {
                 g_cur_thread->state[1] = 0x5F;

@@ -7,7 +7,7 @@ void Object_InitPool(void);
 void Game_LoadGraphics(void);
 void Field_InitAllPrims(void);
 void Task_Create(void (*fn)(void), s32 arg1);
-void func_8001DB70(void);
+void Debug_MenuTask(void);
 void func_8001DA04(void);
 void Camera_Init(void);
 
@@ -58,7 +58,7 @@ void Game_Init(void) {
     Object_InitPool();
     Game_LoadGraphics();
     Field_InitAllPrims();
-    Task_Create(func_8001DB70, 0);
+    Task_Create(Debug_MenuTask, 0);
     Task_Create(func_8001DA04, 0);
     *(s32 *)&g_scene = 0;
     g_scene.bg = 0;

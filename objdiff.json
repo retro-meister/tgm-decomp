@@ -54,8 +54,8 @@
       }
     },
     {
-      "name": "func_8001DB70",
-      "target_path": "build/objdiff/func_8001DB70.target.o",
+      "name": "Debug_MenuTask",
+      "target_path": "build/objdiff/Debug_MenuTask.target.o",
       "base_path": "build/split/objects/src/debug_edit.c.o",
       "metadata": {
         "complete": true
@@ -134,8 +134,8 @@
       }
     },
     {
-      "name": "func_8002F850",
-      "target_path": "build/objdiff/func_8002F850.target.o",
+      "name": "Test_CdRom",
+      "target_path": "build/objdiff/Test_CdRom.target.o",
       "base_path": "build/split/objects/src/cd_test.c.o",
       "metadata": {
         "complete": true
@@ -390,8 +390,8 @@
       }
     },
     {
-      "name": "func_8004C528",
-      "target_path": "build/objdiff/func_8004C528.target.o",
+      "name": "Grade_OpenKanjiFont",
+      "target_path": "build/objdiff/Grade_OpenKanjiFont.target.o",
       "base_path": "build/split/objects/src/item_laser_block.c.o",
       "metadata": {
         "complete": true
@@ -438,8 +438,8 @@
       }
     },
     {
-      "name": "func_80054074",
-      "target_path": "build/objdiff/func_80054074.target.o",
+      "name": "Flash_EraseChip",
+      "target_path": "build/objdiff/Flash_EraseChip.target.o",
       "base_path": "build/split/objects/src/flash_rom.c.o",
       "metadata": {
         "complete": true
