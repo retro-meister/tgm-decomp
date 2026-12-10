@@ -514,7 +514,7 @@ D_8020001C = 0x8020001C; // ignore:true
 D_8020001F = 0x8020001F; // ignore:true
 g_scene = 0x80172300; // size:0x28
 g_section_levels = 0x80073CC4; // size:0x14
-D_8012B566 = 0x8012B566;
+g_romw_file_index = 0x8012B566;
 
 // SDK functions: PSY-Q 4.1 signature names, and our names for the ZN board library
 _SpuInit = 0x8005574c; // type:func
@@ -1175,3 +1175,52 @@ g_scratch_sxy1 = 0x80176928;
 g_scratch_sxy2 = 0x8017692c;
 g_scratch_svec = 0x80185bc8;
 g_text_top_tpage_id = 0x801c3994;
+
+// Named symbols (tools/rename.py)
+g_status_label_defs = 0x80072244;
+g_status_label_pos = 0x80072294;
+g_status_value_pos = 0x800723fc;
+g_section_stop_level1 = 0x800724d4;
+g_section_stop_level2 = 0x800724d8;
+g_level_bar_pos = 0x800724dc;
+g_status_tpage = 0x8012b048;
+g_status_clut = 0x8012b04a;
+g_status_layout_mode = 0x8012b04c;
+g_level_bar_prims = 0x8012b428;
+g_ranking_text_sprites = 0x8013c7e8;
+g_ranking_text_count = 0x8013d6e8;
+g_ranking_grade_sprites = 0x8013d6f8;
+g_ranking_grade_count = 0x8013d838;
+g_ranking_cluts = 0x8013d848;
+g_ranking_tpage = 0x8013d868;
+g_ranking_bravo_icons = 0x8013d8c8;
+
+// Named symbols (tools/rename.py)
+g_romw_start_size = 0x8012b550;
+g_romw_main_size = 0x8012b554;
+g_romw_file_size = 0x8012b558;
+g_romw_write_addr = 0x8012b55c;
+g_romw_dir_entry = 0x8012b560;
+g_romw_bank = 0x8012b564;
+
+// Named symbols (tools/rename.py)
+g_demo_lever_uv = 0x80073e80;
+g_demo_button_uv = 0x80073eb0;
+g_demo_map00_pieces = 0x80073ec0;
+g_demo_map01_pieces = 0x80073ee0;
+g_demo_plyd02_pieces = 0x80073f00;
+g_demo_map02_pieces = 0x80073f20;
+g_demo_replay_pieces = 0x80073f40;
+g_attract_credit_seen = 0x8012b580;
+g_vblank_event = 0x80172270;
+g_debug_switch_prev = 0x80176920;
+g_debug_switch = 0x80176934;
+g_frame_sync_state = 0x801859ba;
+
+// Named symbols (tools/rename.py)
+g_staff_tim_pos = 0x8007a500;
+g_staff_roll_lines = 0x8007a508;
+g_ending_x = 0x8007a6d0;
+g_ending_text_colors = 0x8007a6f0;
+g_ending_states = 0x801606d0;
+g_staff_roll_sprites = 0x801606e0;

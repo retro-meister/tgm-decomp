@@ -1,6 +1,6 @@
 #include "game.h"
 TextPrims g_status_text[2];
-u16 D_8012B048;
+u16 g_status_tpage;
 
 typedef struct {
     SPRT a[10];
@@ -12,7 +12,7 @@ typedef struct {
     DR_TPAGE tpage2;
 } Panel;
 Panel g_status_prims[2];
-u16 D_8012B04A;
+u16 g_status_clut;
 u16 g_status_small_count[2];
 extern s32 g_gravity_table[];
 u16 g_status_big_count[2];
@@ -29,7 +29,7 @@ typedef struct {
     s16 x;
     s16 y;
 } PanelPos;
-s16 D_8012B04C;
+s16 g_status_layout_mode;
 char g_time_str[16];
 u16 GetClut(s32 x, s32 y);
 extern u8 g_gm_check1_section;
@@ -47,7 +47,7 @@ typedef struct {
 } Unk8002A2E8;
 extern u32 g_gm_time_limit;
 extern s32 g_grade_score_table[];
-POLY_G4 D_8012B428[2][4];
+POLY_G4 g_level_bar_prims[2][4];
 typedef struct {
     u16 enable;
     u16 x;
@@ -62,7 +62,7 @@ s32 Grade_RequiredScore(s16 grade);
 void Grade_ShowPromotion(PlayerState *p);
 void Status_InitLevelBars(void);
 
-SprDef D_80072244[10] = {
+SprDef g_status_label_defs[10] = {
     { 20, 8, 0, 68 },
     { 20, 8, 40, 60 },
     { 28, 26, 0, 0 },
@@ -75,7 +75,7 @@ SprDef D_80072244[10] = {
     { 42, 16, 144, 68 },
 };
 
-PanelPos D_80072294[2][2][10] = {
+PanelPos g_status_label_pos[2][2][10] = {
     {
         {
             { 1, 113, 14 },
@@ -157,7 +157,7 @@ PanelPos D_80072384[2][10] = {
     },
 };
 
-PanelPos D_800723FC[2][2][4] = {
+PanelPos g_status_value_pos[2][2][4] = {
     {
         {
             { 1, 0x006E, 0x0043 },
@@ -215,10 +215,10 @@ PanelPos D_800724B0[][2] = {
     { { 1, 90, 25 }, { 1, 290, 25 } },
 };
 
-s32 D_800724D4 = -1;
-s32 D_800724D8 = -1;
+s32 g_section_stop_level1 = -1;
+s32 g_section_stop_level2 = -1;
 
-HudPos D_800724DC[][2][3] = {
+HudPos g_level_bar_pos[][2][3] = {
     {
         { { 1, 0x0055, 0x00B6 }, { 1, 0x0056, 0x00C1 }, { 1, 0x0055, 0x00C6 } },
         { { 1, 0x00D0, 0x00B6 }, { 1, 0x00D1, 0x00C1 }, { 1, 0x00D0, 0x00C6 } },
@@ -282,7 +282,7 @@ void Status_PrintSmall(s32 x, s32 y, u8 *str, PlayerState *ps) {
                     p->u0 = (*str - '0') * 8;
                 }
                 p->v0 = 0x7B;
-                p->clut = D_8012B04A;
+                p->clut = g_status_clut;
                 if (ps != NULL) {
                     if (g_gravity_table[ps->level] / 0x10000 >= 20 || (ps->flags & 0x800000)) {
                         p->clut = 0x43E;
@@ -325,7 +325,7 @@ void Status_PrintBig(s32 x, s32 y, u8 *str, PlayerState *ps) {
                     p->h = 13;
                 }
                 p->v0 = 0x6D;
-                p->clut = D_8012B04A;
+                p->clut = g_status_clut;
                 if (ps != NULL) {
                     if (g_gravity_table[ps->level] / 0x10000 >= 20 || (ps->flags & 0x800000)) {
                         p->clut = 0x43E;
@@ -352,8 +352,8 @@ void Status_Init(void) {
     s32 i;
     s32 j;
 
-    D_8012B048 = Tex_GetTPage(0);
-    D_8012B04A = Tex_GetClutRow(0, 0);
+    g_status_tpage = Tex_GetTPage(0);
+    g_status_clut = Tex_GetClutRow(0, 0);
     memset(g_status_text, 0, sizeof(g_status_text));
 
     a = g_status_text[0].small;
@@ -367,7 +367,7 @@ void Status_Init(void) {
         a->h = b->h = 9;
         b->r0 = b->g0 = b->b0 = 0x80;
         a->r0 = a->g0 = a->b0 = 0x80;
-        a->clut = b->clut = D_8012B04A;
+        a->clut = b->clut = g_status_clut;
     }
 
     a = g_status_text[0].big;
@@ -381,7 +381,7 @@ void Status_Init(void) {
         a->h = b->h = 13;
         b->r0 = b->g0 = b->b0 = 0x80;
         a->r0 = a->g0 = a->b0 = 0x80;
-        a->clut = b->clut = D_8012B04A;
+        a->clut = b->clut = g_status_clut;
     }
 
     for (j = 0; j < 2; j++) {
@@ -394,15 +394,15 @@ void Status_Init(void) {
             SetSprt(b);
             SetShadeTex(a, 1);
             SetShadeTex(b, 1);
-            a->w = b->w = D_80072244[i].w;
-            a->h = b->h = D_80072244[i].h;
-            a->u0 = D_80072244[i].u;
-            a->v0 = D_80072244[i].v;
-            b->u0 = D_80072244[i].u;
-            b->v0 = D_80072244[i].v;
+            a->w = b->w = g_status_label_defs[i].w;
+            a->h = b->h = g_status_label_defs[i].h;
+            a->u0 = g_status_label_defs[i].u;
+            a->v0 = g_status_label_defs[i].v;
+            b->u0 = g_status_label_defs[i].u;
+            b->v0 = g_status_label_defs[i].v;
             b->r0 = b->g0 = b->b0 = 0x80;
             a->r0 = a->g0 = a->b0 = 0x80;
-            a->clut = b->clut = D_8012B04A;
+            a->clut = b->clut = g_status_clut;
         }
     }
 
@@ -415,7 +415,7 @@ void Status_Init(void) {
         a->v0 = 0x44;
         a->r0 = a->g0 = a->b0 = 0x80;
         a->h = 8;
-        a->clut = D_8012B04A;
+        a->clut = g_status_clut;
     }
 
     for (j = 0; j < 2; j++) {
@@ -438,12 +438,12 @@ void Status_Init(void) {
 
     Status_LayoutLabels(0);
     Status_InitLevelBars();
-    SetDrawTPage(&g_status_prims[0].tpage0, 0, 1, D_8012B048);
-    SetDrawTPage(&g_status_prims[1].tpage0, 0, 1, D_8012B048);
-    SetDrawTPage(&g_status_prims[0].tpage1, 0, 1, D_8012B048);
-    SetDrawTPage(&g_status_prims[1].tpage1, 0, 1, D_8012B048);
-    SetDrawTPage(&g_status_prims[0].tpage2, 0, 1, D_8012B048);
-    SetDrawTPage(&g_status_prims[1].tpage2, 0, 1, D_8012B048);
+    SetDrawTPage(&g_status_prims[0].tpage0, 0, 1, g_status_tpage);
+    SetDrawTPage(&g_status_prims[1].tpage0, 0, 1, g_status_tpage);
+    SetDrawTPage(&g_status_prims[0].tpage1, 0, 1, g_status_tpage);
+    SetDrawTPage(&g_status_prims[1].tpage1, 0, 1, g_status_tpage);
+    SetDrawTPage(&g_status_prims[0].tpage2, 0, 1, g_status_tpage);
+    SetDrawTPage(&g_status_prims[1].tpage2, 0, 1, g_status_tpage);
 
     for (i = 0; i < 10; i++) {
         if (File_Load((u32 *)RAM_PTR(0x801C9000), "TIM/COL.TIM") >= 0) {
@@ -466,10 +466,10 @@ void Status_LayoutLabels(u8 mode) {
     SPRT *b;
 
     for (j = 0; j < 2; j++) {
-        p1 = D_80072294[mode][0];
-        p2 = D_80072294[mode][1];
+        p1 = g_status_label_pos[mode][0];
+        p2 = g_status_label_pos[mode][1];
         if (mode == 0 && (g_mode_flags_latched & 0x400)) {
-            p1 = D_80072294[mode][1];
+            p1 = g_status_label_pos[mode][1];
         }
         a = g_status_prims[j].a;
         b = g_status_prims[j].b;
@@ -494,7 +494,7 @@ void Status_LayoutLabels(u8 mode) {
             }
         }
     }
-    D_8012B04C = mode;
+    g_status_layout_mode = mode;
 }
 
 void Status_DrawValues(u8 mode) {
@@ -507,13 +507,13 @@ void Status_DrawValues(u8 mode) {
     s32 i;
     s32 x;
 
-    pos1 = D_800723FC[mode][0];
-    pos2 = D_800723FC[mode][1];
+    pos1 = g_status_value_pos[mode][0];
+    pos2 = g_status_value_pos[mode][1];
     p1 = &g_players[0];
     p2 = &g_players[1];
     if (mode == 0 && (g_mode_flags_latched & 0x400)) {
         p1 = p2;
-        pos1 = D_800723FC[0][1];
+        pos1 = g_status_value_pos[0][1];
     }
     if (g_scene.win_streak != 0) {
         Status_DrawWinStreak(mode, ((u32)g_mode_flags_latched >> 12) & 1);
@@ -667,15 +667,15 @@ void Status_DrawPanel(u8 mode) {
 
     ot = &g_db->ot[0x48];
     Status_LayoutLabels(mode);
-    pos1 = D_80072294[0][mode << 1];
-    pos2 = D_80072294[0][(mode << 1) + 1];
+    pos1 = g_status_label_pos[0][mode << 1];
+    pos2 = g_status_label_pos[0][(mode << 1) + 1];
     a = g_status_prims[g_db_index].a;
     p = &g_players[0];
     p2 = p + 1;
     b = g_status_prims[g_db_index].b;
     if (mode == 0 && (g_mode_flags_latched & 0x400)) {
         p = p2;
-        pos1 = D_80072294[0][1];
+        pos1 = g_status_label_pos[0][1];
     }
     if (g_scene.win_streak != 0) {
         Ot_AddPrim(ot, &g_status_prims[g_db_index].c);
@@ -695,8 +695,8 @@ void Status_DrawPanel(u8 mode) {
                     if (p->grade != 0) {
                         off = (u16)(p->grade % 9) * 28;
                     }
-                    v = D_80072244[2].v;
-                    u = D_80072244[2].u + off;
+                    v = g_status_label_defs[2].v;
+                    u = g_status_label_defs[2].u + off;
                     m = p->grade % 9;
                     if (p->grade >= 9) {
                         v += 0x1A;
@@ -713,7 +713,7 @@ void Status_DrawPanel(u8 mode) {
             } else if (g_gravity_table[p->level] / 0x10000 >= 20 || (p->flags & 0x800000)) {
                 a->clut = GetClut(0x3E0, 0x10);
             } else {
-                a->clut = D_8012B04A;
+                a->clut = g_status_clut;
             }
             Ot_AddPrim(ot, a);
         }
@@ -728,8 +728,8 @@ void Status_DrawPanel(u8 mode) {
                     if (p2->grade != 0) {
                         off = (u16)(p2->grade % 9) * 28;
                     }
-                    v = D_80072244[2].v;
-                    u = D_80072244[2].u + off;
+                    v = g_status_label_defs[2].v;
+                    u = g_status_label_defs[2].u + off;
                     m = p2->grade % 9;
                     if (p2->grade >= 9) {
                         v += 0x1A;
@@ -746,7 +746,7 @@ void Status_DrawPanel(u8 mode) {
             } else if (g_gravity_table[p2->level] / 0x10000 >= 20 || (p2->flags & 0x800000)) {
                 b->clut = GetClut(0x3E0, 0x10);
             } else {
-                b->clut = D_8012B04A;
+                b->clut = g_status_clut;
             }
             Ot_AddPrim(ot, b);
         }
@@ -817,12 +817,12 @@ s32 Section_Update(void) {
     if ((p1->flags & 0x100001) == 1) {
         active = 1;
     } else {
-        D_800724D4 = -1;
+        g_section_stop_level1 = -1;
     }
     if ((p2->flags & 0x100001) == 1) {
         active |= 0x10;
     } else {
-        D_800724D8 = -1;
+        g_section_stop_level2 = -1;
     }
     if (active == 0) {
         return 0;
@@ -835,12 +835,12 @@ s32 Section_Update(void) {
                 return 0;
             }
             if (lv1 != 0) {
-                if (D_800724D4 == p1->level) {
+                if (g_section_stop_level1 == p1->level) {
                     return 0;
                 }
                 if (p1->clear_rows == 0 && !(g_mode_flags_latched & 8)) {
                     p1->level = g_section_levels[lv1 - 1] - 1;
-                    D_800724D4 = p1->level;
+                    g_section_stop_level1 = p1->level;
                 } else {
                     if (p1->section >= 9) {
                         return 0;
@@ -850,7 +850,7 @@ s32 Section_Update(void) {
                     if (!(g_mode_flags_latched & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
-                    D_800724D4 = p1->level;
+                    g_section_stop_level1 = p1->level;
                     if (p1->level >= p2->level) {
                         return p1->section;
                     }
@@ -858,12 +858,12 @@ s32 Section_Update(void) {
                 }
             }
             if (lv2 != 0) {
-                if (D_800724D8 == p2->level) {
+                if (g_section_stop_level2 == p2->level) {
                     return 0;
                 }
                 if (p2->clear_rows == 0 && !(g_mode_flags_latched & 8)) {
                     p2->level = g_section_levels[lv2 - 1] - 1;
-                    D_800724D8 = p2->level;
+                    g_section_stop_level2 = p2->level;
                 } else {
                     if (p2->section >= 9) {
                         return 0;
@@ -873,7 +873,7 @@ s32 Section_Update(void) {
                     if (!(g_mode_flags_latched & 8)) {
                         Sound_Play(0, 0x1B, -1);
                     }
-                    D_800724D8 = p2->level;
+                    g_section_stop_level2 = p2->level;
                     if (p2->level >= p1->level) {
                         return p2->section;
                     }
@@ -882,7 +882,7 @@ s32 Section_Update(void) {
         end:
             return 0;
         } else {
-            if (D_800724D4 == p1->level) {
+            if (g_section_stop_level1 == p1->level) {
                 return 0;
             }
             if (lv1 == 0) {
@@ -890,7 +890,7 @@ s32 Section_Update(void) {
             }
             if (p1->clear_rows == 0 && !(g_mode_flags_latched & 8)) {
                 p1->level = g_section_levels[lv1 - 1] - 1;
-                D_800724D4 = p1->level;
+                g_section_stop_level1 = p1->level;
             } else {
                 if (p1->section < 9) {
                     p1->section++;
@@ -899,12 +899,12 @@ s32 Section_Update(void) {
                         Sound_Play(0, 0x1B, -1);
                     }
                 }
-                D_800724D4 = p1->level;
+                g_section_stop_level1 = p1->level;
                 return p1->section;
             }
         }
     } else if (active & 0x10) {
-        if (D_800724D8 == p2->level) {
+        if (g_section_stop_level2 == p2->level) {
             return 0;
         }
         if (lv2 == 0) {
@@ -912,14 +912,14 @@ s32 Section_Update(void) {
         }
         if (p2->clear_rows == 0 && !(g_mode_flags_latched & 8)) {
             p2->level = g_section_levels[lv2 - 1] - 1;
-            D_800724D8 = p2->level;
+            g_section_stop_level2 = p2->level;
         } else if (p2->section < 9) {
             p2->section++;
             Grade_CheckGmCheckpoints(p2);
             if (!(g_mode_flags_latched & 8)) {
                 Sound_Play(0, 0x1B, -1);
             }
-            D_800724D8 = p2->level;
+            g_section_stop_level2 = p2->level;
             return p2->section;
         }
         return 0;
@@ -1015,7 +1015,7 @@ void Grade_ShowPromotion(PlayerState *p) {
     Object *o;
 
     if (!(g_mode_flags_latched & 0x100)) {
-        e = &D_80072294[0][p->index][2];
+        e = &g_status_label_pos[0][p->index][2];
     } else {
         e = &D_80072384[p->index][2];
     }
@@ -1037,7 +1037,7 @@ void Status_InitLevelBars(void) {
     POLY_G4 *row;
 
     for (j = 0; j < 2; j++) {
-        row = D_8012B428[j];
+        row = g_level_bar_prims[j];
         for (i = 0; i < 2; i++) {
             p = &row[i];
             SetPolyG4(p);
@@ -1111,14 +1111,14 @@ void Status_DrawLevel(u8 mode) {
 
     ps0 = g_players;
     ot = &g_db->ot[0x44];
-    pos[0] = D_800724DC[mode][0];
-    pos[1] = D_800724DC[mode][1];
+    pos[0] = g_level_bar_pos[mode][0];
+    pos[1] = g_level_bar_pos[mode][1];
     ps1 = &g_players[1];
     if (mode == 0 && (g_mode_flags_latched & 0x400)) {
         ps0 = ps1;
-        pos[0] = D_800724DC[0][1];
+        pos[0] = g_level_bar_pos[0][1];
     }
-    row = D_8012B428[g_db_index];
+    row = g_level_bar_prims[g_db_index];
     for (i = 0; i < 2; i++) {
         if (mode == 0 && i != 0) {
             continue;

@@ -13,13 +13,13 @@ typedef struct {
     s32 size;
 } RomEntry;
 
-u32 D_8012B550;
-u32 D_8012B554;
-u32 D_8012B558;
-u32 D_8012B55C;
-RomEntry *D_8012B560;
-u16 D_8012B564;
-u16 D_8012B566;
+u32 g_romw_start_size;
+u32 g_romw_main_size;
+u32 g_romw_file_size;
+u32 g_romw_write_addr;
+RomEntry *g_romw_dir_entry;
+u16 g_romw_bank;
+u16 g_romw_file_index;
 extern char *g_rom_file_table[];
 
 
@@ -40,9 +40,9 @@ void Test_RomWriter(void) {
     Text_Print(0xA0, 0xD8, "EXIT = 1P START & SHOT1", 0);
     switch (g_cur_thread->state[1]) {
     case 0:
-        D_8012B564 = 0;
-        D_8012B566 = 0;
-        D_8012B55C = 0x1F000000;
+        g_romw_bank = 0;
+        g_romw_file_index = 0;
+        g_romw_write_addr = 0x1F000000;
         g_cur_thread->state[2] = 0;
         g_cur_thread->state[1]++;
         SetDispMask(1);
@@ -75,12 +75,12 @@ void Test_RomWriter(void) {
             g_cur_thread->state[2]++;
             break;
         case 2:
-            if (Flash_EraseChip(D_8012B564) == 0) {
+            if (Flash_EraseChip(g_romw_bank) == 0) {
                 g_cur_thread->state[1] = 0x5B;
                 return;
             }
-            if (D_8012B564 == 0) {
-                D_8012B564++;
+            if (g_romw_bank == 0) {
+                g_romw_bank++;
             } else {
                 g_cur_thread->state[1]++;
             }
@@ -89,8 +89,8 @@ void Test_RomWriter(void) {
         }
         break;
     case 2:
-        D_8012B550 = File_Load((void *)0x80800000, "rom/start.bin");
-        if (D_8012B550 != -1) {
+        g_romw_start_size = File_Load((void *)0x80800000, "rom/start.bin");
+        if (g_romw_start_size != -1) {
             g_cur_thread->state[1]++;
         }
         break;
@@ -100,9 +100,9 @@ void Test_RomWriter(void) {
             g_cur_thread->state[2]++;
             break;
         case 1:
-            D_8012B550 = (D_8012B550 + 8) & ~3;
-            if (Flash_Write(D_8012B55C, 0x80800000, D_8012B550)) {
-                D_8012B55C += D_8012B550 / 2 * 2;
+            g_romw_start_size = (g_romw_start_size + 8) & ~3;
+            if (Flash_Write(g_romw_write_addr, 0x80800000, g_romw_start_size)) {
+                g_romw_write_addr += g_romw_start_size / 2 * 2;
                 g_cur_thread->state[1]++;
             } else {
                 g_cur_thread->state[1] = 0x5C;
@@ -112,8 +112,8 @@ void Test_RomWriter(void) {
         }
         break;
     case 4:
-        D_8012B554 = File_Load((void *)0x80800000, "MAIN.BIN");
-        if (D_8012B554 != -1) {
+        g_romw_main_size = File_Load((void *)0x80800000, "MAIN.BIN");
+        if (g_romw_main_size != -1) {
             g_cur_thread->state[1]++;
         }
         break;
@@ -121,57 +121,57 @@ void Test_RomWriter(void) {
         switch (g_cur_thread->state[2]) {
         case 0:
             g_cur_thread->state[2] = 1;
-            D_8012B560 = (RomEntry *)0x804F8000;
+            g_romw_dir_entry = (RomEntry *)0x804F8000;
             break;
         case 1:
-            strcpy(D_8012B560->name, g_rom_file_table[D_8012B566]);
-            D_8012B560->offset = D_8012B55C;
-            D_8012B554 = (D_8012B554 + 8) & ~3;
-            D_8012B560->size = D_8012B554;
-            if (Flash_Write(D_8012B55C, 0x80800000, D_8012B554)) {
-                D_8012B566++;
-                D_8012B560++;
+            strcpy(g_romw_dir_entry->name, g_rom_file_table[g_romw_file_index]);
+            g_romw_dir_entry->offset = g_romw_write_addr;
+            g_romw_main_size = (g_romw_main_size + 8) & ~3;
+            g_romw_dir_entry->size = g_romw_main_size;
+            if (Flash_Write(g_romw_write_addr, 0x80800000, g_romw_main_size)) {
+                g_romw_file_index++;
+                g_romw_dir_entry++;
                 g_cur_thread->state[1]++;
-                D_8012B55C += D_8012B554 / 2 * 2;
+                g_romw_write_addr += g_romw_main_size / 2 * 2;
             } else {
                 g_cur_thread->state[1] = 0x5D;
             }
             g_cur_thread->state[2] = 0;
-            Flash_Write(0x1F100000, 0x80800000, D_8012B554);
+            Flash_Write(0x1F100000, 0x80800000, g_romw_main_size);
             break;
         }
         break;
     case 6:
         switch (g_cur_thread->state[2]) {
         case 0:
-            D_8012B55C = 0x1F400000;
+            g_romw_write_addr = 0x1F400000;
             g_cur_thread->state[2]++;
             break;
         case 1:
-            strcpy(D_8012B560->name, g_rom_file_table[D_8012B566]);
-            D_8012B560->offset = D_8012B55C;
-            if (strcmp(g_rom_file_table[D_8012B566], "FILEEND") == 0) {
+            strcpy(g_romw_dir_entry->name, g_rom_file_table[g_romw_file_index]);
+            g_romw_dir_entry->offset = g_romw_write_addr;
+            if (strcmp(g_rom_file_table[g_romw_file_index], "FILEEND") == 0) {
                 g_cur_thread->state[2] = 0;
                 g_cur_thread->state[1]++;
             } else {
-                D_8012B558 = File_Load((void *)0x801C9000, g_rom_file_table[D_8012B566]);
-                if (D_8012B558 != -1) {
+                g_romw_file_size = File_Load((void *)0x801C9000, g_rom_file_table[g_romw_file_index]);
+                if (g_romw_file_size != -1) {
                     g_cur_thread->state[2]++;
                 }
             }
             break;
         case 2:
-            D_8012B558 = (D_8012B558 + 8) & ~3;
+            g_romw_file_size = (g_romw_file_size + 8) & ~3;
             g_cur_thread->state[2]++;
-            D_8012B560->size = D_8012B558;
+            g_romw_dir_entry->size = g_romw_file_size;
             break;
         case 3:
-            if (Flash_Write(D_8012B55C, 0x801C9000, D_8012B558)) {
+            if (Flash_Write(g_romw_write_addr, 0x801C9000, g_romw_file_size)) {
                 g_cur_thread->state[2] = 4;
                 g_cur_thread->work[0] = 1;
-                D_8012B566++;
-                D_8012B560++;
-                D_8012B55C += D_8012B558 / 2 * 2;
+                g_romw_file_index++;
+                g_romw_dir_entry++;
+                g_romw_write_addr += g_romw_file_size / 2 * 2;
             } else {
                 g_cur_thread->state[1] = 0x5E;
                 g_cur_thread->state[2] = 0;
@@ -289,31 +289,31 @@ void Test_RomWriter(void) {
         Text_Print(0xC8, 0x80, (char *)0x1F800000, 0);
     case 6:
     case 0x5E:
-        sprintf((char *)0x1F800000, "%s   %x", g_rom_file_table[D_8012B566], D_8012B558);
+        sprintf((char *)0x1F800000, "%s   %x", g_rom_file_table[g_romw_file_index], g_romw_file_size);
         Text_Print(0xC8, 0x78, (char *)0x1F800000, 0);
     case 5:
     case 0x5D:
         sprintf((char *)0x1F800000, "MAIN WRITE");
         Text_Print(0xC8, 0x70, (char *)0x1F800000, 0);
     case 4:
-        sprintf((char *)0x1F800000, "MAIN LOAD  %x", D_8012B554);
+        sprintf((char *)0x1F800000, "MAIN LOAD  %x", g_romw_main_size);
         Text_Print(0xC8, 0x68, (char *)0x1F800000, 0);
     case 3:
     case 0x5C:
         sprintf((char *)0x1F800000, "IPL WRITE");
         Text_Print(0xC8, 0x60, (char *)0x1F800000, 0);
     case 2:
-        sprintf((char *)0x1F800000, "IPL LOAD  %x", D_8012B550);
+        sprintf((char *)0x1F800000, "IPL LOAD  %x", g_romw_start_size);
         Text_Print(0xC8, 0x58, (char *)0x1F800000, 0);
     case 1:
     case 0x5B:
-        sprintf((char *)0x1F800000, "ERASE  %d", D_8012B564);
+        sprintf((char *)0x1F800000, "ERASE  %d", g_romw_bank);
         Text_Print(0xC8, 0x50, (char *)0x1F800000, 0);
     case 0:
     case 0x5A:
         sprintf((char *)0x1F800000, "****  FLASH ROM WRITER V0.001  ****");
         Text_Print(0x78, 0x28, (char *)0x1F800000, 0);
-        sprintf((char *)0x1F800000, "ROM ADDRESS  %x", D_8012B55C);
+        sprintf((char *)0x1F800000, "ROM ADDRESS  %x", g_romw_write_addr);
         Text_Print(0xC8, 0xB8, (char *)0x1F800000, 0);
     }
     if ((g_pad_history[0].u.p[0] & 0x880) == 0x880) {

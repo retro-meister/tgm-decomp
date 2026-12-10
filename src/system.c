@@ -11,8 +11,8 @@ extern u16 g_vblank_ticks;
 extern volatile u16 g_vblank_count;
 void ZnBiosB60(void);
 void Coin_Update(void);
-s32 D_80176920;
-s32 D_80176934;
+s32 g_debug_switch_prev;
+s32 g_debug_switch;
 extern u16 D_801C5C10[4];
 u32 ZnPadRead(s32 port);
 typedef struct {
@@ -246,11 +246,11 @@ u32 Input_ReadPads(void) {
     D_801C5C10[0] = 0;
     if (g_debug_flags & 0xA) {
         sw = ZnSystemRead();
-        D_80176934 = sw;
-        if (~D_80176920 & sw & 0x20) {
+        g_debug_switch = sw;
+        if (~g_debug_switch_prev & sw & 0x20) {
             g_debug_flags ^= 4;
         }
-        D_80176920 = sw;
+        g_debug_switch_prev = sw;
     }
     return res;
 }

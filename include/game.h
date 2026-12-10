@@ -394,8 +394,8 @@ extern s16 g_camera_fov;
 extern s16 g_camera_angle;
 extern s16 g_camera_height;
 
-extern u16 D_8012B048;
-extern u16 D_8012B04A;
+extern u16 g_status_tpage;
+extern u16 g_status_clut;
 extern u16 g_status_small_count[2];
 extern u16 g_status_big_count[2];
 extern SVECTOR *g_view_angles;

@@ -6,11 +6,11 @@ typedef struct {
 } RCntSample;
 
 extern volatile u16 g_vblank_count;
-u8 D_801859BA;
+u8 g_frame_sync_state;
 RCntSample g_rcnt_sample;
 extern u16 g_frame_count;
-s32 D_80172270;
-extern s32 D_80176920;
+s32 g_vblank_event;
+extern s32 g_debug_switch_prev;
 extern u8 g_sfx_entries[];
 extern u8 g_vab_header[];
 extern u8 g_vab_body[];
@@ -50,7 +50,7 @@ int main(void) {
     g_sys.unk_01 = 1;
     g_sys.eeprom_busy = 1;
     g_debug_flags = 0;
-    D_80176920 = 0;
+    g_debug_switch_prev = 0;
     Display_Init(320, 240, 800);
     Thread_InitAll();
     Text_Init();
@@ -70,9 +70,9 @@ int main(void) {
     }
     Coin_Reset();
     EnterCriticalSection();
-    D_80172270 = OpenEvent(0xF2000003, 2, 0x1000, VBlank_Handler);
+    g_vblank_event = OpenEvent(0xF2000003, 2, 0x1000, VBlank_Handler);
     ExitCriticalSection();
-    EnableEvent(D_80172270);
+    EnableEvent(g_vblank_event);
     SetRCnt(0xF2000003, 1, 0x1000);
     StartRCnt(0xF2000003);
     Game_LoadGraphics();
@@ -88,14 +88,14 @@ int main(void) {
         g_rcnt_sample.cur = GetRCnt(0xF2000001);
         if (g_sys.unk_01 == 0) {
             if (g_vblank_count == 0) {
-                D_801859BA = 0;
+                g_frame_sync_state = 0;
                 while (g_vblank_count == 0) {
                     if (DrawSync(1) > 0) {
                         g_rcnt_sample.wait = GetRCnt(0xF2000001);
                     }
                 }
             } else {
-                D_801859BA = 0xFF;
+                g_frame_sync_state = 0xFF;
                 vs = g_vblank_count;
                 while (g_vblank_count == vs) {
                     if (DrawSync(1) > 0) {
@@ -105,14 +105,14 @@ int main(void) {
             }
             ResetGraph(1);
         } else if (g_vblank_count == 0) {
-            D_801859BA = 0;
+            g_frame_sync_state = 0;
             while (g_vblank_count == 0) {
                 if (DrawSync(1) > 0) {
                     g_rcnt_sample.wait = GetRCnt(0xF2000001);
                 }
             }
             if (DrawSync(1) > 0) {
-                D_801859BA = 1;
+                g_frame_sync_state = 1;
                 while (g_vblank_count == 1) {
                     if (DrawSync(1) > 0) {
                         g_rcnt_sample.wait = GetRCnt(0xF2000001);
@@ -120,7 +120,7 @@ int main(void) {
                 }
             }
         } else {
-            D_801859BA = 0xFF;
+            g_frame_sync_state = 0xFF;
             vs = g_vblank_count;
             while (g_vblank_count == vs) {
                 if (DrawSync(1) > 0) {

@@ -9,7 +9,7 @@ typedef struct {
     DR_TPAGE tpage[2];
     DR_TPAGE tpage2[2];
 } LogoWork;
-u8 D_8012B580;
+u8 g_attract_credit_seen;
 extern s32 g_play_count;
 s32 Player_NoSecretModes(PlayerState *p);
 void Coin_DrawCounters(void);
@@ -188,7 +188,7 @@ u16 g_code_tls[] = { 0x0080, 0x0010, 8, 8, 0x0010, 0x0080, 0x0080, 8, 0x0010, 0x
 
 s32 g_logo_index = 0;
 
-u8 D_80073E80[3][6][2] = {
+u8 g_demo_lever_uv[3][6][2] = {
     { { 0xBE, 0 }, { 0x98, 0 }, { 0x72, 0 }, { 0x4C, 0 }, { 0x26, 0 }, { 0, 0 } },
     { { 0xBE, 0x20 }, { 0x98, 0x20 }, { 0x72, 0x20 }, { 0x4C, 0x20 }, { 0x26, 0x20 }, { 0, 0x20 } },
     { { 0xBE, 0x40 }, { 0x98, 0x40 }, { 0x72, 0x40 }, { 0x4C, 0x40 }, { 0x26, 0x40 }, { 0, 0x40 } },
@@ -196,7 +196,7 @@ u8 D_80073E80[3][6][2] = {
 
 s32 D_80073EA4[] = { 1620598974, 1615618162, 1610637350 };
 
-u8 D_80073EB0[7][2] = {
+u8 g_demo_button_uv[7][2] = {
     { 0x78, 0x80 },
     { 0x64, 0x80 },
     { 0x50, 0x80 },
@@ -206,35 +206,35 @@ u8 D_80073EB0[7][2] = {
     { 0, 0x80 },
 };
 
-DemoHeader D_80073EC0 = {
+DemoHeader g_demo_map00_pieces = {
     {
         5, 3, 5, 6, 8, 3, 2, 6, 7, 5, 4, 3, 8, 7, 2, 3, 2, 6, 7, 5, 4, 3, 8, 7, 2, 8, 5, 3, 7, 6, 2,
         8,
     },
 };
 
-DemoHeader D_80073EE0 = {
+DemoHeader g_demo_map01_pieces = {
     {
         8, 5, 7, 5, 4, 3, 8, 7, 5, 3, 5, 6, 8, 3, 2, 6, 2, 8, 5, 3, 7, 6, 2, 8, 7, 5, 4, 3, 8, 7, 2,
         3,
     },
 };
 
-DemoHeader D_80073F00 = {
+DemoHeader g_demo_plyd02_pieces = {
     {
         7, 2, 3, 5, 4, 3, 8, 7, 5, 3, 5, 6, 8, 3, 2, 6, 2, 8, 5, 3, 7, 6, 2, 8, 7, 5, 4, 3, 8, 7, 2,
         3,
     },
 };
 
-DemoHeader D_80073F20 = {
+DemoHeader g_demo_map02_pieces = {
     {
         4, 5, 8, 6, 4, 3, 8, 7, 5, 3, 5, 6, 8, 3, 2, 6, 2, 8, 5, 3, 7, 6, 2, 8, 7, 5, 4, 3, 8, 7, 2,
         3,
     },
 };
 
-DemoData D_80073F40 = {
+DemoData g_demo_replay_pieces = {
     {
         2, 8, 5, 5, 4, 3, 8, 7, 4, 7, 6, 6, 8, 6, 8, 6, 3, 2, 7, 3, 7, 6, 2, 8, 2, 4, 3, 3, 8, 7, 2,
         3, 3, 2, 7, 3, 7, 6, 2, 8, 4, 7, 6, 2, 8, 6, 8, 5, 6, 8, 5, 2, 4, 3, 8, 7, 7, 2, 3, 5, 4, 3,
@@ -286,7 +286,7 @@ void Attract_ThreadMain(void) {
     for (x = 7; x >= 0; x--) {
         g_cur_thread->state[x] = 0;
     }
-    D_8012B580 = 0;
+    g_attract_credit_seen = 0;
     g_sys.demo_index = 0;
     g_mode_flags_latched = g_mode_flags |= 0x800;
     if (g_sys.unk_08 != 0) {
@@ -297,8 +297,8 @@ void Attract_ThreadMain(void) {
         g_random_seed = (u16)(g_random_seed + 1) + rand();
         if (g_coin.credits[g_sys.credit_pool[0]] != 0 || g_coin.credits[g_sys.credit_pool[1]] != 0 ||
             g_coin.coins[g_sys.credit_pool[0]] != 0 || g_coin.coins[g_sys.credit_pool[1]] != 0) {
-            if (D_8012B580 == 0) {
-                D_8012B580 = 1;
+            if (g_attract_credit_seen == 0) {
+                g_attract_credit_seen = 1;
                 SetDispMask(0);
                 g_cur_thread->state[0] = 1;
             }
@@ -861,24 +861,24 @@ void Demo_DrawInput(void) {
     if (g_pad_history[0].u.p[0] & 0x4000) {
         p->dirCnt.n[2] = 0;
         p->dirCnt.n[1] = 0;
-        (p->dir + g_db_index)->u0 = D_80073E80[0][p->dirCnt.n[0]][0];
-        (p->dir + g_db_index)->v0 = D_80073E80[0][p->dirCnt.n[0]][1];
+        (p->dir + g_db_index)->u0 = g_demo_lever_uv[0][p->dirCnt.n[0]][0];
+        (p->dir + g_db_index)->v0 = g_demo_lever_uv[0][p->dirCnt.n[0]][1];
         if (p->dirCnt.n[0] < 5) {
             p->dirCnt.n[0]++;
         }
     } else if (g_pad_history[0].u.p[0] & 0x2000) {
         p->dirCnt.n[2] = 0;
         p->dirCnt.n[0] = 0;
-        (p->dir + g_db_index)->u0 = D_80073E80[1][p->dirCnt.n[1]][0];
-        (p->dir + g_db_index)->v0 = D_80073E80[1][p->dirCnt.n[1]][1];
+        (p->dir + g_db_index)->u0 = g_demo_lever_uv[1][p->dirCnt.n[1]][0];
+        (p->dir + g_db_index)->v0 = g_demo_lever_uv[1][p->dirCnt.n[1]][1];
         if (p->dirCnt.n[1] < 5) {
             p->dirCnt.n[1]++;
         }
     } else if (g_pad_history[0].u.p[0] & 0x8000) {
         p->dirCnt.n[1] = 0;
         p->dirCnt.n[0] = 0;
-        (p->dir + g_db_index)->u0 = D_80073E80[2][p->dirCnt.n[2]][0];
-        (p->dir + g_db_index)->v0 = D_80073E80[2][p->dirCnt.n[2]][1];
+        (p->dir + g_db_index)->u0 = g_demo_lever_uv[2][p->dirCnt.n[2]][0];
+        (p->dir + g_db_index)->v0 = g_demo_lever_uv[2][p->dirCnt.n[2]][1];
         if (p->dirCnt.n[2] < 5) {
             p->dirCnt.n[2]++;
         }
@@ -891,8 +891,8 @@ void Demo_DrawInput(void) {
     }
 
     if (g_pad_history[0].u.p[0] & 0x80) {
-        (p->btnA + g_db_index)->u0 = D_80073EB0[p->btnCnt.n[0]][0];
-        (p->btnA + g_db_index)->v0 = D_80073EB0[p->btnCnt.n[0]][1];
+        (p->btnA + g_db_index)->u0 = g_demo_button_uv[p->btnCnt.n[0]][0];
+        (p->btnA + g_db_index)->v0 = g_demo_button_uv[p->btnCnt.n[0]][1];
         (p->btnA + g_db_index)->r0 = 0xFF;
         (p->btnA + g_db_index)->g0 = 0xFF;
         (p->btnA + g_db_index)->b0 = 0xFF;
@@ -909,8 +909,8 @@ void Demo_DrawInput(void) {
     }
 
     if (g_pad_history[0].u.p[0] & 0x10) {
-        (p->btnB + g_db_index)->u0 = D_80073EB0[p->btnCnt.n[1]][0];
-        (p->btnB + g_db_index)->v0 = D_80073EB0[p->btnCnt.n[1]][1];
+        (p->btnB + g_db_index)->u0 = g_demo_button_uv[p->btnCnt.n[1]][0];
+        (p->btnB + g_db_index)->v0 = g_demo_button_uv[p->btnCnt.n[1]][1];
         (p->btnB + g_db_index)->r0 = 0xFF;
         (p->btnB + g_db_index)->g0 = 0xFF;
         (p->btnB + g_db_index)->b0 = 0xFF;
@@ -927,8 +927,8 @@ void Demo_DrawInput(void) {
     }
 
     if (g_pad_history[0].u.p[0] & 0x8) {
-        (p->btnC + g_db_index)->u0 = D_80073EB0[p->btnCnt.n[2]][0];
-        (p->btnC + g_db_index)->v0 = D_80073EB0[p->btnCnt.n[2]][1];
+        (p->btnC + g_db_index)->u0 = g_demo_button_uv[p->btnCnt.n[2]][0];
+        (p->btnC + g_db_index)->v0 = g_demo_button_uv[p->btnCnt.n[2]][1];
         (p->btnC + g_db_index)->r0 = 0xFF;
         (p->btnC + g_db_index)->g0 = 0xFF;
         (p->btnC + g_db_index)->b0 = 0xFF;
@@ -1120,7 +1120,7 @@ s32 Demo_Tutorial1(void) {
             }
         }
         w->demo = (u16 *)RAM_PTR(0x80201000);
-        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EC0;
+        *(DemoHeader *)RAM_PTR(0x80200000) = g_demo_map00_pieces;
         File_Load(g_players[0].field, "MAP00.DAT");
         p1->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
     case 2:
@@ -1215,7 +1215,7 @@ s32 Demo_Tutorial1(void) {
                 break;
             }
         }
-        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EE0;
+        *(DemoHeader *)RAM_PTR(0x80200000) = g_demo_map01_pieces;
         File_Load(g_players[0].field, "MAP01.DAT");
         p1->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         Transition_Reset();
@@ -1275,7 +1275,7 @@ s32 Demo_Tutorial1(void) {
                 break;
             }
         }
-        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F20;
+        *(DemoHeader *)RAM_PTR(0x80200000) = g_demo_map02_pieces;
         File_Load(g_players[0].field, "MAP02.DAT");
         p1->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         p1->level = 140;
@@ -1486,7 +1486,7 @@ s32 Demo_Tutorial2(void) {
             }
         }
         w->replayPtr = (u16 *)RAM_PTR(0x80201000);
-        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073EC0;
+        *(DemoHeader *)RAM_PTR(0x80200000) = g_demo_map00_pieces;
         File_Load(&g_players[0].field, "MAP00.DAT");
         p->next_piece = *(u8 *)RAM_PTR(0x80200000);
     case 2:
@@ -1637,7 +1637,7 @@ s32 Demo_Tutorial2(void) {
         w->replayPtr = (u16 *)RAM_PTR(0x80201000);
         while (File_Load((void *)RAM_PTR(0x80201000), "PLYD02.HEX") < 0) {
         }
-        *(DemoHeader *)RAM_PTR(0x80200000) = D_80073F00;
+        *(DemoHeader *)RAM_PTR(0x80200000) = g_demo_plyd02_pieces;
         p->next_piece = ((DemoHeader *)RAM_PTR(0x80200000))->data[0];
         Transition_Reset();
         Transition_Start(1, 0, 20);
@@ -1842,7 +1842,7 @@ void Demo_S3Player(void) {
         w->demo = (u16 *)RAM_PTR(0x80201000);
         while (File_Load((void *)RAM_PTR(0x80201000), "PLYDXX.HEX") < 0) {
         }
-        *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
+        *(DemoData *)RAM_PTR(0x80200000) = g_demo_replay_pieces;
         File_Load(g_players[0].field, "MAPXX.DAT");
         p->next_piece = *(u8 *)RAM_PTR(0x80200000);
         Transition_Reset();
@@ -2061,7 +2061,7 @@ void Demo_GmPlayer(void) {
         w->demo = (u16 *)RAM_PTR(0x80201000);
         while (File_Load((void *)RAM_PTR(0x80201000), "PLYDXXX.HEX") < 0) {
         }
-        *(DemoData *)RAM_PTR(0x80200000) = D_80073F40;
+        *(DemoData *)RAM_PTR(0x80200000) = g_demo_replay_pieces;
         File_Load(g_players[0].field, "MAPXX.DAT");
         p->next_piece = *(u8 *)RAM_PTR(0x80200000);
         Transition_Reset();

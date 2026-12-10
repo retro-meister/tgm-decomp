@@ -27,12 +27,12 @@ typedef struct {
     s16 x, y;
 } SprDef;
 HudShades g_ranking_shades[2];
-SPRT D_8013C7E8[2][96];
-u16 D_8013D6E8[2];
-SPRT D_8013D6F8[2][8];
-u16 D_8013D838[2];
-u16 D_8013D848[16];
-u16 D_8013D868;
+SPRT g_ranking_text_sprites[2][96];
+u16 g_ranking_text_count[2];
+SPRT g_ranking_grade_sprites[2][8];
+u16 g_ranking_grade_count[2];
+u16 g_ranking_cluts[16];
+u16 g_ranking_tpage;
 DR_TPAGE D_8013D878[2];
 DR_TPAGE D_8013D888[2];
 DR_TPAGE D_8013D898[2];
@@ -61,7 +61,7 @@ typedef struct {
     SPRT sprt[6];
     DR_TPAGE tpage;
 } SprtGroup6;
-SprtGroup6 D_8013D8C8[2];
+SprtGroup6 g_ranking_bravo_icons[2];
 
 s32 Section_FromLevel(s16 level);
 void Ranking_InitSprites(void);
@@ -146,21 +146,21 @@ void Ranking_InitSprites(void) {
     SPRT *s;
     s32 i, j, k;
 
-    D_8013D868 = Tex_GetTPage(1);
+    g_ranking_tpage = Tex_GetTPage(1);
     for (j = 0; j < 16; j++) {
         if (j == 0) {
-            D_8013D848[0] = Tex_GetClutRow(0, 0);
+            g_ranking_cluts[0] = Tex_GetClutRow(0, 0);
         } else if (j == 8 || j == 15) {
-            D_8013D848[j] = GetClut(0x3E0, j == 8 ? 0x10 : 0x11);
+            g_ranking_cluts[j] = GetClut(0x3E0, j == 8 ? 0x10 : 0x11);
         } else {
-            D_8013D848[j] = GetClut(0x3E0, j);
+            g_ranking_cluts[j] = GetClut(0x3E0, j);
         }
     }
 
     for (i = 0; i < 2; i++) {
         h = &g_ranking_shades[i];
-        SetDrawTPage(&h->tpage[0], 0, 1, D_8013D868);
-        SetDrawTPage(&h->tpage[1], 0, 1, D_8013D868);
+        SetDrawTPage(&h->tpage[0], 0, 1, g_ranking_tpage);
+        SetDrawTPage(&h->tpage[1], 0, 1, g_ranking_tpage);
 
         g = &h->bg[0];
         SetPolyG4(g);
@@ -280,7 +280,7 @@ void Ranking_InitSprites(void) {
             s->b0 = 0x80;
             s->x0 = D_80074768[k].x;
             s->y0 = D_80074768[k].y;
-            s->clut = D_8013D848[0];
+            s->clut = g_ranking_cluts[0];
         }
 
         for (j = 0; j < 2; j++) {
@@ -297,14 +297,14 @@ void Ranking_InitSprites(void) {
                 s->b0 = 0x80;
                 s->x0 = D_80074780[k].x;
                 s->y0 = j ? 0x98 : 0x34;
-                s->clut = D_8013D848[0];
+                s->clut = g_ranking_cluts[0];
             }
         }
 
-        D_8013D6E8[1] = 0;
-        D_8013D6E8[0] = 0;
+        g_ranking_text_count[1] = 0;
+        g_ranking_text_count[0] = 0;
         for (j = 0; j < 96; j++) {
-            s = &D_8013C7E8[i][j];
+            s = &g_ranking_text_sprites[i][j];
             SetSprt(s);
             SetShadeTex(s, 0);
             s->w = 0xC;
@@ -312,13 +312,13 @@ void Ranking_InitSprites(void) {
             s->b0 = 0x80;
             s->g0 = 0x80;
             s->r0 = 0x80;
-            s->clut = D_8013D848[0];
+            s->clut = g_ranking_cluts[0];
         }
 
-        D_8013D838[1] = 0;
-        D_8013D838[0] = 0;
+        g_ranking_grade_count[1] = 0;
+        g_ranking_grade_count[0] = 0;
         for (j = 0; j < 8; j++) {
-            s = &D_8013D6F8[i][j];
+            s = &g_ranking_grade_sprites[i][j];
             SetSprt(s);
             SetShadeTex(s, 0);
             s->w = 0x10;
@@ -326,7 +326,7 @@ void Ranking_InitSprites(void) {
             s->b0 = 0x80;
             s->g0 = 0x80;
             s->r0 = 0x80;
-            s->clut = D_8013D848[0];
+            s->clut = g_ranking_cluts[0];
         }
     }
     Ranking_InitBravoIcons();
@@ -376,21 +376,21 @@ void Ranking_FlushText(void) {
     s32 i;
     HudShades *h;
 
-    s = D_8013C7E8[g_db_index];
-    i = D_8013D6E8[g_db_index];
+    s = g_ranking_text_sprites[g_db_index];
+    i = g_ranking_text_count[g_db_index];
     g_ranking_ot = &g_db->ot[0x44];
     h = &g_ranking_shades[g_db_index];
     while (i-- > 0) {
         Ot_AddPrim(g_ranking_ot, s++);
     }
-    i = D_8013D838[g_db_index];
-    s = D_8013D6F8[g_db_index];
+    i = g_ranking_grade_count[g_db_index];
+    s = g_ranking_grade_sprites[g_db_index];
     while (i-- > 0) {
         Ot_AddPrim(g_ranking_ot, s++);
     }
     Ot_AddPrim(g_ranking_ot, &h->tpage[0]);
-    D_8013D6E8[g_db_index] = 0;
-    D_8013D838[g_db_index] = 0;
+    g_ranking_text_count[g_db_index] = 0;
+    g_ranking_grade_count[g_db_index] = 0;
 }
 
 void Ranking_ResetAnim(void) {
@@ -757,7 +757,7 @@ void Ranking_Print(u16 x, u16 y, u8 *str, u8 color) {
     s16 step;
     u8 c;
 
-    s = &D_8013C7E8[g_db_index][D_8013D6E8[g_db_index]];
+    s = &g_ranking_text_sprites[g_db_index][g_ranking_text_count[g_db_index]];
     start_x = x;
     step = 12;
     if (color == 0xFF) {
@@ -777,7 +777,7 @@ void Ranking_Print(u16 x, u16 y, u8 *str, u8 color) {
             s->x0 = x;
             s->y0 = y;
             s->v0 = v;
-            s->clut = D_8013D848[color];
+            s->clut = g_ranking_cluts[color];
             if (Ranking_SetShaded(-1) == 0) {
                 s->r0 = 0x80;
                 s->g0 = 0x80;
@@ -788,7 +788,7 @@ void Ranking_Print(u16 x, u16 y, u8 *str, u8 color) {
                 s->b0 = g_ranking_shade;
             }
             s++;
-            D_8013D6E8[g_db_index]++;
+            g_ranking_text_count[g_db_index]++;
         }
         if (c == ':') {
             s16 narrow = step - 4;
@@ -806,7 +806,7 @@ void Ranking_PrintGrade(u16 x, u16 y, u8 *str, u8 color) {
     s16 start_x;
     u8 c;
 
-    s = &D_8013D6F8[g_db_index][D_8013D838[g_db_index]];
+    s = &g_ranking_grade_sprites[g_db_index][g_ranking_grade_count[g_db_index]];
     start_x = x;
     while ((c = *str) != 0) {
         if (c == '\n') {
@@ -819,8 +819,8 @@ void Ranking_PrintGrade(u16 x, u16 y, u8 *str, u8 color) {
                 s->v0 = 0x30;
                 s->x0 = x;
                 s->y0 = y;
-                s->clut = D_8013D848[color];
-                D_8013D838[g_db_index]++;
+                s->clut = g_ranking_cluts[color];
+                g_ranking_grade_count[g_db_index]++;
                 if (Ranking_SetShaded(-1) == 0) {
                     s->r0 = 0x80;
                     s->g0 = 0x80;
@@ -892,7 +892,7 @@ void Ranking_InitBravoIcons(void) {
     SPRT *s;
 
     for (i = 0; i < 2; i++) {
-        g = &D_8013D8C8[i];
+        g = &g_ranking_bravo_icons[i];
         SetDrawTPage(&g->tpage, 0, 1, Tex_GetTPage(0));
         for (j = 0; j < 6; j++) {
             s = &g->sprt[j];
@@ -921,7 +921,7 @@ void Ranking_DrawBravos(void) {
     s32 y;
 
     count = 0;
-    g = &D_8013D8C8[g_db_index];
+    g = &g_ranking_bravo_icons[g_db_index];
     g_ranking_ot = &g_db->ot[0x44];
     for (i = 0; i < 6; i++) {
         if (i < 3) {

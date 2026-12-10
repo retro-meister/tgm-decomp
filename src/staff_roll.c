@@ -3,20 +3,20 @@
 typedef struct {
     SPRT sprt[2][38];
     DR_TPAGE tpage[2];
-} Unk801606E0;
+} StaffRollSprites;
 typedef struct {
-    u16 unk_00;
+    u16 visible;
     u8 u;
     u8 pad_03;
     u8 v;
     u8 pad_05;
-    u16 unk_06;
+    u16 gap;
     u8 r;
     u8 g;
     u8 b;
     u8 pad_0B;
-} Unk8007A508;
-Unk801606E0 D_801606E0[2];
+} StaffRollLine;
+StaffRollSprites g_staff_roll_sprites[2];
 void Tim_LoadAt(void *buf, TimPos *pos);
 u16 GetClut(s32 x, s32 y);
 typedef struct {
@@ -25,28 +25,28 @@ typedef struct {
     s16 timer;
     s16 count;
     s16 unk_08;
-    s16 unk_0A;
-    u16 unk_0C;
+    s16 scroll;
+    u16 layout;
     s16 x;
-    s16 unk_10;
+    s16 speed_div;
     u8 pad_12[2];
     POLY_G4 g4[4];
     DR_TPAGE tpage[2];
-} Unk801606D0;
-Unk801606D0 *D_801606D0[2];
+} EndingState;
+EndingState *g_ending_states[2];
 void SetSemiTrans(void *p, s32 abe);
 #define CLAMP8(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
-#define SET_SPEED(s, p) if (g_pad_history[0].u.p[p->index] & 0x800) s->unk_10 = 1; else s->unk_10 = 3
+#define SET_SPEED(s, p) if (g_pad_history[0].u.p[p->index] & 0x800) s->speed_div = 1; else s->speed_div = 3
 extern char *g_ending_text[6];
-extern u8 D_8007A6F0[6];
+extern u8 g_ending_text_colors[6];
 
 s32 StaffRoll_Update(PlayerState *p);
 s32 Ending_UpdateExcellent(PlayerState *p);
 void Ending_SpawnFireworks(PlayerState *p);
 
-TimPos D_8007A500 = { 576, 0, 576, 128 };
+TimPos g_staff_tim_pos = { 576, 0, 576, 128 };
 
-Unk8007A508 D_8007A508[38] = {
+StaffRollLine g_staff_roll_lines[38] = {
     { 1, 0, 0, 0, 0, 0, 0x33, 0xEE, 0xFF, 0 },
     { 1, 0, 0, 8, 0, 0x001A, 0, 0xEE, 0, 0 },
     { 1, 0, 0, 0x10, 0, 0x000C, 0x70, 0x70, 0x70, 0 },
@@ -87,12 +87,12 @@ Unk8007A508 D_8007A508[38] = {
     { 1, 0xA0, 0, 0x48, 0, 0x006E, 0xFF, 0xEE, 0, 0 },
 };
 
-u16 D_8007A6D0[] = { 0x0078, 0x0011, 0x00DE, 0 };
+u16 g_ending_x[] = { 0x0078, 0x0011, 0x00DE, 0 };
 
 void StaffRoll_Init(void) {
     s32 i;
     s32 j;
-    Unk801606E0 *p;
+    StaffRollSprites *p;
     SPRT *sp0;
     SPRT *sp1;
 
@@ -101,26 +101,26 @@ void StaffRoll_Init(void) {
             break;
         }
     }
-    Tim_LoadAt((void *)RAM_PTR(0x801C9000), &D_8007A500);
+    Tim_LoadAt((void *)RAM_PTR(0x801C9000), &g_staff_tim_pos);
     DrawSync(0);
 
     for (i = 0; i < 2; i++) {
-        p = &D_801606E0[i];
+        p = &g_staff_roll_sprites[i];
         for (j = 0; j < 38; j++) {
-            SetDrawTPage(&p->tpage[0], 0, 1, GetTPage(0, 1, D_8007A500.px, D_8007A500.py));
-            SetDrawTPage(&p->tpage[1], 0, 1, GetTPage(0, 1, D_8007A500.px, D_8007A500.py));
+            SetDrawTPage(&p->tpage[0], 0, 1, GetTPage(0, 1, g_staff_tim_pos.px, g_staff_tim_pos.py));
+            SetDrawTPage(&p->tpage[1], 0, 1, GetTPage(0, 1, g_staff_tim_pos.px, g_staff_tim_pos.py));
             sp0 = &p->sprt[0][j];
             sp1 = &p->sprt[1][j];
             SetSprt(sp0);
             SetSprt(sp1);
-            sp0->clut = GetClut(D_8007A500.cx, D_8007A500.cy);
-            sp1->clut = GetClut(D_8007A500.cx, D_8007A500.cy);
-            sp0->r0 = D_8007A508[j].r;
-            sp0->g0 = D_8007A508[j].g;
-            sp0->b0 = D_8007A508[j].b;
-            sp1->r0 = D_8007A508[j].r;
-            sp1->g0 = D_8007A508[j].g;
-            sp1->b0 = D_8007A508[j].b;
+            sp0->clut = GetClut(g_staff_tim_pos.cx, g_staff_tim_pos.cy);
+            sp1->clut = GetClut(g_staff_tim_pos.cx, g_staff_tim_pos.cy);
+            sp0->r0 = g_staff_roll_lines[j].r;
+            sp0->g0 = g_staff_roll_lines[j].g;
+            sp0->b0 = g_staff_roll_lines[j].b;
+            sp1->r0 = g_staff_roll_lines[j].r;
+            sp1->g0 = g_staff_roll_lines[j].g;
+            sp1->b0 = g_staff_roll_lines[j].b;
             if (j == 37) {
                 sp0->w = 80;
                 sp0->h = 33;
@@ -132,36 +132,36 @@ void StaffRoll_Init(void) {
                 sp1->w = 80;
                 sp1->h = 8;
             }
-            sp0->u0 = D_8007A508[j].u;
-            sp0->v0 = D_8007A508[j].v;
-            sp1->u0 = D_8007A508[j].u;
-            sp1->v0 = D_8007A508[j].v;
+            sp0->u0 = g_staff_roll_lines[j].u;
+            sp0->v0 = g_staff_roll_lines[j].v;
+            sp1->u0 = g_staff_roll_lines[j].u;
+            sp1->v0 = g_staff_roll_lines[j].v;
         }
     }
 }
 
-inline Unk801606D0 *Ending_GetState(s32 idx) {
-    D_801606D0[0] = (Unk801606D0 *)RAM_PTR(0x801DEFD0);
-    D_801606D0[1] = (Unk801606D0 *)RAM_PTR(0x801E7400);
-    return D_801606D0[idx];
+inline EndingState *Ending_GetState(s32 idx) {
+    g_ending_states[0] = (EndingState *)RAM_PTR(0x801DEFD0);
+    g_ending_states[1] = (EndingState *)RAM_PTR(0x801E7400);
+    return g_ending_states[idx];
 }
 
 void Ending_Start(PlayerState *p) {
-    Unk801606D0 *s;
+    EndingState *s;
     s32 n;
     s32 idx;
 
     idx = p->index;
-    D_801606D0[0] = (Unk801606D0 *)RAM_PTR(0x801DEFD0);
-    D_801606D0[1] = (Unk801606D0 *)RAM_PTR(0x801E7400);
-    s = D_801606D0[idx];
+    g_ending_states[0] = (EndingState *)RAM_PTR(0x801DEFD0);
+    g_ending_states[1] = (EndingState *)RAM_PTR(0x801E7400);
+    s = g_ending_states[idx];
     memset(s, 0, sizeof(*s));
     n = 0;
     if (g_mode_flags_latched & 0x100) {
         n = p->index + 1;
     }
-    s->unk_0C = n;
-    s->x = D_8007A6D0[n];
+    s->layout = n;
+    s->x = g_ending_x[n];
 }
 
 void Ending_Update(PlayerState *p) {
@@ -173,8 +173,8 @@ void Ending_Update(PlayerState *p) {
 }
 
 s32 StaffRoll_Update(PlayerState *p) {
-    Unk801606D0 *s;
-    Unk801606E0 *q;
+    EndingState *s;
+    StaffRollSprites *q;
     SPRT *sp;
     OT_TYPE *ot;
     OT_TYPE *ot2;
@@ -200,15 +200,15 @@ s32 StaffRoll_Update(PlayerState *p) {
         s->count = 200;
         s->timer = 0;
         s->unk_08 = 0;
-        s->unk_0A = 0;
-        s->unk_10 = 3;
+        s->scroll = 0;
+        s->speed_div = 3;
         for (j = 0; j < 2; j++) {
-            q = &D_801606E0[j];
+            q = &g_staff_roll_sprites[j];
             for (i = 37; i < 38; i++) {
                 sp = &q->sprt[p->index][i];
-                sp->r0 = D_8007A508[i].r;
-                sp->g0 = D_8007A508[i].g;
-                sp->b0 = D_8007A508[i].b;
+                sp->r0 = g_staff_roll_lines[i].r;
+                sp->g0 = g_staff_roll_lines[i].g;
+                sp->b0 = g_staff_roll_lines[i].b;
             }
         }
         for (i = 0; i < 4; i++) {
@@ -237,10 +237,10 @@ s32 StaffRoll_Update(PlayerState *p) {
     case 1:
         SET_SPEED(s, p);
         if (!(g_mode_flags_latched & 3)) {
-            if (++s->timer % s->unk_10 == 0) {
-                s->unk_0A++;
+            if (++s->timer % s->speed_div == 0) {
+                s->scroll++;
             }
-            s->unk_0A += (3 - s->unk_10) * 2;
+            s->scroll += (3 - s->speed_div) * 2;
         }
         for (i = 0; i < 2; i++) {
             Ot_AddPrim(ot2, &s->g4[g_db_index * 2 + i]);
@@ -248,12 +248,12 @@ s32 StaffRoll_Update(PlayerState *p) {
         Ot_AddPrim(ot2, &s->tpage[g_db_index]);
         sum = 0;
         last = 0;
-        q = &D_801606E0[g_db_index];
+        q = &g_staff_roll_sprites[g_db_index];
         for (i = 0; i < 38; i++) {
             sp = &q->sprt[p->index][i];
-            if (D_8007A508[i].unk_00 != 0) {
-                sum += D_8007A508[i].unk_06;
-                y = i * 8 + (200 - s->unk_0A) + sum;
+            if (g_staff_roll_lines[i].visible != 0) {
+                sum += g_staff_roll_lines[i].gap;
+                y = i * 8 + (200 - s->scroll) + sum;
                 if (y >= 36 && y < 200) {
                     if (i == 37) {
                         if (y < 100) {
@@ -288,7 +288,7 @@ s32 StaffRoll_Update(PlayerState *p) {
             Ot_AddPrim(ot2, &s->g4[g_db_index * 2 + i]);
         }
         Ot_AddPrim(ot2, &s->tpage[g_db_index]);
-        q = &D_801606E0[g_db_index];
+        q = &g_staff_roll_sprites[g_db_index];
         sp = &q->sprt[p->index][37];
         y = 100;
         setXY0(sp, s->x, y);
@@ -303,11 +303,11 @@ s32 StaffRoll_Update(PlayerState *p) {
             break;
         }
         SET_SPEED(s, p);
-        s->timer += s->unk_10 - 4;
+        s->timer += s->speed_div - 4;
         if (s->timer > 0) {
             break;
         }
-        q = D_801606E0;
+        q = g_staff_roll_sprites;
         q->sprt[p->index][37].r0 = 0xEE;
         q->sprt[p->index][37].g0 = 0xEE;
         q->sprt[p->index][37].b0 = 0;
@@ -323,7 +323,7 @@ s32 StaffRoll_Update(PlayerState *p) {
         }
         Ot_AddPrim(ot2, &s->tpage[g_db_index]);
         y = 100;
-        q = &D_801606E0[g_db_index];
+        q = &g_staff_roll_sprites[g_db_index];
         sp = &q->sprt[p->index][37];
         setXY0(sp, s->x, y);
         if (!(g_mode_flags_latched & 3)) {
@@ -331,7 +331,7 @@ s32 StaffRoll_Update(PlayerState *p) {
             r = sp->r0;
             gr = sp->g0;
             b = sp->b0;
-            i = 8 - s->unk_10;
+            i = 8 - s->speed_div;
             r -= i;
             gr -= i;
             b -= i;
@@ -362,7 +362,7 @@ s32 StaffRoll_Update(PlayerState *p) {
 }
 
 s32 Ending_UpdateExcellent(PlayerState *p) {
-    Unk801606D0 *s;
+    EndingState *s;
     s32 i;
     s32 y;
     s32 idx;
@@ -419,7 +419,7 @@ s32 Ending_UpdateExcellent(PlayerState *p) {
             } else {
                 y2 = y;
                 x = s->x - (strlen(g_ending_text[i]) * 4 - 40);
-                Text_Print(x, y2, g_ending_text[i], D_8007A6F0[i]);
+                Text_Print(x, y2, g_ending_text[i], g_ending_text_colors[i]);
             }
         }
         break;
@@ -478,4 +478,4 @@ void Ending_SpawnFireworks(PlayerState *p) {
 
 char *g_ending_text[6] = { "EXCELLENT", "\n", "TRY AGAIN", "TO BE A", "GRAND", "MASTER!!" };
 
-u8 D_8007A6F0[6] = { 0, 0, 0x0C, 0x0D, 0x0E, 0x0E };
+u8 g_ending_text_colors[6] = { 0, 0, 0x0C, 0x0D, 0x0E, 0x0E };
