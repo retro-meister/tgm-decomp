@@ -15,19 +15,19 @@ typedef struct {
 typedef struct {
     PlayerState *owner;
     POLY_FT4 poly[2];
-    s16 unk_54;
-    s16 unk_56;
-    s16 unk_58;
+    s16 shade;
+    s16 shade_dir;
+    s16 phase;
 } GradeUpInitWork;
 u16 Tex_GetTPage(s32 id);
 u16 Tex_GetClutRow(s32 id, s32 row);
 typedef struct {
     PlayerState *owner;
     POLY_FT4 poly[2];
-    s16 unk_54;
-    s16 unk_56;
-    s16 unk_58;
-    s16 unk_5A;
+    s16 shade;
+    s16 shade_dir;
+    s16 phase;
+    s16 flashes;
 } GradeUpWork;
 typedef struct {
     u8 active;
@@ -67,9 +67,9 @@ void Effect_GradeUpInit(GradeUpInitTask *task) {
     s32 i;
 
     work = (GradeUpInitWork *)&task->owner;
-    work->unk_54 = 0x50;
-    work->unk_58 = 0;
-    work->unk_56 = -1;
+    work->shade = 0x50;
+    work->phase = 0;
+    work->shade_dir = -1;
     x = task->unk_08;
     y = task->unk_0A;
     task->state++;
@@ -109,40 +109,40 @@ void Effect_GradeUpUpdate(GradeUpTask *t) {
     w = &t->work;
     ot = &g_db->ot[2];
     p = &w->poly[g_db_index];
-    switch (w->unk_58) {
+    switch (w->phase) {
     case 0:
-        w->unk_58++;
-        w->unk_54 = 0x50;
-        p->r0 = w->unk_54;
-        p->g0 = w->unk_54;
-        p->b0 = w->unk_54;
-        w->unk_5A = 0;
+        w->phase++;
+        w->shade = 0x50;
+        p->r0 = w->shade;
+        p->g0 = w->shade;
+        p->b0 = w->shade;
+        w->flashes = 0;
         break;
     case 1:
-        p->r0 = w->unk_54;
-        p->g0 = w->unk_54;
-        p->b0 = w->unk_54;
+        p->r0 = w->shade;
+        p->g0 = w->shade;
+        p->b0 = w->shade;
         if (!(g_mode_flags_latched & 3)) {
-            w->unk_58++;
+            w->phase++;
         }
         break;
     case 2:
         if (!(g_mode_flags_latched & 3)) {
-            w->unk_54 += w->unk_56 * (w->unk_5A == 2 ? 2 : 20);
+            w->shade += w->shade_dir * (w->flashes == 2 ? 2 : 20);
         }
-        if (w->unk_54 <= 0) {
-            w->unk_54 = 0;
+        if (w->shade <= 0) {
+            w->shade = 0;
         }
-        p->r0 = w->unk_54;
-        p->g0 = w->unk_54;
-        p->b0 = w->unk_54;
-        if (w->unk_54 <= 0) {
-            w->unk_54 = 0x50;
-            w->unk_5A++;
-            if (w->unk_5A >= 3) {
-                w->unk_58++;
+        p->r0 = w->shade;
+        p->g0 = w->shade;
+        p->b0 = w->shade;
+        if (w->shade <= 0) {
+            w->shade = 0x50;
+            w->flashes++;
+            if (w->flashes >= 3) {
+                w->phase++;
             } else {
-                w->unk_58--;
+                w->phase--;
             }
         }
         break;

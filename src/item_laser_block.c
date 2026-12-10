@@ -15,11 +15,11 @@ typedef struct {
     DR_TPAGE tpage[2];
     s16 col;
     s16 cursorX;
-    s16 unk_35C;
-    u8 unk_35E;
-    u8 unk_35F;
-    u8 unk_360;
-    u8 unk_361;
+    s16 reticle_size;
+    u8 trail_count;
+    u8 trail_head;
+    u8 right_presses;
+    u8 left_presses;
 } LaserBlockWork;
 struct PlayerTask {
     u8 active;
@@ -184,11 +184,11 @@ void Item_LaserBlock(PlayerTask *task) {
             }
             w->col = LaserBlock_GetColumn(other);
             w->cursorX = w->col * 0xE - 0x46;
-            w->unk_35C = 0x54;
-            w->unk_35F = 0;
-            w->unk_35E = 0;
-            w->unk_361 = 0;
-            w->unk_360 = 0;
+            w->reticle_size = 0x54;
+            w->trail_head = 0;
+            w->trail_count = 0;
+            w->left_presses = 0;
+            w->right_presses = 0;
             task->unk_02 = 20;
             task->step++;
         }
@@ -202,18 +202,18 @@ void Item_LaserBlock(PlayerTask *task) {
         }
         break;
     case 2:
-        if (w->unk_35C > 0) {
+        if (w->reticle_size > 0) {
             if (g_pad_pressed[other->index] & 0x2000) {
-                w->unk_360++;
-                if ((u8)(w->unk_360 % 3) == 0) {
+                w->right_presses++;
+                if ((u8)(w->right_presses % 3) == 0) {
                     w->col++;
                 }
                 w->col = (w->col < 0) ? 0 : (w->col >= 10) ? 9 : w->col;
                 w->cursorX = w->col * 0xE - 0x46;
             }
             if (g_pad_pressed[other->index] & 0x8000) {
-                w->unk_361++;
-                if ((u8)(w->unk_361 % 3) == 0) {
+                w->left_presses++;
+                if ((u8)(w->left_presses % 3) == 0) {
                     w->col--;
                 }
                 w->col = (w->col < 0) ? 0 : (w->col >= 10) ? 9 : w->col;
@@ -221,29 +221,29 @@ void Item_LaserBlock(PlayerTask *task) {
             }
         }
         LaserBlock_DrawBeam(w, &other->mat);
-        if (w->unk_35C > 0) {
+        if (w->reticle_size > 0) {
             SetRotMatrix(&other->mat);
             SetTransMatrix(&other->mat);
             buf = g_db_index;
             g_scratch_svec->vz = 5;
-            g_scratch_svec->vy = w->unk_35C + 0x134;
-            g_scratch_svec->vx = w->cursorX - w->unk_35C;
+            g_scratch_svec->vy = w->reticle_size + 0x134;
+            g_scratch_svec->vx = w->cursorX - w->reticle_size;
             l0 = &w->line0[buf * 2];
             l1 = &w->line0[buf * 2 + 1];
             gte_ldv0(g_scratch_svec);
             gte_rtps();
             gte_stsxy(&l0->x1);
-            g_scratch_svec->vx += 0xE + w->unk_35C * 2;
+            g_scratch_svec->vx += 0xE + w->reticle_size * 2;
             gte_ldv0(g_scratch_svec);
             gte_rtps();
             gte_stsxy(&l0->x0);
             gte_stsxy(&l1->x0);
             gte_stszotz(&z0);
-            g_scratch_svec->vy -= 0xE + w->unk_35C * 2;
+            g_scratch_svec->vy -= 0xE + w->reticle_size * 2;
             gte_ldv0(g_scratch_svec);
             gte_rtps();
             gte_stsxy(&l1->x1);
-            g_scratch_svec->vx = w->cursorX - w->unk_35C;
+            g_scratch_svec->vx = w->cursorX - w->reticle_size;
             gte_ldv0(g_scratch_svec);
             gte_rtps();
             gte_stsxy(&l0->x2);
@@ -252,14 +252,14 @@ void Item_LaserBlock(PlayerTask *task) {
             z1 = (z1 + z0) / 2;
             AddPrim(&g_db->ot[z1 / 4], l0);
             AddPrim(&g_db->ot[z1 / 4], l1);
-            for (i = 0; i < w->unk_35E; i++) {
+            for (i = 0; i < w->trail_count; i++) {
                 setRGB0(&w->trail[buf][i * 2], 0x10, 0xA0, 0x10);
                 setRGB0(&w->trail[buf][i * 2 + 1], 0x10, 0xA0, 0x10);
                 AddPrim(&g_db->ot[z1 / 4], &w->trail[buf][i * 2]);
                 AddPrim(&g_db->ot[z1 / 4], &w->trail[buf][i * 2 + 1]);
             }
         }
-        if (w->unk_35C <= 0) {
+        if (w->reticle_size <= 0) {
             task->unk_02--;
             if (task->unk_02 == 0) {
                 task->unk_02 = 0;
@@ -269,17 +269,17 @@ void Item_LaserBlock(PlayerTask *task) {
         } else {
             task->unk_04++;
             if ((task->unk_04 & 3) == 0) {
-                w->unk_35C -= 4;
-                if (w->unk_35C < 0) {
-                    w->unk_35C = 0;
+                w->reticle_size -= 4;
+                if (w->reticle_size < 0) {
+                    w->reticle_size = 0;
                 }
                 Sound_Play(0, 0x1A, -1);
-                w->trail[0][w->unk_35F] = *l0;
-                (&w->trail[0][w->unk_35F])[1] = *l1;
-                w->trail[1][w->unk_35F] = *l0;
-                (&w->trail[1][w->unk_35F])[1] = *l1;
-                w->unk_35F = (w->unk_35F + 2) % 6;
-                w->unk_35E = (w->unk_35E + 1) % 3;
+                w->trail[0][w->trail_head] = *l0;
+                (&w->trail[0][w->trail_head])[1] = *l1;
+                w->trail[1][w->trail_head] = *l0;
+                (&w->trail[1][w->trail_head])[1] = *l1;
+                w->trail_head = (w->trail_head + 2) % 6;
+                w->trail_count = (w->trail_count + 1) % 3;
             }
         }
         break;

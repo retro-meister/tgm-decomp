@@ -9,15 +9,15 @@ u16 g_music_queue[8];
 s16 g_vab_ids[8];
 void SsVabClose(s16 id);
 typedef struct {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-    u8 unk_04;
+    u8 prog;
+    u8 tone;
+    u8 note;
+    u8 fine;
+    u8 vol;
 } SfxEntry;
 SfxEntry *g_sfx_tables[8];
 typedef struct {
-    s16 unk_0;
+    s16 timer;
     s16 pad[6];
 } SfxEchoSlot;
 SfxEchoSlot g_sfx_echoes[2];
@@ -30,15 +30,6 @@ typedef struct {
     s16 vol;
     s16 pitch_step;
 } SfxEcho;
-typedef struct {
-    s16 timer;
-    s16 x;
-    s16 y;
-    s16 period;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-} Flash;
 
 void Sound_CloseVab(s32 i);
 
@@ -168,8 +159,8 @@ void Sound_Play(s32 bank, s32 id, s32 voice) {
             g_next_sfx_voice = 8;
         }
     }
-    vol = entry->unk_04;
-    SsUtKeyOnV(ch, g_vab_ids[bank], entry->unk_00, entry->unk_01, entry->unk_02, entry->unk_03, vol, vol);
+    vol = entry->vol;
+    SsUtKeyOnV(ch, g_vab_ids[bank], entry->prog, entry->tone, entry->note, entry->fine, vol, vol);
 }
 
 void Sound_PlayScaled(s32 bank, s32 id, s32 voice, s32 volume, s32 pitch) {
@@ -188,8 +179,8 @@ void Sound_PlayScaled(s32 bank, s32 id, s32 voice, s32 volume, s32 pitch) {
             g_next_sfx_voice = 8;
         }
     }
-    vol = (entry->unk_04 * volume) / 100;
-    SsUtKeyOnV(ch, g_vab_ids[bank], entry->unk_00, entry->unk_01, entry->unk_02, (s16)pitch, vol, vol);
+    vol = (entry->vol * volume) / 100;
+    SsUtKeyOnV(ch, g_vab_ids[bank], entry->prog, entry->tone, entry->note, (s16)pitch, vol, vol);
 }
 
 void Sound_ResetEchoes(void) {
@@ -197,28 +188,28 @@ void Sound_ResetEchoes(void) {
     s16 v = -1;
 
     for (i = 1; i >= 0; i--) {
-        g_sfx_echoes[i].unk_0 = v;
+        g_sfx_echoes[i].timer = v;
     }
 }
 
-static inline void play_sfx_ex(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+static inline void play_sfx_ex(s32 bank, s32 id, s32 voice, s32 volume, s32 pitch) {
     SfxEntry *entry;
     s32 ch;
     s16 vol;
 
-    ch = arg2;
-    if (arg1 != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
+    ch = voice;
+    if (id != 7 && g_sys.attract != 0 && !((g_system_settings >> 6) & 1)) {
         return;
     }
-    entry = &g_sfx_tables[arg0][arg1];
+    entry = &g_sfx_tables[bank][id];
     if (ch < 0) {
         ch = g_next_sfx_voice++;
         if (g_next_sfx_voice >= 0x18) {
             g_next_sfx_voice = 8;
         }
     }
-    vol = (entry->unk_04 * arg3) / 100;
-    SsUtKeyOnV(ch, g_vab_ids[arg0], entry->unk_00, entry->unk_01, entry->unk_02, (s16)arg4, vol, vol);
+    vol = (entry->vol * volume) / 100;
+    SsUtKeyOnV(ch, g_vab_ids[bank], entry->prog, entry->tone, entry->note, (s16)pitch, vol, vol);
 }
 
 void Sound_UpdateEchoes(void) {
@@ -246,17 +237,17 @@ void Sound_UpdateEchoes(void) {
     }
 }
 
-void func_8003F474(s16 x, s16 y, s16 count, s16 period, s16 arg4, s16 arg5) {
+void Sound_StartEcho(s16 vab, s16 id, s16 count, s16 interval, s16 vol_step, s16 pitch_step) {
     s32 i;
     for (i = 0; i < 2; i++) {
-        if (((Flash *)g_sfx_echoes)[i].timer < 0) {
-            ((Flash *)g_sfx_echoes)[i].x = x;
-            ((Flash *)g_sfx_echoes)[i].y = y;
-            ((Flash *)g_sfx_echoes)[i].timer = (count - 1) * period;
-            ((Flash *)g_sfx_echoes)[i].period = period;
-            ((Flash *)g_sfx_echoes)[i].unk_08 = arg4;
-            ((Flash *)g_sfx_echoes)[i].unk_0A = 100;
-            ((Flash *)g_sfx_echoes)[i].unk_0C = arg5;
+        if (((SfxEcho *)g_sfx_echoes)[i].timer < 0) {
+            ((SfxEcho *)g_sfx_echoes)[i].vab = vab;
+            ((SfxEcho *)g_sfx_echoes)[i].id = id;
+            ((SfxEcho *)g_sfx_echoes)[i].timer = (count - 1) * interval;
+            ((SfxEcho *)g_sfx_echoes)[i].interval = interval;
+            ((SfxEcho *)g_sfx_echoes)[i].vol_step = vol_step;
+            ((SfxEcho *)g_sfx_echoes)[i].vol = 100;
+            ((SfxEcho *)g_sfx_echoes)[i].pitch_step = pitch_step;
             return;
         }
     }

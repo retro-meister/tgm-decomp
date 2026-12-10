@@ -2,8 +2,8 @@
 #include "gtemac.h"
 
 typedef struct {
-    u8 unk_00;
-    u8 unk_01;
+    u8 state;
+    u8 scale;
     u8 pad_02[2];
     s32 x;
     s32 y;
@@ -60,8 +60,8 @@ void Effect_ItemChargeInit(Task *task) {
     task->state++;
     for (i = 0; i < 16; i++) {
         item = &work->item[i];
-        item->unk_00 = 0;
-        item->unk_01 = 0;
+        item->state = 0;
+        item->scale = 0;
         SetPolyFT4(&item->poly[0]);
         SetSemiTrans(&item->poly[0], 1);
         item->poly[0].r0 = 0x80;
@@ -110,11 +110,11 @@ void Effect_ItemChargeUpdate(ItemChargeTask *task) {
     cy = work->y;
     for (i = 0; i < 16; i++) {
         item = &work->item[i];
-        switch (item->unk_00) {
+        switch (item->state) {
         case 0:
             if (task->unk_08 != 0) {
-                item->unk_00 = 1;
-                item->unk_01 = 0x10;
+                item->state = 1;
+                item->scale = 0x10;
                 item->x = (cx + rand() % 120 - 0x3C) << 12;
                 item->y = (cy + rand() % 120 - 0x3C) << 12;
                 item->poly[0].r0 = 0;
@@ -131,9 +131,9 @@ void Effect_ItemChargeUpdate(ItemChargeTask *task) {
             setRGB0(&item->poly[g_db_index], r, r >> 2, r >> 6);
             item->x += (((cx - 8) << 12) - item->x) >> 3;
             item->y += (((cy - 8) << 12) - item->y) >> 3;
-            u = item->unk_01;
+            u = item->scale;
             u += (0x80 - u) >> 3;
-            item->unk_01 = u;
+            item->scale = u;
             size = u >> 4;
             r = item->x >> 12;
             y = item->y >> 12;
@@ -141,12 +141,12 @@ void Effect_ItemChargeUpdate(ItemChargeTask *task) {
             r = cx - r - 8;
             y = cy - y - 8;
             if (SquareRoot0(r * r + y * y) < 8) {
-                item->unk_00 = 2;
+                item->state = 2;
             }
             Ot_AddPrim(&g_db->ot[4], &item->poly[g_db_index]);
             break;
         case 2:
-            item->unk_00 = 0;
+            item->state = 0;
             break;
         }
     }
@@ -154,7 +154,7 @@ void Effect_ItemChargeUpdate(ItemChargeTask *task) {
     if (task->unk_08 == 0) {
         active = 0;
         for (i = 0; i < 16; i++) {
-            if (work->item[i].unk_00 != 0) {
+            if (work->item[i].state != 0) {
                 active = 1;
             }
         }
