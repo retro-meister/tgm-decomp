@@ -17,7 +17,7 @@ void func_80019FD0(PlayerState *p);
 s32 func_80049E64(PlayerTask *task);
 void ItemTask_End(PlayerTask *task);
 
-void Item_ColorlessBlocks(PlayerTask *task) {
+void Item_RollRoll(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Object *obj;

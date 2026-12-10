@@ -255,7 +255,7 @@ u32 Input_ReadPads(void) {
     return res;
 }
 
-void Item_DelUpper(PlayerTask *task) {
+void Item_DelFieldUp(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Flash *w = &task->u.w;

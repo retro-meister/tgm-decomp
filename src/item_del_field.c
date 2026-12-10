@@ -40,7 +40,7 @@ typedef struct {
 TASK_LAYOUT(PlayerTask, player);
 s32 func_80049D54(PlayerState *p);
 
-void Item_DelLower(Task8004387C *task) {
+void Item_DelFieldDown(Task8004387C *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Work8004387C *w = &task->u.w;

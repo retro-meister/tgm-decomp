@@ -323,7 +323,7 @@ void Item_SpinField(PlayerTask *task) {
     }
 }
 
-void Item_DarkField(PlayerTask *task) {
+void Item_XRay(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;

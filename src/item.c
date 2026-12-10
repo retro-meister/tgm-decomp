@@ -1129,7 +1129,7 @@ void Item_ExchangeField(PlayerTask *task) {
     }
 }
 
-void Item_NegativeField(PlayerTask *task) {
+void Item_NegaField(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;

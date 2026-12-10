@@ -35,7 +35,7 @@ s32 func_80049FD8(PlayerState *p) {
     return 0;
 }
 
-void Item_ShiftRight(PlayerTask *task) {
+void Item_MovFieldRight(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;
@@ -158,7 +158,7 @@ void Item_ShiftRight(PlayerTask *task) {
     }
 }
 
-void Item_ShiftLeft(PlayerTask *task) {
+void Item_MovFieldLeft(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     s32 i;

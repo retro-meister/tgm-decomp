@@ -126,7 +126,7 @@ void Item_HardBlock(PlayerTask *task) {
     }
 }
 
-void Item_Laser(PlayerTask *task) {
+void Item_LaserBlock(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Work4C7D0 *w = &task->u.work;

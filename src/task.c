@@ -149,24 +149,24 @@ void Thread_Exec(void (*arg0)(void));
 void Logo_InitSprites(void);
 void Object_UpdateAll(void);
 
-void Item_BigBlock();
-void Item_NegativeField();
+void Item_DeathBlock();
+void Item_NegaField();
 void Item_SpinField();
-void Item_DelUpper();
-void Item_DelLower();
-void Item_ShiftRight();
-void Item_ShiftLeft();
+void Item_DelFieldUp();
+void Item_DelFieldDown();
+void Item_MovFieldRight();
+void Item_MovFieldLeft();
 void Item_DelEven();
 void Item_Field180();
 void Item_Shotgun();
 void Item_HardBlock();
-void Item_Laser();
-void Item_ColorlessBlocks();
+void Item_LaserBlock();
+void Item_RollRoll();
 void Item_Transform();
 void Item_FreeFall();
-void Item_DarkField();
+void Item_XRay();
 void Item_ExchangeField();
-void Item_ShrinkField(PlayerTask *task);
+void Item_PressField(PlayerTask *task);
 void Item_ColorDrill(DropTask *task);
 void func_80031C40();
 void func_8003AB88();
@@ -181,10 +181,10 @@ void func_8003E330();
 void func_8003E86C();
 
 void (*g_item_funcs[])(PlayerState *) = {
-    (void *)0x0000000C, Item_BigBlock, Item_NegativeField, Item_SpinField, Item_DelUpper, Item_DelLower,
-    Item_ShiftRight, Item_ShiftLeft, Item_DelEven, Item_Field180, Item_Shotgun, Item_HardBlock,
-    Item_Laser, Item_ColorlessBlocks, Item_Transform, Item_FreeFall, Item_DarkField, Item_ExchangeField,
-    Item_ShrinkField, Item_ColorDrill,
+    (void *)0x0000000C, Item_DeathBlock, Item_NegaField, Item_SpinField, Item_DelFieldUp, Item_DelFieldDown,
+    Item_MovFieldRight, Item_MovFieldLeft, Item_DelEven, Item_Field180, Item_Shotgun, Item_HardBlock,
+    Item_LaserBlock, Item_RollRoll, Item_Transform, Item_FreeFall, Item_XRay, Item_ExchangeField,
+    Item_PressField, Item_ColorDrill,
 };
 
 TimLoadEntry D_800749F8[] = {
@@ -217,7 +217,7 @@ void func_8004DBC4(s16 x, s16 y, s16 z) {
     SetRotMatrix(&m);
 }
 
-void Item_ShrinkField(PlayerTask *task) {
+void Item_PressField(PlayerTask *task) {
     PlayerState *p = task->player;
     PlayerState *other = p->other;
     Wobble *w = &task->u.wobble;
