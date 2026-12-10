@@ -1,6 +1,6 @@
-# Tetris: The Grand Master (`tgmj`) Decompilation
+# Tetris: The Grand Master Decompilation
 
-Byte-matching decompilation of **Tetris: The Grand Master**.
+Byte-matching decompilation and PC port of **Tetris: The Grand Master**.
 
 [![Main game C-match map](docs/progress-map-main.svg)](docs/progress-map-main.svg)
 
@@ -9,11 +9,18 @@ Byte-matching decompilation of **Tetris: The Grand Master**.
 ## Status
 
 - All functions have been decompiled and are byte-macthing.
-- 18 are confirmed hand-written assembly.
+- 18 functions are confirmed hand-written assembly.
+- All functions and data have been named.
+- Game ported to macOS and Windows (only macOS has been properly tested currently).
+- PC port supports runahead.
 
 ## Building
 
-Requires [uv](https://docs.astral.sh/uv/) and a verified `tgmj` ROM set (`tgmj.7z`, `tgmj.zip`, or extracted `ate-05m.3h`). Setup automatically extracts and verifies `MAIN.BIN` and downloads the native compiler (`old-gcc` `2.7.2-cdk`), `maspsx`, MIPS binutils, and `objdiff-cli`.
+All builds need a `tgmj` ROM set (`tgmj.zip`, `tgmj.7z`, or a folder with the ROM files).
+
+### PS1
+
+Requires [uv](https://docs.astral.sh/uv/). Setup extracts and verifies `MAIN.BIN` and downloads the compiler, `maspsx`, MIPS binutils and `objdiff-cli`.
 
 ```sh
 uv run tools/setup.py --rom /path/to/tgmj.7z
@@ -21,68 +28,33 @@ uv run tools/configure.py
 uv run ninja
 ```
 
-### Common commands
+This builds `build/MAIN.BIN` and checks it matches the original.
+
+### macOS
+
+Requires the Xcode command line tools, CMake and Ninja (`brew install cmake ninja`).
 
 ```sh
-# Rebuild and SHA-256 verify MAIN.BIN (incremental via Ninja)
-uv run ninja
-
-# Re-split & regenerate build.ninja + objdiff.json after editing splat.yaml or symbols.txt
-uv run tools/configure.py
-
-# Inspect unmatched function inventory and list next easiest candidates
-uv run tools/inventory.py --next 20
-
-# Extract a function, draft C with m2c (using include/game.h context), or diff with objdiff-cli
-uv run tools/match.py 0x80031068 --m2c
-uv run tools/match.py 0x80031068 --c src/func_80031068.c
-
-# Cross-reference callers/callees/symbols or dump data from MAIN.BIN
-uv run tools/xref.py func rng_step
-uv run tools/xref.py sym g_gravity_table
-uv run tools/xref.py dump 0x80072c80 --fmt u16 -n 32
-
-# Run decomp-permuter
-uv run tools/permute.py 0x80031068 --c build/match/func_80031068/draft.c --stop-on-zero
-
-# Promote a matched C function (updates splat.yaml, symbols.txt, verifies SHA-256 + objdiff, logs UTC timestamp)
-uv run tools/promote.py 0x80031068 --name my_func --c build/match/func_80031068/draft.c
-
-# Serve live progress treemap (add --tunnel to share via Cloudflare Tunnel)
-uv run tools/live.py --tunnel
-
-# Record progress snapshot and refresh README SVGs
-uv run tools/progress.py --record --plot
-
-# Splice rebuilt MAIN.BIN into build/mame/tgmj.zip for MAME testing
-uv run tools/pack_rom.py
-uv run tools/pack_rom.py --run
+git submodule update --init
+cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/port
+build/port/tgmj /path/to/tgmj.zip
 ```
 
-### Matching tools
+### Windows
+
+Requires CMake, Ninja and [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (`scoop install cmake ninja mingw-mstorsjo-llvm-ucrt`). MSVC can't build the game code.
 
 ```sh
-# Side-by-side target | ours diff (r = register-only difference)
-uv run tools/match.py 0x80031068 --c draft.c --sbs
-
-# Register-allocation report: substitutions, GCC global-alloc priorities, stack/spill slots
-uv run tools/regtrace.py 0x80031068 --c draft.c
-
-# Instruction-order report: names the pass (source/sched1/sched2/dbr/reload/loop) that moved each insn
-uv run tools/schedtrace.py 0x80031068 --c draft.c
-
-# Try several spellings of one snippet in a single run
-uv run tools/variants.py 0x80031068 --c draft.c --find 'a = b;' --alt 'b = a;'
-
-# Copy a stalled draft and its notes into nonmatching/<func>/
-uv run tools/stash.py func_80031068
+git submodule update --init
+cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+cmake --build build/port
+build\port\tgmj.exe C:\path\to\tgmj.zip
 ```
-
-`tools/cc1trace/build.sh` builds an instrumented `cc1` from the same CDK source. Its output is byte-identical, and its `-dS` dump logs every scheduler decision.
 
 ## Target Summary
 
 - **Hardware:** Sony ZN-2 (Arcade system based on the PS1)
 - **Executable:** `MAIN.BIN` (`885,616 B`, loaded at `0x80010000`, `ate-05m.3h` @ `0x7888`)
-- **Arika game `.text`:** `0x800100c4`–`0x8005446c` (471 functions, `279,464 B`)
-- **Compiler & SDK:** PsyQ 4.2 (`gcc-2.7.2-cdk -O2 -G0` + `maspsx --aspsx-version=2.67`)
+- **TGM game .text:** `0x800100c4`–`0x8005446c` (471 functions, `279,464 B`)
+- **Compiler & SDK:** `gcc-2.7.2-cdk -O2 -G0` + `maspsx --aspsx-version=2.67` + `PsyQ 4.1`
