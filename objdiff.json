@@ -32,7 +32,7 @@
     {
       "name": "Rng_Next",
       "target_path": "build/objdiff/Rng_Next.target.o",
-      "base_path": "build/split/objects/src/rng.c.o",
+      "base_path": "build/split/objects/src/game_main.c.o",
       "metadata": {
         "complete": true
       }
