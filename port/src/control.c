@@ -21,7 +21,19 @@ typedef int ControlSocket;
 
 #include <SDL3/SDL.h>
 
+#ifdef _WIN32
+// Winsock brings in Win32 names that overlap the PSY-Q declarations.
+#pragma push_macro("s_addr")
+#undef s_addr
+#undef OpenEvent
+#undef LoadImage
+#define RECT PsyqRect
+#endif
 #include "game.h"
+#ifdef _WIN32
+#undef RECT
+#pragma pop_macro("s_addr")
+#endif
 #include "port.h"
 
 extern u8 g_piece_shapes[][4][4][4];
