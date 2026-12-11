@@ -26,7 +26,6 @@ typedef struct {
 extern Binding bindings[ACTION_COUNT];
 void BindingsInit(void);
 void PortRefreshTitle(void);
-void BindingsLoadArt(const Uint8* fixed, const Uint8* bank, size_t bankSize);
 bool BindingDown(int action, const bool* keyboard);
 bool BindingsEditing(void);
 

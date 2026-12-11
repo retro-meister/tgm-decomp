@@ -27,6 +27,21 @@ foreach(weight Regular Bold)
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${weight}.inc" "${font}")
 endforeach()
 
+# Embed the icons in player action order alongside the fonts.
+set(icon_data "")
+set(icon_table "")
+foreach(icon up down left right button-a button-b button-c start coin-slot)
+    set(path "${CMAKE_CURRENT_SOURCE_DIR}/icons/${icon}.png")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${path}")
+    file(READ "${path}" png HEX)
+    string(REGEX REPLACE "(..)" "0x\\1," png "${png}")
+    string(MAKE_C_IDENTIFIER "${icon}" id)
+    string(APPEND icon_data "static constexpr Uint8 ${id}[] = {${png}};\n")
+    string(APPEND icon_table "    {${id}, sizeof(${id})},\n")
+endforeach()
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/icons.inc"
+    "${icon_data}static constexpr Icon icons[] = {\n${icon_table}};\n")
+
 add_library(controls STATIC bindings.cpp dialog.cpp)
 target_compile_features(controls PRIVATE cxx_std_17)
 target_include_directories(controls PUBLIC . PRIVATE ${CMAKE_CURRENT_BINARY_DIR})

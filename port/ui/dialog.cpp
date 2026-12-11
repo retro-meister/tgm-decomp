@@ -5,32 +5,6 @@
 #include <algorithm>
 #include <sstream>
 
-// Read the board directory directly, without touching the running game's
-// file reader or changing its ROM bank. PortHwInit retains the bank for us.
-const Uint8* tutorial = nullptr;
-
-void BindingsLoadArt(const Uint8* fixed, const Uint8* bank, size_t bankSize) {
-    tutorial = nullptr;
-    if (bankSize < 0x400000) return;
-    auto read32 = [](const Uint8* p) {
-        Uint32 word;
-        SDL_memcpy(&word, p, sizeof word);
-        return SDL_Swap32LE(word);
-    };
-    for (int i = 0; i < 512; ++i) {
-        const Uint8* entry = fixed + 0x3f8000 + i * 32;
-        if (SDL_memcmp(entry, "TIM/SOUSA.TIM", sizeof("TIM/SOUSA.TIM"))) continue;
-        Uint32 offset = read32(entry + 24) - 0x1f400000u;
-        Uint32 length = read32(entry + 28);
-        if (offset > bankSize || length > bankSize - offset || length < 544 + 256 * 192) return;
-        const Uint8* tim = bank + offset;
-        if (read32(tim) == 16 && read32(tim + 4) == 9 && read32(tim + 8) == 524 &&
-            read32(tim + 16) == (1u << 16 | 256) && read32(tim + 540) == (192u << 16 | 128))
-            tutorial = tim;
-        return;
-    }
-}
-
 namespace {
 const Rml::byte regular[] = {
 #include "Regular.inc"

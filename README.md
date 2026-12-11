@@ -37,7 +37,7 @@ All builds need a `tgmj` ROM set (`tgmj.zip`, `tgmj.7z`, or a folder with the RO
 
 The PC port requires a C++17 compiler alongside the C compiler. CMake downloads
 RmlUi on the first configure and fetches FreeType if it is not installed.
-The controls artwork comes from the loaded ROM set.
+The PC executable includes the controls menu artwork.
 
 ### PS1
 
