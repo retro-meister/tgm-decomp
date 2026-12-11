@@ -7,6 +7,8 @@
 extern "C" {
 #endif
 
+SDL_GPUDevice* Psyz_OverlayDevice(void);
+
 // Called once after SDL3/SDL_GPU initialization completes.
 // Use this to initialize overlay backends (e.g., ImGui_ImplSDLGPU3_Init).
 // Query swapchain texture format with SDL_GetGPUSwapchainTextureFormat.

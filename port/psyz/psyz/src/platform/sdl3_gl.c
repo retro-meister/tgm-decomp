@@ -888,6 +888,32 @@ static bool PrepareRgb24(void) {
     return true;
 }
 
+static GLuint overlay_tex, overlay_fbo;
+
+static void ReleaseOverlay(void) {
+    glDeleteFramebuffers(1, &overlay_fbo);
+    glDeleteTextures(1, &overlay_tex);
+    overlay_fbo = overlay_tex = 0;
+}
+
+static void DrawOverlay(int height) {
+    const SDL_Rect r = overlay_panel->destination;
+    SDL_Surface* overlay_surface = overlay_panel->surface;
+    if (!overlay_tex) {
+        glGenTextures(1, &overlay_tex);
+        glGenFramebuffers(1, &overlay_fbo);
+    }
+    glBindTexture(GL_TEXTURE_2D, overlay_tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, overlay_surface->w, overlay_surface->h,
+                 0, GL_RGBA, GL_UNSIGNED_BYTE, overlay_surface->pixels);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, overlay_fbo);
+    glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+                           GL_TEXTURE_2D, overlay_tex, 0);
+    glBlitFramebuffer(0, overlay_surface->h, overlay_surface->w, 0,
+                      r.x, height-r.y-r.h, r.x+r.w, height-r.y,
+                      GL_COLOR_BUFFER_BIT, GL_LINEAR);
+}
+
 static void PlatformBackend_Present(void) {
     if (!sdl3_window && !InitPlatform()) {
         return;
@@ -949,6 +975,7 @@ static void PlatformBackend_Present(void) {
                           src.y * n, dst.x, dst.y, dst.x + dst.w, dst.y + dst.h,
                           GL_COLOR_BUFFER_BIT, GL_NEAREST);
     }
+    if (overlay_panel) DrawOverlay(win.h);
     if (overlay_frame_cb) {
         overlay_frame_cb();
     }

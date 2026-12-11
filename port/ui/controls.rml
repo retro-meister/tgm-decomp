@@ -1,0 +1,60 @@
+<rml>
+<head>
+<style>
+body { margin: 0; width: 100%; height: 100%; background-color: #060c21;
+       color: #edf5ff; font-family: Lato; font-size: 16dp; }
+main, div { display: block; }
+main { margin: 10dp 24dp; }
+.marquee { display: block; width: 720dp; height: 72dp; border-bottom: 3dp #ffc142; }
+.row { display: flex; align-items: center; height: 42dp; }
+.tabs { margin-bottom: 9dp; }
+.tab, .action, .key {
+    text-align: center; font-weight: bold; border-radius: 3dp; box-sizing: border-box;
+    decorator: vertical-gradient(#304775 #182849);
+    color: #edf5ff; line-height: 31dp; height: 34dp;
+    border: 1dp #395386; border-top-color: #6381b1; border-bottom: 3dp #0a112c;
+    font-effect: shadow(0dp 1dp #060d26);
+}
+.tab { width: 218dp; margin-right: 9dp; color: #aabde3; letter-spacing: 2dp; font-size: 15dp; }
+#tab2 { margin-right: 0; }
+.tab.active { decorator: vertical-gradient(#ed5040 #a4212a); border-color: #ff8774;
+              border-bottom-color: #5f1526; color: #fff8d0; }
+#tab1.active { decorator: vertical-gradient(#238bdb #2151b5); border-color: #62cdff;
+               border-bottom-color: #14265f; }
+#tab2.active { decorator: vertical-gradient(#9870e5 #5a39a5); border-color: #c3a1ff;
+               border-bottom-color: #371e66; }
+.small { height: 30dp; color: #91ccff; font-size: 13dp; letter-spacing: 1dp;
+         font-weight: bold; background-color: #16264d; border-top: 1dp #46639b; }
+.label { width: 210dp; padding-left: 12dp; display: flex; align-items: center; font-weight: bold; }
+.icon { width: 42dp; height: 38dp; margin-right: 10dp; }
+.number { width: 34dp; color: #7fa5e0; font-size: 14dp; }
+.column, .key { width: 140dp; margin-right: 10dp; text-align: center; }
+.key { font-size: 15dp; overflow: hidden; white-space: nowrap; }
+.empty { color: #8ea1c7; decorator: none; background-color: #0a122a;
+         border: 1dp #253458; font-weight: normal; }
+.tab:hover, .action:hover, .key:hover { decorator: vertical-gradient(#4065a6 #25467c); color: white; }
+.key.focus { border-color: #ffe572; color: #ffea85; decorator: vertical-gradient(#674329 #382038); }
+.capture, .key.capture, .save { decorator: vertical-gradient(#ffed89 #ffa826); color: #381e0c;
+                 font-effect: none; border-color: #fff287; border-bottom-color: #a44a11; }
+.save:hover, .key.capture:hover { decorator: vertical-gradient(#fff9b6 #ffd149); color: #331900; }
+.list { height: 378dp; background-color: #0e1935; border-bottom: 1dp #30487a; }
+.list .row:nth-child(even) { background-color: #111f40; }
+.list .row.current { decorator: horizontal-gradient(#303968 #182446); color: #fff3b0; }
+.detail { padding-left: 12dp; color: #b3c8ed; font-size: 15dp; }
+.note { height: 50dp; line-height: 50dp; text-align: center; color: #acc3e8; font-size: 15dp; }
+.alert { color: #ffda63; font-weight: bold; }
+.action { width: 136dp; margin-left: 10dp; }
+.reset { margin-left: 0; decorator: none; border: 1dp #405681; color: #bdceee; }
+.space { flex: 1; }
+.trim { border-top: 1dp #36528c; margin-top: 12dp; height: 5dp; decorator: horizontal-gradient(#1a3367 #0a1633); }
+</style>
+</head>
+<body>
+<img class="marquee" src="marquee"/>
+<main>
+<div id="panel"></div>
+<div class="row"><div id="reset" class="action reset">Reset all</div>
+<div class="space"></div><div id="cancel" class="action">Cancel</div>
+<div id="save" class="action save">Save changes</div></div>
+</main><div class="trim"></div></body>
+</rml>

@@ -15,7 +15,7 @@
  * before the read: PsyZ polls them before it waits, so a key pressed during
  * the wait would otherwise reach the game a blank later.
  *
- * Keys (as in MAME where it has a default):
+ * Default bindings (F1 or right-click to configure):
  *   P1  arrows, Z X C (or Left Ctrl, Left Alt, Space) = A B C,
  *       Enter or 1 = start, 5 = coin
  *   P2  R F D G, A S Q = A B C, 2 = start, 6 = coin
@@ -49,6 +49,7 @@
 #include "common.h"
 #include "port_hw.h"
 #include "port.h"
+#include "bindings.h"
 
 enum { IN_P1, IN_P2, IN_P3, IN_P4, IN_SERVICE, IN_SYSTEM, IN_COUNT };
 
@@ -97,38 +98,7 @@ static const Control controls[] = {
     {"service", IN_SERVICE, 0x02},
 };
 
-typedef struct {
-    SDL_Scancode key;
-    int port;
-    u8 bit;
-} KeyBind;
-
-static const KeyBind keys[] = {
-    {SDL_SCANCODE_UP, IN_P1, B_UP},
-    {SDL_SCANCODE_DOWN, IN_P1, B_DOWN},
-    {SDL_SCANCODE_LEFT, IN_P1, B_LEFT},
-    {SDL_SCANCODE_RIGHT, IN_P1, B_RIGHT},
-    {SDL_SCANCODE_Z, IN_P1, B_A},
-    {SDL_SCANCODE_X, IN_P1, B_B},
-    {SDL_SCANCODE_C, IN_P1, B_C},
-    {SDL_SCANCODE_LCTRL, IN_P1, B_A},
-    {SDL_SCANCODE_LALT, IN_P1, B_B},
-    {SDL_SCANCODE_SPACE, IN_P1, B_C},
-    {SDL_SCANCODE_RETURN, IN_SYSTEM, 0x01},
-    {SDL_SCANCODE_1, IN_SYSTEM, 0x01},
-    {SDL_SCANCODE_5, IN_SYSTEM, 0x10},
-    {SDL_SCANCODE_R, IN_P2, B_UP},
-    {SDL_SCANCODE_F, IN_P2, B_DOWN},
-    {SDL_SCANCODE_D, IN_P2, B_LEFT},
-    {SDL_SCANCODE_G, IN_P2, B_RIGHT},
-    {SDL_SCANCODE_A, IN_P2, B_A},
-    {SDL_SCANCODE_S, IN_P2, B_B},
-    {SDL_SCANCODE_Q, IN_P2, B_C},
-    {SDL_SCANCODE_2, IN_SYSTEM, 0x02},
-    {SDL_SCANCODE_6, IN_SYSTEM, 0x20},
-    {SDL_SCANCODE_F2, IN_SERVICE, 0x01},
-    {SDL_SCANCODE_9, IN_SERVICE, 0x02},
-};
+_Static_assert(SDL_arraysize(controls) == BOARD_ACTIONS, "binding table mismatch");
 
 typedef struct {
     long frame;
@@ -232,39 +202,17 @@ static void LoadScript(const char *path) {
     fprintf(stderr, "[input] %d steps from %s\n", script_len, path);
 }
 
-static void AddGamepad(Inputs *in, SDL_Gamepad *pad, int port, u8 start,
-                       u8 coin) {
+static void AddGamepad(Inputs *in, SDL_Gamepad *pad, int player) {
     Sint16 x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
     Sint16 y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
-    u8 b = 0;
-
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP) || y < -0x4000) {
-        b |= B_UP;
-    }
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN) || y > 0x4000) {
-        b |= B_DOWN;
-    }
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT) || x < -0x4000) {
-        b |= B_LEFT;
-    }
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || x > 0x4000) {
-        b |= B_RIGHT;
-    }
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_SOUTH)) {
-        b |= B_A;
-    }
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_EAST)) {
-        b |= B_B;
-    }
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_WEST)) {
-        b |= B_C;
-    }
-    in->b[port] |= b;
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START)) {
-        in->b[IN_SYSTEM] |= start;
-    }
-    if (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_BACK)) {
-        in->b[IN_SYSTEM] |= coin;
+    if (y < -0x4000) in->b[player] |= B_UP;
+    if (y > 0x4000) in->b[player] |= B_DOWN;
+    if (x < -0x4000) in->b[player] |= B_LEFT;
+    if (x > 0x4000) in->b[player] |= B_RIGHT;
+    for (int i = player * PLAYER_ACTIONS; i < (player + 1) * PLAYER_ACTIONS; ++i) {
+        SDL_GamepadButton button = bindings[i].pad;
+        if (button != SDL_GAMEPAD_BUTTON_INVALID && SDL_GetGamepadButton(pad, button))
+            in->b[controls[i].port] |= controls[i].bit;
     }
 }
 
@@ -276,9 +224,9 @@ static void ReadLive(Inputs *in) {
 
     memset(in, 0, sizeof(*in));
     if (kb != NULL) {
-        for (i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
-            if (kb[keys[i].key]) {
-                in->b[keys[i].port] |= keys[i].bit;
+        for (i = 0; i < BOARD_ACTIONS; i++) {
+            if (BindingDown(i, kb)) {
+                in->b[controls[i].port] |= controls[i].bit;
             }
         }
     }
@@ -289,8 +237,7 @@ static void ReadLive(Inputs *in) {
             pad = SDL_OpenGamepad(ids[i]);
         }
         if (pad != NULL) {
-            AddGamepad(in, pad, i == 0 ? IN_P1 : IN_P2, i == 0 ? 0x01 : 0x02,
-                       i == 0 ? 0x10 : 0x20);
+            AddGamepad(in, pad, (int)i);
         }
     }
     SDL_free(ids);
@@ -321,8 +268,8 @@ static void Store(const Inputs *in) {
 
 static bool IsBound(SDL_Scancode key) {
     size_t i;
-    for (i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
-        if (keys[i].key == key) {
+    for (i = 0; i < BOARD_ACTIONS; i++) {
+        if (bindings[i].key[0] == key || bindings[i].key[1] == key) {
             return true;
         }
     }
@@ -336,7 +283,7 @@ static bool SDLCALL WatchKeys(void *userdata, SDL_Event *event) {
         return true;
     }
     key = event->key.scancode;
-    if (key >= SDL_SCANCODE_COUNT || !IsBound(key)) {
+    if (BindingsEditing() || !key || key >= SDL_SCANCODE_COUNT || !IsBound(key)) {
         return true;
     }
     if (event->type == SDL_EVENT_KEY_DOWN) {
@@ -357,8 +304,9 @@ static void MeasureLag(void) {
     size_t i;
     int b;
 
-    for (i = 0; kb != NULL && i < sizeof(keys) / sizeof(keys[0]); i++) {
-        SDL_Scancode key = keys[i].key;
+    for (i = 0; kb != NULL && i < BOARD_ACTIONS * 2; i++) {
+        SDL_Scancode key = bindings[i / 2].key[i % 2];
+        if (!key) continue;
         if (kb[key] && !key_was_down[key] && key_down_ns[key] != 0 &&
             now >= key_down_ns[key]) {
             double ms = (double)(now - key_down_ns[key]) / 1e6;
@@ -448,6 +396,7 @@ void PortInputInit(void) {
             fprintf(record, "# recorded by tgmj; frames are vertical blanks\n");
         }
     }
+    BindingsInit();
     SDL_AddEventWatch(WatchKeys, NULL);
     Psyz_SetVSyncCb(Sample);
 }

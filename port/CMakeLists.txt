@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21..3.31)
 
-project(tgmj C ASM)
+project(tgmj C CXX ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS ON)
@@ -69,7 +69,8 @@ set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../src/main.c
 set_source_files_properties(${GAME_SOURCES}
     PROPERTIES COMPILE_OPTIONS
     "-include;${CMAKE_CURRENT_SOURCE_DIR}/src/game_sections.h")
-target_link_libraries(tgmj PRIVATE psyz miniz sevenzip_dec)
+add_subdirectory(ui)
+target_link_libraries(tgmj PRIVATE controls miniz sevenzip_dec)
 if(WIN32)
     target_link_libraries(tgmj PRIVATE ws2_32)
 endif()

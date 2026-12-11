@@ -11,8 +11,15 @@
 
 SDL is a git submodule at `psyz/external/SDL`, so clone with `--recursive`.
 
+The controls UI uses [RmlUi 6.2](https://github.com/mikke89/RmlUi/tree/6.2)
+(MIT) and embeds its sample Lato Latin fonts (SIL Open Font License 1.1).
+See [the UI license notices](ui/LICENSES.txt). CMake uses the system FreeType
+or builds FreeType 2.13.3 under the FreeType License. Portions of this software
+are copyright © 2024 The FreeType Project (www.freetype.org). All rights reserved.
+
 ## PsyZ changes
 
+- Configurable shortcuts and an in-window overlay for the controls editor
 - Configurable frame rate (the board runs at 59.826 Hz)
 - VRAM wraps at the edges
 - Kanji font read from the board BIOS

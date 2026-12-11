@@ -1,4 +1,4 @@
-/* Save and load a state to a file: the F1/F2 keys (frame.c) and the test
+/* Save and load a state to a file: the save/load hotkeys (frame.c) and the test
  * switches (testmode.c). Both run at the frame wait, where the game is
  * always suspended at the same point (savestate.c). */
 #include <stdio.h>

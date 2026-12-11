@@ -14,9 +14,30 @@ Byte-matching decompilation and PC port of **Tetris: The Grand Master**.
 - Game ported to macOS, Windows, and Linux (only macOS has been properly tested currently).
 - PC port supports runahead.
 
+## PC controls
+
+Press **F1** to open or close Controls. The game pauses while the menu is open.
+Change the toggle under **Hotkeys → Controls**. Right-clicking the game always
+opens the menu, even if the shortcut is unbound. Both players
+have two keyboard slots and a gamepad button per action. The left stick
+also moves the piece. The Hotkeys tab covers save/load, fast forward,
+fullscreen, VRAM, test mode, service credit and quit.
+
+- Click a slot and press the new key or button. Right-click a slot to clear it.
+- Use Tab to change tabs, arrows to move, Enter to bind and Backspace to clear.
+- If an input is taken, confirm the swap or press Esc to back out.
+- **Save changes** (Ctrl+S or Cmd+S) applies the layout and saves it in
+  `controls.cfg` beside the EEPROM. Esc cancels the current prompt or closes
+  the editor without saving. The menu shortcut also closes without saving.
+  **Reset all** restores defaults in the editor.
+
 ## Building
 
 All builds need a `tgmj` ROM set (`tgmj.zip`, `tgmj.7z`, or a folder with the ROM files).
+
+The PC port requires a C++17 compiler alongside the C compiler. CMake downloads
+RmlUi on the first configure and fetches FreeType if it is not installed.
+The controls artwork comes from the loaded ROM set.
 
 ### PS1
 

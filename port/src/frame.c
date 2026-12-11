@@ -24,6 +24,7 @@
 #include <libgpu.h>
 
 #include "port.h"
+#include "bindings.h"
 
 /* MAME's rate for the PlayStation GPU in NTSC non-interlaced mode with the
  * ZN board's 53.693175 MHz video clock: 53693175 / (3412.5 * 263). */
@@ -172,8 +173,12 @@ static void ShowMessage(const char* text) {
     message_frames = 180;
 }
 
-static void RestoreTitle(void) {
-    Psyz_SetTitle(fast ? TITLE " (fast forward)" : TITLE);
+void PortRefreshTitle(void) {
+    SDL_Scancode key = bindings[TOGGLE_CONTROLS].key[0];
+    char title[256];
+    SDL_snprintf(title, sizeof title, TITLE "%s   |   %s Controls",
+                 fast ? " (fast forward)" : "", key ? SDL_GetScancodeName(key) : "Right-click");
+    Psyz_SetTitle(title);
 }
 
 /* F5 saves the running state to a file, F7 loads it (stateslot.c). Both
@@ -185,8 +190,8 @@ static void CheckStateKeys(void) {
     int down[2];
     char text[256];
 
-    down[0] = keys != NULL && keys[SDL_SCANCODE_F5];
-    down[1] = keys != NULL && keys[SDL_SCANCODE_F7];
+    down[0] = BindingDown(SAVE_STATE, keys);
+    down[1] = BindingDown(LOAD_STATE, keys);
     if (down[0] && !was_down[0]) {
         if (PortStateSlotSave(PortStateSlotPath()) == 0) {
             ShowMessage("state saved");
@@ -207,7 +212,7 @@ static void CheckStateKeys(void) {
     was_down[0] = down[0];
     was_down[1] = down[1];
     if (message_frames > 0 && --message_frames == 0) {
-        RestoreTitle();
+        PortRefreshTitle();
     }
 }
 
@@ -217,7 +222,7 @@ static void CheckFastForward(void) {
     static int was_down;
     static PsyzVsyncMode normal_mode;
     const bool* keys = SDL_GetKeyboardState(NULL);
-    int down = keys != NULL && keys[SDL_SCANCODE_TAB];
+    int down = BindingDown(FAST_FORWARD, keys);
     if (down && !was_down) {
         fast = !fast;
         if (fast) {
@@ -227,7 +232,7 @@ static void CheckFastForward(void) {
             Psyz_VideoSetVsyncMode(normal_mode);
         }
         if (message_frames == 0) {
-            RestoreTitle();
+            PortRefreshTitle();
         }
     }
     was_down = down;

@@ -1120,6 +1120,36 @@ static void SetFullScreen(bool isFullscreen) {
 }
 #endif
 
+static const PsyzOverlayPanel* overlay_panel;
+static void ReleaseOverlay(void);
+
+void Psyz_PresentOverlay(const PsyzOverlayPanel* panel) {
+    overlay_panel = panel;
+    present_to_window = true;
+    PlatformBackend_Present();
+    overlay_panel = NULL;
+    if (!panel) {
+        ReleaseOverlay();
+        SDL_SetAtomicInt(&timing_reset_requested, 1);
+        SDL_GetWindowSizeInPixels(sdl3_window, &wnd_size_in_pixels.w, &wnd_size_in_pixels.h);
+    }
+}
+
+static SDL_Scancode fullscreen_key = SDL_SCANCODE_F4;
+static SDL_Scancode vram_key = SDL_SCANCODE_F6;
+static SDL_Scancode quit_key = SDL_SCANCODE_ESCAPE;
+
+void Psyz_SetShortcutKeys(SDL_Scancode fullscreen, SDL_Scancode vram, SDL_Scancode quit) {
+    fullscreen_key = fullscreen;
+    vram_key = vram;
+    quit_key = quit;
+}
+
+void Psyz_HandleGamepadEvent(const SDL_Event* event) {
+    if (event->type == SDL_EVENT_GAMEPAD_ADDED) AddGamepad(event->gdevice.which);
+    if (event->type == SDL_EVENT_GAMEPAD_REMOVED) RemoveGamepad(event->gdevice.which);
+}
+
 static void PollEvents(void) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -1128,10 +1158,8 @@ static void PollEvents(void) {
         }
         switch (event.type) {
         case SDL_EVENT_GAMEPAD_ADDED:
-            AddGamepad(event.gdevice.which);
-            break;
         case SDL_EVENT_GAMEPAD_REMOVED:
-            RemoveGamepad(event.gdevice.which);
+            Psyz_HandleGamepadEvent(&event);
             break;
         case SDL_EVENT_QUIT:
             SDL_SetAtomicInt(&quit_requested, 1);
@@ -1158,14 +1186,15 @@ static void PollEvents(void) {
 #ifndef PLATFORM_IOS
         case SDL_EVENT_KEY_DOWN:
 #ifndef PLATFORM_WEB
-            if (event.key.scancode == SDL_SCANCODE_ESCAPE) {
+            if (event.key.repeat || !event.key.scancode) break;
+            if (event.key.scancode == quit_key) {
                 SDL_SetAtomicInt(&quit_requested, 1);
             }
 #endif
-            if (event.key.scancode == SDL_SCANCODE_F6) {
+            if (event.key.scancode == vram_key) {
                 debug_show_vram ^= 1;
             }
-            if (event.key.scancode == SDL_SCANCODE_F4 && !event.key.repeat) {
+            if (event.key.scancode == fullscreen_key) {
                 SetFullScreen(!is_fullscreen);
             }
             break;

@@ -1036,6 +1036,21 @@ static SDL_GPUTexture* PrepareRgb24(void) {
     return rgb24_texture;
 }
 
+SDL_GPUDevice* Psyz_OverlayDevice(void) { return device; }
+
+static void ReleaseOverlay(void) {} // The caller owns the GPU texture.
+
+static void DrawOverlay(SDL_GPUCommandBuffer* cmd, SDL_GPUTexture* swapchain) {
+    const SDL_Rect r = overlay_panel->destination;
+    const SDL_GPUBlitInfo blit = {
+        .source = {.texture = overlay_panel->texture, .w = overlay_panel->width,
+                   .h = overlay_panel->height},
+        .destination = {.texture = swapchain, .x = r.x, .y = r.y, .w = r.w, .h = r.h},
+        .load_op = SDL_GPU_LOADOP_LOAD, .filter = SDL_GPU_FILTER_LINEAR,
+    };
+    SDL_BlitGPUTexture(cmd, &blit);
+}
+
 static void PlatformBackend_Present(void) {
     if (!sdl3_window && !InitPlatform()) {
         return;
@@ -1128,6 +1143,7 @@ static void PlatformBackend_Present(void) {
                 };
                 SDL_BlitGPUTexture(cmd, &blit);
             }
+            if (overlay_panel) DrawOverlay(cmd, swapchain);
             if (overlay_frame_cb) {
                 overlay_frame_cb();
             }

@@ -20,6 +20,7 @@
 #include <SDL3/SDL.h>
 
 #include "port.h"
+#include "bindings.h"
 
 #define ROM_SIZE 0x400000
 #define BIOS_SIZE 0x80000
@@ -183,6 +184,7 @@ static int load_from(const char* dir) {
         free(country);
         return NO_BIOS;
     }
+    BindingsLoadArt(fixed, bank, bank_size);
     PortHwInit(fixed, bank, 1, country, country_size);
     PortKanjiSetBios(bios);
     PortSoundLoad(fixed);
