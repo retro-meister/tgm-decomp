@@ -6,6 +6,9 @@
 
 #include <psyz/overlay_sdl3.h>
 
+// Match the pixel-art strip in controls.rml, excluding its bottom border.
+constexpr int MarqueeHeightDp = 72;
+
 #ifdef CONTROLS_GPU
 #include <psyz/overlay_sdl3_gpu.h>
 #include <RmlUi_Renderer_SDL_GPU.h>
@@ -16,7 +19,7 @@ class Renderer final : public RenderInterface_SDL_GPU {
     SDL_GPUDevice* gpu;
 
   public:
-    PsyzOverlayPanel panel{nullptr, nullptr, 1440, 1320, {}};
+    PsyzOverlayPanel panel{nullptr, nullptr, 1440, 1320, {}, 2 * MarqueeHeightDp};
     explicit Renderer(SDL_Window* window)
         : RenderInterface_SDL_GPU(Psyz_OverlayDevice(), window), gpu(Psyz_OverlayDevice()) {
         SDL_GPUTextureCreateInfo info{};
@@ -55,7 +58,7 @@ class Renderer final : public Rml::RenderInterface {
     bool clipping = false;
 
   public:
-    PsyzOverlayPanel panel{nullptr, nullptr, 720, 660, {}};
+    PsyzOverlayPanel panel{nullptr, nullptr, 720, 660, {}, MarqueeHeightDp};
     explicit Renderer(SDL_Window*) {
         panel.surface = SDL_CreateSurface(panel.width, panel.height, SDL_PIXELFORMAT_RGBA32);
         renderer = panel.surface ? SDL_CreateSoftwareRenderer(panel.surface) : nullptr;

@@ -1121,6 +1121,12 @@ static void SetFullScreen(bool isFullscreen) {
 #endif
 
 static const PsyzOverlayPanel* overlay_panel;
+
+// Snap the shared edge once so the two regions meet at fractional scales.
+static int OverlayPixelArtHeight(void) {
+    return SDL_lroundf((float)overlay_panel->pixel_art_height *
+                       overlay_panel->destination.h / overlay_panel->height);
+}
 static void ReleaseOverlay(void);
 
 void Psyz_PresentOverlay(const PsyzOverlayPanel* panel) {

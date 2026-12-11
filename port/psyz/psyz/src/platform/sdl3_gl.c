@@ -909,8 +909,13 @@ static void DrawOverlay(int height) {
     glBindFramebuffer(GL_READ_FRAMEBUFFER, overlay_fbo);
     glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                            GL_TEXTURE_2D, overlay_tex, 0);
-    glBlitFramebuffer(0, overlay_surface->h, overlay_surface->w, 0,
-                      r.x, height-r.y-r.h, r.x+r.w, height-r.y,
+    const int top = overlay_panel->pixel_art_height;
+    const int split = height - r.y - OverlayPixelArtHeight();
+    glBlitFramebuffer(0, 0, overlay_surface->w, top,
+                      r.x, height - r.y, r.x + r.w, split,
+                      GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    glBlitFramebuffer(0, top, overlay_surface->w, overlay_surface->h,
+                      r.x, split, r.x + r.w, height - r.y - r.h,
                       GL_COLOR_BUFFER_BIT, GL_LINEAR);
 }
 
