@@ -3,8 +3,7 @@
 #include <SDL3/SDL.h>
 #include <vector>
 
-// Pixel art for the marquee and the nine controls. Compose at native resolution
-// and let SDL nearest-sample the resulting sprites at the display's scale.
+// Pixel art for the marquee and the nine controls.
 struct Sprite {
     int width, height;
     std::vector<SDL_Color> pixels;
@@ -20,11 +19,17 @@ struct Sprite {
 };
 
 inline Sprite Marquee() {
-    Sprite art(360, 36);
+    // Draw at panel resolution so the GPU's linear sampler never has to
+    // enlarge the pixel lettering. The marquee occupies 720 x 72 dp.
+    constexpr int scale = 4;
+    Sprite art(360 * scale, 36 * scale);
+    auto rect = [&](int x, int y, int w, int h, unsigned color) {
+        art.Rect(x * scale, y * scale, w * scale, h * scale, color);
+    };
     for (int y = 0; y < 36; ++y) {
-        art.Rect(0, y, 360, 1, y % 2 ? 0x102457 : 0x10204a);
+        rect(0, y, 360, 1, y % 2 ? 0x102457 : 0x10204a);
         for (int x = 200; x < 360; ++x)
-            if ((x + y) % 12 < 5) art.Rect(x, y, 1, 1, 0x16316a);
+            if ((x + y) % 12 < 5) rect(x, y, 1, 1, 0x16316a);
     }
 
     // A sloped, two-tone bitmap wordmark with an extruded edge.
@@ -45,7 +50,7 @@ inline Sprite Marquee() {
                                                   : 0xffa51b)
                                       : (y < 10 ? 0xffffff : 0xa5dfff);
                 if (shadow) color = shadow == 3 ? 0x040924 : gold ? 0xa93318 : 0x355ab0;
-                art.Rect(14 + x * 3 + (20 - y) / 4, 6 + y + shadow, 3, 1, color);
+                rect(14 + x * 3 + (20 - y) / 4, 6 + y + shadow, 3, 1, color);
             }
         }
     }
@@ -62,11 +67,11 @@ inline Sprite Marquee() {
             if (stack[y][x] == ' ') continue;
             unsigned face = palette[SDL_strchr(colors, stack[y][x]) - colors];
             int u = 248 + x * 7, v = 1 + y * 7;
-            art.Rect(u, v, 7, 7, 0x040d2d);
-            art.Rect(u, v, 6, 6, (face >> 1) & 0x7f7f7f);
-            art.Rect(u, v, 5, 5, face | 0x909090);
-            art.Rect(u + 1, v + 1, 4, 4, face);
-            art.Rect(u + 1, v + 1, 1, 1, 0xffffff);
+            rect(u, v, 7, 7, 0x040d2d);
+            rect(u, v, 6, 6, (face >> 1) & 0x7f7f7f);
+            rect(u, v, 5, 5, face | 0x909090);
+            rect(u + 1, v + 1, 4, 4, face);
+            rect(u + 1, v + 1, 1, 1, 0xffffff);
         }
     }
     return art;
