@@ -134,10 +134,15 @@ typedef struct {
     s16 pad;
 } Vec;
 
+#ifdef __psyz
+/* The native player layout follows the host pointer size. */
+typedef PlayerState RepeatState;
+#else
 typedef struct {
     u8 pad_00[0x3A];
-    s16 repeat;
+    s16 clear_hold_frames;
 } RepeatState;
+#endif
 
 typedef struct {
     u8 active;
@@ -168,10 +173,15 @@ typedef struct {
 
 extern u8 g_block_colors[][3];
 void Task_Exit(void);
+#ifdef __psyz
+/* The native player layout follows the host pointer size. */
+typedef PlayerState BoardState;
+#else
 typedef struct {
     u8 pad[0xBC];
-    s16 board[22][12];
+    s16 field[22][12];
 } BoardState;
+#endif
 
 void Player_UpdateGreyOut(PlayerState *p);
 void Player_UpdateWaiting(PlayerState *p);
@@ -3792,20 +3802,20 @@ s32 Player_UpdateDas(RepeatState *s, s32 pad) {
 
     if (g_pad_history[0].u.p[pad] & 0x2000) {
         if (g_pad_pressed[pad] & 0x2000) {
-            s->repeat = 0;
+            s->clear_hold_frames = 0;
             result = 0x2000;
-        } else if (s->repeat < 14) {
-            s->repeat++;
+        } else if (s->clear_hold_frames < 14) {
+            s->clear_hold_frames++;
         } else {
             result = 0x2000;
         }
     }
     if (g_pad_history[0].u.p[pad] & 0x8000) {
         if (g_pad_pressed[pad] & 0x8000) {
-            s->repeat = 0;
+            s->clear_hold_frames = 0;
             result = 0x8000;
-        } else if (s->repeat < 14) {
-            s->repeat++;
+        } else if (s->clear_hold_frames < 14) {
+            s->clear_hold_frames++;
         } else {
             result = 0x8000;
         }
@@ -4058,7 +4068,7 @@ s32 Field_IsEmpty(BoardState *p) {
 
     for (i = 1; i < 21; i++) {
         for (j = 1; j < 11; j++) {
-            if (p->board[i][j] != 0) {
+            if (p->field[i][j] != 0) {
                 return 0;
             }
         }

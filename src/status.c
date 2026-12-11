@@ -41,12 +41,17 @@ extern u8 g_gm_check2_section;
 extern u8 g_gm_check2_grade;
 extern u32 g_gm_check2_time;
 extern s16 g_section_levels[];
+#ifdef __psyz
+/* The native player layout follows the host pointer size. */
+typedef PlayerState SectionView;
+#else
 typedef struct {
     u8 pad_00[0x62];
     u16 level;
     u8 pad_64[2];
     u16 section;
 } SectionView;
+#endif
 
 extern u32 g_gm_time_limit;
 extern s32 g_grade_score_table[];
