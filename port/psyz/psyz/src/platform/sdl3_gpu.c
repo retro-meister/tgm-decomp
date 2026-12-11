@@ -1042,27 +1042,13 @@ static void ReleaseOverlay(void) {} // The caller owns the GPU texture.
 
 static void DrawOverlay(SDL_GPUCommandBuffer* cmd, SDL_GPUTexture* swapchain) {
     const SDL_Rect r = overlay_panel->destination;
-    SDL_GPUBlitInfo blit = {
-        .source = {.texture = overlay_panel->texture, .w = overlay_panel->width},
-        .destination = {.texture = swapchain, .x = r.x, .y = r.y, .w = r.w},
-        .load_op = SDL_GPU_LOADOP_LOAD,
+    const SDL_GPUBlitInfo blit = {
+        .source = {.texture = overlay_panel->texture, .w = overlay_panel->width,
+                   .h = overlay_panel->height},
+        .destination = {.texture = swapchain, .x = r.x, .y = r.y, .w = r.w, .h = r.h},
+        .load_op = SDL_GPU_LOADOP_LOAD, .filter = SDL_GPU_FILTER_LINEAR,
     };
-    const int top = overlay_panel->pixel_art_height;
-    const int scaled = OverlayPixelArtHeight();
-    if (scaled > 0) {
-        blit.source.h = top;
-        blit.destination.h = scaled;
-        blit.filter = SDL_GPU_FILTER_NEAREST;
-        SDL_BlitGPUTexture(cmd, &blit);
-    }
-    if (scaled < r.h) {
-        blit.source.y = top;
-        blit.source.h = overlay_panel->height - top;
-        blit.destination.y = r.y + scaled;
-        blit.destination.h = r.h - scaled;
-        blit.filter = SDL_GPU_FILTER_LINEAR;
-        SDL_BlitGPUTexture(cmd, &blit);
-    }
+    SDL_BlitGPUTexture(cmd, &blit);
 }
 
 static void PlatformBackend_Present(void) {

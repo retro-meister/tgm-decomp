@@ -16,7 +16,6 @@ typedef struct {
     SDL_Surface* surface;
     int width, height;
     SDL_Rect destination;
-    int pixel_art_height; // Top rows to scale with nearest sampling, in source pixels.
 } PsyzOverlayPanel;
 
 // Pass NULL to restore the game and release the overlay resources.
