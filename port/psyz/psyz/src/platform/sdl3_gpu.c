@@ -83,6 +83,8 @@ static SDL_GPUBuffer* ibuf = NULL;
 static SDL_GPUBuffer* clear_vbuf = NULL;
 static SDL_GPUTransferBuffer* vtx_transfer = NULL;
 static SDL_GPUTransferBuffer* tex_upload_transfer = NULL;
+static Uint32 tex_upload_used = 0;
+static Uint32 tex_upload_base = 0;
 static SDL_GPUTransferBuffer* tex_download_transfer = NULL;
 static SDL_GPUGraphicsPipeline* pipe_tri[BLEND_COUNT];
 static SDL_GPUGraphicsPipeline* pipe_clear = NULL;
@@ -137,6 +139,7 @@ static void SubmitCmd(void) {
     if (pending_cmd) {
         SDL_SubmitGPUCommandBuffer(pending_cmd);
         pending_cmd = NULL;
+        tex_upload_used = 0;
     }
 }
 
@@ -162,6 +165,7 @@ static void SubmitFrame(void) {
     }
     *fence = SDL_SubmitGPUCommandBufferAndAcquireFence(pending_cmd);
     pending_cmd = NULL;
+    tex_upload_used = 0;
     frame_fence_idx = (frame_fence_idx + 1) % MAX_FRAMES_IN_FLIGHT;
 }
 static void ReleaseFrameFences(void) {
@@ -180,6 +184,7 @@ static void SubmitCmdAndWait(void) {
     SDL_GPUFence* fence =
         SDL_SubmitGPUCommandBufferAndAcquireFence(pending_cmd);
     pending_cmd = NULL;
+    tex_upload_used = 0;
     if (fence) {
         SDL_WaitForGPUFences(device, true, &fence, 1);
         SDL_ReleaseGPUFence(device, fence);
@@ -760,7 +765,7 @@ static void UploadImage(SDL_GPUTexture* tex, int x, int y, int pitch, int sx,
     SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
     const SDL_GPUTextureTransferInfo src = {
         .transfer_buffer = tex_upload_transfer,
-        .offset = (Uint32)((sy * pitch + sx) * 4),
+        .offset = tex_upload_base + (Uint32)((sy * pitch + sx) * 4),
         .pixels_per_row = (Uint32)pitch,
         .rows_per_layer = (Uint32)h,
     };
@@ -886,7 +891,7 @@ static bool PrepareCanvas(const VideoLayout* l, int fb_index) {
 
 // places the image in tex_upload_transfer on the canvas, past the VRAM edges
 static void CanvasUploadImage(
-    const VideoLayout* l, int fb_index, const PS1_RECT* rect) {
+    const VideoLayout* l, int fb_index, const PS1_RECT* rect, int pitch) {
     const FbOrigin s = canvas_shift[fb_index];
     const SDL_Rect img = {rect->x + s.x, rect->y + s.y, rect->w, rect->h};
     const SDL_Rect canvas = {0, 0, l->canvas.w, l->canvas.h};
@@ -895,7 +900,7 @@ static void CanvasUploadImage(
         return;
     }
     if (canvas_res == 1) {
-        UploadImage(canvas_tex[fb_index], dst.x, dst.y, rect->w, dst.x - img.x,
+        UploadImage(canvas_tex[fb_index], dst.x, dst.y, pitch, dst.x - img.x,
                     dst.y - img.y, dst.w, dst.h);
         return;
     }
@@ -903,7 +908,7 @@ static void CanvasUploadImage(
     // copies the real VRAM back over it
     const SDL_Rect staging = {0, 0, dst.w, dst.h};
     UploadImage(
-        vram_sample, 0, 0, rect->w, dst.x - img.x, dst.y - img.y, dst.w, dst.h);
+        vram_sample, 0, 0, pitch, dst.x - img.x, dst.y - img.y, dst.w, dst.h);
     Blit(vram_sample, staging, canvas_tex[fb_index],
          ScaleRect(dst, (int)canvas_res), false);
     MarkVramDirty(staging);
@@ -1013,6 +1018,8 @@ static SDL_GPUTexture* PrepareRgb24(void) {
         free(rgb);
         return NULL;
     }
+    tex_upload_base = 0;
+    tex_upload_used = VRAM_BYTES;
     for (int i = 0; i < display_size.x * display_size.y; ++i) {
         memcpy(map + i * 4, rgb + i * 3, 3);
         map[i * 4 + 3] = 255;
@@ -1236,6 +1243,8 @@ static void QuitPlatform(void) {
             SDL_ReleaseGPUTransferBuffer(device, tex_upload_transfer);
             tex_upload_transfer = NULL;
         }
+        tex_upload_used = 0;
+        tex_upload_base = 0;
         if (tex_download_transfer) {
             SDL_ReleaseGPUTransferBuffer(device, tex_download_transfer);
             tex_download_transfer = NULL;
@@ -1860,13 +1869,13 @@ void Draw_ClearImage(PS1_RECT* rect, u_char r, u_char g, u_char b) {
 }
 
 // uploads the part of the image in tex_upload_transfer that falls in clip
-static void UploadVramPart(const PS1_RECT* rect, SDL_Rect clip) {
+static void UploadVramPart(const PS1_RECT* rect, SDL_Rect clip, int pitch) {
     const SDL_Rect area = {rect->x, rect->y, rect->w, rect->h};
     SDL_Rect part;
     if (!SDL_GetRectIntersection(&area, &clip, &part)) {
         return;
     }
-    UploadImage(vram_render, part.x, part.y, rect->w, part.x - rect->x,
+    UploadImage(vram_render, part.x, part.y, pitch, part.x - rect->x,
                 part.y - rect->y, part.w, part.h);
     MarkVramDirty(part);
     SyncNativeVramToScaled(part.x, part.y, part.w, part.h);
@@ -1896,13 +1905,48 @@ void Draw_LoadImage(PS1_RECT* rect, u_long* p) {
                   rect->x, rect->y, rect->w, rect->h, VRAM_W, VRAM_H);
         }
     }
-    u8* map = SDL_MapGPUTransferBuffer(device, tex_upload_transfer, true);
+    // Sub-allocate inside tex_upload_transfer across uploads in the same
+    // command buffer so small CLUT uploads do not cycle a 2 MB buffer each
+    // time. On D3D12 (Windows), also pad row pitch to 256 bytes (64 RGBA
+    // pixels) so SDL_UploadToGPUTexture avoids allocating a temporary staging
+    // buffer per call; keep tight rows on other backends (Metal's
+    // METAL_UploadToTexture ignores source->pixels_per_row).
+#ifdef _WIN32
+    int pitch = (rect->w + 63) & ~63;
+#else
+    int pitch = rect->w;
+#endif
+    Uint32 bytes = (Uint32)pitch * (Uint32)rect->h * 4;
+    if (bytes > VRAM_BYTES) {
+        pitch = rect->w;
+        bytes = (Uint32)pitch * (Uint32)rect->h * 4;
+    }
+    const bool need_cycle =
+        (tex_upload_used == 0) || (tex_upload_used + bytes > VRAM_BYTES);
+    if (need_cycle) {
+        tex_upload_used = 0;
+    }
+    u8* map = SDL_MapGPUTransferBuffer(device, tex_upload_transfer, need_cycle);
     if (!map) {
         ERRORF("SDL_MapGPUTransferBuffer: %s", SDL_GetError());
         return;
     }
-    ConvertRgb5551ToRgba8888((const u16*)p, map, (size_t)rect->w * rect->h);
+    tex_upload_base = tex_upload_used;
+    if (pitch == rect->w) {
+        ConvertRgb5551ToRgba8888(
+            (const u16*)p, map + tex_upload_base, (size_t)rect->w * rect->h);
+    } else {
+        const u16* src_row = (const u16*)p;
+        u8* dst_row = map + tex_upload_base;
+        for (int row = 0; row < rect->h; row++) {
+            ConvertRgb5551ToRgba8888(src_row, dst_row, (size_t)rect->w);
+            src_row += rect->w;
+            dst_row += (size_t)pitch * 4;
+        }
+    }
     SDL_UnmapGPUTransferBuffer(device, tex_upload_transfer);
+    tex_upload_used =
+        (tex_upload_used + bytes + READBACK_ALIGN - 1) & ~(READBACK_ALIGN - 1);
 
     // an image touching the framebuffer being drawn only writes VRAM inside
     // it and its canvas gets all of it, so the overhang keeps nearby VRAM
@@ -1910,17 +1954,17 @@ void Draw_LoadImage(PS1_RECT* rect, u_long* p) {
         layout.native ? FindFbContaining(scissor_rect.x, scissor_rect.y) : -1;
     SDL_Rect fb = fb_index >= 0 ? GetFbRect(fb_index) : vram;
     if (fb_index >= 0 && SDL_HasRectIntersection(&area, &fb)) {
-        UploadVramPart(rect, fb);
+        UploadVramPart(rect, fb, pitch);
         if (PrepareCanvas(&layout, fb_index)) {
-            CanvasUploadImage(&layout, fb_index, rect);
+            CanvasUploadImage(&layout, fb_index, rect, pitch);
         }
         return;
     }
-    UploadVramPart(rect, vram);
+    UploadVramPart(rect, vram, pitch);
     for (int i = 0; layout.native && i < fb_origin_count; i++) {
         fb = GetFbRect(i);
         if (SDL_HasRectIntersection(&area, &fb) && PrepareCanvas(&layout, i)) {
-            CanvasUploadImage(&layout, i, rect);
+            CanvasUploadImage(&layout, i, rect, pitch);
         }
     }
 }
@@ -1972,6 +2016,7 @@ void Draw_StoreImage(PS1_RECT* rect, u_long* p) {
     }
     readback_fence = SDL_SubmitGPUCommandBufferAndAcquireFence(pending_cmd);
     pending_cmd = NULL;
+    tex_upload_used = 0;
     readbacks[n_readbacks++] = (Readback){
         .offset = readback_used, .w = rect->w, .h = rect->h, .dst = p};
     readback_used =
@@ -2314,6 +2359,8 @@ bool Psyz_VramLoadCpu(const void* src) {
         ERRORF("SDL_MapGPUTransferBuffer: %s", SDL_GetError());
         return false;
     }
+    tex_upload_base = 0;
+    tex_upload_used = VRAM_BYTES;
     memcpy(map, src, VRAM_BYTES);
     SDL_UnmapGPUTransferBuffer(device, tex_upload_transfer);
     UploadImage(vram_render, 0, 0, VRAM_W, 0, 0, VRAM_W, VRAM_H);
